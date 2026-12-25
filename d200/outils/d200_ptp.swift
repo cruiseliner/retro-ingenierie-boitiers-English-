@@ -76,7 +76,7 @@ final class Sonde: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         navigateur.start()
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
-        print("Vu : \(device.name ?? "?")")
+        print("Seen: \(device.name ?? "?")")
         guard boitier == nil, let b = device as? ICCameraDevice, (b.name ?? "").contains("D200") else { return }   // the D40 may be connected at the same time
         print("Camera selected: \(b.name ?? "?")")
         boitier = b; b.delegate = self; b.requestOpenSession()
@@ -106,7 +106,7 @@ final class Sonde: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
             self.note("Manufacturer: \(fabricant) | model: \(modele) | firmware: \(version) | extension: 0x\(String(vendeur, radix: 16)) | response \(String(format: "0x%04x", rc))")
             guard modele.contains("D200") else { self.note("This is not a D200: stopping."); return }
             self.note("Commands announced: \(self.ops.count), events: \(evenements.count), standard settings: \(props.count)")
-            self.note("  commandes : " + self.ops.sorted().map(h4).joined(separator: " "))
+            self.note("  commands: " + self.ops.sorted().map(h4).joined(separator: " "))
             self.note("  standard settings: " + props.map(h4).joined(separator: " "))
             self.lireReglages(props, "standard")
             if self.ops.contains(0x90CA) {

@@ -1,5 +1,5 @@
 {
- "description": "Courbes 0-6 remplacées par « simulation » de recettes/mesures/classic-chrome.json ; gris à 0.0899 de la pleine échelle ; courbe 3 du D40 + (simulation − provia) ; écart max 1.9/4095",
+ "description": "Curves 0-6 replaced with \"simulation\" from recettes/mesures/classic-chrome.json; gray at 0.0899 of full scale; D40 curve 3 + (simulation − provia); max difference 1.9/4095",
  "patchs": [
   {
    "offset": "0x30bc56",

@@ -1,5 +1,5 @@
 {
- "description": "Menu Pip-Boy, étape 8 (photo du boîtier) : chiffres de l'écran d'infos lisibles. Valeurs (remplies en noir par Nikon) en vert, fantômes « 8 » en vert très sombre sans contour. Deux entrées détournées (0x7B59E, 0x7B9C8), code à 0x40F100 ; couleurs 0x94, 0xBB, 0x91 à l'étape 1.",
+ "description": "Pip-Boy menu, step 8 (photo of the camera): digits of the info screen readable. Values (filled with black by Nikon) in green, ghost \"8\"s in very dark green without outline. Two entries diverted (0x7B59E, 0x7B9C8), code at 0x40F100; colors 0x94, 0xBB, 0x91 in step 1.",
  "patchs": [
   {
    "offset": "0x3cf100",
@@ -10,7 +10,7 @@
    "apres": {
     "hex": "c10d00fca80ce303c94c10fce00ccbbdaadce204c91daadce201e0059f8c0040f170c18d10fc8e0e8ff017810f0c9f8c0007b5a6970c9fa0c0cd00fca80ce303c94c10fce00ccbbdaadce204c91daadce201e0059f8c0040f170c14d10fc8e0c8ff017810f0b9f8c0007b9d0970c9fa00000000000000000"
    },
-   "texte": "chiffres de l'écran d'infos : valeur remplie en noir → 0x94 (vert), fantômes 0xBB / 0x91 sans contour (code dans la place libre)"
+   "texte": "digits of the info screen: value filled with black → 0x94 (green), ghosts 0xBB / 0x91 without outline (code in the free space)"
   },
   {
    "offset": "0x3b59e",
@@ -21,7 +21,7 @@
    "apres": {
     "hex": "9f8c0040f100970c"
    },
-   "texte": "0x7b59e : entrée détournée vers env_chaine (LDI:32 #…,R12 ; JMP @R12)"
+   "texte": "0x7b59e: entry diverted to env_chaine (LDI:32 #…,R12 ; JMP @R12)"
   },
   {
    "offset": "0x3b9c8",
@@ -32,7 +32,7 @@
    "apres": {
     "hex": "9f8c0040f138970c"
    },
-   "texte": "0x7b9c8 : entrée détournée vers env_glyphe (LDI:32 #…,R12 ; JMP @R12)"
+   "texte": "0x7b9c8: entry diverted to env_glyphe (LDI:32 #…,R12 ; JMP @R12)"
   }
  ]
 }

@@ -173,7 +173,7 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
             note("  \(m) \(modes[m]) : " + parMode.map { c in "\(noms[c]!) \(r[String(format: "%04X", c)].map(String.init) ?? "?")" }.joined(separator: ", "))
         }
         _ = regler(0xD020, depart, silencieux: true)
-        note("  mode remis : \(depart) \(modes[depart])")
+        note("  mode put back: \(depart) \(modes[depart])")
         return s
     }
 
@@ -219,7 +219,7 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
             return
         }
         guard FileManager.default.fileExists(atPath: fichierAvant.path) else { note("Run --sauver first (starting state)."); return }
-        guard let p = try? JSONDecoder().decode(Plan.self, from: Data(contentsOf: dossier.appendingPathComponent("plan.json"))) else { note("plan.json illisible."); return }
+        guard let p = try? JSONDecoder().decode(Plan.self, from: Data(contentsOf: dossier.appendingPathComponent("plan.json"))) else { note("plan.json unreadable."); return }
         var premiere = true
         for (i, v) in p.vues.enumerated() where i + 1 >= depuis {
             if !premiere && !nouvelleSession() { note("  stopping before shot \(i + 1): resume with --depuis \(i + 1)"); return }

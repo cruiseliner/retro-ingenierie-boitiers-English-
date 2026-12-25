@@ -790,7 +790,7 @@ def pictos_valeurs(b):
         a = icone_adresse(b, ic)
         nb = (icone_adresse(b, ic + 1) - a) // 4
         tuile = bytes([0x00, COULEUR_VALEUR, 0x80 | PLANCHE_VAL, g])
-        patchs.append(remplace(b, a, mot(b, a, 4 * nb), tuile * nb, f'icon {ic:#06x} → value " {motv}" (sheet 4, glyph {g:#x})'))
+        patchs.append(remplace(b, a, mot(b, a, 4 * nb), tuile * nb, f'icon {ic:#06x} → value "{motv}" (sheet 4, glyph {g:#x})'))
     off = GLYPHES - BASE
     assert b[off:off + len(neuf)] == b'\xff' * len(neuf)
     patchs.insert(0, {'offset': hex(off), 'avant': {'hex': b[off:off + len(neuf)].hex()}, 'apres': {'hex': bytes(neuf).hex()},

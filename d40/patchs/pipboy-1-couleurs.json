@@ -1,5 +1,5 @@
 {
- "description": "Menu Pip-Boy, étape 1 : couleurs (palettes 0xD87C3 et 0x1B0000), données seules.",
+ "description": "Pip-Boy menu, step 1: colors (palettes 0xD87C3 and 0x1B0000), data only.",
  "patchs": [
   {
    "offset": "0x987c3",
@@ -10,7 +10,7 @@
    "apres": {
     "hex": "008080a46a244d55ff952b151dff6bb2ab016ad5eba46a241cb878108080288080408080588080708080888080a08080a46a24d080804d7854e3807b818c81645fcce78080238a7c0080803a897d918080788080a46a24a46a24a46a24a46a24a46a24a46a2444887ca46a24727242a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24a46a24b036969953c4eb718e715ebab779880a8080328e782f8080508d79238080478d7990867cb67f7ccb8678db83783a897da0369b5f8d7bff8080b88877f78379f56985e37993b96fb1e9698f338a7cc280807a69297a61db8366cb932dc58c584ea4b32a50cf565fc19da46a24a46a249265cda46a248a74833c847e7e38a1b03696616fb2b5915747907bd8886bac915b788f5b7e9059c68546148080828080cb807b108080b7817c5e807e8f817a9b905dea578c64897e9a8a7d44877e2c8a7d4c877e26867e83887e388280a46a24a46a24a46a24727242727242a46a24727242a46a24a46a24727242cc8080257d71727242a46a24a46a24bf80807041911080801080804d78544d78544d78544d7854a46a247272424d78544d7854108080a46a24d3319e727242257d71a46a24c080814d78544f857b30897d8f817a1080801080803b7e838380807272425f8080958080807d82a46a249680808f808022897d328080d98080108080257d71ea7782556387727242898080e28080918274457f819a847f8961377c80802b80809880801080804d7854257d71257d71257d71257d71108080108080a46a24727242a46a244d78544d78544d78544d78544d7854108080a46a244d78544d78544d78549b798445837f"
    },
-   "texte": "palette 0xD87C3 : fond noir, texte, titres, filets et barre de sélection vert phosphore"
+   "texte": "palette 0xD87C3: black background, text, titles, rules and selection bar in phosphor green"
   },
   {
    "offset": "0x170000",
@@ -21,7 +21,7 @@
    "apres": {
     "hex": "000080800046765600a8681a00d2671800e2671800077f7c0038785e00ce67180055744d001b7c7000327962003578600057734b0055744d00806e32003d775b0034786100247b6a0057734b009d69210038785e004276580044765700766f3900467656003a785d0045765600b867180058734b0053744e005e7247008f6b29008c6c2b00856d2f0047765500956a26006a7140006e703d00956a260064724300607246001a7c7000776f3800c8671800976a2500826d3100886c2e00896c2d00906b2900d1671800e7671800936b2700926b28009c692200ba6718009d6921009e692000956a26009a6a2300b4671800b9671800df671800b7671800b8671800e0671800e16718007f6e3300b8671800b0671800c1671800d3671800ea671800e5671800b8671800177d7200cc671800cb671800e1671800f6671800ea671800d0671800b6671800856d2f00e4671800d9671800ea671800ec671800e0671800dc671800e1671800a7681b00e4671800ab671800e7671800d8671800d4671800c9671800f0671800df671800f86718001d7c6e00836d3100b3671800ff6718"
    },
-   "texte": "palette 0x1B0000 des pictogrammes teintée vert (pipboy-palette.json)"
+   "texte": "palette 0x1B0000 of the icons tinted green (pipboy-palette.json)"
   },
   {
    "offset": "0x171499",
@@ -32,7 +32,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8194, calque 0 : couleur 0x1b → 0x13"
+   "texte": "battery 0x8194, layer 0: color 0x1b → 0x13"
   },
   {
    "offset": "0x17149d",
@@ -43,7 +43,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8194, calque 1 : couleur 0x24 → 0x13"
+   "texte": "battery 0x8194, layer 1: color 0x24 → 0x13"
   },
   {
    "offset": "0x1714a1",
@@ -54,7 +54,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8194, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x8194, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x1714a5",
@@ -65,7 +65,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8194, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x8194, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x1714a9",
@@ -76,7 +76,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x8194, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x8194, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x1714b1",
@@ -87,7 +87,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8196, calque 0 : couleur 0x4b → 0x13"
+   "texte": "battery 0x8196, layer 0: color 0x4b → 0x13"
   },
   {
    "offset": "0x1714b5",
@@ -98,7 +98,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8197, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x8197, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x1714b9",
@@ -109,7 +109,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8197, calque 1 : couleur 0x1b → 0x13"
+   "texte": "battery 0x8197, layer 1: color 0x1b → 0x13"
   },
   {
    "offset": "0x1714bd",
@@ -120,7 +120,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8197, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x8197, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x1714c1",
@@ -131,7 +131,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x8197, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x8197, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x1714c5",
@@ -142,7 +142,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x8197, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x8197, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x171691",
@@ -153,7 +153,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ea, calque 0 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81ea, layer 0: color 0x1b → 0x13"
   },
   {
    "offset": "0x171695",
@@ -164,7 +164,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ea, calque 1 : couleur 0x24 → 0x13"
+   "texte": "battery 0x81ea, layer 1: color 0x24 → 0x13"
   },
   {
    "offset": "0x171699",
@@ -175,7 +175,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ea, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81ea, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x17169d",
@@ -186,7 +186,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ea, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81ea, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x1716a1",
@@ -197,7 +197,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81ea, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81ea, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x1716a5",
@@ -208,7 +208,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81eb, calque 0 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81eb, layer 0: color 0x1b → 0x13"
   },
   {
    "offset": "0x1716a9",
@@ -219,7 +219,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81eb, calque 1 : couleur 0x24 → 0x13"
+   "texte": "battery 0x81eb, layer 1: color 0x24 → 0x13"
   },
   {
    "offset": "0x1716ad",
@@ -230,7 +230,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81eb, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81eb, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x1716b1",
@@ -241,7 +241,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81eb, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81eb, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x1716b5",
@@ -252,7 +252,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81eb, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81eb, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x1716b9",
@@ -263,7 +263,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ec, calque 0 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81ec, layer 0: color 0x1b → 0x13"
   },
   {
    "offset": "0x1716bd",
@@ -274,7 +274,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ec, calque 1 : couleur 0x24 → 0x13"
+   "texte": "battery 0x81ec, layer 1: color 0x24 → 0x13"
   },
   {
    "offset": "0x1716c1",
@@ -285,7 +285,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ec, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81ec, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x1716c5",
@@ -296,7 +296,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ec, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81ec, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x1716c9",
@@ -307,7 +307,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81ec, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81ec, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x1716cd",
@@ -318,7 +318,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ed, calque 0 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81ed, layer 0: color 0x1b → 0x13"
   },
   {
    "offset": "0x1716d1",
@@ -329,7 +329,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ed, calque 1 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81ed, layer 1: color 0x2b → 0x13"
   },
   {
    "offset": "0x1716d5",
@@ -340,7 +340,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ed, calque 2 : couleur 0x2d → 0x13"
+   "texte": "battery 0x81ed, layer 2: color 0x2d → 0x13"
   },
   {
    "offset": "0x1716d9",
@@ -351,7 +351,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ed, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81ed, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x1716dd",
@@ -362,7 +362,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ed, calque 4 : couleur 0x33 → 0x13"
+   "texte": "battery 0x81ed, layer 4: color 0x33 → 0x13"
   },
   {
    "offset": "0x1716e1",
@@ -373,7 +373,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81ed, calque 5 : couleur 0x3e → 0x13"
+   "texte": "battery 0x81ed, layer 5: color 0x3e → 0x13"
   },
   {
    "offset": "0x1716e5",
@@ -384,7 +384,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81ed, calque 6 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81ed, layer 6: color 0x67 → 0x00"
   },
   {
    "offset": "0x1716fd",
@@ -395,7 +395,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f3, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f3, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x171701",
@@ -406,7 +406,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f4, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f4, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x171705",
@@ -417,7 +417,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f5, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f5, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x171709",
@@ -428,7 +428,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f6, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f6, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x17170d",
@@ -439,7 +439,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f7, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f7, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x171711",
@@ -450,7 +450,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f7, calque 1 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81f7, layer 1: color 0x1b → 0x13"
   },
   {
    "offset": "0x171715",
@@ -461,7 +461,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f7, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81f7, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x171719",
@@ -472,7 +472,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f7, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81f7, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x17171d",
@@ -483,7 +483,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81f7, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81f7, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x171721",
@@ -494,7 +494,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f8, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f8, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x171725",
@@ -505,7 +505,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f8, calque 1 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81f8, layer 1: color 0x1b → 0x13"
   },
   {
    "offset": "0x171729",
@@ -516,7 +516,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f8, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81f8, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x17172d",
@@ -527,7 +527,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f8, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81f8, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x171731",
@@ -538,7 +538,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81f8, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81f8, layer 4: color 0x67 → 0x00"
   },
   {
    "offset": "0x171735",
@@ -549,7 +549,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f9, calque 0 : couleur 0x00 → 0x13"
+   "texte": "battery 0x81f9, layer 0: color 0x00 → 0x13"
   },
   {
    "offset": "0x171739",
@@ -560,7 +560,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f9, calque 1 : couleur 0x1b → 0x13"
+   "texte": "battery 0x81f9, layer 1: color 0x1b → 0x13"
   },
   {
    "offset": "0x17173d",
@@ -571,7 +571,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f9, calque 2 : couleur 0x2b → 0x13"
+   "texte": "battery 0x81f9, layer 2: color 0x2b → 0x13"
   },
   {
    "offset": "0x171741",
@@ -582,7 +582,7 @@
    "apres": {
     "hex": "13"
    },
-   "texte": "batterie 0x81f9, calque 3 : couleur 0x31 → 0x13"
+   "texte": "battery 0x81f9, layer 3: color 0x31 → 0x13"
   },
   {
    "offset": "0x171745",
@@ -593,7 +593,7 @@
    "apres": {
     "hex": "00"
    },
-   "texte": "batterie 0x81f9, calque 4 : couleur 0x67 → 0x00"
+   "texte": "battery 0x81f9, layer 4: color 0x67 → 0x00"
   }
  ]
 }

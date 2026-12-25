@@ -1,2 +1,2 @@
-Banque prise-de-vue B : nom actuel « STUDIO1 »
-  nouveau nom «  » : response 0x2001, relu «  » : vérifié
+Bank prise-de-vue B: current name "STUDIO1"
+  new name "": response 0x2001, read back "": verified

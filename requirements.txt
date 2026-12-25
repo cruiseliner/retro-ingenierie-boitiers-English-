@@ -3,11 +3,11 @@ scipy
 pillow
 rawpy
 colour-science
-# recalage JPEG / RAW (l'un ou l'autre)
+# JPEG / RAW registration (either one)
 scikit-image
 opencv-python-headless
-# extraction des courbes des fiches techniques en PDF (fiches_vectorielles.py)
+# extraction of the curves of the PDF datasheets (fiches_vectorielles.py)
 pymupdf
-# figures de l'analyse du D750
+# figures of the D750 analysis
 matplotlib
-# hors pip : exiftool (brew install exiftool), unar (brew install unar) ; NX Studio pour le rendu des NEF du D750 (brew install --cask nx-studio)
+# outside pip: exiftool (brew install exiftool), unar (brew install unar); NX Studio for rendering the D750 NEFs (brew install --cask nx-studio)

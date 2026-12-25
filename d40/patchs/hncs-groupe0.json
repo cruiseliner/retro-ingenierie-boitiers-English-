@@ -1,5 +1,5 @@
 {
- "description": "hncs en mode couleur Ia : matrices 0-5 = [[1011, -566, 67], [-103, 767, -152], [-6, -222, 740]] ; courbes 0-6 = HNCS + écart des crans de tonalité du D40, gris 118/255 à l'entrée 461/4095 comme la courbe 3 ; écart d'encodage max 2.1/4095 ; ajustement {'mediane': 1.97, 'moyenne': 2.33, 'centile_90': 3.89}, transfert ColorChecker {'moyenne': 0.68, 'max': 1.76}",
+ "description": "hncs in color mode Ia: matrices 0-5 = [[1011, -566, 67], [-103, 767, -152], [-6, -222, 740]]; curves 0-6 = HNCS + difference of the D40's tone steps, gray 118/255 at input 461/4095 like curve 3; max encoding difference 2.1/4095; fitting {'mediane': 1.97, 'moyenne': 2.33, 'centile_90': 3.89}, ColorChecker transfer {'moyenne': 0.68, 'max': 1.76}",
  "patchs": [
   {
    "offset": "0x30bc56",

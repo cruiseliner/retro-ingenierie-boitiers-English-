@@ -35,7 +35,7 @@ let dossier = URL(fileURLWithPath: arguments[0])
 let images = dossier.appendingPathComponent("images")
 let reponses: [UInt16: String] = [0x2001: "OK", 0x2002: "general error", 0x2006: "parameters not supported",
                                   0x2019: "camera busy", 0x201D: "value refused", 0xA002: "Nikon: OutOfFocus (switch to manual focus)",
-                                  0xA004: "Nikon : InvalidStatus", 0xA00A: "Nikon : NoCardInSlot ?"]
+                                  0xA004: "Nikon: InvalidStatus", 0xA00A: "Nikon: NoCardInSlot ?"]
 
 // Optimize image: 0 Normal, 1 Softer, 2 Vivid, 3 More vivid, 4 Portrait, 5 Custom, 6 Black-and-white.
 // Custom: tone 1 Normal, 2 Less contrast, 3 More contrast; color mode 0 I, 1 II, 2 III;
@@ -56,7 +56,7 @@ let plan: [Vue] = {
 let TAILLE_COURBE = 0x844
 let touches: [UInt16] = [TONS, MODE, SATURATION, TEINTE, ESPACE, BALANCE, QUALITE, CORRECTION, OPTIMISER]   // order of restoration
 let noms: [UInt16: String] = [OPTIMISER: "Optimize image", TONS: "Tone compensation", MODE: "Mode couleur",
-                              SATURATION: "Saturation", TEINTE: "Teinte", BALANCE: "White balance", ESPACE: "Espace couleur",
+                              SATURATION: "Saturation", TEINTE: "Hue", BALANCE: "White balance", ESPACE: "Color space",
                               QUALITE: "Image quality", CORRECTION: "Exposure compensation"]
 
 struct Lecteur {
@@ -88,7 +88,7 @@ func sansEntete(_ p: Data) -> Data {
 }
 func codeReponse(_ r: Data) -> UInt16 { r.count >= 8 ? UInt16(r[r.startIndex + 6]) | UInt16(r[r.startIndex + 7]) << 8 : 0 }
 func texte(_ rc: UInt16) -> String { String(format: "0x%04x", rc) + " " + (reponses[rc] ?? "?") }
-// types PTP : 1 INT8, 2 UINT8, 3 INT16, 4 UINT16
+// PTP types: 1 INT8, 2 UINT8, 3 INT16, 4 UINT16
 func encoder(_ v: Int, type: UInt16) -> Data {
     switch type {
     case 1: return Data([UInt8(bitPattern: Int8(v))])
@@ -203,7 +203,7 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
                 guard format != 0x3001, !nom.isEmpty, !deja.contains(nom) else { continue }
                 let (data, rc) = envoyer(0x1009, [h], delai: 120)
                 if rc == 0x2001, !data.isEmpty { try? data.write(to: images.appendingPathComponent("rapatrie-" + nom)) }
-                note("Fetched \(nom): " + (rc == 0x2001 ? "\(data.count / 1024) Ko" : texte(rc)))
+                note("Fetched \(nom): " + (rc == 0x2001 ? "\(data.count / 1024) KB" : texte(rc)))
             }
             return
         }
@@ -276,7 +276,7 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
                 let (data, rco) = envoyer(0x1009, [handle], delai: 120)
                 let cible = images.appendingPathComponent(String(format: "%02d-", vue.numero) + vue.nom + "-" + nomFichier)
                 if rco == 0x2001, !data.isEmpty { try? data.write(to: cible) }
-                note("Shot \(vue.numero) \(vue.nom): \(nomFichier) " + (rco == 0x2001 ? "\(data.count / 1024) Ko" : "not fetched (\(texte(rco))), it stays on the card"))
+                note("Shot \(vue.numero) \(vue.nom): \(nomFichier) " + (rco == 0x2001 ? "\(data.count / 1024) KB" : "not fetched (\(texte(rco))), it stays on the card"))
             }
             if vue.numero == depuis, !fichiers.contains(where: { $0.1.uppercased().hasSuffix(".NEF") }) {
                 note("No NEF: set the image quality to NEF + JPEG fine (or NEF), then run again with --depuis \(vue.numero): stopping."); return

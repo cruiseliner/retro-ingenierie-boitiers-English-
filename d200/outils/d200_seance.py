@@ -146,9 +146,9 @@ def analyser(dossier):
             quoi = f'curve sent, set {m}'
         else:
             m, k, e, ok = sim.ajuster(cam, J, mats, cs)
-            quoi = f'jeu {m}, curve {k}'
+            quoi = f'set {m}, curve {k}'
         ligne = (f'{v["numero"]:2d} {v["nom"]:28s} {quoi:24s} median ΔE2000 {np.median(e):5.2f}, '
-                 f'90e centile {np.percentile(e, 90):5.2f}, light {cam.mean():.4f}')
+                 f'90th percentile {np.percentile(e, 90):5.2f}, light {cam.mean():.4f}')
         if optimiser == 5 and not v['courbe'] and v['nom'] != 'perso-reference':
             a, s, r = rotation_cbcr(ref, trouver(v, 'JPG'))
             ligne += f' ; (Cb, Cr) : rotation {a:+5.1f}°, scale {s:.3f}, residual {r:.2f}'
@@ -168,7 +168,7 @@ def self_test():
     assert (sim.developper(b[68:]) == sim.developper(sim.lire(sim.firmware(), sim.COURBE_USINE, 2048))).all()
     v = plan()
     assert len({x['nom'] for x in v}) == len(v) and v[-1]['nom'] == 'noir-et-blanc-fin'
-    print(f'self-test OK : {len(v)} shots, {len(cs)} curves, block of {len(b)} bytes')
+    print(f'self-test OK: {len(v)} shots, {len(cs)} curves, block of {len(b)} bytes')
 
 
 if __name__ == '__main__':

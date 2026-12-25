@@ -2,19 +2,19 @@
 __pycache__/
 *.pyc
 .env
-# firmware officiel de Nikon (rangé par d40/fabriquer_v5.py) et fichiers fabriqués : jamais dans git
+# Nikon's official firmware (stored by d40/fabriquer_v5.py) and built files: never in git
 d40/firmware/
 d40/build/
-# documents tiers rapatriés par d750/outils/references.sh (docs du SDK Nikon : jamais dans git)
+# third-party documents fetched by d750/outils/references.sh (Nikon SDK docs: never in git)
 references/
 d750/references/
-# photos de travail, scans, tables et profils tiers
+# working photos, scans, third-party tables and profiles
 images/
 *.NEF
 *.nef
 *.jpg
 *.JPG
-# sauf les vues de démonstration du README (JPEG sans métadonnées, contrôlés par publier.py)
+# except the demonstration views of the README (JPEGs without metadata, checked by publier.py)
 !vues/*/*.jpg
 *.cube
 *.npz

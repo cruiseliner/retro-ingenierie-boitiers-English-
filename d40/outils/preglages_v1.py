@@ -423,8 +423,8 @@ def construire_patchs(b, dossier=RECETTES):
         avert += verifier_recette(nom, r)
         sources[nom] = r['source'] if r['source'] != 'test' else 'test: ' + r['test']
         patchs.append(bloc(b, EMPLACEMENTS + k * TAILLE, emplacement_octets(r),
-                           f'slot {k} " {nom}" (mode {mode}, formerly {nikon}): 6 matrices, 6 sector sets, '
-                           f'YCbCr, curve; sharpness {reglages[k][0]}, saturation {reglages[k][1]} ; '
+                           f'slot {k} "{nom}" (mode {mode}, formerly {nikon}): 6 matrices, 6 sector sets, '
+                           f'YCbCr, curve; sharpness {reglages[k][0]}, saturation {reglages[k][1]}; '
                            f'source {sources[nom]}'))
     return patchs, sources, avert
 

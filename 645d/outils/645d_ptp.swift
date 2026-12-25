@@ -111,7 +111,7 @@ final class Sonde: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         navigateur.start()
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
-        print("Vu : \(device.name ?? "?")")
+        print("Seen: \(device.name ?? "?")")
         guard boitier == nil, let b = device as? ICCameraDevice, (b.name ?? "").uppercased().contains("645D"), !(b.transportType ?? "").contains("MassStorage") else { return }   // D750 and D200 may be connected at the same time
         print("Camera selected: \(b.name ?? "?")")
         boitier = b; b.delegate = self; b.requestOpenSession()

@@ -104,7 +104,7 @@ def main():
         neutre = [[256] * 16, [0] * 16, [0] * 16, [256] * 16]
         assert np.allclose(appliquer(S, neutre), S)
         gris = [[256] * 16, [0] * 16, [0] * 16, [256] * 16]
-        gris[0][0] = gris[3][0] = 0                                   # secteur 0 = axe −Cb (180°)
+        gris[0][0] = gris[3][0] = 0                                   # sector 0 = −Cb axis (180°)
         out = appliquer([[-10., 0], [10, 0], [-10, -.0001]], gris)
         assert np.allclose(out[0], 0) and np.allclose(out[1], [10, 0]) and abs(out[2][0]) < 1e-3, out
         assert sorted(NOEUDS) == list(range(16))

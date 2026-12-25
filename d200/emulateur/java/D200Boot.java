@@ -92,7 +92,7 @@ public class D200Boot {
             l = l.replaceAll("#.*", "").trim();
             if (!l.isEmpty()) script.add(l);
         }
-        System.out.printf("firmware : %s%n", fw.getAbsolutePath());
+        System.out.printf("firmware: %s%n", fw.getAbsolutePath());
         int code = 0;
         long t0 = System.currentTimeMillis();
         try {
@@ -101,7 +101,7 @@ public class D200Boot {
         } catch (D200Emu.Garde g) {
             System.out.println("STOP, GUARD: " + g.getMessage());
             System.out.println(e.regs());
-            System.out.println("64 derniers PC :" + e.derniersPc());
+            System.out.println("last 64 PCs:" + e.derniersPc());
             code = 2;
         } catch (Throwable t) {
             System.out.println("STOP on exception: " + t);
@@ -211,8 +211,8 @@ public class D200Boot {
                     int v = t == 2 ? (short) e.rd16(src + 2 * k) : e.rd32(src + 4 * k);
                     int att = v >= 0 ? v : (bit | -v), lu = e.rd16(reg + 2 * k);
                     boolean porte = Math.abs(v) < bit;
-                    controle(porte && lu == att, "%08X = 0x%04X ; source %08X = %d -> 0x%04X%s", reg + 2 * k, lu, src + t * k, v, att & 0xFFFF,
-                            porte ? "" : String.format(" (hors format : |v| >= 0x%X)", bit));
+                    controle(porte && lu == att, "%08X = 0x%04X; source %08X = %d -> 0x%04X%s", reg + 2 * k, lu, src + t * k, v, att & 0xFFFF,
+                            porte ? "" : String.format(" (outside the format: |v| >= 0x%X)", bit));
                 }
                 break;
             }
@@ -227,7 +227,7 @@ public class D200Boot {
                 for (int k = 1; k < w.length; k++) {
                     final int a = adr(w[k]);
                     e.hooks.put(a, em -> {
-                        dire("  passage %08X RP=%08X R4=%08X R5=%08X R6=%08X (%d)", a, em.r(FrCPUState.RP), em.r(4), em.r(5), em.r(6), em.steps);
+                        dire("  pass %08X RP=%08X R4=%08X R5=%08X R6=%08X (%d)", a, em.r(FrCPUState.RP), em.r(4), em.r(5), em.r(6), em.steps);
                         return false;
                     });
                 }
@@ -241,12 +241,12 @@ public class D200Boot {
             case "regs": dire("  %s", e.regs()); break;
             case "jouer": {
                 List<String> corps = macros.get(w[1]);
-                if (corps == null) throw new IllegalArgumentException("macro inconnue : " + w[1]);
+                if (corps == null) throw new IllegalArgumentException("unknown macro: " + w[1]);
                 executer(e, corps);
                 break;
             }
             case "balayage": balayage(e, w); break;
-            default: throw new IllegalArgumentException("commande inconnue : " + cmd);
+            default: throw new IllegalArgumentException("unknown command: " + cmd);
         }
     }
 

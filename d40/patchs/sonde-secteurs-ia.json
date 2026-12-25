@@ -1,5 +1,5 @@
 {
- "description": "Sonde de l'étage à 16 secteurs (0x331E0E), mode couleur Ia seulement (jeux 0-5) : secteurs impairs à gain nul (t1 = t4 = 0), pairs intacts. Photographier une roue de teintes en Personnalisé + Ia, puis en IIIa (témoin) : les secteurs impairs sortent gris, ce qui donne l'ordre et les bornes des 16 secteurs.",
+ "description": "Probe of the 16-sector stage (0x331E0E), color mode Ia only (sets 0-5): odd sectors at zero gain (t1 = t4 = 0), even ones intact. Photograph a wheel of hues in Custom + Ia, then in IIIa (reference): the odd sectors come out gray, which gives the order and the bounds of the 16 sectors.",
  "patchs": [
   {
    "offset": "0x2f1e0e",

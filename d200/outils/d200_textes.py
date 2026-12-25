@@ -334,7 +334,7 @@ def construire(fw, noms, repointer=False, zone=ZONE_PAR_DEFAUT):
         try:
             mots = encoder(nom)
         except ValueError as e:
-            sys.exit('%s : %s' % (cle, e))
+            sys.exit('%s: %s' % (cle, e))
         px = fw.largeur(mots)
         if ident in [e[1] for e in ENTREES] and px > LARGEUR_LIBELLE:
             avertissements.append('%s: "%s" is %d px wide, the longest label of this list is %d px (English)' % (cle, nom, px, LARGEUR_LIBELLE))
@@ -362,7 +362,7 @@ def construire(fw, noms, repointer=False, zone=ZONE_PAR_DEFAUT):
                        'note': note + ' (new text, free area)'})
         cellule = fw.base[langue] + 4 * ident
         patchs.append({'offset': '0x%X' % (cellule - BASE), 'avant': {'hex': hexa(struct.pack('>I', a))},
-                       'apres': {'hex': hexa(struct.pack('>I', debut))}, 'note': 'pointeur %s:%d, 0x%X -> 0x%X' % (langue, ident, a, debut)})
+                       'apres': {'hex': hexa(struct.pack('>I', debut))}, 'note': 'pointer %s:%d, 0x%X -> 0x%X' % (langue, ident, a, debut)})
     return patchs, avertissements
 
 
@@ -410,7 +410,7 @@ def commande_renommer(fw, fichier, sortie, repointer, zone, avec):
     controler_chevauchement(patchs)
     appliquer_en_memoire(fw, patchs)       # check: original bytes conform
     for av in avertissements:
-        print('ATTENTION largeur : ' + av, file=sys.stderr)
+        print('WARNING, width: ' + av, file=sys.stderr)
     sortie = Path(sortie)
     sortie.parent.mkdir(parents=True, exist_ok=True)
     sortie.write_text(json.dumps({'firmware': 'D200B', 'description': description, 'patchs': patchs}, indent=1, ensure_ascii=False) + '\n',
@@ -461,7 +461,7 @@ def self_test():
         adresses.add(i + BASE)
         i = fw.b.find(motif, i + 1)
     assert {0x25924C, 0x2592B8} <= adresses
-    # zones libres bien vides
+    # free areas really empty
     for lo, hi in ZONES_LIBRES:
         assert set(fw.b[lo - BASE:hi - BASE]) == {0xFF}, hex(lo)
     # d40/patch.py
@@ -535,7 +535,7 @@ def main():
     if a.self_test:
         return self_test()
     if not a.action:
-        ap.error('action manquante')
+        ap.error('action missing')
     fw = Firmware()
     if a.action == 'langues':
         commande_langues(fw)

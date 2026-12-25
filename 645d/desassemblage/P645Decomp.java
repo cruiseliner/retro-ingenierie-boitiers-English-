@@ -63,7 +63,7 @@ public class P645Decomp extends GhidraScript {
                     if (f == null) f = getFunctionContaining(a);
                 }
                 if (f == null) {
-                    out.printf("// %s : aucune fonction%n%n", args[i]);
+                    out.printf("// %s: no function%n%n", args[i]);
                     continue;
                 }
                 out.printf("// ===== %s @ %s (requested %s; called from:", f.getName(), f.getEntryPoint(), args[i]);

@@ -1,5 +1,5 @@
 {
- "description": "TEST D'ÉMULATEUR, NE PAS FLASHER. crochet « ldi:32 #0x3E7000, r12 ; jmp @r12 » posé en 0x143B4C, dans ecran014_entree (0x143B46), fonction d'écran d'« Optimiser l'image » appelée dès que le menu Prise de vue s'affiche (vérifié dans l'émulateur). Le code ajouté (espace libre 0x3E7000) incrémente un compteur 32 bits en RAM 0x83D80000 (page que l'émulateur ne voit jamais servir ; rien ne prouve qu'elle est libre dans le boîtier), refait les deux instructions écrasées et revient en 0x143B58.",
+ "description": "EMULATOR TEST, DO NOT FLASH. Hook \"ldi:32 #0x3E7000, r12 ; jmp @r12\" placed at 0x143B4C, in ecran014_entree (0x143B46), screen function of \"Optimize image\" called as soon as the shooting menu is displayed (verified in the emulator).  The added code (free space 0x3E7000) increments a 32-bit counter in RAM 0x83D80000 (a page that the emulator never sees in use; nothing proves that it is free in the camera), redoes the two overwritten instructions and returns to 0x143B58.",
  "patchs": [
   {
    "offset": "0x103b4c",

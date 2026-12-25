@@ -174,7 +174,7 @@ def decliner(M, b, E0, Ea):
             if np.abs(entiers(mf)).max() <= BORNE:
                 break
             t -= 0.025
-        assert np.abs(entiers(mf)).max() <= BORNE, f'famille {F}: matrix out of bounds even without a variation'
+        assert np.abs(entiers(mf)).max() <= BORNE, f'family {F}: matrix out of bounds even without a variation'
         if t < 1:
             reductions[F] = round(t, 3)
         A = matrice_nikon(b, Ea, F) @ np.linalg.inv(matrice_nikon(b, E0, F))
@@ -208,7 +208,7 @@ def rendus(b=None):
             d = {'matrices': mats, 'ycc': [int(v) for v in np.asarray(r['ycc']).ravel()],
                  'secteurs': [int(v) for v in r['secteurs']], 'courbe': [int(v) for v in r['lut']],
                  'jour': np.asarray(r['matrice']).ravel().tolist(), 'reductions': red,
-                 'source': f'd200_rendus.recette({nom!r}, variante {VARIANTE!r}) : '
+                 'source': f'd200_rendus.recette({nom!r}, variant {VARIANTE!r}): '
                            + ('matrix fitted for the D200 (d200/recettes/matrices.json), neutral sectors'
                               if VARIANTE == 'v1' else 'matrix and 16 sectors fitted on the original pairs '
                               f'(d200/recettes/etage-v2.json){", (Cb, Cr) × " + str(dr.TYPE[nom]) if VARIANTE == "type" else ""}')
@@ -316,7 +316,7 @@ def code_crochets():
     s.lsr(1, 0)
     s.ldi32('tbl_emplacement', 2)
     s.add(0, 2)
-    s.ldub(2, 0)                         # R0 = emplacement
+    s.ldub(2, 0)                         # R0 = slot
     s.cmpi(4, 0)
     s.b('ge', 'fin_puce')
     s.ldi20(FICHE_COURBE, 13)            # built-in curve only (< 23): otherwise Nikon's rendering
@@ -422,18 +422,18 @@ def construire_patchs(b, donnees=None):
     donnees = rendus(b) if donnees is None else donnees
     patchs = [
         remplace(b, APPEL_CF86A, bytes.fromhex('9f8c000cf86a'), bytes.fromhex('9f8c') + struct.pack('>I', s.labels['preglage_reglages']),
-                 f'FUN_000cd9a2 : LDI:32 #0xCF86A (FUN_000cf86a) → #{s.labels["preglage_reglages"]:#x} (preglage_reglages : '
+                 f'FUN_000cd9a2: LDI:32 #0xCF86A (FUN_000cf86a) → #{s.labels["preglage_reglages"]:#x} (preglage_reglages: '
                  'sharpening Medium high, saturation Normal, tone Normal for the 4 renderings), CALL @R12 without a slot, unchanged'),
         remplace(b, APPEL_SATURATION, bytes.fromhex('9f8c000dcff8'), bytes.fromhex('9f8c') + struct.pack('>I', s.labels['preglage_puce']),
-                 f'isp_chargerPuce : LDI:32 #0xDCFF8 (FUN_000dcff8) → #{s.labels["preglage_puce"]:#x} (preglage_puce : '
+                 f'isp_chargerPuce: LDI:32 #0xDCFF8 (FUN_000dcff8) → #{s.labels["preglage_puce"]:#x} (preglage_puce: '
                  'matrix, YCbCr, sectors and curves of the rendering), CALL @R12 without a slot, unchanged'),
-        bloc(b, CODE, code, f'preglage_reglages and preglage_puce ({len(code)} octets)'),
+        bloc(b, CODE, code, f'preglage_reglages and preglage_puce ({len(code)} bytes)'),
         bloc(b, TABLES, tab, 'tables: signature, Optimize image mode → slot, sharpening/saturation/tone, addresses of the '
                              '4 slots, Nikon set (0-293) → matrix no. (F, F + 6 in Adobe)'),
     ]
     for k, ((nom, mode, entree, E0, Ea), d) in enumerate(zip(PREGLAGES, donnees)):
         patchs.append(bloc(b, EMPLACEMENTS + k * TAILLE, emplacement_octets(d),
-                           f'emplacement {k} « {NOMS[nom]}" (Optimize image = {mode}, ex-{entree}) : 12 matrices '
+                           f'slot {k} "{NOMS[nom]}" (Optimize image = {mode}, formerly {entree}): 12 matrices '
                            f'(F 0-5 sRGB, F 0-5 Adobe), YCbCr, sectors, curve 4,096 bytes; source {d["source"]}'))
     for p in patchs:
         a0, a1 = plage(p)
@@ -448,7 +448,7 @@ def charger_patchs(chemin):
 def sans_chevauchement(listes):
     plages = sorted((plage(p) + (n,)) for n, l in listes.items() for p in l)
     for (a0, a1, n0), (b0, b1, n1) in zip(plages, plages[1:]):
-        assert a1 <= b0, f'chevauchement {n0} {a0:#x}-{a1:#x} et {n1} {b0:#x}-{b1:#x}'
+        assert a1 <= b0, f'overlap {n0} {a0:#x}-{a1:#x} and {n1} {b0:#x}-{b1:#x}'
 
 
 def construire(ecrire=True):
@@ -461,7 +461,7 @@ def construire(ecrire=True):
            'description': 'D200 B 2.01, presets (d200/outils/d200_preglages.py): Softer → Chrome, Vivid → Positive, '
                           'More vivid → FP4, Portrait → HP5; hooks 0xCDFAE and 0x5DA28, code and data at '
                           f'{CODE:#x}-{EMPLACEMENTS + len(PREGLAGES) * TAILLE:#x}. Sharpening Medium high, saturation and tone '
-                          f'Normale. Couleur {VARIANTE}, N&B V{VERSION_NB}. To be combined with d200-nb-trix.json (and d200-noms.json).',
+                          f'Normal. Color {VARIANTE}, B&W V{VERSION_NB}. To be combined with d200-nb-trix.json (and d200-noms.json).',
            'patchs': patchs}
     if ecrire:
         SORTIE_JSON.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
@@ -581,10 +581,10 @@ def scenario(donnees, b):
         jeu, courbe = 42 * E + 7 * F + 3, 7 * (0 if E0 == 0 else 2) + 3
         slot = F + (6 if adobe else 0)
         couleur = 0x40 if E0 == 2 else 0
-        L.extend(['', f'titre Optimiser = {mode} ({entree}) → {NOMS[nom]}, balance {wbnom} (F = {F}), '
+        L.extend(['', f'titre Optimize image = {mode} ({entree}) → {NOMS[nom]}, white balance {wbnom} (F = {F}), '
                       f'{"Adobe RGB" if adobe else "sRGB"}: set {jeu}, curve {courbe}, matrix no. {slot}{autre}',
                   '# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, '
-                  f'mode couleur {"III" if E0 == 2 else "I"}), without hooks',
+                  f'color mode {"III" if E0 == 2 else "I"}), without hooks',
                   'jouer sans_crochets', 'jouer temoins'])
         fr = fiche()
         poser(fr, 5, wb, adobe, 0x85, couleur)
@@ -594,8 +594,8 @@ def scenario(donnees, b):
         poser(f, mode, wb, adobe)
         L.extend([f'appel 0x5D616 {f:#x} 1',
                   f'expect32 {NETTETE:#x} {NETTETE_RENDUS}                # sharpening Medium high',
-                  f'expect32 {SATURATION:#x} {SATURATION_RENDUS}                # saturation Normale',
-                  f'expect32 {TONS:#x} {TONS_RENDUS}                # tons Normale',
+                  f'expect32 {SATURATION:#x} {SATURATION_RENDUS}                # saturation Normal',
+                  f'expect32 {TONS:#x} {TONS_RENDUS}                # tone Normal',
                   f'expect32 {JEU:#x} {jeu} {courbe}',
                   f'expect8 {f + 0x4C:#x} 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1',
                   f'expectconv {f + 0x33C:#x} {TBL_JEUX + 48 * jeu:#x} 9 2 0x400   # the record keeps Nikon\'s matrix',
@@ -610,7 +610,7 @@ def scenario(donnees, b):
     for k in range(4):
         for wbnom in ('ensoleille', 'incandescent'):
             preglage(k, wbnom, False)
-    # 2. autres familles, Adobe RGB, balance auto
+    # 2. other families, Adobe RGB, auto white balance
     preglage(0, 'ombre', False)
     preglage(1, 'fluo', False, ' (reduced variation)' if 4 in donnees[1]['reductions'] else '')
     preglage(2, 'ombre', False)
@@ -621,7 +621,7 @@ def scenario(donnees, b):
     # 3. Normal, Custom, B&W: the hooks let everything through
     for wbnom in ('ensoleille', 'incandescent'):
         wb, F = WB[wbnom]
-        identite(f'Normal (Optimiser = 0), balance {wbnom}: identical without hooks', 0, wb, False)
+        identite(f'Normal (Optimize image = 0), white balance {wbnom}: identical without hooks', 0, wb, False)
         identite(f'Custom (Optimize image = 5), settings of the record, white balance {wbnom}: identical without hooks', 5, wb,
                  False, 0x66, 0x40)
         identite(f'Black-and-white (Optimize image = 6, Tri-X), white balance {wbnom}: identical without hooks', 6, wb, False)
@@ -664,7 +664,7 @@ def ecrire_scenario():
     b = sim.firmware()
     texte = scenario(rendus(b), b)
     SCENARIO.write_text(texte, encoding='utf-8')
-    print(f'{SCENARIO.relative_to(PROJET)} : {texte.count(chr(10)) + 1} lignes')
+    print(f'{SCENARIO.relative_to(PROJET)}: {texte.count(chr(10)) + 1} lines')
 
 
 # ---------------------------------------------------------------- self-test
@@ -680,7 +680,7 @@ def self_test():
     assert lire(orig, 0x5D724, 2).hex() == '206a'                                  # LD @(R14,0x18),R10: the record
     s, code = assembler()
     assert not formes_retardees(code), formes_retardees(code)
-    assert b'\x20\x61' in code                                                    # LD @(R14,0x18),R1, comme Nikon
+    assert b'\x20\x61' in code                                                    # LD @(R14,0x18),R1, like Nikon
     # tables: mode → slot, set → matrix
     t = tables_octets()
     assert [t[0x10 + m] for _, m, _, _, _ in PREGLAGES] == [0, 1, 2, 3] and t[0x10] == t[0x15] == t[0x16] == 0xFF

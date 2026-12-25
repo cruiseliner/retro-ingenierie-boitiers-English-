@@ -53,7 +53,7 @@ ECHANTILLONS = {'chrome': 'ech-Classic_Chrome', 'positive': 'ech-Positive_Film'}
 TYPE = {'chrome': 0.80, 'positive': 1.20}   # "typed" variant: (Cb, Cr) of the faithful V2 × factor, through the sectors
 BORNE = 980                    # /512; register: 1,023 (sign and magnitude, bit 0x400); margin for the variations per lighting and Adobe RGB (d200_preglages, bound 1,000)
 NEUTRE = [256] * 16 + [0] * 32 + [256] * 16
-COURBE_NORMALE = 3             # mode I, tons Normale
+COURBE_NORMALE = 3             # mode I, tone Normal
 YCC_601 = np.array([[77, 150, 29], [-43, -85, 128], [128, -107, -21]])   # /256
 MENU = {'moins-net': 'chrome', 'sature': 'positive', 'tres-sature': 'fp4', 'portrait': 'hp5', 'noir-et-blanc': 'trix'}
 NOMS = {'chrome': 'Chrome', 'positive': 'Positive', 'trix': 'Tri-X', 'hp5': 'HP5', 'fp4': 'FP4'}
@@ -187,8 +187,8 @@ def ajuster_etage(nom, lissage=1.0, par_image=300, graine=0):
             'dE2000': {'v1': {'entrainement': ecarts(q_v1, False, tr), 'tenu_a_part': ecarts(q_v1, False, ~tr)},
                        'v2': {'entrainement': ecarts(q_ap, True, tr), 'tenu_a_part': ecarts(q_ap, True, ~tr)}},
             'echantillons_par_noeud': couverture,
-            'source': f'{len(fs)} paires RAW+JPEG ({ECHANTILLONS[nom]}, list in the same folder), {par_image} blocks per '
-                      f'image, seed {graine}, lissage {lissage}; images held out: {np.flatnonzero(test).tolist()} ; '
+            'source': f'{len(fs)} RAW+JPEG pairs ({ECHANTILLONS[nom]}, list in the same folder), {par_image} blocks per '
+                      f'image, seed {graine}, smoothing {lissage}; images held out: {np.flatnonzero(test).tolist()}; '
                       'd200/outils/d200_rendus.py etage'}
 
 
@@ -307,7 +307,7 @@ def planche(nefs, sortie, largeur=700):
         chemin.write_text(json.dumps(d200_nb.fabriquer(f)))
         films[f] = sim.firmware(chemin)
         chemin.unlink()
-    titres = ['Current D200 JPEG'] + [f'{NOMS[n]} (ex-{ENTREE[n]})' for n in list(COULEURS) + list(films)]
+    titres = ['Current D200 JPEG'] + [f'{NOMS[n]} (formerly {ENTREE[n]})' for n in list(COULEURS) + list(films)]
     lignes = []
     for nef in nefs:
         cam = sim.camera(nef)
@@ -334,7 +334,7 @@ def planche(nefs, sortie, largeur=700):
         ImageDraw.Draw(ligne).text((8, 4), nom, fill=(60, 60, 60), font=fg.police(20))
         im.paste(ligne.rotate(90, expand=True), (0, y))
     im.save(sortie, quality=88)
-    print('written', sortie, '(colonnes : ' + ', '.join(titres) + ')')
+    print('written', sortie, '(columns: ' + ', '.join(titres) + ')')
 
 
 def nikon_normal(cam, b, jeu=10, courbe=COURBE_NORMALE):
@@ -419,11 +419,11 @@ def planche_v2(nefs, sortie_couleur, sortie_nb, reduction=3):
         ln.append((nom, [d200_nb.rendre(cam, b)] + [d200_nb.rendre(cam, tx[v]) for v in (1, 2)]
                    + [rendre(cam, nb[f, v]) for f in ('hp5', 'fp4') for v in (1, 2)]))
     grille(lc, ['Normal (Nikon)'] + [f'{NOMS[n]} {t}' for n in COULEURS for t in ('V1', 'V2 faithful', 'V2 typed' if n == 'chrome' else 'V2 typed')],
-           sortie_couleur, sous_titres=['reference'] + [f'ex-{ENTREE[n]}' + s for n in COULEURS
-                                                        for s in (' (actuel)', ', stage fitted', f', saturation ×{TYPE[n]:.1f}')])
-    grille(ln, ['N&B (Nikon)'] + [f'{NOMS[f]} {v}' for f in ('trix', 'hp5', 'fp4') for v in ('V1', 'V2')], sortie_nb,
-           sous_titres=['reference'] + [f'ex-{ENTREE[f]}' + s for f in ('trix', 'hp5', 'fp4')
-                                       for s in (' (actuel)', ', ' + {'trix': 'papier dur', 'hp5': 'papier doux, noirs mats',
+           sortie_couleur, sous_titres=['reference'] + [f'formerly {ENTREE[n]}' + s for n in COULEURS
+                                                        for s in (' (current)', ', stage fitted', f', saturation ×{TYPE[n]:.1f}')])
+    grille(ln, ['B&W (Nikon)'] + [f'{NOMS[f]} {v}' for f in ('trix', 'hp5', 'fp4') for v in ('V1', 'V2')], sortie_nb,
+           sous_titres=['reference'] + [f'formerly {ENTREE[f]}' + s for f in ('trix', 'hp5', 'fp4')
+                                       for s in (' (current)', ', ' + {'trix': 'hard paper', 'hp5': 'soft paper, matte blacks',
                                                                       'fp4': 'long highlights'}[f])])
 
 

@@ -4,7 +4,7 @@ Report: recherche/resultats-mesures.md. Method and targets from recherche/d750-a
 to a camera.
 
 Three comparisons per shot, on the uniform blocks:
-- measured : camera JPEG against the target, the scene being taken from the NEF of the same shot;
+- measured: camera JPEG against the target, the scene being taken from the NEF of the same shot;
 - model    : predicted rendering (D750 model or D40 simulator) against the JPEG, what the model can predict;
 - predicted: predicted rendering against the target, on the same scene.
 

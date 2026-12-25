@@ -1,6 +1,6 @@
 {
  "firmware": "A",
- "description": "Étude (non destiné au flash) : voie 2, ligne « Sujet rapide » en 0xF3910 appelée par la fonction de P",
+ "description": "Study (not meant for flashing): route 2, \"Sujet rapide\" (fast subject) line at 0xF3910 called by the P function",
  "patchs": [
   {
    "offset": "0x33910",

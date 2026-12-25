@@ -1,5 +1,5 @@
 {
- "description": "Palette de l'interface (0x1B0000) teintée #1aff80, luminance gardée",
+ "description": "Palette of the interface (0x1B0000) tinted #1aff80, luminance kept",
  "patchs": [
   {
    "offset": "0x170000",

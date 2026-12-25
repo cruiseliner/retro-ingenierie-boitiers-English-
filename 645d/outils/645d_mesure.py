@@ -97,7 +97,7 @@ def extraire(dossier, raw_lineaire):
         x, y, sx = blocs(lin, j, dy, dx)
         e = exif(pef)
         np.savez_compressed(sortie, x=x, y=y, sx=sx, exif=json.dumps(e), decalage=[dy, dx, c])
-        print(f"{nom}: {len(x)} blocks, offset {dy},{dx} (correlation {c:.3f}), {e.get('ImageTone')} filtre {e.get('MonochromeFilterEffect')} "
+        print(f"{nom}: {len(x)} blocks, offset {dy},{dx} (correlation {c:.3f}), {e.get('ImageTone')} filter {e.get('MonochromeFilterEffect')} "
               f"contraste {e.get('Contrast')} ISO {e.get('ISO')} {e.get('ExposureTime')} s")
 
 
@@ -192,7 +192,7 @@ def nb(dossier, sortie):
         res["films"][nomf] = {"poids_cible": wf, "classement": meilleurs[:8]}
         print(f"\n{nomf} (target {wf}) :")
         for m in meilleurs[:5]:
-            print(f"  {m['filtre']:28s} contraste {m['contraste']:+d}  difference {m['rms_niveaux']:5.2f} niveaux")
+            print(f"  {m['filtre']:28s} contrast {m['contraste']:+d}  difference {m['rms_niveaux']:5.2f} levels")
     pathlib.Path(sortie).write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 

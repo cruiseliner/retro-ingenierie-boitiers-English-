@@ -1,6 +1,6 @@
 {
  "firmware": "A",
- "description": "Lignes de programme (Sujet rapide, Portrait, Street, Profondeur, Piqué max) dans le A 1.11, activées par le quartet bas 9 à 13 de l'octet ISO auto envoyé par le B (étape 9 du Pip-Boy). Mise au point dans l'émulateur du A ; flash à décider (recherche/etude-a/).",
+ "description": "Program lines (Sujet rapide = fast subject, Portrait, Street, Profondeur = depth of field, Piqué max = maximum sharpness) in the A 1.11, activated by the low nibble 9 to 13 of the Auto ISO byte sent by the B (step 9 of the Pip-Boy). Developed in the emulator of the A; flash to be decided (recherche/etude-a/).",
  "patchs": [
   {
    "offset": "0x32400",
@@ -11,7 +11,7 @@
    "apres": {
     "hex": "9b3cd25b06c0c0f18210a890ea35a8e0eb339b3cccc205c497a49b3cd10006c2b422a890e209a8a0e209a8b0e209a8c0e209a8d0e20ae020c003e01cc003e01acf03e0109b030150e00d8b23c601a613cf01aa13eb018b139b010120aa13ec018b13e0008b31b0319b3cccb906c5aa51ec0116c1ac3497209bcc41c2970c9fa09b3cd25b06c0c0f18210a880ea24a890e20ba8a0e20ca8b0e20da8c0e20ea8d0e2139b040150e01c9b0401b0e0199b040150e0169b040180e0139b3cd0f006c4b414c8c1a614e00c9b3cd0f006c4b414c8c1a614e0059bfda876b410010497a49bcc4546970c"
    },
-   "texte": "ligne_perso et vitesse_mini (230 octets, place libre 0xf2400-0xf2fff)"
+   "texte": "ligne_perso and vitesse_mini (230 bytes, free space 0xf2400-0xf2fff)"
   },
   {
    "offset": "0x60f4",
@@ -22,7 +22,7 @@
    "apres": {
     "hex": "9bfc2400"
    },
-   "texte": "fonction de P : LDI:20 #0xC41C2 (ligne d'usine) → #ligne_perso, CALL @R12 inchangé"
+   "texte": "P function: LDI:20 #0xC41C2 (factory line) → #ligne_perso, CALL @R12 unchanged"
   },
   {
    "offset": "0x452a",
@@ -33,7 +33,7 @@
    "apres": {
     "hex": "9bfc2480970c9fa0"
    },
-   "texte": "expo_limiterVitesse : lecture de la vitesse mini de l'ISO auto → JMP vitesse_mini (8 octets, hors créneau de délai ; LDI:20 #vitesse_mini,R12 ; JMP @R12 ; NOP)"
+   "texte": "expo_limiterVitesse: reading of the minimum shutter speed of Auto ISO → JMP vitesse_mini (8 bytes, outside a delay slot; LDI:20 #vitesse_mini,R12 ; JMP @R12 ; NOP)"
   }
  ]
 }

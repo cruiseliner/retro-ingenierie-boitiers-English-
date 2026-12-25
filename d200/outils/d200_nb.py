@@ -140,7 +140,7 @@ def fabriquer(film, version=2):
     remplacer(sim.COURBE_NB, b[o:o + 4096], bytes(table), f'B&W curve {film}')
     doc = {'firmware': 'D200B',
            'description': f'D200 2.01, Black-and-white mode → {film}: weighting {(w / w.sum()).round(3).tolist()} '
-                          f'(median error {err:.3f}), k = {k:.3f}, {info}, tirage V{version}.',
+                          f'(median error {err:.3f}), k = {k:.3f}, {info}, print V{version}.',
            'patchs': patchs}
     return doc
 
@@ -168,7 +168,7 @@ def comparer(dossier):
         cam = sim.camera(nef)
         J = np.asarray(sim.jpeg_boitier(nef).convert('RGB').resize((cam.shape[1], cam.shape[0]), Image.BOX), np.float32) / 255
         (e,), ok = sim.ecarts(J, [rendre(cam, b)])
-        print(f'{nef.name}: median ΔE2000 {np.median(e):.2f}, 90e centile {np.percentile(e, 90):.2f} ({ok.sum()} uniform blocks)')
+        print(f'{nef.name}: median ΔE2000 {np.median(e):.2f}, 90th percentile {np.percentile(e, 90):.2f} ({ok.sum()} uniform blocks)')
 
 
 def self_test():

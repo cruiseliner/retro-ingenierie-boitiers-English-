@@ -1,5 +1,5 @@
 {
- "description": "Nouveau menu, maquette en données seules (boîtier en français) : « Optimisation images » devient « Préréglages », entrées Nikon, Hasselblad, Chrome, Positive, Tri-X, HP5, Personnalisée, et pictogrammes N, HB, CC, PF, TX, H5 (outils/icones.py), texte d'aide réécrit. Seuls les libellés et les dessins changent : les réglages derrière restent ceux de Nikon tant que les fiches de rendu et le crochet ne sont pas écrits (README).",
+ "description": "New menu, mockup with data only (camera set to French): \"Optimisation images\" (Optimize image) becomes \"Préréglages\" (presets), entries Nikon, Hasselblad, Chrome, Positive, Tri-X, HP5, Personnalisée (Custom), and icons N, HB, CC, PF, TX, H5 (outils/icones.py), help text rewritten. Only the labels and the drawings change: the settings behind them stay Nikon's as long as the rendering records and the hook are not written (README).",
  "patchs": [
   {
    "offset": "0x271d33",

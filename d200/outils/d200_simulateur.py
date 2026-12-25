@@ -33,7 +33,7 @@ MATRICES, N_MATRICES = 0x384BF8, 294      # 24 halfwords per entry: camera (9), 
 COURBES, N_COURBES = 0x3884D8, 21         # 256 16-bit thresholds per curve (FUN_0005df82)
 COURBE_NB = 0x3B22DD                      # 4,096 bytes, neutral B&W (FUN_000dcf50, index 0)
 COURBE_USINE = 0x17329C                   # 2,048 bytes, custom curve when none is loaded
-# N&B neutre (FUN_000d57e6, _DAT_97be3dbc = 1, _DAT_97be3db8 = 0)
+# neutral B&W (FUN_000d57e6, _DAT_97be3dbc = 1, _DAT_97be3db8 = 0)
 NB_CAMERA = np.array([[744, -223, -9], [-41, 656, -103], [-23, -7, 542]]) / 512
 NB_YCC = np.array([[76, 151, 29], [0, 0, 0], [0, 0, 0]]) / 256
 
@@ -164,7 +164,7 @@ def valider(nefs, petit=8):
         cam = camera(nef)
         m, k, e, ok = ajuster(cam, jpeg_aligne(nef, cam), mats, cs, petit)
         print(f'{pathlib.Path(nef).name}  matrix {m}, curve {k}: median ΔE2000 {np.median(e):.2f}, '
-              f'90e centile {np.percentile(e, 90):.2f} ({ok.sum()} uniform blocks)')
+              f'90th percentile {np.percentile(e, 90):.2f} ({ok.sum()} uniform blocks)')
 
 
 def self_test():

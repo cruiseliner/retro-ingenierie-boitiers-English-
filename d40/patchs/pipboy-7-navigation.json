@@ -1,5 +1,5 @@
 {
- "description": "Menu Pip-Boy, étape 7 (après le premier flash) : navigation suivant le bandeau. Sur les onglets, ◀ ▶ changent d'onglet, ▼ entre dans la liste (OK aussi), ▲ ne fait rien ; ▲ sur la première ligne d'une liste de tête remonte au bandeau. Suppose l'étape 5. Deux entrées détournées, code dans la place libre (0x40F000).",
+ "description": "Pip-Boy menu, step 7 (after the first flash): navigation following the banner. On the tabs, ◀ ▶ change tab, ▼ goes into the list (OK too), ▲ does nothing; ▲ on the first row of a top-level list goes back up to the banner. Assumes step 5. Two entries diverted, code in the free space (0x40F000).",
  "patchs": [
   {
    "offset": "0x3cf000",
@@ -10,7 +10,7 @@
    "apres": {
     "hex": "9b0c4000aac4e20d9b0c8000aac4e20c9b0c1000aac4e20b9b0c2000aac4e20ae00c9b042000e0099b041000e0069b048000e0039b044000e0008ff017810f028b5b9f8c00131f92970c9fa0b71c9f8d00131f78aadce30e9b0c2000aac4e30a9f8c83cee49c04ccc0cd00cca80ce3029b04400017058ff017810f029f8c0013228e970c"
    },
-   "texte": "navigation du bandeau : touches remappées au niveau des onglets, ▲ en haut d'une liste de tête vers le bandeau (code dans la place libre)"
+   "texte": "navigation of the banner: buttons remapped at the level of the tabs, ▲ at the top of a top-level list goes to the banner (code in the free space)"
   },
   {
    "offset": "0xf1f8a",
@@ -21,7 +21,7 @@
    "apres": {
     "hex": "9f8c0040f000970c"
    },
-   "texte": "0x131f8a : entrée détournée vers env_onglets (LDI:32 #…,R12 ; JMP @R12)"
+   "texte": "0x131f8a: entry diverted to env_onglets (LDI:32 #…,R12 ; JMP @R12)"
   },
   {
    "offset": "0xf2286",
@@ -32,7 +32,7 @@
    "apres": {
     "hex": "9f8c0040f04c970c"
    },
-   "texte": "0x132286 : entrée détournée vers env_liste (LDI:32 #…,R12 ; JMP @R12)"
+   "texte": "0x132286: entry diverted to env_liste (LDI:32 #…,R12 ; JMP @R12)"
   }
  ]
 }

@@ -4591,7 +4591,7 @@
    "moyenne": 0.69,
    "max": 1.88
   },
-  "lecture": "« avant » = matrice + courbe seules, « après » = avec l’étage à 16 secteurs ; tenu à part = 1 image sur 4, jamais vue par l’ajustement (seul son gain d’exposition y est ajusté)",
+  "lecture": "\"avant\" (before) = matrix + curve only, \"après\" (after) = with the 16-sector stage; held out = 1 image out of 4, never seen by the fitting (only its exposure gain is fitted on it)",
   "epaule_dE2000": {
    "facteur_entree": 1.4309,
    "part_hautes_lumieres": 0.223,
@@ -4622,12 +4622,12 @@
   }
  },
  "sources": [
-  "recettes/mesures/hncs.json : 132 images du X2D II 100C (33 paires RAW+JPEG, 99 RAW avec aperçu intégré)",
-  "Ajustement : outils/rendus.py etage (matrice, courbe, 16 secteurs, gain par image, voisins lissés)",
-  "Transfert au D40 : sensibilités spectrales camspec (Jiang et al. 2013, EPFL, CC BY-NC-SA)",
-  "Étage à 16 secteurs : sondes 1 et 2 (README, V1 : rendus)"
+  "recettes/mesures/hncs.json: 132 images from the X2D II 100C (33 RAW+JPEG pairs, 99 RAW with embedded preview)",
+  "Fitting: outils/rendus.py etage (matrix, curve, 16 sectors, gain per image, neighbors smoothed)",
+  "Transfer to the D40: camspec spectral sensitivities (Jiang et al. 2013, EPFL, CC BY-NC-SA)",
+  "16-sector stage: probes 1 and 2 (README, V1: renderings)"
  ],
- "notes": "Courbe étirée en entrée pour qu’un gris rendu 118/255 par la courbe IIIa Normal garde ce rendu (même exposition que le D40). Teinte du blanc du rendu non transportée (lignes = 512).",
+ "notes": "Curve stretched at the input so that a gray rendered at 118/255 by the IIIa Normal curve keeps that rendering (same exposure as the D40). Hue of the white of the rendering not carried over (rows = 512).",
  "courbe_sans_epaule": [
   0,
   8,
@@ -8730,5 +8730,5 @@
   "sans_epaule": -0.39,
   "avec_epaule": -0.22
  },
- "epaule": "Épaule de type film : courbe mesurée jusqu’à -1.5 IL sous la pleine échelle, puis compression douce jusqu’au blanc, atteint seulement à la pleine échelle. recettes_v1.epaule ; « courbe_sans_epaule » : la courbe mesurée seule ; seuil_blanc_250_il : entrée, en IL sous la pleine échelle, à partir de laquelle la courbe rend 250/255 ou plus."
+ "epaule": "Film-type shoulder: measured curve up to -1.5 EV below full scale, then gentle compression up to white, reached only at full scale. recettes_v1.epaule; \"courbe_sans_epaule\": the measured curve alone; seuil_blanc_250_il: input, in EV below full scale, from which the curve renders 250/255 or more."
 }

@@ -29,8 +29,8 @@ let images = dossier.appendingPathComponent("images")
 let item: UInt32 = 209   // C-9
 let reponses: [UInt16: String] = [0x2001: "OK", 0x2002: "general error", 0x2006: "parameters not supported",
                                   0x2007: "incomplete transfer", 0x200F: "access denied (U1/U2?)", 0x2019: "camera busy",
-                                  0x201D: "parameter or block refused", 0xA001: "Nikon : HardwareError", 0xA002: "Nikon : OutOfFocus",
-                                  0xA003: "Nikon : ChangeCameraModeFailed", 0xA004: "Nikon : InvalidStatus", 0xA00A: "Nikon : NoCardInSlot ?"]
+                                  0x201D: "parameter or block refused", 0xA001: "Nikon: HardwareError", 0xA002: "Nikon: OutOfFocus",
+                                  0xA003: "Nikon: ChangeCameraModeFailed", 0xA004: "Nikon: InvalidStatus", 0xA00A: "Nikon: NoCardInSlot ?"]
 
 struct Vue: Decodable { let numero: Int; let nom: String; let bloc: String; let octets: Int }
 struct Plan: Decodable { let emplacement: String; let vues: [Vue] }

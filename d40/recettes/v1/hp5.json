@@ -4566,7 +4566,7 @@
  ],
  "delta_e": {
   "ajustement_spectral_ecart_median_relatif": 0.036,
-  "lecture": "Pas de cible mesurée (aucun preset HP5, pas de paires) : écart relatif médian entre la réponse du film et sa reconstitution par le RGB du D40, sur 624 réflectances (ColorChecker + spectres lisses)."
+  "lecture": "No measured target (no HP5 preset, no pairs): median relative difference between the response of the film and its reconstruction by the D40's RGB, over 624 reflectances (ColorChecker + smooth spectra)."
  },
  "poids_D40_RGB": [
   0.1507,
@@ -4579,11 +4579,11 @@
   "v_gris": 0.115
  },
  "sources": [
-  "Ilford HP5 Plus, fiche technique Ilford (2010) : spectrogramme au tungstène 2 850 K, courbe caractéristique (Ilfotec HC 1+31, 6 min 30, 20 °C)",
-  "Sensibilités du D40 : camspec (Jiang et al. 2013)",
-  "Tirage : papier grade 2 (ISO 6846, R 1,10), Dmin 0,05, Dmax 2,10 ; outils/films_nb.py"
+  "Ilford HP5 Plus, Ilford technical datasheet (2010): tungsten spectrogram 2,850 K, characteristic curve (Ilfotec HC 1+31, 6 min 30, 20 °C)",
+  "Sensitivities of the D40: camspec (Jiang et al. 2013)",
+  "Print: grade 2 paper (ISO 6846, R 1.10), Dmin 0.05, Dmax 2.10; outils/films_nb.py"
  ],
- "notes": "Lecture du spectrogramme incertaine (hauteur prise comme réponse linéaire au tungstène, puis divisée par le corps noir à 2 850 K) : film très sensible au bleu, ciels clairs, peaux et verts plus sombres.",
+ "notes": "Uncertain reading of the spectrogram (height taken as a linear response to tungsten, then divided by the blackbody at 2,850 K): film very sensitive to blue, light skies, darker skin tones and greens.",
  "courbe_sans_epaule": [
   107,
   107,
@@ -8686,5 +8686,5 @@
   "sans_epaule": null,
   "avec_epaule": -0.21
  },
- "epaule": "Épaule de type film : courbe mesurée jusqu’à -1.5 IL sous la pleine échelle, puis compression douce jusqu’au blanc, atteint seulement à la pleine échelle. recettes_v1.epaule ; « courbe_sans_epaule » : la courbe mesurée seule ; seuil_blanc_250_il : entrée, en IL sous la pleine échelle, à partir de laquelle la courbe rend 250/255 ou plus."
+ "epaule": "Film-type shoulder: measured curve up to -1.5 EV below full scale, then gentle compression up to white, reached only at full scale. recettes_v1.epaule; \"courbe_sans_epaule\": the measured curve alone; seuil_blanc_250_il: input, in EV below full scale, from which the curve renders 250/255 or more."
 }

@@ -1,5 +1,5 @@
 {
- "description": "Menu Pip-Boy, étape 3 : onglet Retouche retiré (navigation et colonne des onglets), 4 constantes de code.",
+ "description": "Pip-Boy menu, step 3: Retouche tab removed (navigation and column of tabs), 4 code constants.",
  "patchs": [
   {
    "offset": "0xf208e",
@@ -10,7 +10,7 @@
    "apres": {
     "hex": "83ce69ac"
    },
-   "texte": "FUN_00131f8a, touche haut sur VISU : CONFIG au lieu de RETOUCHE"
+   "texte": "FUN_00131f8a, up button on VISU: CONFIG instead of RETOUCHE"
   },
   {
    "offset": "0xf218a",
@@ -21,7 +21,7 @@
    "apres": {
     "hex": "83ce4dbc"
    },
-   "texte": "FUN_00131f8a, touche bas sur CONFIG : VISU au lieu de RETOUCHE"
+   "texte": "FUN_00131f8a, down button on CONFIG: VISU instead of RETOUCHE"
   },
   {
    "offset": "0x106de0",
@@ -32,7 +32,7 @@
    "apres": {
     "hex": "a848"
    },
-   "texte": "FUN_00146c48 : CMP #5 → #4, la colonne ne dessine que 4 onglets"
+   "texte": "FUN_00146c48: CMP #5 → #4, the column draws only 4 tabs"
   },
   {
    "offset": "0x106cc6",
@@ -43,7 +43,7 @@
    "apres": {
     "hex": "a848"
    },
-   "texte": "FUN_00146c48 (mode 6) : CMP #5 → #4"
+   "texte": "FUN_00146c48 (mode 6): CMP #5 → #4"
   }
  ]
 }

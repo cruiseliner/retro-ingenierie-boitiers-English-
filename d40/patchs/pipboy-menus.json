@@ -1,5 +1,5 @@
 {
- "description": "Premier test du flash : les titres des menus en français renommés comme les onglets du Pip-Boy. Données seulement, aucun code touché. Boîtier réglé en français.",
+ "description": "First flash test: the titles of the French menus renamed like the tabs of the Pip-Boy. Data only, no code touched. Camera set to French.",
  "patchs": [
   {
    "offset": "0x271d22",

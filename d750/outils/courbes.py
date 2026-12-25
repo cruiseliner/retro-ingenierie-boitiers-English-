@@ -3,7 +3,7 @@
 
 Read in the code (CARTE.md §7): `0x323C22` builds the tone table of 4,096 entries
 (12 bits) from byte +0x466 of the shot's settings (curve number):
-  - 0 to 20 : built-in curves, set 1, data at 0x34BC56 + n × 0x7FF,
+  - 0 to 20: built-in curves, set 1, data at 0x34BC56 + n × 0x7FF,
               starting values y0 = [0x34BC41 + n], y1 = [0x34BC2C + n];
   - 0x17    : custom curve (RAM buffer, or factory default 0xDB20C / 0xDC250);
   - 0x2F to 0x35: set 2, data at 0x348433 + (n − 0x2F) × 0x7FF,

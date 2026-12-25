@@ -60,7 +60,7 @@ final class Etat: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
     }
 
     func envoyer(_ code: UInt16, _ params: [UInt32] = [], delai: Double = 20) -> (Data, UInt16) {
-        guard let b = boitier, [0x1001, 0x1015, 0x9001, 0x900F].contains(code) else { return (Data(), 0) }   // lectures seulement
+        guard let b = boitier, [0x1001, 0x1015, 0x9001, 0x900F].contains(code) else { return (Data(), 0) }   // reads only
         transaction += 1
         let s = DispatchSemaphore(value: 0); var res = (Data(), UInt16(0))
         b.requestSendPTPCommand(commande(code, transaction: transaction, parametres: params), outData: nil) { d, r, e in
@@ -89,11 +89,11 @@ final class Etat: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
             if avant.reglages[k] != apres.reglages[k] { out.append("\(nom) (0x\(k)): \(avant.reglages[k].map(String.init) ?? "?") → \(apres.reglages[k].map(String.init) ?? "?")") }
         }
         for i in 0..<max(avant.d003.count, apres.d003.count) where (i < avant.d003.count ? avant.d003[i] : nil) != (i < apres.d003.count ? apres.d003[i] : nil) {
-            out.append("D003[\(i)] : \(i < avant.d003.count ? String(avant.d003[i]) : "?") → \(i < apres.d003.count ? String(apres.d003[i]) : "?")")
+            out.append("D003[\(i)]: \(i < avant.d003.count ? String(avant.d003[i]) : "?") → \(i < apres.d003.count ? String(apres.d003[i]) : "?")")
         }
         for i in 0..<max(avant.c900f.count, apres.c900f.count) where (i < avant.c900f.count ? avant.c900f[i] : nil) != (i < apres.c900f.count ? apres.c900f[i] : nil) {
             if i < apres.d003.count, i < avant.d003.count, avant.d003[i] != apres.d003[i] { continue }   // already said by D003
-            out.append("900F[\(i)] : \(i < avant.c900f.count ? String(avant.c900f[i]) : "?") → \(i < apres.c900f.count ? String(apres.c900f[i]) : "?")")
+            out.append("900F[\(i)]: \(i < avant.c900f.count ? String(avant.c900f[i]) : "?") → \(i < apres.c900f.count ? String(apres.c900f[i]) : "?")")
         }
         return out
     }

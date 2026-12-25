@@ -63,6 +63,6 @@ public class D200Setup extends GhidraScript {
             setPlateComment(a, "[" + c[3] + "] " + c[4]);
             n++;
         }
-        println("D200Setup : " + n + " symbols applied from " + tsv);
+        println("D200Setup: " + n + " symbols applied from " + tsv);
     }
 }

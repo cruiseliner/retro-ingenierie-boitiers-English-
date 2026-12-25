@@ -257,7 +257,7 @@ def self_test():
         except ValueError as e:
             assert ('matrice' in lib) == ('matrice' in str(e)), (lib, e)
             continue
-        raise AssertionError(f'case " {lib}" wrongly accepted')
+        raise AssertionError(f'case "{lib}" wrongly accepted')
     r = copy.deepcopy(base)
     r['matrices'][0][0:3] = [1000, -400, -88]
     r['secteurs'][0][0] = 511

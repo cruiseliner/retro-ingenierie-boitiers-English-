@@ -57,7 +57,7 @@ let file = DispatchQueue(label: "645d.usb")
 let peripherique: IOUSBHostDevice
 do { peripherique = try IOUSBHostDevice(__ioService: service, options: [.deviceCapture], queue: file, interestHandler: { _, _, _ in }) }
 catch { note("Capture refused: \(error)"); exit(1) }
-note("Capture faite")
+note("Capture done")
 func interfaces() -> [io_service_t] {
     var r: [io_service_t] = [], enfants: io_iterator_t = 0
     IORegistryEntryGetChildIterator(service, kIOServicePlane, &enfants)
@@ -74,7 +74,7 @@ func registre() {
     let p = Process(), tube = Pipe(); p.executableURL = URL(fileURLWithPath: "/usr/sbin/ioreg"); p.arguments = ["-r", "-c", "IOUSBHostDevice", "-w0", "-t"]
     p.standardOutput = tube; try? p.run()
     let t = String(decoding: tube.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)   // read before waiting: otherwise the pipe
-    p.waitUntilExit()                                                                           // plein bloque ioreg (octobre)
+    p.waitUntilExit()                                                                           // when full, it blocks ioreg (October)
     var dedans = false
     for l in t.split(separator: "\n") { if l.contains("645D@") { dedans = true } else if l.hasPrefix("+-o") { dedans = false }; if dedans { note("  | " + l) } }
 }
@@ -93,7 +93,7 @@ func essayer(_ etiquette: String, _ exclus: Set<UInt64> = []) {
             if essai % 5 == 0 || kr == KERN_SUCCESS { note("  \(etiquette) trial \(essai + 1): interface \(identifiant(e)), \(pilotes(e)) child(ren), IOServiceOpen 0x\(String(UInt32(bitPattern: kr), radix: 16))") }
             guard kr == KERN_SUCCESS else { continue }
             do { interface = try IOUSBHostInterface(__ioService: e, options: [], queue: file, interestHandler: { _, _, _ in }) }
-            catch { note("  ouverture IOUSBHost : \(error)") }
+            catch { note("  opening IOUSBHost: \(error)") }
         }
         if interface == nil { Thread.sleep(forTimeInterval: 0.5) }
     }
@@ -103,7 +103,7 @@ essayer("after capture")
 if interface == nil {
     let anciennes = Set(interfaces().map(identifiant))
     note("Route 2: reconfiguration 1 without a driver, then a new interface")
-    do { try peripherique.__configure(withValue: 1, matchInterfaces: false) } catch { note("  configuration : \(error)") }
+    do { try peripherique.__configure(withValue: 1, matchInterfaces: false) } catch { note("  configuration: \(error)") }
     Thread.sleep(forTimeInterval: 1)
     registre()
     essayer("after reconfiguration", anciennes)
@@ -137,7 +137,7 @@ func transfert(_ cdb: [UInt8], _ sens: Sens) -> (Data, UInt8)? {
     }
     cbw += [0x00, UInt8(cdb.count)] + cdb + [UInt8](repeating: 0, count: 16 - cdb.count)
     do { try sortieBulk.__sendIORequest(with: NSMutableData(data: cbw), bytesTransferred: nil, completionTimeout: 5) }
-    catch { note("  CBW \(hexa(Data(cdb))) : \(error)"); return nil }
+    catch { note("  CBW \(hexa(Data(cdb))): \(error)"); return nil }
     // a refused command may stall (STALL) the data phase: we clear it and read the CSW anyway
     var recu = Data()
     switch sens {
@@ -155,13 +155,13 @@ func transfert(_ cdb: [UInt8], _ sens: Sens) -> (Data, UInt8)? {
         do { try entree.__sendIORequest(with: csw, bytesTransferred: &nb, completionTimeout: 10) }
         catch { note("  CSW \(hexa(Data(cdb))): \(error)"); try? entree.clearStall(); if essai == 0 { continue } else { return nil } }
         let c = Data(csw)
-        guard nb == 13, c.prefix(4) == Data(le(0x53425355)) else { note("  CSW invalide : \(hexa(c))"); return nil }
+        guard nb == 13, c.prefix(4) == Data(le(0x53425355)) else { note("  invalid CSW: \(hexa(c))"); return nil }
         return (recu, c[12])
     }
     return nil
 }
 
-// 5. commandes Pentax
+// 5. Pentax commands
 func executer(_ groupe: UInt8, _ numero: UInt8, _ args: [UInt32] = []) -> (UInt8, Data)? {
     guard permises.contains([groupe, numero]) else { note("  [\(String(format: "%02X %02X", groupe, numero))] refused by the tool (not a read)"); return nil }
     if !args.isEmpty {

@@ -1,5 +1,5 @@
 {
- "description": "Sonde 2 de l'étage à 16 secteurs (0x331E0E). Mode Ia (jeux 0-5) : table 4 en rampe, secteur j = 256·j/15 (le secteur 0 coupé, le 15 intact), tables 1-3 neutres : donne le numéro de chaque secteur et l'axe (Cb ou Cr) de la table 4. Mode II (jeux 6-11) : table 2 = 128 (0,5) partout, le reste neutre : donne où va le terme croisé. Mode IIIa intact (témoin).",
+ "description": "Probe 2 of the 16-sector stage (0x331E0E). Mode Ia (sets 0-5): table 4 as a ramp, sector j = 256·j/15 (sector 0 cut, 15 intact), tables 1-3 neutral: gives the number of each sector and the axis (Cb or Cr) of table 4. Mode II (sets 6-11): table 2 = 128 (0.5) everywhere, the rest neutral: gives where the cross term goes. Mode IIIa intact (reference).",
  "patchs": [
   {
    "offset": "0x2f1e0e",

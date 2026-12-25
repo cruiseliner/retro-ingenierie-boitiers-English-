@@ -1,5 +1,3 @@
-**English** | [Français](README.fr.md)
-
 # Rétro-ingénierie boîtiers (camera reverse engineering)
 
 **Give old digital cameras a second life: make a Nikon D40, D200, D750 or a Pentax 645D shoot film-look JPEGs straight out of the camera (Classic Chrome, Tri-X, Portra, Kodachrome, Hasselblad, Ricoh Positive), by modifying the firmware or loading custom looks over USB (Nikon Picture Control, Pentax Custom Image).**
@@ -23,7 +21,7 @@ The principle is the same every time: measure the target look, measure what the 
 
 The repository is meant to be **handed to an AI** (Claude Code, Codex, Cursor...) with the instruction "reproduce this on my camera": see [`AGENTS.md`](AGENTS.md) and [`METHODE.md`](METHODE.md).
 
-> Author: Thomas Hammoudi, photographer. Work done with Claude Code, in October 2026. The texts are in French.
+> Author: Thomas Hammoudi, photographer. Work done with Claude Code, in October 2026. This is an English translation of the [original French repository](https://github.com/ThomasHMD/retro-ingenierie-boitiers): file, folder, command and option names stay in French so that the links and scripts keep working.
 
 ## Download
 

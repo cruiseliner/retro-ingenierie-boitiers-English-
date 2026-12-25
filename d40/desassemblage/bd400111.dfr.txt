@@ -1,11 +1,11 @@
-# D40 firmware B v1.11, config du désassembleur Dfr (NikonHacker, nikon-firmware-tools)
-# Tirée de la config du D80 (conf/BD800111.dfr.txt), même famille, même table d'interruptions.
+# D40 firmware B v1.11, configuration of the Dfr disassembler (NikonHacker, nikon-firmware-tools)
+# Taken from the D80 configuration (conf/BD800111.dfr.txt), same family, same interrupt table.
 
 ############################### File map
 -i 0x00040000-0x0040FFFF=0x00000000
 
 ############################### Memory map
-# reset (dernier vecteur de la table)
+# reset (last vector of the table)
 -e 0x000C0F90
 -m 0x00040000-0x000C165B=CODE
 
