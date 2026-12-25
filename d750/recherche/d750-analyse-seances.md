@@ -1,553 +1,555 @@
-# D750 : ce que font vraiment les Picture Control, et les neuf profils qui en découlent
+# D750: what the Picture Controls really do, and the nine profiles that follow from it
 
-Analyse des séances de calibration d’octobre 2026 (cinq lots, 179 vues NEF + JPEG). Firmware C 1.15. Rien n'a été écrit dans le boîtier pour cette analyse.
+Analysis of the calibration sessions of October 2026 (five batches, 179 NEF + JPEG shots). Firmware C 1.15. Nothing was written to the camera for this analysis.
 
-Légende : **vérifié** = mesuré sur les paires NEF + JPEG de Thomas (chiffre et lot donnés) ; **calcul** = résultat d'un modèle ajusté sur ces mesures, appliqué à une situation non photographiée ; **hypothèse** = déduction à confirmer.
+Legend: **verified** = measured on Thomas's NEF + JPEG pairs (figure and batch given); **calculation** = result of a model fitted on these measurements, applied to a situation not photographed; **hypothesis** = deduction to be confirmed.
 
-Repères pour lire les écarts (ΔE2000, comme dans [d750-leviers-reglages.md](d750-leviers-reglages.md)) : sous 1, invisible ; 2 à 3, visible seulement côte à côte ; au-delà de 5, saute aux yeux. On donne toujours la médiane et le 90e centile (p90). Critère de réussite fixé plus tôt : médiane sous 2 et p90 sous 4.
+Reference points for reading the differences (ΔE2000, as in [d750-leviers-reglages.md](d750-leviers-reglages.md)): under 1, invisible; 2 to 3, visible only side by side; beyond 5, obvious. The median and the 90th percentile (p90) are always given. Success criterion set earlier: median under 2 and p90 under 4.
 
-## En bref
+## In brief
 
-| Question | Réponse | Statut |
+| Question | Answer | Status |
 |---|---|---|
-| Comment le boîtier fait-il un JPEG ? | Matrice 3 × 3, puis **la même courbe sur R, V et B**, puis un étage de chroma (gain et rotation selon la teinte) dans le plan CbCr. Ce modèle redonne le JPEG à 0,7 à 1,3 de ΔE médian selon la base et la scène | vérifié (lots 1, 3, 4 ; contrôle sur le lot 2) |
-| Une courbe identité redonne-t-elle la base ? | **Oui**, exactement, sur les quatre bases testées et dans tous les lots. Le premier constat (« plus chaude et plus contrastée ») venait d'un changement de lumière entre les deux vues du lot 1 (+20 % de rouge et +10 % de vert au capteur, ISO auto passé de 1 800 à 1 250) | vérifié |
-| Où s'applique la courbe perso ? | **Après** toute la base (matrice, courbe de tonalité, étage de chroma), sur la **luma Y'** du JPEG (BT.601), Cb et Cr inchangés. Elle ne change que la clarté, jamais la teinte ni la saturation | vérifié (S : 0,74 à 1,5 de ΔE contre 1,3 à 3,9 si on l'applique par canal) |
-| Saturation et teinte ? | Gain sur Cb et Cr (×0,60 à −3, ×1,43 à +3 sur Standard ; Portrait deux fois plus doux) et rotation dans le plan CbCr (environ 2° par cran, identique pour toutes les bases) | vérifié |
-| Meilleure base pour Classic Chrome ? | **Standard**, saturation −1, teinte −2, avec courbe : 1,3 (p90 2,6) sur les scènes, 0,9 sur la peau. Neutre fait moins bien (1,46). Standard l'emporte sur chacun des quatre lots | calcul sur mesures |
-| Les neuf recettes | **Première livraison** dans [`recettes/d750-v1/`](../recettes/d750-v1/) (octobre 2026), après le lot de test : Kodachrome et Portra passent à leur v2 (nouvelles cibles, §3.5 bis et §3.6 bis), les sept autres gardent leurs réglages. Classic Chrome, Tri-X et FP4 atteignent ou frôlent le critère sur les scènes ; Positive, Hasselblad, Kodachrome, Portra et HP5 sont entre 2,2 et 2,8 ; Classic Neg reste à 4,4, pour des raisons qu'un Picture Control ne peut pas corriger | calcul ; le modèle a prédit le boîtier à 0,5 à 1,4 près au lot de test |
-| Portra (U2) | v2 : cible « esprit Portra » (le preset Portra tel que Thomas le règle, mesuré sur 22 paires, tiré à 65 % vers ses scans Portra 400). Recette : **Standard, saturation +3, teinte +2**, courbe : 2,8 sur les scènes, 1,7 sur la peau. La v1 visait le preset Portra pur, mal mesuré dans les ombres (§3.6 bis) | calcul sur mesures |
-| Balance des blancs U1 / U2 | U1 (Tri-X) : **10 000 K**. U2 (Portra) : **5 600 K** | calcul |
-| Passe critique : reste-t-il des points à gagner ? | **Non.** Quarts de cran, courbe plus fine, poids accru des teintes rares, réglage fin vert-magenta : aucun ne gagne plus de 0,1. La seule correction, une colorimétrie plus juste (racine-polynôme), change les chiffres de 0,1 à 0,4 sans changer un seul réglage. Le vert est la limite commune à tous les profils (§7) | calcul |
-| Faut-il un 3e lot ? | **Pas de lot de calibration en plus.** Le lot de contrôle des v1 a été fait : le modèle prédit le boîtier à 0,5 à 1,4 de ΔE médian selon la recette | vérifié (lot de test v1) |
+| How does the camera make a JPEG? | 3 × 3 matrix, then **the same curve on R, G and B**, then a chroma stage (gain and rotation depending on hue) in the CbCr plane. This model gives back the JPEG at a median ΔE of 0.7 to 1.3 depending on the base and the scene | verified (batches 1, 3, 4; check on batch 2) |
+| Does an identity curve give back the base? | **Yes**, exactly, on the four bases tested and in all the batches. The first observation ("warmer and more contrasty") came from a change of light between the two shots of batch 1 (+20% red and +10% green at the sensor, auto ISO gone from 1,800 to 1,250) | verified |
+| Where does the custom curve apply? | **After** the whole base (matrix, tone curve, chroma stage), on the JPEG's **Y' luma** (BT.601), Cb and Cr unchanged. It only changes lightness, never hue or saturation | verified (S: ΔE 0.74 to 1.5 against 1.3 to 3.9 if applied per channel) |
+| Saturation and hue? | Gain on Cb and Cr (×0.60 at −3, ×1.43 at +3 on Standard; Portrait half as strong) and rotation in the CbCr plane (about 2° per step, identical for all the bases) | verified |
+| Best base for Classic Chrome? | **Standard**, saturation −1, hue −2, with a curve: 1.3 (p90 2.6) on the scenes, 0.9 on skin. Neutral does less well (1.46). Standard wins on each of the four batches | calculation on measurements |
+| The nine recipes | **First delivery** in [`recettes/d750-v1/`](../recettes/d750-v1/) (October 2026), after the test batch: Kodachrome and Portra move to their v2 (new targets, §3.5 bis and §3.6 bis), the seven others keep their settings. Classic Chrome, Tri-X and FP4 reach or come close to the criterion on the scenes; Positive, Hasselblad, Kodachrome, Portra and HP5 are between 2.2 and 2.8; Classic Neg stays at 4.4, for reasons a Picture Control cannot correct | calculation; the model predicted the camera to within 0.5 to 1.4 in the test batch |
+| Portra (U2) | v2: "Portra spirit" target (the Portra preset as Thomas adjusts it, measured on 22 pairs, pulled 65% towards Thomas's Portra 400 scans). Recipe: **Standard, saturation +3, hue +2**, curve: 2.8 on the scenes, 1.7 on skin. v1 aimed at the pure Portra preset, badly measured in the shadows (§3.6 bis) | calculation on measurements |
+| White balance for U1 / U2 | U1 (Tri-X): **10,000 K**. U2 (Portra): **5,600 K** | calculation |
+| Critical pass: are there points left to gain? | **No.** Quarter steps, finer curve, more weight for rare hues, green-magenta fine-tuning: none gains more than 0.1. The only correction, a more accurate colorimetry (root-polynomial), changes the figures by 0.1 to 0.4 without changing a single setting. Green is the limit common to all the profiles (§7) | calculation |
+| Is a 3rd batch needed? | **No further calibration batch.** The control batch of the v1s has been done: the model predicts the camera to a median ΔE of 0.5 to 1.4 depending on the recipe | verified (v1 test batch) |
 
 ---
 
-## 1. Données et méthode
+## 1. Data and method
 
-### 1.1 Les cinq lots
+### 1.1 The five batches
 
-| Lot | Scène | Objectif, ouverture | ISO | Corrections d'objectif | Vues | Blocs uniformes (vue 1) |
+| Batch | Scene | Lens, aperture | ISO | Lens corrections | Shots | Uniform blocks (shot 1) |
 |---|---|---|---|---|---|---|
-| 1 | pièce aux guitares, lumière du jour | 28 mm f/1,8 G à f/1,8 | auto (1 250 à 2 000) | vignetage Normal, distorsion auto | 47 | 17 742 |
-| 2 | un visage | 28 mm à f/1,8 | 200 | idem | 24 | 22 405 (dont 278 de peau) |
-| 3 | pédalier, objets très colorés | 135 mm manuel (sans puce) à f/4 | 200 | aucune | 47 | 17 947 |
-| 4 | bibliothèque, lumière mêlée (jour et LED chaude) | 28 mm à f/5,6 | 200 | vignetage Normal, distorsion auto | 47 | 8 646 |
-| 5 | complément sur la bibliothèque | 28 mm à f/5,6 | 200 | idem | 14 | 10 702 |
+| 1 | guitar room, daylight | 28 mm f/1.8 G at f/1.8 | auto (1,250 to 2,000) | vignetting Normal, auto distortion | 47 | 17,742 |
+| 2 | a face | 28 mm at f/1.8 | 200 | same | 24 | 22,405 (including 278 of skin) |
+| 3 | crankset, very colorful objects | manual 135 mm (no chip) at f/4 | 200 | none | 47 | 17,947 |
+| 4 | library, mixed light (daylight and warm LED) | 28 mm at f/5.6 | 200 | vignetting Normal, auto distortion | 47 | 8,646 |
+| 5 | complement on the library | 28 mm at f/5.6 | 200 | same | 14 | 10,702 |
 
-Tous en WB 5 600 K fixe, D-Lighting actif coupé, sRGB (vérifié dans les NEF : `WB_RBLevels` 2,0195 / 1,2734 sur les 179 vues).
+All at a fixed WB of 5,600 K, Active D-Lighting off, sRGB (verified in the NEFs: `WB_RBLevels` 2.0195 / 1.2734 on the 179 shots).
 
-### 1.2 Chaque JPEG face à son propre NEF
+### 1.2 Each JPEG against its own NEF
 
-Outil : [`outils/d750_blocs.py`](../outils/d750_blocs.py).
+Tool: [`outils/d750_blocs.py`](../outils/d750_blocs.py).
 
-1. **Recalage.** Le JPEG est recadré, et redressé quand le contrôle de la distorsion est actif. Sur la vue 1 de chaque lot, des points communs sont repérés entre le NEF (demi-résolution, quadrilles 2 × 2) et le JPEG (SIFT, puis tri RANSAC). On en déduit la correspondance JPEG → NEF : similitude plus distorsion radiale (trois termes).
-   - Résidu médian : 0,03 px au lot 3, sans correction ; environ 1 px aux lots 1, 4 et 5. C'est la limite de la demi-résolution, négligeable devant des blocs de 24 px.
-   - Le visage du lot 2 offre trop peu de points (26) : la distorsion y est reprise du lot 1, même objectif.
-   - Contrôle visuel par damier NEF / JPEG (`d750_blocs.py controle`).
-2. **Blocs.** La grille est faite de blocs de 24 × 24 px du JPEG. Pour chaque bloc : moyenne du JPEG, et moyenne du NEF aux mêmes points. Le NEF est pris noir soustrait, en fraction de la pleine échelle, avec la balance des blancs de la vue (vert = 1).
-3. **Tri.** On ne garde que les blocs uniformes des deux côtés : écart-type JPEG sous 2,5 codes ou 4 %, écart-type NEF sous 8 %. Les blocs écrêtés sont écartés (NEF au-dessus de 90 % de la pleine échelle, JPEG à 0-2 ou 253-255). Le tri est fait vue par vue, donc un sujet qui bouge ou une lumière qui change ne fausse rien.
+1. **Registration.** The JPEG is cropped, and straightened when distortion control is active. On shot 1 of each batch, common points are located between the NEF (half resolution, 2 × 2 quads) and the JPEG (SIFT, then RANSAC sorting). The JPEG → NEF mapping is derived from them: similarity plus radial distortion (three terms).
+   - Median residual: 0.03 px in batch 3, without correction; about 1 px in batches 1, 4 and 5. This is the limit of half resolution, negligible against 24 px blocks.
+   - The face in batch 2 offers too few points (26): the distortion is taken from batch 1, same lens.
+   - Visual check with a NEF / JPEG checkerboard (`d750_blocs.py controle`).
+2. **Blocks.** The grid is made of 24 × 24 px blocks of the JPEG. For each block: mean of the JPEG, and mean of the NEF at the same points. The NEF is taken with black subtracted, as a fraction of full scale, with the shot's white balance (green = 1).
+3. **Sorting.** Only blocks that are uniform on both sides are kept: JPEG standard deviation under 2.5 codes or 4%, NEF standard deviation under 8%. Clipped blocks are discarded (NEF above 90% of full scale, JPEG at 0-2 or 253-255). The sorting is done shot by shot, so a subject that moves or a light that changes distorts nothing.
 
-### 1.3 Couleurs de la scène et exposition
+### 1.3 Scene colors and exposure
 
-Pour comparer un rendu à une cible, il faut la couleur réelle de chaque bloc.
-- **Matrice capteur → XYZ.** Elle est ajustée sur la mire d'Imaging Resource prise avec un autre D750 (164 plages, [`d750-standard-ir.json`](donnees-films/d750-standard-ir.json)), avec la contrainte qu'un neutre reste neutre. Écart à la mire : 1,6 de ΔE médian, 3,7 au p90. Calcul.
-- **Échelle d'exposition.** Elle est fixée par la même mire : le gris de 18 % se trouve à 8,5 % de la pleine échelle du capteur (vert), soit 3,6 IL sous l'écrêtage. C'est le calage du posemètre, celui de la v0.
-- **Passe critique (§7.2).** Une racine-polynôme d'ordre 2 remplace ensuite cette matrice pour les cibles : 1,20 au lieu de 1,62 en validation croisée, et surtout moins de biais sur les verts. Les chiffres des §3 et §4 sont ceux de la première passe ; ceux du §5.1 sont recalculés.
-- **Contrôle croisé.** La courbe de Standard mesurée ici redonne celle de la mire d'Imaging Resource, prise avec un autre boîtier, avec un écart médian de 2,8 codes (figure 1). Vérifié.
+To compare a rendering with a target, the real color of each block is needed.
+- **Sensor → XYZ matrix.** It is fitted on the Imaging Resource chart taken with another D750 (164 patches, [`d750-standard-ir.json`](donnees-films/d750-standard-ir.json)), with the constraint that a neutral stays neutral. Difference from the chart: median ΔE 1.6, 3.7 at the p90. Calculation.
+- **Exposure scale.** It is set by the same chart: the 18% gray is at 8.5% of the sensor's full scale (green), that is 3.6 EV below clipping. This is the light meter's setting, that of v0.
+- **Critical pass (§7.2).** A root-polynomial of order 2 then replaces this matrix for the targets: 1.20 instead of 1.62 in cross-validation, and above all less bias on greens. The figures of §3 and §4 are those of the first pass; those of §5.1 are recomputed.
+- **Cross-check.** The Standard curve measured here gives back that of the Imaging Resource chart, taken with another camera, with a median difference of 2.8 codes (figure 1). Verified.
 
-### 1.4 Les cibles
+### 1.4 The targets
 
-Outil : [`outils/d750_cibles.py`](../outils/d750_cibles.py). Chaque cible transforme la couleur de la scène en image rendue.
+Tool: [`outils/d750_cibles.py`](../outils/d750_cibles.py). Each target transforms the color of the scene into a rendered image.
 
-| Profil | Cible | Statut |
+| Profile | Target | Status |
 |---|---|---|
-| Classic Chrome, Classic Neg | LUT officielles Fujifilm F-Log2 (`fuji-lut/`) | données officielles |
-| Positive (GR III), Hasselblad (X2D) | modèles matrice + courbe mesurés sur paires RAW + JPEG ([`recettes/mesures/`](../recettes/mesures/)) ; ces modèles reproduisent les JPEG d'origine à 1,0 (Positive) et 2,0 (Hasselblad). Le gris de 18 % est rendu à 118/255, convention des recettes V1 du D40 | mesure ; calage du gris : hypothèse |
-| Kodachrome | modèle spectral de la fiche Kodak E-55 ([`kodachrome.py`](../outils/kodachrome.py)), calage du posemètre (diapositive dense). Le spectre de chaque couleur est reconstruit depuis son RVB par les spectres de base de Mallett et Yuksel (2019) ; une couleur hors du gamut sRGB est ramenée au bord | modèle (sans effets inter-couches) |
-| Tri-X | mélange et courbe du preset Tri-X vérifiés sur ses exports ([`recettes/v1/tri-x.json`](../recettes/v1/tri-x.json)) | mesure |
-| HP5 | mélange de la fiche Ilford et tonalité de ses scans HP5 retouchés (centiles de perspectives §3.3), appliquée au rendu de son « TRI-X » actuel | mesure ; correspondance des centiles : hypothèse (le D-Lighting Auto de ses JPEG brouille le départ) |
-| FP4 | mélange et courbe de la fiche Ilford (Ilfotec HC) | fiche |
-| Portra 400 | Preset Portra (profil Base) : vraie table du profil (lue dans son .xmp, qui reste hors du dépôt) posée sur la base d'Adobe Camera Raw, elle-même ajustée sur 20 paires NEF du D750 + export (§3.6) | mesure |
+| Classic Chrome, Classic Neg | official Fujifilm F-Log2 LUTs (`fuji-lut/`) | official data |
+| Positive (GR III), Hasselblad (X2D) | matrix + curve models measured on RAW + JPEG pairs ([`recettes/mesures/`](../recettes/mesures/)); these models reproduce the original JPEGs to 1.0 (Positive) and 2.0 (Hasselblad). The 18% gray is rendered at 118/255, convention of the D40's V1 recipes | measurement; setting of the gray: hypothesis |
+| Kodachrome | spectral model of the Kodak E-55 datasheet ([`kodachrome.py`](../outils/kodachrome.py)), light meter setting (dense slide). The spectrum of each color is reconstructed from its RGB with the basis spectra of Mallett and Yuksel (2019); a color outside the sRGB gamut is brought back to the edge | model (without interlayer effects) |
+| Tri-X | mix and curve of the Tri-X preset verified on its exports ([`recettes/v1/tri-x.json`](../recettes/v1/tri-x.json)) | measurement |
+| HP5 | mix from the Ilford datasheet and tonality of Thomas's retouched HP5 scans (percentiles from perspectives §3.3), applied to the rendering of Thomas's current "TRI-X" | measurement; percentile matching: hypothesis (the Auto D-Lighting of these JPEGs blurs the starting point) |
+| FP4 | mix and curve from the Ilford datasheet (Ilfotec HC) | datasheet |
+| Portra 400 | Portra preset (Base profile): real table of the profile (read in its .xmp, which stays outside the repository) placed on the Adobe Camera Raw base, itself fitted on 20 D750 NEF + export pairs (§3.6) | measurement |
 
-### 1.5 Les trois jeux d'évaluation
+### 1.5 The three evaluation sets
 
-- **Scènes** : 2 500 blocs tirés au hasard dans chacun des lots 3, 4 et 1 (7 500 blocs).
-- **Peau** : 278 blocs du visage (lot 2), pris dans la boîte du visage avec une couleur de peau dans le JPEG Standard.
-- **Mire** : les 164 plages de la mire d'Imaging Resource, avec leur couleur de référence, pour le rendu cible.
+- **Scenes**: 2,500 blocks drawn at random in each of batches 3, 4 and 1 (7,500 blocks).
+- **Skin**: 278 blocks of the face (batch 2), taken in the face box with a skin color in the Standard JPEG.
+- **Chart**: the 164 patches of the Imaging Resource chart, with their reference color, for the target rendering.
 
-Chaque jeu pèse autant dans les optimisations. La mire contient des couleurs plus saturées que tout ce qu'on photographie d'ordinaire : son p90 est toujours le plus élevé.
+Each set has the same weight in the optimizations. The chart contains more saturated colors than anything usually photographed: its p90 is always the highest.
 
 ---
 
-## 2. Le traitement du boîtier
+## 2. The camera's processing
 
-Outil : [`outils/d750_analyse.py`](../outils/d750_analyse.py) (`modele`), briques dans [`outils/d750_modele.py`](../outils/d750_modele.py).
+Tool: [`outils/d750_analyse.py`](../outils/d750_analyse.py) (`modele`), building blocks in [`outils/d750_modele.py`](../outils/d750_modele.py).
 
-### 2.1 Les sept bases
+### 2.1 The seven bases
 
-Modèle ajusté pour chaque base sur les lots 1, 3 et 4 ; le lot 2 est tenu à part.
+Model fitted for each base on batches 1, 3 and 4; batch 2 is held out.
 
 ```
-code JPEG = étage_CbCr( T( V(r) · M · x ) )
+JPEG code = CbCr_stage( T( V(r) · M · x ) )
 ```
 
-- x : RVB du capteur, balance des blancs de la vue appliquée ;
-- M : matrice 3 × 3, un neutre reste neutre ;
-- T : une courbe croissante, la même sur R, V et B ;
-- étage_CbCr : gain et rotation de la chroma qui varient avec la teinte (série de Fourier d'ordre 2), comme l'étage à 16 secteurs du D40 ;
-- V(r) : correction de vignetage du boîtier, ajustée sur Standard puis fixée pour les autres bases.
+- x: sensor RGB, the shot's white balance applied;
+- M: 3 × 3 matrix, a neutral stays neutral;
+- T: an increasing curve, the same on R, G and B;
+- CbCr_stage: chroma gain and rotation that vary with hue (Fourier series of order 2), like the D40's 16-sector stage;
+- V(r): the camera's vignetting correction, fitted on Standard then fixed for the other bases.
 
-| Base | lot 1 | lot 2 (tenu à part) | lot 3 | lot 4 |
+| Base | batch 1 | batch 2 (held out) | batch 3 | batch 4 |
 |---|---|---|---|---|
-| Standard | 0,90 (1,91) | 1,73 (2,54) | 0,73 (1,46) | 1,12 (3,84) |
-| Neutre | 0,96 (1,88) | 1,45 (3,13) | 0,81 (1,45) | 1,02 (3,21) |
-| Saturé | 1,36 (2,59) | 1,98 (3,22) | 1,24 (2,22) | 1,34 (4,20) |
-| Monochrome | 0,97 (1,35) | 1,26 (1,81) | 0,17 (0,35) | 1,21 (3,42) |
-| Portrait | 0,89 (1,80) | 1,64 (2,70) | 0,83 (1,37) | 1,10 (3,30) |
-| Paysage | 1,15 (2,21) | 1,81 (3,17) | 1,09 (1,81) | 1,33 (4,18) |
-| Uniforme | 0,80 (1,94) | 1,18 (2,63) | 0,75 (1,39) | 0,96 (3,35) |
+| Standard | 0.90 (1.91) | 1.73 (2.54) | 0.73 (1.46) | 1.12 (3.84) |
+| Neutral | 0.96 (1.88) | 1.45 (3.13) | 0.81 (1.45) | 1.02 (3.21) |
+| Vivid | 1.36 (2.59) | 1.98 (3.22) | 1.24 (2.22) | 1.34 (4.20) |
+| Monochrome | 0.97 (1.35) | 1.26 (1.81) | 0.17 (0.35) | 1.21 (3.42) |
+| Portrait | 0.89 (1.80) | 1.64 (2.70) | 0.83 (1.37) | 1.10 (3.30) |
+| Landscape | 1.15 (2.21) | 1.81 (3.17) | 1.09 (1.81) | 1.33 (4.18) |
+| Flat | 0.80 (1.94) | 1.18 (2.63) | 0.75 (1.39) | 0.96 (3.35) |
 
-ΔE2000 médian (p90), modèle contre JPEG. Vérifié.
+Median ΔE2000 (p90), model against JPEG. Verified.
 
-**Même courbe sur les trois canaux, et non sur la luminance.** Sur Standard (lot 3), le modèle « même courbe sur R, V, B » fait 0,74 ; « courbe sur la luminance seule », 1,77 ; avec l'étage de chroma, 0,59 contre 0,92. Vérifié. La v0 n'avait qu'un indice dans ce sens (2,56 contre 2,68 sur la mire d'Imaging Resource).
+**Same curve on the three channels, and not on luminance.** On Standard (batch 3), the model "same curve on R, G, B" gives 0.74; "curve on luminance alone", 1.77; with the chroma stage, 0.59 against 0.92. Verified. v0 had only an indication in this direction (2.56 against 2.68 on the Imaging Resource chart).
 
-**Plancher de 0,7 à 1,2 sur les lots pris au 28 mm.** Même en Monochrome, le JPEG porte une légère teinte (a* −0,5, b* +0,5 en médiane) dans les lots 1, 2 et 4, pas au lot 3 (135 mm, sans correction d'objectif). La correction de vignetage du boîtier semble la produire. Elle n'est pas modélisée et pèse environ 0,7 de ΔE ; elle ne change aucune conclusion. Hypothèse sur la cause.
+**Floor of 0.7 to 1.2 on the batches taken at 28 mm.** Even in Monochrome, the JPEG carries a slight tint (a* −0.5, b* +0.5 in median) in batches 1, 2 and 4, not in batch 3 (135 mm, without lens correction). The camera's vignetting correction seems to produce it. It is not modeled and weighs about 0.7 of ΔE; it changes no conclusion. Hypothesis as to the cause.
 
-**Courbes de tonalité** (figure 1, code JPEG d'un gris en fonction de l'exposition, gris de 18 % = 0 IL) :
+**Tone curves** (figure 1, JPEG code of a gray as a function of exposure, 18% gray = 0 EV):
 
-| IL | −5 | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +2,3 |
+| EV | −5 | −4 | −3 | −2 | −1 | 0 | +1 | +2 | +2.3 |
 |---|---|---|---|---|---|---|---|---|---|
 | Standard | 5 | 10 | 20 | 40 | 74 | 122 | 175 | 225 | 239 |
-| Neutre | 11 | 18 | 31 | 51 | 82 | 121 | 167 | 212 | 224 |
-| Saturé | 2 | 3 | 12 | 31 | 67 | 117 | 174 | 221 | 234 |
+| Neutral | 11 | 18 | 31 | 51 | 82 | 121 | 167 | 212 | 224 |
+| Vivid | 2 | 3 | 12 | 31 | 67 | 117 | 174 | 221 | 234 |
 | Monochrome | 5 | 8 | 16 | 34 | 69 | 123 | 176 | 221 | 228 |
 | Portrait | 6 | 14 | 28 | 51 | 82 | 124 | 172 | 218 | 230 |
-| Paysage | 1 | 2 | 10 | 30 | 64 | 114 | 171 | 220 | 231 |
-| Uniforme | 21 | 31 | 43 | 61 | 85 | 119 | 162 | 210 | 224 |
+| Landscape | 1 | 2 | 10 | 30 | 64 | 114 | 171 | 220 | 231 |
+| Flat | 21 | 31 | 43 | 61 | 85 | 119 | 162 | 210 | 224 |
 
-Vérifié de −5 à +2,3 IL. Au-delà, les blocs uniformes non écrêtés manquent : la montée au blanc n'est pas mesurée.
+Verified from −5 to +2.3 EV. Beyond that, unclipped uniform blocks are lacking: the climb to white is not measured.
 
-!Courbes des sept bases
+!Curves of the seven bases
 
-*Figure 1. Courbe de chaque base, modèle ajusté sur les blocs ; cercles : Standard mesuré sur la mire d'Imaging Resource (autre D750).*
+*Figure 1. Curve of each base, model fitted on the blocks; circles: Standard measured on the Imaging Resource chart (another D750).*
 
-### 2.2 Saturation et teinte
+### 2.2 Saturation and hue
 
-Chaque vue « curseur » est comparée à la sortie modélisée de sa base, calculée depuis son propre NEF. L'écart résiduel est la part que l'opérateur n'explique pas.
+Each "slider" shot is compared with the modeled output of its base, computed from its own NEF. The residual difference is the part the operator does not explain.
 
-| Base | Saturation −3 | −1 | +1 | +3 | Teinte −3 | −1 | +1 | +3 |
+| Base | Saturation −3 | −1 | +1 | +3 | Hue −3 | −1 | +1 | +3 |
 |---|---|---|---|---|---|---|---|---|
-| Standard | ×0,60 | ×0,88 | ×1,15 | ×1,43 | −6,1° | −2,4° | +1,6° | +5,8° |
-| Neutre | ×0,60 | ×0,87 | ×1,15 | ×1,46 | −6,2° | −2,4° | +1,6° | +5,8° |
-| Saturé | ×0,55 | | | ×1,44 | −6,2° | | | +5,8° |
-| Portrait | ×0,82 | | | ×1,23 | −6,0° | | | +6,1° |
-| Paysage | ×0,55 | | | ×1,37 | −5,9° | | | +6,1° |
-| Uniforme | ×0,60 | | | ×1,53 | −6,1° | | | +6,0° |
+| Standard | ×0.60 | ×0.88 | ×1.15 | ×1.43 | −6.1° | −2.4° | +1.6° | +5.8° |
+| Neutral | ×0.60 | ×0.87 | ×1.15 | ×1.46 | −6.2° | −2.4° | +1.6° | +5.8° |
+| Vivid | ×0.55 | | | ×1.44 | −6.2° | | | +5.8° |
+| Portrait | ×0.82 | | | ×1.23 | −6.0° | | | +6.1° |
+| Landscape | ×0.55 | | | ×1.37 | −5.9° | | | +6.1° |
+| Flat | ×0.60 | | | ×1.53 | −6.1° | | | +6.0° |
 
-Gain sur Cb et Cr, rotation dans le plan CbCr, médiane des lots 1, 3, 4 et 5 (le lot 2 est trop peu coloré pour ces mesures). Les crans ±1 ne sont mesurés que sur Standard et Neutre (lot 5) ; ailleurs, ±1 et ±2 sont interpolés. Vérifié pour les crans mesurés, calcul pour les autres.
+Gain on Cb and Cr, rotation in the CbCr plane, median of batches 1, 3, 4 and 5 (batch 2 is not colorful enough for these measurements). The ±1 steps are measured only on Standard and Neutral (batch 5); elsewhere, ±1 and ±2 are interpolated. Verified for the measured steps, calculation for the others.
 
-- **Où ça agit.** Un gain et une rotation uniques dans le plan CbCr expliquent la vue à 0,5-0,6 près (−3) et à 1,2 près (+3, où les couleurs les plus vives sortent du gamut). Le même opérateur en CIELAB fait moins bien : pour SAT −3, 0,63 et un p90 de 3,3 au lieu de 0,97 (lot 3, contrôle exploratoire). Vérifié.
-- **Teinte.** Rotation de toutes les couleurs dans le même sens : en +, les rouges vont vers l'orange et les bleus vers le violet. L'effet n'est pas symétrique autour de 0 (−2,4° à −1, +1,6° à +1).
+- **Where it acts.** A single gain and rotation in the CbCr plane explain the shot to within 0.5-0.6 (−3) and 1.2 (+3, where the most vivid colors leave the gamut). The same operator in CIELAB does less well: for SAT −3, 0.63 and a p90 of 3.3 instead of 0.97 (batch 3, exploratory check). Verified.
+- **Hue.** Rotation of all the colors in the same direction: towards +, reds go towards orange and blues towards violet. The effect is not symmetrical around 0 (−2.4° at −1, +1.6° at +1).
 - **Figure 2.**
 
-!Curseurs
+!Sliders
 
-### 2.3 Contraste
+### 2.3 Contrast
 
-Un cran de contraste équivaut à une courbe appliquée à la luma, pas par canal (Standard, lot 3 : 0,91 contre 2,98 à −3 ; 1,00 contre 2,52 à +3). Vérifié. Courbe mesurée, entrée et sortie en codes :
+A contrast step is equivalent to a curve applied to the luma, not per channel (Standard, batch 3: 0.91 against 2.98 at −3; 1.00 against 2.52 at +3). Verified. Measured curve, input and output in codes:
 
-| entrée | 0 | 32 | 64 | 96 | 128 | 160 | 192 | 224 | 256 |
+| input | 0 | 32 | 64 | 96 | 128 | 160 | 192 | 224 | 256 |
 |---|---|---|---|---|---|---|---|---|---|
 | Standard −3 | 0 | 51 | 80 | 104 | 126 | 150 | 175 | 206 | 241 |
 | Standard +3 | 9 | 21 | 43 | 85 | 129 | 172 | 208 | 236 | 249 |
 | Monochrome +3 | 3 | 18 | 46 | 79 | 123 | 168 | 203 | 232 | 255 |
 
-Lot 3. C'est ce qu'ajoute le contraste +3 de ton « TRI-X » actuel (§4.2).
+Batch 3. This is what contrast +3 adds in your current "TRI-X" (§4.2).
 
-### 2.4 La courbe perso
+### 2.4 The custom curve
 
-| Base, lot | Courbe identité : sans courbe | avec | Courbe en S : courbe ignorée | sur R, V, B | **sur la luma** |
+| Base, batch | Identity curve: without curve | with | S-curve: curve ignored | on R, G, B | **on the luma** |
 |---|---|---|---|---|---|
-| Standard, lot 1 | 0,82 | 0,82 | 2,29 | 3,92 | **0,80** |
-| Standard, lot 3 | 0,70 | 0,70 | 3,64 | 1,34 | **0,74** |
-| Standard, lot 4 | 1,33 | 1,33 | 3,52 | 3,86 | **1,50** |
-| Neutre, lot 1 | 0,95 | 0,95 | 1,77 | 3,83 | **0,98** |
-| Neutre, lot 3 | 0,81 | 0,81 | 4,18 | 1,68 | **0,85** |
-| Neutre, lot 4 | 1,19 | 1,19 | 3,17 | 3,80 | **1,27** |
-| Portrait, lot 2 / lot 5 | 1,61 / 1,12 | idem | 2,55 (lot 5) | 3,32 | **1,41** |
-| Monochrome, lots 1 / 3 / 4 | 0,97 / 0,17 / 1,20 | idem | 2,23 / 3,70 / 3,98 | = luma | **0,99 / 0,15 / 1,20** |
+| Standard, batch 1 | 0.82 | 0.82 | 2.29 | 3.92 | **0.80** |
+| Standard, batch 3 | 0.70 | 0.70 | 3.64 | 1.34 | **0.74** |
+| Standard, batch 4 | 1.33 | 1.33 | 3.52 | 3.86 | **1.50** |
+| Neutral, batch 1 | 0.95 | 0.95 | 1.77 | 3.83 | **0.98** |
+| Neutral, batch 3 | 0.81 | 0.81 | 4.18 | 1.68 | **0.85** |
+| Neutral, batch 4 | 1.19 | 1.19 | 3.17 | 3.80 | **1.27** |
+| Portrait, batch 2 / batch 5 | 1.61 / 1.12 | same | 2.55 (batch 5) | 3.32 | **1.41** |
+| Monochrome, batches 1 / 3 / 4 | 0.97 / 0.17 / 1.20 | same | 2.23 / 3.70 / 3.98 | = luma | **0.99 / 0.15 / 1.20** |
 
-ΔE2000 médian. La courbe en S est appliquée à la sortie modélisée de la base, qui ne voit jamais la vue avec courbe. Vérifié.
+Median ΔE2000. The S-curve is applied to the modeled output of the base, which never sees the shot with a curve. Verified.
 
-!Courbe perso
+!Custom curve
 
-*Figure 3. La courbe en S, appliquée là où le boîtier l'applique (luma) ou par canal (hypothèse de la v0).*
+*Figure 3. The S-curve, applied where the camera applies it (luma) or per channel (v0's hypothesis).*
 
-Conclusions :
-- **Une courbe identité ne change rien**, à 0,01 près, sur Standard, Neutre, Portrait et Monochrome, dans tous les lots. Vérifié. La courbe perso **ne remplace pas** la courbe de la base.
-- **Le premier constat de la séance s'explique par la lumière.** Au lot 1, entre BASE STANDARD et STANDARD COURBE ID, le capteur a reçu 20 % de rouge et 10 % de vert de plus (rapport médian des NEF 1,20 / 1,10 / 1,00), et l'ISO auto est passé de 1 800 à 1 250. Le JPEG suit la scène, pas la courbe. Vérifié.
-- **Où elle s'applique.** Après la matrice, la courbe de la base et l'étage de chroma, sur la luma Y' du JPEG (BT.601, codes gamma), Cb et Cr inchangés. Une couleur vive garde donc sa chroma quand la courbe l'assombrit : une courbe ne peut ni saturer ni désaturer, ni corriger une teinte. Vérifié.
-- **Contraste et luminosité** passent à « géré par la courbe » (lu dans le firmware, `d750-picture-control-usb.md` §4.2).
-- **Saturation et teinte avec courbe.** Le modèle les combine avec la courbe sans qu'elles se gênent : la courbe agit sur Y', les curseurs sur Cb et Cr. Hypothèse : aucune vue de la séance n'avait à la fois une courbe et une saturation ou une teinte différente de 0. Le lot de contrôle (§6) le vérifie.
+Conclusions:
+- **An identity curve changes nothing**, to within 0.01, on Standard, Neutral, Portrait and Monochrome, in all the batches. Verified. The custom curve **does not replace** the curve of the base.
+- **The session's first observation is explained by the light.** In batch 1, between BASE STANDARD and STANDARD COURBE ID, the sensor received 20% more red and 10% more green (median ratio of the NEFs 1.20 / 1.10 / 1.00), and auto ISO went from 1,800 to 1,250. The JPEG follows the scene, not the curve. Verified.
+- **Where it applies.** After the matrix, the base's curve and the chroma stage, on the JPEG's Y' luma (BT.601, gamma codes), Cb and Cr unchanged. A vivid color therefore keeps its chroma when the curve darkens it: a curve can neither saturate nor desaturate, nor correct a hue. Verified.
+- **Contrast and brightness** switch to "handled by the curve" (read in the firmware, `d750-picture-control-usb.md` §4.2).
+- **Saturation and hue with a curve.** The model combines them with the curve without them interfering: the curve acts on Y', the sliders on Cb and Cr. Hypothesis: no shot of the session had both a curve and a saturation or a hue different from 0. The control batch (§6) checks it.
 
-### 2.5 Monochrome et filtres
+### 2.5 Monochrome and filters
 
-Mélange de canaux de chaque filtre, mesuré contre le JPEG (lots 4 et 5, même scène) et ramené en sRGB linéaire (somme 1) pour le comparer aux cibles :
+Channel mix of each filter, measured against the JPEG (batches 4 and 5, same scene) and brought back to linear sRGB (sum 1) to compare it with the targets:
 
-| Filtre | R / V / B (sRGB linéaire) | Écart du modèle |
+| Filter | R / G / B (linear sRGB) | Model difference |
 |---|---|---|
-| Aucun | 0,23 / 0,41 / 0,36 | 1,20 |
-| Jaune | 0,35 / 0,48 / 0,18 | 1,23 |
-| Orange | 0,48 / 0,35 / 0,17 | 1,22 |
-| Rouge | 0,68 / 0,22 / 0,10 | 1,23 |
-| Vert | 0,20 / 0,56 / 0,24 | 1,26 |
-| *Cible du preset Tri-X* | *0,28 / 0,52 / 0,19* | |
-| *Fiche Ilford HP5+* | *0,10 / 0,24 / 0,67* | |
+| None | 0.23 / 0.41 / 0.36 | 1.20 |
+| Yellow | 0.35 / 0.48 / 0.18 | 1.23 |
+| Orange | 0.48 / 0.35 / 0.17 | 1.22 |
+| Red | 0.68 / 0.22 / 0.10 | 1.23 |
+| Green | 0.20 / 0.56 / 0.24 | 1.26 |
+| *Target of the Tri-X preset* | *0.28 / 0.52 / 0.19* | |
+| *Ilford HP5+ datasheet* | *0.10 / 0.24 / 0.67* | |
 
-Vérifié (mesure) ; la conversion en sRGB linéaire passe par la matrice du §1.3 (calcul).
+Verified (measurement); the conversion to linear sRGB goes through the matrix of §1.3 (calculation).
 
-- **« Aucun » n'est pas la luminance Rec.709** (0,21 / 0,72 / 0,07), contrairement à l'hypothèse de perspectives §3.3. Il garde beaucoup plus de bleu. C'est une bonne nouvelle pour les films, tous plus sensibles au bleu que l'œil.
-- **Orange.** Le mélange mesuré ici (0,48 / 0,35 / 0,17) diffère de celui des 60 NEF « TRI-X » (0,57 / 0,34 / 0,09) ; le D-Lighting Auto de ces photos et la conversion par une autre matrice expliquent sans doute l'écart. L'ordre des filtres est le même. Hypothèse.
-- **Balance des blancs.** En Monochrome, le gris est calculé après la balance des blancs : une WB fixe plus chaude que la lumière retire du bleu au mélange, une WB plus froide en ajoute (§4).
+- **"None" is not Rec.709 luminance** (0.21 / 0.72 / 0.07), contrary to the hypothesis of perspectives §3.3. It keeps much more blue. This is good news for films, all more sensitive to blue than the eye.
+- **Orange.** The mix measured here (0.48 / 0.35 / 0.17) differs from that of the 60 "TRI-X" NEFs (0.57 / 0.34 / 0.09); the Auto D-Lighting of those photos and the conversion through another matrix probably explain the difference. The order of the filters is the same. Hypothesis.
+- **White balance.** In Monochrome, the gray is computed after the white balance: a fixed WB warmer than the light removes blue from the mix, a colder WB adds some (§4).
 
-### 2.6 Les hypothèses de la v0, confrontées
+### 2.6 v0's hypotheses, put to the test
 
-| Hypothèse ([`recettes/d750-v0/README.md`](../recettes/d750-v0/README.md)) | Verdict |
+| Hypothesis ([`recettes/d750-v0/README.md`](../recettes/d750-v0/README.md)) | Verdict |
 |---|---|
-| La courbe perso s'applique après la base, sur chaque canal | **Après la base : oui. Sur chaque canal : non**, sur la luma (§2.4). La v0 a été calculée par canal : ses courbes déforment les couleurs vives autrement que prévu |
-| Au-dessus du blanc de la mire, la courbe Standard monte jusqu'à 255 à l'écrêtage | non tranché : mesuré jusqu'à 239 à +2,3 IL, au-delà pas de blocs non écrêtés |
-| La base Monochrome a la même courbe que Standard | **à peu près** : Monochrome est plus sombre de 2 à 6 codes entre −4 et −2 IL, et de 4 à 11 codes au-dessus de +2 IL (§2.1) |
-| Le boîtier utilise la table de 257 valeurs | compatible avec les mesures (la courbe en S prédite depuis la table : 0,74), non tranché : les 20 points d'ancrage de l'entête décrivent la même courbe |
+| The custom curve applies after the base, on each channel | **After the base: yes. On each channel: no**, on the luma (§2.4). v0 was computed per channel: its curves distort vivid colors differently than predicted |
+| Above the chart's white, the Standard curve climbs to 255 at clipping | not settled: measured up to 239 at +2.3 EV, beyond that no unclipped blocks |
+| The Monochrome base has the same curve as Standard | **roughly**: Monochrome is darker by 2 to 6 codes between −4 and −2 EV, and by 4 to 11 codes above +2 EV (§2.1) |
+| The camera uses the table of 257 values | compatible with the measurements (the S-curve predicted from the table: 0.74), not settled: the 20 anchor points in the header describe the same curve |
 
-### 2.7 Le modèle complet prédit-il un vrai Picture Control ? Les v0 photographiées
+### 2.7 Does the complete model predict a real Picture Control? The v0s photographed
 
-Chaque v0 est simulée (base + curseurs + courbe sur la luma) depuis le NEF de sa vue, puis comparée à son JPEG. C'est un test indépendant : les v0 ne servent pas à l'ajustement.
+Each v0 is simulated (base + sliders + curve on the luma) from its shot's NEF, then compared with its JPEG. This is an independent test: the v0s are not used in the fit.
 
-| Vue | lot 1 | lot 2 | lot 3 | lot 4 |
+| Shot | batch 1 | batch 2 | batch 3 | batch 4 |
 |---|---|---|---|---|
-| CHROME V0 | 1,05 | 1,95 | 0,94 | 1,43 |
-| CLASSIC NEG V0 | 1,13 | 1,74 | 0,89 | 1,43 |
-| KODACHROME V0 | 1,19 | 1,95 | 1,15 | 2,12 |
-| TRI-X DDX V0 | 1,03 | | 0,47 | 1,26 |
-| HP5 DDX V0 | 1,07 | | 0,46 | 1,24 |
-| FP4 DDX V0 | 1,02 | | 0,44 | 1,23 |
+| CHROME V0 | 1.05 | 1.95 | 0.94 | 1.43 |
+| CLASSIC NEG V0 | 1.13 | 1.74 | 0.89 | 1.43 |
+| KODACHROME V0 | 1.19 | 1.95 | 1.15 | 2.12 |
+| TRI-X DDX V0 | 1.03 | | 0.47 | 1.26 |
+| HP5 DDX V0 | 1.07 | | 0.46 | 1.24 |
+| FP4 DDX V0 | 1.02 | | 0.44 | 1.23 |
 
-ΔE2000 médian, modèle contre JPEG. Vérifié : le modèle prédit un Picture Control avec courbe à la précision du modèle de la base.
+Median ΔE2000, model against JPEG. Verified: the model predicts a Picture Control with a curve to the precision of the base's model.
 
-Écart **réel** des v0 à leur cible (JPEG du boîtier contre cible, scène du lot 3) : Chrome 3,1 (p90 6,0), Classic Neg 4,8 (6,5), Kodachrome 7,1 (10,3). Vérifié. C'est le point de départ de la v1.
+**Real** difference of the v0s from their target (camera JPEG against target, scene of batch 3): Chrome 3.1 (p90 6.0), Classic Neg 4.8 (6.5), Kodachrome 7.1 (10.3). Verified. This is the starting point of v1.
 
 ---
 
-## 3. Meilleure base par profil couleur
+## 3. Best base per color profile
 
-Pour chaque profil et chaque base, la saturation, la teinte et une courbe perso à 16 nœuds sont optimisées ensemble contre la cible. Les crans continus sont ensuite arrondis aux deux crans entiers voisins et la courbe est réajustée. Outil : `d750_analyse.py bases`.
+For each profile and each base, the saturation, the hue and a custom curve with 16 nodes are optimized together against the target. The continuous steps are then rounded to the two neighboring whole steps and the curve is refitted. Tool: `d750_analyse.py bases`.
 
-!Bases par profil
+!Bases per profile
 
-*Figure 4. ΔE2000 médian de la meilleure recette par base, WB 5 600 K (Portra : §3.6). Pour le Kodachrome, voir §3.5 : avec une WB à 5 000 K, c'est Neutre qui est retenu.*
+*Figure 4. Median ΔE2000 of the best recipe per base, WB 5,600 K (Portra: §3.6). For Kodachrome, see §3.5: with a WB of 5,000 K, it is Neutral that is retained.*
 
-### 3.1 Classic Chrome (question de Thomas)
+### 3.1 Classic Chrome (Thomas's question)
 
-| Base | Crans sat. / teinte | Base brute, scènes | Scènes | Peau | Mire |
+| Base | Sat. / hue steps | Raw base, scenes | Scenes | Skin | Chart |
 |---|---|---|---|---|---|
-| **Standard** | −1 / −2 | 3,50 | **1,15 (2,71)** | **1,31 (1,60)** | **2,30 (7,18)** |
-| Portrait | −1 / −2 | 4,38 | 1,67 (2,94) | 1,69 (2,09) | 2,57 (7,49) |
-| Saturé | −1 / −2 | 3,47 | 1,60 (3,15) | 1,44 (2,01) | 2,56 (8,85) |
-| Paysage | 0 / −1 | 2,39 | 1,87 (3,96) | 0,67 (0,93) | 2,80 (11,19) |
-| Neutre | 0 / −2 | 3,56 | 1,46 (3,39) | 1,80 (2,14) | 2,87 (8,56) |
-| Uniforme | +1 / −2 | 3,25 | 1,39 (4,02) | 1,55 (2,61) | 3,26 (8,54) |
+| **Standard** | −1 / −2 | 3.50 | **1.15 (2.71)** | **1.31 (1.60)** | **2.30 (7.18)** |
+| Portrait | −1 / −2 | 4.38 | 1.67 (2.94) | 1.69 (2.09) | 2.57 (7.49) |
+| Vivid | −1 / −2 | 3.47 | 1.60 (3.15) | 1.44 (2.01) | 2.56 (8.85) |
+| Landscape | 0 / −1 | 2.39 | 1.87 (3.96) | 0.67 (0.93) | 2.80 (11.19) |
+| Neutral | 0 / −2 | 3.56 | 1.46 (3.39) | 1.80 (2.14) | 2.87 (8.56) |
+| Flat | +1 / −2 | 3.25 | 1.39 (4.02) | 1.55 (2.61) | 3.26 (8.54) |
 
-Lot par lot, scène seule, médiane (p90) : Standard 1,11 (1,94), 1,35 (3,28), 1,09 (3,25), et 1,46 (3,41) sur le lot 5, qui n'a pas servi à l'optimisation. Neutre : 1,41, 1,71, 1,27, 1,80. **Standard l'emporte partout.**
+Batch by batch, scene only, median (p90): Standard 1.11 (1.94), 1.35 (3.28), 1.09 (3.25), and 1.46 (3.41) on batch 5, which was not used in the optimization. Neutral: 1.41, 1.71, 1.27, 1.80. **Standard wins everywhere.**
 
-Réponse : **Standard**, pas Neutre. Neutre part de plus près en tonalité (courbe plus douce), mais une fois saturation, teinte et courbe optimisées, il reste derrière Standard sur les trois jeux et sur chaque lot. La raison tient à ce que la courbe et les curseurs ne peuvent pas changer : la matrice et l'étage de chroma propres à chaque base, qui placent les couleurs de Standard plus près de celles de Classic Chrome (explication probable, non isolée). Calcul sur mesures.
+Answer: **Standard**, not Neutral. Neutral starts closer in tonality (softer curve), but once saturation, hue and curve are optimized, it stays behind Standard on the three sets and on each batch. The reason lies in what the curve and the sliders cannot change: the matrix and the chroma stage specific to each base, which place Standard's colors closer to those of Classic Chrome (probable explanation, not isolated). Calculation on measurements.
 
-Gain par rapport à la v0 mesurée sur le pédalier : de 3,1 à environ 1,3. Hors d'atteinte : les verts et cyans saturés de la mire (p90 de 7), que Classic Chrome éteint plus que Standard, de façon différente selon la teinte.
+Gain over the v0 measured on the crankset: from 3.1 to about 1.3. Out of reach: the saturated greens and cyans of the chart (p90 of 7), which Classic Chrome mutes more than Standard, differently depending on the hue.
 
 ### 3.2 Classic Neg
 
-Meilleure base : Standard, saturation 0, teinte 0 : 3,97 (5,95) sur les scènes, 1,88 sur la peau, 4,75 sur la mire. Toutes les bases restent entre 3,5 et 4,5. La LUT de Classic Neg change teinte et saturation différemment selon la couleur et la clarté ; une rotation unique, un gain unique et une courbe sur la luma n'y arrivent pas, quelle que soit la base. Une autre WB n'aide pas (au mieux 3,97 à 5 600 K, 4,05 à 6 250 K). **Hors d'atteinte d'un Picture Control.** Calcul.
+Best base: Standard, saturation 0, hue 0: 3.97 (5.95) on the scenes, 1.88 on skin, 4.75 on the chart. All the bases stay between 3.5 and 4.5. The Classic Neg LUT changes hue and saturation differently depending on color and lightness; a single rotation, a single gain and a curve on the luma cannot get there, whatever the base. Another WB does not help (at best 3.97 at 5,600 K, 4.05 at 6,250 K). **Out of reach of a Picture Control.** Calculation.
 
 ### 3.3 Positive (GR III)
 
-Standard, saturation +2, teinte −2 : 2,47 (4,13) sur les scènes, 1,06 sur la peau, 2,58 sur la mire. Base brute : 3,07 (scènes), 6,40 (peau). La saturation continue voulue (×1,26) se place entre les crans +1 et +2. Calcul.
+Standard, saturation +2, hue −2: 2.47 (4.13) on the scenes, 1.06 on skin, 2.58 on the chart. Raw base: 3.07 (scenes), 6.40 (skin). The continuous saturation wanted (×1.26) falls between steps +1 and +2. Calculation.
 
 ### 3.4 Hasselblad (X2D)
 
-Standard, saturation +1, teinte −3 : 2,43 (3,70) sur les scènes, **0,68** sur la peau, 4,14 sur la mire. La rotation continue voulue (−6,2°) touche la butée de −3 crans : le curseur de teinte est au bout. Neutre et Portrait font un peu mieux sur les scènes (2,14 et 2,18) mais nettement moins bien sur la peau (1,30 et 1,18). Calcul.
+Standard, saturation +1, hue −3: 2.43 (3.70) on the scenes, **0.68** on skin, 4.14 on the chart. The continuous rotation wanted (−6.2°) hits the −3 step limit: the hue slider is at its end. Neutral and Portrait do slightly better on the scenes (2.14 and 2.18) but clearly less well on skin (1.30 and 1.18). Calculation.
 
 ### 3.5 Kodachrome
 
-À 5 600 K, toutes les bases demandent saturation −3 et teinte −3, en butée, et restent vers 4,0 à 4,7 sur les scènes. La cible veut des neutres plus froids que la scène : la WB est le levier qui manque.
+At 5,600 K, all the bases ask for saturation −3 and hue −3, at their limit, and stay around 4.0 to 4.7 on the scenes. The target wants neutrals colder than the scene: WB is the missing lever.
 
-| Base, WB | 4 500 K | **5 000 K** | 5 300 K | 5 600 K | 6 250 K |
+| Base, WB | 4,500 K | **5,000 K** | 5,300 K | 5,600 K | 6,250 K |
 |---|---|---|---|---|---|
-| Neutre | 3,08 | **2,41 (4,00) ; peau 0,58 ; mire 2,68** | 3,17 | 4,16 | 6,30 |
-| Standard | 2,84 | 2,37 (4,04) ; peau 0,80 ; mire 2,76 | 3,67 | 4,74 | 6,92 |
-| Paysage | 3,32 | 2,20 (4,23) ; peau 1,70 ; mire 3,37 | 3,24 | 4,30 | 6,37 |
+| Neutral | 3.08 | **2.41 (4.00); skin 0.58; chart 2.68** | 3.17 | 4.16 | 6.30 |
+| Standard | 2.84 | 2.37 (4.04); skin 0.80; chart 2.76 | 3.67 | 4.74 | 6.92 |
+| Landscape | 3.32 | 2.20 (4.23); skin 1.70; chart 3.37 | 3.24 | 4.30 | 6.37 |
 
-ΔE2000 médian sur les scènes, sauf mention. Le passage de 5 600 à 5 000 K vaut 21 mired, soit environ **4 crans vers B** du réglage fin (5 mired par cran : hypothèse). C'est ce que la v0 avait prévu (B3 à B5). Calcul ; la conversion kelvins → coefficients est calculée depuis la matrice du §1.3, à vérifier sur les `WB_RBLevels` d'un NEF pris à 5 000 K.
+Median ΔE2000 on the scenes, unless stated otherwise. Going from 5,600 to 5,000 K is worth 21 mired, that is about **4 steps towards B** of fine-tuning (5 mired per step: hypothesis). This is what v0 had predicted (B3 to B5). Calculation; the kelvin → coefficients conversion is computed from the matrix of §1.3, to be checked on the `WB_RBLevels` of a NEF taken at 5,000 K.
 
-Retenu pour C-1 : **Neutre, saturation −2, teinte −3, à utiliser avec WB 5 000 K** (ou 5 600 K et réglage fin B4). Une variante calculée pour 5 600 K est fournie (Paysage, −3 / −3, 4,30 sur les scènes). Le Picture Control ne mémorise pas la WB : il faudra la régler à la main en passant en Kodachrome.
+Retained for C-1: **Neutral, saturation −2, hue −3, to be used with WB 5,000 K** (or 5,600 K and fine-tuning B4). A variant computed for 5,600 K is provided (Landscape, −3 / −3, 4.30 on the scenes). The Picture Control does not store the WB: it will have to be set by hand when switching to Kodachrome.
 
-Réserve sur la cible : le modèle spectral n'a pas d'effets inter-couches. Avec la diapositive au calage du posemètre, l'image est sombre (gris vers 90/255) : c'est voulu, c'est la densité d'une diapositive.
+Reservation about the target: the spectral model has no interlayer effects. With the slide at the light meter setting, the image is dark (gray around 90/255): this is intended, it is the density of a slide.
 
-#### 3.5 bis Kodachrome v2 : cible spektrafilm (octobre 2026)
+#### 3.5 bis Kodachrome v2: spektrafilm target (October 2026)
 
-Au lot de test, Thomas trouve la v1 pas assez saturée. Recherche : aucune mesure publique de vraie Kodachrome (le K-14 n'est plus développé). Le passage diapositive projetée → écran (CIECAM02, fond sombre → fond tamisé) réduit la chroma (× 0,94 à 0,96) au lieu de l'augmenter : pas d'argument physique pour saturer davantage. En revanche, la cible v1 avait deux défauts nets face à la simulation de spektrafilm (A. Volpato ; profil `kodak_kodachrome_64`, effets inter-couches compris) :
+In the test batch, Thomas found v1 not saturated enough. Research: no public measurement of real Kodachrome (K-14 is no longer processed). Going from projected slide → screen (CIECAM02, dark surround → dim surround) reduces chroma (× 0.94 to 0.96) instead of increasing it: no physical argument for saturating more. On the other hand, the v1 target had two clear defects compared with the spektrafilm simulation (A. Volpato; profile `kodak_kodachrome_64`, interlayer effects included):
 
-| Sur la mire | v1 (Mallett, sans inter-couches) | spektrafilm |
+| On the chart | v1 (Mallett, no interlayer effects) | spektrafilm |
 |---|---|---|
-| Gris de 18 % | L\* 38, b\* −6 (froid) | L\* 49, b\* +2 (légèrement chaud) |
-| Chroma des rouges (médiane) | 19 | 45 |
+| 18% gray | L\* 38, b\* −6 (cold) | L\* 49, b\* +2 (slightly warm) |
+| Chroma of the reds (median) | 19 | 45 |
 
-Le manque de saturation perçu venait de là : rouges ternes et image sombre et froide. Nouvelle cible : spektrafilm, table 3D (`outils/d750_spektrafilm.py`, hors dépôt : variable `D750_SPEKTRAFILM`). La WB optimale passe du froid au chaud.
+The perceived lack of saturation came from there: dull reds and a dark, cold image. New target: spektrafilm, 3D table (`outils/d750_spektrafilm.py`, outside the repository: variable `D750_SPEKTRAFILM`). The optimal WB goes from cold to warm.
 
-Trois variantes calculées (base Standard, ΔE2000 médian prévu contre chaque cible) :
+Three variants computed (Standard base, median ΔE2000 predicted against each target):
 
-| Variante | Cible | WB | Saturation, teinte | Scènes | Peau | Mire |
+| Variant | Target | WB | Saturation, hue | Scenes | Skin | Chart |
 |---|---|---|---|---|---|---|
-| **Vif (retenue)** | spektrafilm, chroma × 1,2 (choix de goût) | 6 250 K | −1, −3 | 2,81 | 0,60 | 3,26 |
-| Spektrafilm | spektrafilm tel quel | 5 880 K | −2, −2 | 2,12 | 1,45 | 2,70 |
-| Dense | spektrafilm, diapositive sous-exposée de ½ IL | 5 880 K | −2, −3 | **1,68** | 0,98 | **2,14** |
+| **Vivid (retained)** | spektrafilm, chroma × 1.2 (choice of taste) | 6,250 K | −1, −3 | 2.81 | 0.60 | 3.26 |
+| Spektrafilm | spektrafilm as is | 5,880 K | −2, −2 | 2.12 | 1.45 | 2.70 |
+| Dense | spektrafilm, slide underexposed by ½ EV | 5,880 K | −2, −3 | **1.68** | 0.98 | **2.14** |
 
-Retenue par Thomas sur aperçus : **Vif**. La **Dense** est gardée en réserve : c'est la cible que le boîtier suit le mieux (meilleure des trois sur les trois jeux) ; elle garde les rouges de spektrafilm avec une partie de la densité de la v1, conforme à la pratique de la diapositive (sous-exposer un peu pour saturer). À 6 250 K elle donne 2,04 / 0,53 / 2,21 ; à 5 560 K, 2,41 / 1,93 / 3,15. Une piste non calculée : dense et chroma × 1,2 ensemble.
+Retained by Thomas on previews: **Vivid**. **Dense** is kept in reserve: it is the target the camera follows best (best of the three on the three sets); it keeps spektrafilm's reds with part of v1's density, in line with slide practice (underexposing slightly to saturate). At 6,250 K it gives 2.04 / 0.53 / 2.21; at 5,560 K, 2.41 / 1.93 / 3.15. A lead not computed: dense and chroma × 1.2 together.
 
-Pour la recalculer :
+To recompute it:
 
 ```
 spkenv/bin/python outils/d750_spektrafilm.py kodak_kodachrome_64 $D750_SPEKTRAFILM/kodak_kodachrome_64_ev-0.5.npz --ev -0.5
 python3 outils/d750_analyse.py balance <blocs> <modele.json> <status_A> bal-koda-dense.json 'KODACHROME DENSE:STANDARD' --kelvins 5880
 ```
 
-Les WB 5 880 et 6 250 K sont des pas de 10 mired (170 et 160 mired) ; que le D750 les propose exactement reste à vérifier sur le boîtier.
+The WBs of 5,880 and 6,250 K are 10-mired steps (170 and 160 mired); whether the D750 offers them exactly remains to be checked on the camera.
 
 ---
 
-### 3.6 Portra 400 (le preset Portra)
+### 3.6 Portra 400 (the Portra preset)
 
-**La cible.** Le preset Portra est un profil « Look » de Lightroom : une table de couleurs 32 × 32 × 32 en Adobe RGB gamma 2,2, appliquée par-dessus le développement d'Adobe (profil Adobe Standard du D750 et sa courbe). Sur les gris, la table seule donne le caractère attendu : ombres un peu froides, tons moyens presque inchangés, hautes lumières chaudes. Vérifié (lecture du .xmp, `d750_cibles.table_look`).
+**The target.** The Portra preset is a Lightroom "Look" profile: a 32 × 32 × 32 color table in Adobe RGB gamma 2.2, applied on top of Adobe's development (the D750's Adobe Standard profile and its curve). On grays, the table alone gives the expected character: slightly cold shadows, midtones almost unchanged, warm highlights. Verified (reading of the .xmp, `d750_cibles.table_look`).
 
-Les données (session locale, octobre 2026) :
-- `portra-cibles.zip` : les trois profils du dossier du preset Portra (Base, Creative, Under) et ses préréglages ; 481 scans Portra 400 et 73 aperçus retouchés ;
-- `portra-paires.zip` : **20 NEF du D750** (Picture Control « Portra 400 », visages, de jour), chacun développé dans Camera Raw de Photoshop 2026 avec Adobe Standard, le preset Portra à 100 %, WB « As Shot », l'exposition de ton catalogue, et tout le reste à 0.
+The data (local session, October 2026):
+- `portra-cibles.zip`: the three profiles from the Portra preset's folder (Base, Creative, Under) and its presets; 481 Portra 400 scans and 73 retouched previews;
+- `portra-paires.zip`: **20 D750 NEFs** ("Portra 400" Picture Control, faces, in daylight), each developed in Photoshop 2026's Camera Raw with Adobe Standard, the Portra preset at 100%, "As Shot" WB, the exposure from your catalog, and everything else at 0.
 
-**Le modèle de la cible** (`d750_analyse.py cible-paires --look`) :
-- la vraie table du preset est appliquée telle quelle ; seule la base d'Adobe est ajustée sur les paires (matrice 3 × 3 et courbe sur les trois canaux), avec un gain d'exposition par photo ;
-- reproduction des exports : **0,88 (p90 1,88)**, et **0,86 (2,14) sur les cinq photos tenues à part**. Vérifié ;
-- contrôles :
-  - les gains retrouvés redonnent les expositions de ton catalogue (−0,10, −0,06, −0,11, +0,80 pour +0,78, +0,77 pour +0,76) ;
-  - le premier essai, avec un modèle libre au lieu de la table, ne faisait que 2,45 sur les photos tenues à part et partait en vrille sur les couleurs absentes des paires (magenta presque gris) ;
-  - la table est bien celle de « Base » du preset Portra. Ton préréglage « B1 Base » appelle un autre identifiant de profil, introuvable dans le dossier.
+**The model of the target** (`d750_analyse.py cible-paires --look`):
+- the preset's real table is applied as is; only Adobe's base is fitted on the pairs (3 × 3 matrix and curve on the three channels), with an exposure gain per photo;
+- reproduction of the exports: **0.88 (p90 1.88)**, and **0.86 (2.14) on the five held-out photos**. Verified;
+- checks:
+  - the gains recovered give back the exposures of your catalog (−0.10, −0.06, −0.11, +0.80 for +0.78, +0.77 for +0.76);
+  - the first attempt, with a free model instead of the table, only gave 2.45 on the held-out photos and went haywire on colors absent from the pairs (magenta almost gray);
+  - the table is indeed that of the Portra preset's "Base". Your preset "B1 Base" calls another profile identifier, not found in the folder.
 
-Le preset Portra sans aucun réglage est **contrasté** : ombres profondes bouchées (21 % des blocs des exports ont un canal sous 3/255), rouges et bleus plus saturés que la scène, blancs chauds. Ta façon de l'utiliser (ombres relevées, noirs, vibrance) n'est pas dans la cible : c'est le preset Portra lui-même.
+The Portra preset without any adjustment is **contrasty**: deep blocked shadows (21% of the blocks of the exports have a channel below 3/255), reds and blues more saturated than the scene, warm whites. The way you use it (lifted shadows, blacks, vibrance) is not in the target: it is the Portra preset itself.
 
-**Meilleure base** (WB 5 600 K) :
+**Best base** (WB 5,600 K):
 
-| Base | Crans sat. / teinte | Scènes | Peau | Mire |
+| Base | Sat. / hue steps | Scenes | Skin | Chart |
 |---|---|---|---|---|
-| **Standard** | +2 / +2 | **3,17 (8,31)** | **2,22 (2,76)** | 4,99 (10,19) |
-| Neutre | +3 / +2 | 3,33 (9,62) | 2,65 | 4,86 |
-| Saturé | +1 / +2 | 3,44 (8,94) | 3,11 | 4,78 |
-| Portrait | +3 / +2 | 3,39 (8,49) | 3,91 | 5,09 |
-| Paysage | +2 / +3 | 3,47 (8,78) | 3,10 | 5,07 |
-| Uniforme | +3 / +2 | 3,30 (10,32) | 3,57 | 5,88 |
-| *« Portra 400 » actuel (Portrait, +1 / −1, luminosité +1)* | | *5,95 (13,36)* | *8,21* | *6,90* |
+| **Standard** | +2 / +2 | **3.17 (8.31)** | **2.22 (2.76)** | 4.99 (10.19) |
+| Neutral | +3 / +2 | 3.33 (9.62) | 2.65 | 4.86 |
+| Vivid | +1 / +2 | 3.44 (8.94) | 3.11 | 4.78 |
+| Portrait | +3 / +2 | 3.39 (8.49) | 3.91 | 5.09 |
+| Landscape | +2 / +3 | 3.47 (8.78) | 3.10 | 5.07 |
+| Flat | +3 / +2 | 3.30 (10.32) | 3.57 | 5.88 |
+| *Current "Portra 400" (Portrait, +1 / −1, brightness +1)* | | *5.95 (13.36)* | *8.21* | *6.90* |
 
-Calcul sur mesures. Standard l'emporte, y compris sur la peau ; ton Portra actuel est deux fois plus loin du preset Portra sur les scènes et quatre fois sur la peau.
+Calculation on measurements. Standard wins, including on skin; your current Portra is twice as far from the Portra preset on the scenes and four times on skin.
 
-**Ce qui reste.** Dans l'écart de 3,2, la clarté est juste (écart de L* médian sous 2 dans chaque tranche de clarté) et la saturation aussi (écart de chroma sous 3). Ce qui manque est la teinte, qui change avec la clarté : ombres vers le bleu-vert, hautes lumières vers le jaune-orangé (écart de 5,6 entre L* 15 et 35 et de 5,9 au-dessus de L* 70, contre 2,3 à 2,7 dans les tons moyens). C'est un virage partiel (split toning), et un Picture Control n'a qu'une rotation de teinte pour toute l'image. **Hors d'atteinte.** Calcul.
+**What remains.** Within the difference of 3.2, lightness is right (median L* difference under 2 in each lightness band) and so is saturation (chroma difference under 3). What is missing is the hue, which changes with lightness: shadows towards blue-green, highlights towards yellow-orange (difference of 5.6 between L* 15 and 35 and of 5.9 above L* 70, against 2.3 to 2.7 in the midtones). This is split toning, and a Picture Control has only one hue rotation for the whole image. **Out of reach.** Calculation.
 
-**WB pour U2.** Une autre WB ne compense pas ce virage : 5 600 K reste le meilleur compromis (3,17 sur les scènes). À 6 250 K, la peau se rapproche (1,47), mais les scènes s'éloignent (4,69). Pour un mode portrait, c'est un choix possible : 6 250 K si la peau prime, 5 600 K pour tout le reste. Calcul.
+**WB for U2.** Another WB does not compensate for this toning: 5,600 K remains the best compromise (3.17 on the scenes). At 6,250 K, skin gets closer (1.47), but the scenes move away (4.69). For a portrait mode, it is a possible choice: 6,250 K if skin comes first, 5,600 K for everything else. Calculation.
 
-**Contrôle avec les scans de l'auteur Portra 400** (`d750_analyse.py scans`, signature seulement, sans scène de référence) :
-- 73 scans retouchés : L* médian 60, noirs doux (p5 à 10), blanc jamais pur (p99 à 94) ;
-- 481 scans bruts : L* médian 51 ;
-- les gris sont légèrement chauds dans toutes les tranches (b* +1 à +4), ombres comprises.
+**Check against the author's Portra 400 scans** (`d750_analyse.py scans`, signature only, without a reference scene):
+- 73 retouched scans: median L* 60, soft blacks (p5 at 10), white never pure (p99 at 94);
+- 481 raw scans: median L* 51;
+- the grays are slightly warm in all the bands (b* +1 to +4), shadows included.
 
-Tes Portra retouchées sont donc plus claires et plus douces que le preset Portra pur, et sans ombres froides. Si c'est ce rendu-là que tu veux au boîtier, la cible devient « preset Portra + tes réglages habituels » : une autre série d'exports, avec tes réglages, suffirait à la calculer.
+Your retouched Portras are therefore lighter and softer than the pure Portra preset, and without cold shadows. If that is the look you want from the camera, the target becomes "Portra preset + your usual adjustments": another series of exports, with your adjustments, would be enough to compute it.
 
-#### 3.6 bis Portra v2 : « esprit Portra » (octobre 2026)
+#### 3.6 bis Portra v2: "Portra spirit" (October 2026)
 
-Demande de Thomas : un équilibre entre ses Portra scannées et le preset Portra tel qu'il le règle, avec plus de poids au film.
+Thomas's request: a balance between the scanned Portras and the Portra preset as Thomas adjusts it, with more weight for the film.
 
-**Un défaut de mesure, corrigé.** Les exports du preset Portra ont du grain. Le filtre d'uniformité des blocs (écart-type du JPEG sous 2,5 niveaux) rejetait donc presque tous les blocs sous le gris moyen : 5 blocs gardés sur 20 266 à −2 IL, 658 sur 33 897 au gris. La courbe n'était mesurée que sur les hautes lumières, et devinée en dessous : un saut de L\* 5 à 44 en un diaphragme pour la cible réglée, des noirs bouchés pour le preset Portra pur. Vérifié. Correction : `cible-paires --grain` (seuil porté à 8 niveaux, l'uniformité restant assurée par le critère sur le NEF) et `--lisse 0.3` (pénalité sur les sauts de pente de la courbe). La v1 Portra visait donc une cible faussée dans les ombres : les « noirs bouchés » qu'a vus Thomas en viennent au moins en partie.
+**A measurement defect, corrected.** The exports of the Portra preset have grain. The uniformity filter of the blocks (JPEG standard deviation under 2.5 levels) therefore rejected almost all the blocks below mid-gray: 5 blocks kept out of 20,266 at −2 EV, 658 out of 33,897 at gray. The curve was measured only on the highlights, and guessed below: a jump from L\* 5 to 44 in one stop for the adjusted target, blocked blacks for the pure Portra preset. Verified. Correction: `cible-paires --grain` (threshold raised to 8 levels, uniformity still being ensured by the criterion on the NEF) and `--lisse 0.3` (penalty on jumps in the curve's slope). Portra v1 was therefore aiming at a target distorted in the shadows: the "blocked blacks" Thomas saw come from there at least in part.
 
-**La cible.** Le preset Portra avec les réglages de Thomas, mesuré sur 22 paires NEF + export (`portra-preset-regle.json` : 2,25 en ajustement, 3,59 sur les photos tenues à part ; modèle libre, sans la table du preset). Puis mélange « esprit Portra » ([`portra-esprit.json`](donnees-films/d750-seances/portra-esprit.json), `d750_cibles.melange_film`), poids 0,65 vers le film : clarté ramenée centile par centile des exports (L\* 10,6 / 34,6 / 57,6 / 72,4 / 85,6 / 91,4) vers les scans retouchés (9,8 / 36,2 / 60 / 77,2 / 89,6 / 94,2), et teinte des tons neutres vers celle des scans ; les couleurs saturées gardent celles des exports.
+**The target.** The Portra preset with Thomas's adjustments, measured on 22 NEF + export pairs (`portra-preset-regle.json`: 2.25 in the fit, 3.59 on the held-out photos; free model, without the preset's table). Then a "Portra spirit" blend ([`portra-esprit.json`](donnees-films/d750-seances/portra-esprit.json), `d750_cibles.melange_film`), weight 0.65 towards the film: lightness brought percentile by percentile from the exports (L\* 10.6 / 34.6 / 57.6 / 72.4 / 85.6 / 91.4) towards the retouched scans (9.8 / 36.2 / 60 / 77.2 / 89.6 / 94.2), and tint of the neutral tones towards that of the scans; the saturated colors keep those of the exports.
 
-**Meilleure base** (WB 5 600 K), ΔE2000 médian (p90) :
+**Best base** (WB 5,600 K), median ΔE2000 (p90):
 
-| Base | Crans sat. / teinte | Scènes | Peau | Mire |
+| Base | Sat. / hue steps | Scenes | Skin | Chart |
 |---|---|---|---|---|
-| **Standard** | +3 / +2 | **2,79 (5,36)** | **1,66** | 4,16 |
-| Neutre | +3 / +1 | 2,59 (5,37) | 4,12 | 4,07 |
-| Portrait | +3 / +1 | 2,77 (5,90) | 4,67 | 3,95 |
-| Uniforme | +3 / +2 | 3,20 (7,10) | 3,71 | 3,97 |
-| Paysage | +3 / +3 | 3,38 (5,88) | 3,00 | 4,71 |
-| Saturé | +3 / +2 | 3,51 (6,13) | 2,50 | 4,77 |
+| **Standard** | +3 / +2 | **2.79 (5.36)** | **1.66** | 4.16 |
+| Neutral | +3 / +1 | 2.59 (5.37) | 4.12 | 4.07 |
+| Portrait | +3 / +1 | 2.77 (5.90) | 4.67 | 3.95 |
+| Flat | +3 / +2 | 3.20 (7.10) | 3.71 | 3.97 |
+| Landscape | +3 / +3 | 3.38 (5.88) | 3.00 | 4.71 |
+| Vivid | +3 / +2 | 3.51 (6.13) | 2.50 | 4.77 |
 
-Retenu : **Standard, +3, +2**, WB 5 600 K en U2 (PORTRA 400 V2). Calcul sur mesures. La saturation est en butée (+3).
+Retained: **Standard, +3, +2**, WB 5,600 K in U2 (PORTRA 400 V2). Calculation on measurements. The saturation is at its limit (+3).
 
-## 4. Noir et blanc
+## 4. Black and white
 
-Pour chaque profil : filtre (aucun, jaune, orange, rouge, vert), WB et courbe perso optimisés contre la cible. La WB n'est explorée en grand que pour Tri-X (U1) ; HP5 et FP4 vont dans des emplacements C, sans WB mémorisée.
+For each profile: filter (none, yellow, orange, red, green), WB and custom curve optimized against the target. WB is explored widely only for Tri-X (U1); HP5 and FP4 go into C slots, without a stored WB.
 
 ### 4.1 Tri-X (U1)
 
-| Filtre, WB | Scènes | Peau | Mire |
+| Filter, WB | Scenes | Skin | Chart |
 |---|---|---|---|
-| **Aucun, 10 000 K** | **0,44 (1,97)** | 0,55 (1,18) | 1,08 (5,11) |
-| Aucun, 8 000 K | 0,53 (2,32) | 0,58 (1,38) | 1,16 (5,56) |
-| Aucun, 5 600 K | 0,83 (2,87) | 0,63 (1,55) | 1,43 (5,98) |
-| Vert, 10 000 K | 0,48 (2,44) | 0,69 (1,70) | 0,94 (4,15) |
-| Jaune, 5 600 K | 0,75 (2,25) | 0,83 (1,11) | 0,85 (5,45) |
-| Orange, 5 600 K (ton réglage actuel, avec la courbe v1) | 2,34 (6,58) | 2,53 (3,79) | 2,19 (15,11) |
-| Rouge, 5 600 K | 5,23 (12,02) | 3,34 (6,63) | 4,84 (25,68) |
+| **None, 10,000 K** | **0.44 (1.97)** | 0.55 (1.18) | 1.08 (5.11) |
+| None, 8,000 K | 0.53 (2.32) | 0.58 (1.38) | 1.16 (5.56) |
+| None, 5,600 K | 0.83 (2.87) | 0.63 (1.55) | 1.43 (5.98) |
+| Green, 10,000 K | 0.48 (2.44) | 0.69 (1.70) | 0.94 (4.15) |
+| Yellow, 5,600 K | 0.75 (2.25) | 0.83 (1.11) | 0.85 (5.45) |
+| Orange, 5,600 K (your current setting, with the v1 curve) | 2.34 (6.58) | 2.53 (3.79) | 2.19 (15.11) |
+| Red, 5,600 K | 5.23 (12.02) | 3.34 (6.63) | 4.84 (25.68) |
 
-Calcul sur mesures. **Filtre aucun, WB 10 000 K** (le maximum du boîtier) : le critère est tenu. Contre-intuitif mais cohérent avec perspectives §3.3 : « aucun » a trop de bleu pour le preset, et une WB chaude en retire. L'optimum est au bord de la plage : un réglage fin vers A (ambre) pourrait encore aider, non testé. Revers connu : le NEF s'ouvre orangé dans Lightroom tant qu'on ne remet pas la WB.
+Calculation on measurements. **Filter none, WB 10,000 K** (the camera's maximum): the criterion is met. Counter-intuitive but consistent with perspectives §3.3: "none" has too much blue for the preset, and a warm WB removes some. The optimum is at the edge of the range: fine-tuning towards A (amber) might still help, not tested. Known drawback: the NEF opens orange in Lightroom until the WB is put back.
 
 ### 4.2 HP5
 
-Meilleur : **filtre aucun** : 2,36 (7,97) sur les scènes, 0,83 sur la peau, 3,11 sur la mire, à 5 600 K. Le p90 reste haut : la fiche Ilford veut deux tiers de bleu (0,67), le boîtier en donne au mieux 0,36. Ciels et bleus restent trop sombres. Une WB plus froide aiderait : 1,92 (6,00) à 4 000 K. **Hors d'atteinte : la sensibilité au bleu de la HP5.** La tonalité, elle, est calée sur tes scans (gris moyen nettement plus clair que ton TRI-X actuel, blancs jamais purs).
+Best: **filter none**: 2.36 (7.97) on the scenes, 0.83 on skin, 3.11 on the chart, at 5,600 K. The p90 stays high: the Ilford datasheet wants two thirds of blue (0.67), the camera gives 0.36 at best. Skies and blues stay too dark. A colder WB would help: 1.92 (6.00) at 4,000 K. **Out of reach: HP5's sensitivity to blue.** The tonality, for its part, is set on your scans (mid-gray clearly lighter than your current TRI-X, whites never pure).
 
 ### 4.3 FP4
 
-Meilleur : **filtre aucun** : 2,12 (5,44) sur les scènes, 0,57 sur la peau, 2,90 sur la mire, à 5 600 K ; 1,69 (4,08) à 4 000 K. Même limite que la HP5, en moins marqué. Le premier relevé de tes scans FP4 (bien plus clairs, 20 aperçus seulement) n'est pas utilisé : signal trop faible, et trop lié aux sujets. La courbe suit donc la fiche Ilford.
+Best: **filter none**: 2.12 (5.44) on the scenes, 0.57 on skin, 2.90 on the chart, at 5,600 K; 1.69 (4.08) at 4,000 K. Same limit as HP5, less marked. The first reading of your FP4 scans (much lighter, only 20 previews) is not used: signal too weak, and too dependent on the subjects. The curve therefore follows the Ilford datasheet.
 
 ---
 
-## 5. Les neuf recettes (première livraison)
+## 5. The nine recipes (first delivery)
 
-Fichiers : [`recettes/d750-v1/usb/*.json`](../recettes/d750-v1/usb/), au format de la v0 (`picture_control.py bloc`), avec leur résumé [`resume.json`](../recettes/d750-v1/resume.json) et un [README](../recettes/d750-v1/README.md). Les courbes sont des tables de 257 valeurs (`"lut"`), calculées pour la luma.
+Files: [`recettes/d750-v1/usb/*.json`](../recettes/d750-v1/usb/), in the v0 format (`picture_control.py bloc`), with their summary [`resume.json`](../recettes/d750-v1/resume.json) and a [README](../recettes/d750-v1/README.md). The curves are tables of 257 values (`"lut"`), computed for the luma.
 
-### 5.1 Tableau
+### 5.1 Table
 
-| C- | Nom | Base | Sat. | Teinte | Filtre | Netteté, clarté | WB conseillée | Scènes | Peau | Mire |
+| C- | Name | Base | Sat. | Hue | Filter | Sharpening, clarity | Recommended WB | Scenes | Skin | Chart |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | KODACHROME V2 | Standard | −1 | −3 | | 4, +1 | **6 250 K** | 2,81 (4,85) | 0,60 | 3,26 |
-| 2 | CLASSIC CHROME V1 | Standard | −1 | −2 | | 3, 0 | 5 600 K | 1,29 (2,56) | 0,93 | 2,27 |
-| 3 | CLASSIC NEG V1 | Standard | 0 | 0 | | 3, 0 | 5 600 K | 4,16 (6,04) | 1,59 | 4,77 |
-| 4 | POSITIVE V1 | Standard | +2 | −2 | | 3, 0 | 5 600 K | 2,62 (4,31) | 1,15 | 2,61 |
-| 5 | PORTRA 400 V2 (U2) | Standard | +3 | +2 | | 4, 0 | **5 600 K** | 2,79 (5,36) | 1,66 | 4,16 |
-| 6 | HASSELBLAD V1 | Standard | +1 | −3 | | 3, 0 | 5 600 K | 2,30 (3,82) | 1,07 | 4,14 |
-| 7 | TRI-X V1 (U1) | Monochrome | | | aucun | 5, +1 | **10 000 K** | 0,46 (1,89) | 0,45 | 1,06 |
-| 8 | HP5 V1 | Monochrome | | | aucun | 4, −1 | 5 600 K | 2,42 (8,26) | 0,84 | 3,14 |
-| 9 | FP4 V1 | Monochrome | | | aucun | 4, 0 | 5 600 K | 2,18 (5,59) | 0,58 | 2,90 |
+| 1 | KODACHROME V2 | Standard | −1 | −3 | | 4, +1 | **6,250 K** | 2.81 (4.85) | 0.60 | 3.26 |
+| 2 | CLASSIC CHROME V1 | Standard | −1 | −2 | | 3, 0 | 5,600 K | 1.29 (2.56) | 0.93 | 2.27 |
+| 3 | CLASSIC NEG V1 | Standard | 0 | 0 | | 3, 0 | 5,600 K | 4.16 (6.04) | 1.59 | 4.77 |
+| 4 | POSITIVE V1 | Standard | +2 | −2 | | 3, 0 | 5,600 K | 2.62 (4.31) | 1.15 | 2.61 |
+| 5 | PORTRA 400 V2 (U2) | Standard | +3 | +2 | | 4, 0 | **5,600 K** | 2.79 (5.36) | 1.66 | 4.16 |
+| 6 | HASSELBLAD V1 | Standard | +1 | −3 | | 3, 0 | 5,600 K | 2.30 (3.82) | 1.07 | 4.14 |
+| 7 | TRI-X V1 (U1) | Monochrome | | | none | 5, +1 | **10,000 K** | 0.46 (1.89) | 0.45 | 1.06 |
+| 8 | HP5 V1 | Monochrome | | | none | 4, −1 | 5,600 K | 2.42 (8.26) | 0.84 | 3.14 |
+| 9 | FP4 V1 | Monochrome | | | none | 4, 0 | 5,600 K | 2.18 (5.59) | 0.58 | 2.90 |
 
-Kodachrome et Portra : v2, contre leurs nouvelles cibles (§3.5 bis, §3.6 bis). Pour les sept autres, la livraison garde les réglages ci-dessous, avec des courbes recalculées après la correction des coins au 28 mm ; les chiffres à jour sont dans [`resume.json`](../recettes/d750-v1/resume.json) (Classic Chrome 1,35, Classic Neg 4,41, Positive 2,36, Hasselblad 2,23, Tri-X 0,44, HP5 2,19, FP4 2,11 sur les scènes).
+Kodachrome and Portra: v2, against their new targets (§3.5 bis, §3.6 bis). For the seven others, the delivery keeps the settings below, with curves recomputed after the corner correction at 28 mm; the up-to-date figures are in [`resume.json`](../recettes/d750-v1/resume.json) (Classic Chrome 1.35, Classic Neg 4.41, Positive 2.36, Hasselblad 2.23, Tri-X 0.44, HP5 2.19, FP4 2.11 on the scenes).
 
-Écarts prévus contre la cible, ΔE2000 médian (p90), avec la colorimétrie de la passe critique (§7) : les réglages sont ceux de la première passe, les chiffres bougent de 0,1 à 0,4. Ce sont des prévisions : calcul sur mesures, à contrôler (§6). Les écarts « scènes » sont mesurés sur les blocs qui ont servi à l'optimisation, donc un peu optimistes ; le lot 5 tenu à part donne pour Classic Chrome 1,46 au lieu de 1,15 (première passe).
+Predicted differences against the target, median ΔE2000 (p90), with the colorimetry of the critical pass (§7): the settings are those of the first pass, the figures move by 0.1 to 0.4. These are predictions: calculation on measurements, to be checked (§6). The "scenes" differences are measured on the blocks that were used in the optimization, so slightly optimistic; the held-out batch 5 gives 1.46 instead of 1.15 for Classic Chrome (first pass).
 
-Netteté et clarté ne sont pas mesurées par les séances (blocs uniformes). Elles reprennent les Picture Control de l'auteur actuels quand ils existent (Kodachrome 4 et +1, Tri-X 5 et +1, HP5 4 et −1, Portra 4 et 0), sinon la valeur par défaut de Standard (3) et une clarté nulle.
+Sharpening and clarity are not measured by the sessions (uniform blocks). They take over the author's current Picture Controls when they exist (Kodachrome 4 and +1, Tri-X 5 and +1, HP5 4 and −1, Portra 4 and 0), otherwise Standard's default value (3) and zero clarity.
 
-!Aperçus
+!Previews
 
-*Figure 5. Pédalier (lot 3) : à gauche la cible, à droite le JPEG prévu par le modèle pour chaque recette, depuis le même NEF.*
+*Figure 5. Crankset (batch 3): on the left the target, on the right the JPEG predicted by the model for each recipe, from the same NEF.*
 
-### 5.2 Ce qui reste hors d'atteinte d'un Picture Control
+### 5.2 What remains out of reach of a Picture Control
 
-Un Picture Control n'a que des réglages globaux : une base, un gain et une rotation de chroma uniques, une courbe sur la luma. Pas de matrice, pas de correction par teinte, pas de courbe par canal. Concrètement :
-- **Classic Neg** : changements de teinte et de saturation qui dépendent de la couleur et de la clarté. Écart de 4 qui ne descendra pas avec un Picture Control.
-- **Hasselblad et Positive** : la rotation voulue touche la butée (−3 pour Hasselblad) ; les couleurs saturées de la mire restent loin (p90 6,6 et 8,5).
-- **Kodachrome** : sans WB plus froide, 4 à 4,7 ; avec, 2,4. Le reste demanderait des corrections par teinte.
-- **HP5, FP4** : la sensibilité au bleu des films (§4.2).
-- **Toutes** : les couleurs très vives sortent du gamut sRGB du JPEG, d'où les p90 de la mire.
+A Picture Control has only global settings: a base, a single chroma gain and rotation, a curve on the luma. No matrix, no per-hue correction, no per-channel curve. In practice:
+- **Classic Neg**: changes of hue and saturation that depend on color and lightness. A difference of 4 that will not come down with a Picture Control.
+- **Hasselblad and Positive**: the rotation wanted hits the limit (−3 for Hasselblad); the saturated colors of the chart stay far off (p90 6.6 and 8.5).
+- **Kodachrome**: without a colder WB, 4 to 4.7; with one, 2.4. The rest would require per-hue corrections.
+- **HP5, FP4**: the films' sensitivity to blue (§4.2).
+- **All of them**: very vivid colors leave the sRGB gamut of the JPEG, hence the p90s on the chart.
 
-### 5.3 Le Portra
+### 5.3 The Portra
 
-Calculé sur la cible du preset Portra (§3.6) : **Standard, saturation +2, teinte +2, courbe**, WB 5 600 K en U2. Netteté 4 et clarté 0, reprises de ton « Portra 400 » actuel (Portrait, saturation +1, teinte −1, luminosité +1, que le modèle reproduit à 0,98 une fois mesurée la luminosité +1). Écart prévu au preset Portra : 3,2 sur les scènes et 2,2 sur la peau, contre 6,0 et 8,2 pour le réglage actuel. La part qui reste est le virage ombres froides / hautes lumières chaudes du preset Portra.
+Computed on the Portra preset target (§3.6): **Standard, saturation +2, hue +2, curve**, WB 5,600 K in U2. Sharpening 4 and clarity 0, taken over from your current "Portra 400" (Portrait, saturation +1, hue −1, brightness +1, which the model reproduces to 0.98 once brightness +1 is measured). Predicted difference from the Portra preset: 3.2 on the scenes and 2.2 on skin, against 6.0 and 8.2 for the current setting. The remaining part is the Portra preset's cold shadows / warm highlights toning.
 
-### 5.4 Balance des blancs pour U1 et U2
+### 5.4 White balance for U1 and U2
 
-| Mode | Profil | WB fixe conseillée | Pourquoi | Statut |
+| Mode | Profile | Recommended fixed WB | Why | Status |
 |---|---|---|---|---|
-| U1 | TRI-X V1 | **10 000 K** | retire du bleu au mélange « aucun », qui en a trop pour le preset : de 0,83 à 0,44 | calcul |
-| U2 | PORTRA 400 V1 | **5 600 K** (6 250 K si la peau prime) | meilleur compromis contre le preset Portra : 3,17 sur les scènes, 2,22 sur la peau ; 6 250 K : 4,69 et 1,47 | calcul |
+| U1 | TRI-X V1 | **10,000 K** | removes blue from the "none" mix, which has too much for the preset: from 0.83 to 0.44 | calculation |
+| U2 | PORTRA 400 V1 | **5,600 K** (6,250 K if skin comes first) | best compromise against the Portra preset: 3.17 on the scenes, 2.22 on skin; 6,250 K: 4.69 and 1.47 | calculation |
 
-Hors modes U : Kodachrome à 5 000 K (§3.5), les autres à 5 600 K, la WB de la séance et du calcul. HP5 et FP4 gagneraient à une WB froide (4 000 K), mais ce n'est pas un réglage qu'on garde en emplacement C.
-
----
-
-## 6. Faut-il un 3e lot ?
-
-**Pas de lot de calibration en plus.** Les bases, les curseurs, les filtres et la courbe perso sont mesurés et le modèle prédit les v0 photographiées à 0,5-1,4 de ΔE. Un lot de plus n'apporterait que :
-- les crans de saturation ±2 et ±1 des bases autres que Standard et Neutre, interpolés aujourd'hui. Seuls Neutre −2 (Kodachrome) et Standard +2 (Positive) servent, entre deux crans mesurés ;
-- la montée au blanc au-delà de +2,3 IL ;
-- la luminosité, qui ne sert plus à aucune recette.
-
-**Un lot court de contrôle, en revanche, oui, avant d'écrire C-1 à C-9.** Il vérifie trois choses que la séance n'a pas pu voir :
-1. saturation et teinte combinées à une courbe (hypothèse du §2.4) ;
-2. la conversion kelvins → coefficients (Kodachrome à 5 000 K, Tri-X à 10 000 K), à lire dans les `WB_RBLevels` des NEF ;
-3. l'écart réel de chaque recette à sa cible.
-
-Plan prêt : `python3 outils/d750_seance.py plan <dossier> --lot v1`, 10 vues (les neuf recettes et la variante 5 600 K du Kodachrome), dans C-9 comme les séances.
-- **Scène** : le pédalier (lot 3 : 135 mm, sans correction d'objectif, le meilleur ajustement), puis si possible le visage.
-- **WB** : 5 600 K, sauf pour KODACHROME V1 (5 000 K) et TRI-X V1 (10 000 K). L'outil ne règle pas la WB : il faut la changer à la main avant ces deux vues, ou faire un passage par WB.
-
-L'analyse de ce lot est déjà écrite : `d750_analyse.py validation` compare chaque vue au modèle et à sa cible. Si les écarts mesurés suivent ceux du §5.1 (à 0,5 près), les recettes v1 sont les définitives.
-
-**Lot de contrôle fait** (photographié en octobre 2026 au soir, analysé en octobre avec `outils/mesures_reelles.py`) : résultats dans [`resultats-mesures.md`](resultats-mesures.md). Huit recettes suivent leur prévision à 0,6 près ; le Tri-X non, parce que les gains réels de la WB à 10 000 K (R 1,308, B 0,804, lus dans le NEF) sont plus chauds que ceux calculés ici : v2 proposée dans [`recettes/d750-v2/`](../recettes/d750-v2/README.md). Le cran −2 de saturation de Neutre, interpolé, vaut en réalité un gain de 0,80 (0,72 prévu). Saturation et teinte se combinent bien avec la courbe (hypothèse du §2.4 vérifiée).
+Outside the U modes: Kodachrome at 5,000 K (§3.5), the others at 5,600 K, the WB of the session and of the calculation. HP5 and FP4 would gain from a cold WB (4,000 K), but this is not a setting one keeps in a C slot.
 
 ---
 
-## 7. Passe critique
+## 6. Is a 3rd batch needed?
 
-Demandée par Thomas après les aperçus (« le vert est assez différent sur ta Portra ») : peut-on encore gagner des points ?
+**No further calibration batch.** The bases, the sliders, the filters and the custom curve are measured and the model predicts the photographed v0s to within 0.5-1.4 of ΔE. One more batch would only bring:
+- the ±2 and ±1 saturation steps of the bases other than Standard and Neutral, interpolated today. Only Neutral −2 (Kodachrome) and Standard +2 (Positive) are used, between two measured steps;
+- the climb to white beyond +2.3 EV;
+- brightness, which no recipe uses any more.
 
-### 7.1 Où se loge l'écart : par teinte
+**A short control batch, on the other hand, yes, before writing C-1 to C-9.** It checks three things the session could not see:
+1. saturation and hue combined with a curve (hypothesis of §2.4);
+2. the kelvin → coefficients conversion (Kodachrome at 5,000 K, Tri-X at 10,000 K), to be read in the `WB_RBLevels` of the NEFs;
+3. the real difference of each recipe from its target.
 
-Écart prévu contre la cible, par secteur de teinte de la cible (scènes et mire), recettes v1. Outil : `d750_analyse.ecarts_par_teinte`.
+Plan ready: `python3 outils/d750_seance.py plan <folder> --lot v1`, 10 shots (the nine recipes and the 5,600 K variant of Kodachrome), in C-9 like the sessions.
+- **Scene**: the crankset (batch 3: 135 mm, without lens correction, the best fit), then if possible the face.
+- **WB**: 5,600 K, except for KODACHROME V1 (5,000 K) and TRI-X V1 (10,000 K). The tool does not set the WB: it has to be changed by hand before these two shots, or one pass made per WB.
 
-| Profil | rouge | orange, peau | jaune | vert | cyan | bleu | neutres |
+The analysis of this batch is already written: `d750_analyse.py validation` compares each shot with the model and with its target. If the measured differences follow those of §5.1 (to within 0.5), the v1 recipes are the final ones.
+
+**Control batch done** (photographed in October 2026 in the evening, analyzed in October with `outils/mesures_reelles.py`): results in [`resultats-mesures.md`](resultats-mesures.md). Eight recipes follow their prediction to within 0.6; Tri-X does not, because the real gains of the WB at 10,000 K (R 1.308, B 0.804, read in the NEF) are warmer than those computed here: v2 proposed in [`recettes/d750-v2/`](../recettes/d750-v2/README.md). The −2 saturation step of Neutral, interpolated, is in reality worth a gain of 0.80 (0.72 predicted). Saturation and hue do combine well with the curve (hypothesis of §2.4 verified).
+
+---
+
+## 7. Critical pass
+
+Requested by Thomas after the previews ("the green is rather different on your Portra"): are there still points to gain?
+
+### 7.1 Where the difference lies: by hue
+
+Predicted difference against the target, by hue sector of the target (scenes and chart), v1 recipes. Tool: `d750_analyse.ecarts_par_teinte`.
+
+| Profile | red | orange, skin | yellow | green | cyan | blue | neutrals |
 |---|---|---|---|---|---|---|---|
-| Classic Chrome | 1,8 | 1,3 | 4,1 | **3,7** | 3,5 | 4,3 | 1,1 |
-| Classic Neg | 4,4 | 3,5 | 5,5 | **10,4** | 2,7 | 6,2 | 5,0 |
-| Positive | 2,4 | 3,0 | 3,2 | **6,2** | 2,2 | 4,7 | 1,4 |
-| Hasselblad | 2,6 | 1,8 | 2,6 | **4,7** | 4,5 | 5,5 | 2,8 |
-| Portra | 4,7 | 2,3 | 4,1 | **13,0** | | 6,0 | 3,9 |
-| Kodachrome (5 000 K) | 5,0 | 1,8 | 3,3 | **5,6** | | 4,5 | 2,5 |
+| Classic Chrome | 1.8 | 1.3 | 4.1 | **3.7** | 3.5 | 4.3 | 1.1 |
+| Classic Neg | 4.4 | 3.5 | 5.5 | **10.4** | 2.7 | 6.2 | 5.0 |
+| Positive | 2.4 | 3.0 | 3.2 | **6.2** | 2.2 | 4.7 | 1.4 |
+| Hasselblad | 2.6 | 1.8 | 2.6 | **4.7** | 4.5 | 5.5 | 2.8 |
+| Portra | 4.7 | 2.3 | 4.1 | **13.0** | | 6.0 | 3.9 |
+| Kodachrome (5,000 K) | 5.0 | 1.8 | 3.3 | **5.6** | | 4.5 | 2.5 |
 
-ΔE2000 médian, colorimétrie du §7.2. Calcul.
+Median ΔE2000, colorimetry of §7.2. Calculation.
 
-**Le vert est le point faible de tous les profils.** Le D750 rend les verts plus jaunes (9 à 21°), plus saturés (×1,15 à 1,55) et, pour le Portra, plus clairs (+11 de L*) que toutes les cibles.
-- Ce n'est pas le modèle du boîtier : ses verts sont reproduits à 0,19 près. Vérifié.
-- Une partie venait de ma conversion capteur → couleur réelle (§7.2), corrigée.
-- Le reste est la base elle-même : la saturation et la teinte sont réglées pour toute l'image d'un seul coup, et la courbe ne touche que la clarté. Rendre les verts plus sombres et plus bleutés sans toucher la peau n'est pas possible avec un Picture Control. C'est pour le Portra que ça se voit le plus : le preset Portra assombrit et éteint les verts plus que toutes les autres cibles.
+**Green is the weak point of all the profiles.** The D750 renders greens yellower (9 to 21°), more saturated (×1.15 to 1.55) and, for Portra, lighter (+11 L*) than all the targets.
+- It is not the model of the camera: its greens are reproduced to within 0.19. Verified.
+- Part of it came from my sensor → real color conversion (§7.2), corrected.
+- The rest is the base itself: saturation and hue are set for the whole image at once, and the curve only touches lightness. Making greens darker and bluer without touching skin is not possible with a Picture Control. It shows most for Portra: the Portra preset darkens and mutes greens more than all the other targets.
 
-### 7.2 Ce qui a été essayé
+### 7.2 What was tried
 
-| Piste | Résultat | Retenue ? |
+| Lead | Result | Retained? |
 |---|---|---|
-| **Colorimétrie de la scène** : racine-polynôme d'ordre 2 au lieu de la matrice 3 × 3 (neutres contraints) | mire : 1,20 en validation croisée (4 plis) contre 1,62 ; biais des verts 4,0° → 1,6°, cyan-verts 7,8° → 2,9° | **oui** : cibles plus justes ; les réglages des neuf recettes ne changent pas, les écarts prévus bougent de 0,1 à 0,4 (§5.1) |
-| Quarts de cran de saturation et de teinte (le bloc USB les accepte) | l'optimum continu ne fait pas mieux que les crans entiers (Classic Chrome 1,29 continu contre 1,15 entier, première passe ; idem ailleurs à 0,1 près) | non : rien à gagner, et l'effet des quarts sur le boîtier n'est pas vérifié |
-| Courbe plus fine (24 ou 32 nœuds au lieu de 16) | ±0,05 | non |
-| Poids accru des teintes rares (verts) dans l'optimisation | Portra : vert 13,0 → 10,7, mais scènes 3,2 → 3,9 et peau 2,2 → 4,0 ; Classic Chrome : vert 3,7 → 3,6 pour 1,26 → 1,51 sur les scènes | non : perd plus qu'il ne gagne |
-| Réglage fin vert-magenta de la WB (U2, Portra) | aucun décalage ne bat 5 600 K sans réglage fin | non |
-| Réglage fin vert-magenta (U1, Tri-X) | +0,1 (plus de vert) : 0,44 au lieu de 0,46 sur les scènes | non : sous la précision, et l'effet d'un cran G-M n'est pas mesuré |
-| Kodachrome : WB 4 700 à 5 300 K, réglage fin vert-magenta | 4 700 K Standard : 2,02 sur les scènes mais 1,49 sur la peau et 3,37 sur la mire ; 5 000 K Neutre reste le meilleur ensemble | non |
-| Tri-X : filtre vert au lieu de aucun, à 10 000 K | 0,49 (1,72) contre 0,46 (1,89) : écart de score de 0,05 | non : ex aequo, on garde « aucun » |
+| **Scene colorimetry**: root-polynomial of order 2 instead of the 3 × 3 matrix (constrained neutrals) | chart: 1.20 in cross-validation (4 folds) against 1.62; bias of the greens 4.0° → 1.6°, cyan-greens 7.8° → 2.9° | **yes**: more accurate targets; the settings of the nine recipes do not change, the predicted differences move by 0.1 to 0.4 (§5.1) |
+| Quarter steps of saturation and hue (the USB block accepts them) | the continuous optimum does no better than the whole steps (Classic Chrome 1.29 continuous against 1.15 whole, first pass; the same elsewhere to within 0.1) | no: nothing to gain, and the effect of quarters on the camera is not verified |
+| Finer curve (24 or 32 nodes instead of 16) | ±0.05 | no |
+| More weight for rare hues (greens) in the optimization | Portra: green 13.0 → 10.7, but scenes 3.2 → 3.9 and skin 2.2 → 4.0; Classic Chrome: green 3.7 → 3.6 for 1.26 → 1.51 on the scenes | no: loses more than it gains |
+| Green-magenta fine-tuning of the WB (U2, Portra) | no shift beats 5,600 K without fine-tuning | no |
+| Green-magenta fine-tuning (U1, Tri-X) | +0.1 (more green): 0.44 instead of 0.46 on the scenes | no: below the precision, and the effect of a G-M step is not measured |
+| Kodachrome: WB 4,700 to 5,300 K, green-magenta fine-tuning | 4,700 K Standard: 2.02 on the scenes but 1.49 on skin and 3.37 on the chart; 5,000 K Neutral remains the best overall | no |
+| Tri-X: green filter instead of none, at 10,000 K | 0.49 (1.72) against 0.46 (1.89): score difference of 0.05 | no: a tie, "none" is kept |
 
-**Conclusion : la v1 est au plafond de ce qu'un Picture Control peut faire contre ces cibles.** Les écarts qui restent viennent de ce que le Picture Control n'a pas : une correction par teinte (les verts) et un virage selon la clarté (Portra, Classic Neg). Seul le lot de contrôle (§6) peut encore faire bouger les recettes, s'il montre un écart entre le modèle et le boîtier.
+**Conclusion: v1 is at the ceiling of what a Picture Control can do against these targets.** The remaining differences come from what the Picture Control does not have: a per-hue correction (greens) and a toning that varies with lightness (Portra, Classic Neg). Only the control batch (§6) can still move the recipes, if it shows a difference between the model and the camera.
 
-## 8. Reproduire
+## 8. Reproducing
 
 ```
-# vos lots, rangés par d750_seance.py ranger, dans data/lotN
-python3 outils/d750_blocs.py extraire data/lot1 blocs/lot1.npz           # idem lots 3, 4, 5
+# your batches, sorted by d750_seance.py ranger, in data/lotN
+python3 outils/d750_blocs.py extraire data/lot1 blocs/lot1.npz           # same for batches 3, 4, 5
 python3 outils/d750_blocs.py extraire data/lot2 blocs/lot2.npz --distorsion -0.0165,-0.22803,0.61979
 python3 outils/d750_analyse.py modele blocs res/modele.json
 python3 outils/d750_analyse.py bases blocs res/modele.json status_A res/bases.json
 python3 outils/d750_analyse.py nb blocs res/modele.json res/nb.json
-python3 outils/d750_analyse.py balance blocs res/modele.json status_A res/balance.json "KODACHROME:PAYSAGE,KODACHROME:NEUTRE,KODACHROME:STANDARD,HP5:AUCUN,FP4:AUCUN,CLASSIC NEG:STANDARD"
+python3 outils/d750_analyse.py balance blocs res/modele.json status_A res/balance.json "KODACHROME:PAYSAGE,KODACHROME:NEUTRE,KODACHROME:STANDARD,HP5:NONE,FP4:NONE,CLASSIC NEG:STANDARD"
 python3 outils/d750_analyse.py validation blocs res/modele.json status_A res/validation.json
-python3 outils/d750_analyse.py recettes res/bases.json,res/bases-portra-esprit.json res/nb.json res/validation.json res/balance-kodachrome-spektrafilm.json recettes/d750-v1   # livraison d’octobre (Kodachrome et Portra v2)
+python3 outils/d750_analyse.py recettes res/bases.json,res/bases-portra-esprit.json res/nb.json res/validation.json res/balance-kodachrome-spektrafilm.json recettes/d750-v1   # October delivery (Kodachrome and Portra v2)
 python3 outils/d750_figures.py blocs res status_A data/lot3/rangees/01-BASE_STANDARD.NEF recherche/figures
 ```
 
-Passe critique : les mêmes commandes avec la colorimétrie par défaut (racine-polynôme, `COLORIMETRIE` dans `d750_analyse.py`) ; `balance … --kelvins … --vm …` pour le réglage fin vert-magenta, `evaluer_recettes` et `ecarts_par_teinte` pour les tableaux du §8.
+(In these commands the base keys stay in French: NEUTRE = Neutral, SATURE = Vivid, PAYSAGE = Landscape, UNIFORME = Flat.)
 
-Les sorties de cette analyse (`modele.json`, `bases.json`, `nb.json`, `balance.json`, `validation.json`) sont dans [`donnees-films/d750-seances/`](donnees-films/d750-seances/) : les recettes et les figures s'en refont sans les images.
+Critical pass: the same commands with the default colorimetry (root-polynomial, `COLORIMETRIE` in `d750_analyse.py`); `balance … --kelvins … --vm …` for the green-magenta fine-tuning, `evaluer_recettes` and `ecarts_par_teinte` for the tables of §7.
 
-Portra : `d750_blocs.py paires <dossier des paires> blocs/portra.npz`, puis `d750_analyse.py cible-paires blocs/portra.npz recherche/donnees-films/d750-seances/portra-preset.json --look "<profil Base du preset Portra>.xmp"`, et `bases … PORTRA`. Le preset Portra n'est pas dans le dépôt (aucun fichier ni code de ce preset n'est redistribué) : les commandes qui calculent la cible Portra le cherchent dans le dossier de la variable d'environnement `D750_LOOKS`.
+The outputs of this analysis (`modele.json`, `bases.json`, `nb.json`, `balance.json`, `validation.json`) are in [`donnees-films/d750-seances/`](donnees-films/d750-seances/): the recipes and the figures can be rebuilt from them without the images.
 
-`status_A/` : réponses Status A d'agx-emulsion , voir l'en-tête de `kodachrome.py`. Le lot 2 reprend la distorsion du lot 1 (trop peu de points sur le visage). Durée totale sur 4 cœurs : environ 1 h 30, dont 40 min d'extraction des blocs.
+Portra: `d750_blocs.py paires <folder of the pairs> blocs/portra.npz`, then `d750_analyse.py cible-paires blocs/portra.npz recherche/donnees-films/d750-seances/portra-preset.json --look "<Base profile of the Portra preset>.xmp"`, and `bases … PORTRA`. The Portra preset is not in the repository (no file or code from this preset is redistributed): the commands that compute the Portra target look for it in the folder given by the environment variable `D750_LOOKS`.
+
+`status_A/`: Status A responses from agx-emulsion, see the header of `kodachrome.py`. Batch 2 takes over batch 1's distortion (too few points on the face). Total time on 4 cores: about 1 h 30, including 40 min of block extraction.
