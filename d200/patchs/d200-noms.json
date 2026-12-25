@@ -1,6 +1,6 @@
 {
  "firmware": "D200B",
- "description": "D200 2.01, noms de menu : fr:251 -> Chrome, fr:508 -> Chrome`: couleurs sourdes, fr:509 -> et ombres denses., fr:252 -> Positive, fr:510 -> Positive`: diapo, fr:511 -> couleurs vives,, fr:512 -> contraste doux,, fr:513 -> façon film inversible., fr:253 -> FP4, fr:514 -> FP4`: noir et blanc, fr:515 -> fin, tons gris doux,, fr:516 -> type Ilford FP4 Plus., fr:517 -> Ciel clair, vert sombre., fr:217 -> HP5, fr:518 -> HP5`: noir et blanc, fr:519 -> contrasté, noirs denses,, fr:520 -> type Ilford HP5 Plus., fr:254 -> Tri-X. Jamais flashé.",
+ "description": "D200 2.01, menu names: fr:251 -> Chrome, fr:508 -> Chrome`: couleurs sourdes, fr:509 -> et ombres denses., fr:252 -> Positive, fr:510 -> Positive`: diapo, fr:511 -> couleurs vives,, fr:512 -> contraste doux,, fr:513 -> façon film inversible., fr:253 -> FP4, fr:514 -> FP4`: noir et blanc, fr:515 -> fin, tons gris doux,, fr:516 -> type Ilford FP4 Plus., fr:517 -> Ciel clair, vert sombre., fr:217 -> HP5, fr:518 -> HP5`: noir et blanc, fr:519 -> contrasté, noirs denses,, fr:520 -> type Ilford HP5 Plus., fr:254 -> Tri-X. Never flashed.",
  "patchs": [
   {
    "offset": "0x209292",
@@ -11,7 +11,7 @@
    "apres": {
     "hex": "024302680272026f026d0265ffffffffffffffffffffffff"
    },
-   "note": "fr id 251 (0x259292) : « Moins nette » -> « Chrome »"
+   "note": "fr id 251 (0x259292): \"Moins nette\" -> \"Chrome\""
   },
   {
    "offset": "0x207DDA",
@@ -22,7 +22,7 @@
    "apres": {
     "hex": "024302680272026f026d0265003a02200263026f0275026c026502750272027302200273026f02750272026402650273ffff"
    },
-   "note": "fr id 508 (0x257DDA) : « Moins nette`: adoucit les » -> « Chrome`: couleurs sourdes »"
+   "note": "fr id 508 (0x257DDA): \"Moins nette`: adoucit les\" -> \"Chrome`: couleurs sourdes\""
   },
   {
    "offset": "0x207DA8",
@@ -33,7 +33,7 @@
    "apres": {
     "hex": "026502740220026f026d0262027202650273022002640265026e027302650273022effffffffffffffffffffffffffffffff"
    },
-   "note": "fr id 509 (0x257DA8) : « contours et le contraste » -> « et ombres denses. »"
+   "note": "fr id 509 (0x257DA8): \"contours et le contraste\" -> \"et ombres denses.\""
   },
   {
    "offset": "0x126600",
@@ -44,7 +44,7 @@
    "apres": {
     "hex": "0250026f027302690274026902760265ffff"
    },
-   "note": "fr id 252 (0x259282) : « Saturée » -> « Positive » (nouveau texte, zone libre)"
+   "note": "fr id 252 (0x259282): \"Saturée\" -> \"Positive\" (new text, free area)"
   },
   {
    "offset": "0x1F69F0",
@@ -55,7 +55,7 @@
    "apres": {
     "hex": "00176600"
    },
-   "note": "pointeur fr:252, 0x259282 -> 0x176600"
+   "note": "pointer fr:252, 0x259282 -> 0x176600"
   },
   {
    "offset": "0x207D84",
@@ -66,7 +66,7 @@
    "apres": {
     "hex": "0250026f027302690274026902760265003a02200264026902610270026fffffffffffff"
    },
-   "note": "fr id 510 (0x257D84) : « Saturée`: augmente » -> « Positive`: diapo »"
+   "note": "fr id 510 (0x257D84): \"Saturée`: augmente\" -> \"Positive`: diapo\""
   },
   {
    "offset": "0x207D5C",
@@ -77,7 +77,7 @@
    "apres": {
     "hex": "0263026f0275026c0265027502720273022002760269027602650273022cffffffffffffffffffff"
    },
-   "note": "fr id 511 (0x257D5C) : « le contraste et la  » -> « couleurs vives, »"
+   "note": "fr id 511 (0x257D5C): \"le contraste et la \" -> \"couleurs vives,\""
   },
   {
    "offset": "0x207D32",
@@ -88,7 +88,7 @@
    "apres": {
     "hex": "0263026f026e02740272026102730274026502200264026f02750278022cffffffffffffffffffffffff"
    },
-   "note": "fr id 512 (0x257D32) : « saturation pour des  » -> « contraste doux, »"
+   "note": "fr id 512 (0x257D32): \"saturation pour des \" -> \"contraste doux,\""
   },
   {
    "offset": "0x207D02",
@@ -99,7 +99,7 @@
    "apres": {
     "hex": "026602610285026f026e022002660269026c026d02200269026e027602650272027302690262026c0265022effffffff"
    },
-   "note": "fr id 513 (0x257D02) : « images nettes et vives. » -> « façon film inversible. »"
+   "note": "fr id 513 (0x257D02): \"images nettes et vives.\" -> \"façon film inversible.\""
   },
   {
    "offset": "0x209268",
@@ -110,7 +110,7 @@
    "apres": {
     "hex": "024602500234ffffffffffffffffffffffffffffffffffffffff"
    },
-   "note": "fr id 253 (0x259268) : « Plus saturée » -> « FP4 »"
+   "note": "fr id 253 (0x259268): \"Plus saturée\" -> \"FP4\""
   },
   {
    "offset": "0x207CD4",
@@ -121,7 +121,7 @@
    "apres": {
     "hex": "024602500234003a0220026e026f0269027202200265027402200262026c0261026e0263ffffffffffffffffffff"
    },
-   "note": "fr id 514 (0x257CD4) : « Plus saturée`: augmente » -> « FP4`: noir et blanc »"
+   "note": "fr id 514 (0x257CD4): \"Plus saturée`: augmente\" -> \"FP4`: noir et blanc\""
   },
   {
    "offset": "0x207CA4",
@@ -132,7 +132,7 @@
    "apres": {
     "hex": "02660269026e022c02200274026f026e02730220026702720269027302200264026f02750278022cffffffffffffffff"
    },
-   "note": "fr id 515 (0x257CA4) : « contraste et saturation » -> « fin, tons gris doux, »"
+   "note": "fr id 515 (0x257CA4): \"contraste et saturation\" -> \"fin, tons gris doux,\""
   },
   {
    "offset": "0x207C76",
@@ -143,7 +143,7 @@
    "apres": {
     "hex": "027402790270026502200249026c0266026f02720264022002460250023402200250026c02750273022effffffff"
    },
-   "note": "fr id 516 (0x257C76) : « pour des images encore » -> « type Ilford FP4 Plus. »"
+   "note": "fr id 516 (0x257C76): \"pour des images encore\" -> \"type Ilford FP4 Plus.\""
   },
   {
    "offset": "0x207C44",
@@ -154,7 +154,7 @@
    "apres": {
     "hex": "024302690265026c02200263026c026102690272022c0220027602650272027402200273026f026d026202720265022effff"
    },
-   "note": "fr id 517 (0x257C44) : « plus nettes, plus vives. » -> « Ciel clair, vert sombre. »"
+   "note": "fr id 517 (0x257C44): \"plus nettes, plus vives.\" -> \"Ciel clair, vert sombre.\""
   },
   {
    "offset": "0x20955A",
@@ -165,7 +165,7 @@
    "apres": {
     "hex": "024802500235ffffffffffffffffffffffff"
    },
-   "note": "fr id 217 (0x25955A) : « Portrait » -> « HP5 »"
+   "note": "fr id 217 (0x25955A): \"Portrait\" -> \"HP5\""
   },
   {
    "offset": "0x207C12",
@@ -176,7 +176,7 @@
    "apres": {
     "hex": "024802500235003a0220026e026f0269027202200265027402200262026c0261026e0263ffffffffffffffffffffffffffff"
    },
-   "note": "fr id 518 (0x257C12) : « Portrait`: contraste doux » -> « HP5`: noir et blanc »"
+   "note": "fr id 518 (0x257C12): \"Portrait`: contraste doux\" -> \"HP5`: noir et blanc\""
   },
   {
    "offset": "0x207BE0",
@@ -187,7 +187,7 @@
    "apres": {
     "hex": "0263026f026e027402720261027302740287022c0220026e026f026902720273022002640265026e027302650273022cffff"
    },
-   "note": "fr id 519 (0x257BE0) : « pour portraits naturels, » -> « contrasté, noirs denses, »"
+   "note": "fr id 519 (0x257BE0): \"pour portraits naturels,\" -> \"contrasté, noirs denses,\""
   },
   {
    "offset": "0x207BB0",
@@ -198,7 +198,7 @@
    "apres": {
     "hex": "027402790270026502200249026c0266026f02720264022002480250023502200250026c02750273022effffffffffff"
    },
-   "note": "fr id 520 (0x257BB0) : « effet trois dimensions. » -> « type Ilford HP5 Plus. »"
+   "note": "fr id 520 (0x257BB0): \"effet trois dimensions.\" -> \"type Ilford HP5 Plus.\""
   },
   {
    "offset": "0x20924C",
@@ -209,7 +209,7 @@
    "apres": {
     "hex": "025402720269022d0258ffffffffffffffffffffffffffffffffffff"
    },
-   "note": "fr id 254 (0x25924C) : « Noir et blanc » -> « Tri-X »"
+   "note": "fr id 254 (0x25924C): \"Noir et blanc\" -> \"Tri-X\""
   }
  ]
 }

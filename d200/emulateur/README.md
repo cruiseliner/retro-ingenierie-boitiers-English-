@@ -1,177 +1,177 @@
-# Émulateur du processeur B du D200 : appel des fonctions du moteur d'image
+# Emulator of the D200's processor B: calling the image engine's functions
 
-Fait en octobre 2026. Il exécute les vraies fonctions du firmware B 2.01 du D200 (d'origine, ou patché par `d40/patch.py`) dans le cœur FR de l'émulateur du D40, pour vérifier **avant un flash** ce que le firmware écrit dans les registres de sa puce d'image. Rien ne démarre : un scénario prépare la mémoire (la fiche de prise de vue), appelle la chaîne de prise de vue puis `isp_chargerPuce`, et compare ce qui est écrit. Point 2 du §7 « Avant un flash » de [`d200/recherche/d200-firmware-image.md`](../recherche/d200-firmware-image.md). Rien n'est flashé, le boîtier n'est pas touché.
+Made in October 2026. It runs the real functions of the D200's firmware B 2.01 (original, or patched by `d40/patch.py`) in the FR core of the D40's emulator, to verify **before a flash** what the firmware writes to the registers of its image chip. Nothing starts up: a scenario prepares the memory (the shooting record), calls the shooting chain then `isp_chargerPuce`, and compares what is written. Point 2 of §7 "Before a flash" of [`d200/recherche/d200-firmware-image.md`](../recherche/d200-firmware-image.md). Nothing is flashed, the camera is not touched.
 
-Chaque fait est marqué *vérifié* (rejoué dans l'émulateur ou lu dans les instructions, à l'adresse donnée) ou *hypothèse*.
+Each fact is marked *verified* (replayed in the emulator or read in the instructions, at the address given) or *hypothesis*.
 
-## Lancer
+## Running it
 
 ```
-python3 d200/emulateur/d200emu.py verifier                    # tout, code de sortie 0 si conforme (64 s sur le Mac Studio)
-python3 d200/emulateur/d200emu.py scenario nb-origine         # un scénario, firmware d'origine
-python3 d200/emulateur/d200emu.py patch d200/patchs/d200-nb-trix.json nb-trix  # fabrique le firmware (d40/patch.py) puis joue le scénario
-python3 d200/emulateur/d200emu.py combine preglages           # Tri-X + noms + préréglages (liste COMBINE), puis le scénario
+python3 d200/emulateur/d200emu.py verifier                    # everything, exit code 0 if it conforms (64 s on the Mac Studio)
+python3 d200/emulateur/d200emu.py scenario nb-origine         # one scenario, original firmware
+python3 d200/emulateur/d200emu.py patch d200/patchs/d200-nb-trix.json nb-trix  # builds the firmware (d40/patch.py) then plays the scenario
+python3 d200/emulateur/d200emu.py combine preglages           # Tri-X + names + presets (COMBINE list), then the scenario
 python3 d200/emulateur/d200emu.py scenario couleur-origine --firmware <B2000201.BIN>
 python3 d200/emulateur/d200emu.py desassembler 0xD93A6 48
 ```
 
-- Prérequis : ceux de l'émulateur du D40 (JDK de Homebrew, clone de nikon-firmware-tools dans `~/Library/Caches/d40-emulateur/nft`), le binaire `~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin` (sha256 contrôlé avant chaque scénario joué sur l'original).
-- Tout ce qui est compilé ou fabriqué va dans `~/Library/Caches/d40-emulateur/d200/` (option `--travail`) : `classes/`, `firmwares/<nom du patch>/B2000201.BIN`, `d200-combine.json` et `firmwares/d200-combine/` (le combiné Tri-X + noms + préréglages, réuni puis fabriqué par `d40/patch.py`, qui refuse un chevauchement). Rien n'est écrit dans `d200/build/` ni dans le dossier synchronisé.
-- La compilation reprend seulement les deux classes de `java/` et le cœur FR (`javac -sourcepath`) ; elle est refaite quand un `.java` change. Le code du D40 (`d40/emulateur/java`, `d40emu.py`) n'est pas modifié : `d200emu.py` importe seulement `jdk()` et l'adresse du dépôt. `python3 d40/emulateur/d40emu.py verifier` rend toujours 0 (rejoué en octobre 2026).
-- La JVM est lancée et attendue par le script : aucun processus ne reste derrière.
-- Le scénario `nb-trix` vaut pour le patch Tri-X ; pour HP5 ou FP4, copier le scénario et changer les trois coefficients (51, 15, 255 ou 72, 34, 255) et les deux octets de courbe.
+- Prerequisites: those of the D40's emulator (Homebrew JDK, clone of nikon-firmware-tools in `~/Library/Caches/d40-emulateur/nft`), the binary `~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin` (sha256 checked before each scenario played on the original).
+- Everything that is compiled or built goes into `~/Library/Caches/d40-emulateur/d200/` (option `--travail`): `classes/`, `firmwares/<name of the patch>/B2000201.BIN`, `d200-combine.json` and `firmwares/d200-combine/` (the Tri-X + names + presets combination, assembled then built by `d40/patch.py`, which refuses an overlap). Nothing is written to `d200/build/` or to the synchronized folder.
+- The compilation takes only the two classes of `java/` and the FR core (`javac -sourcepath`); it is redone when a `.java` changes. The D40's code (`d40/emulateur/java`, `d40emu.py`) is not modified: `d200emu.py` imports only `jdk()` and the address of the repository. `python3 d40/emulateur/d40emu.py verifier` still returns 0 (replayed in October 2026).
+- The JVM is started and waited for by the script: no process is left behind.
+- The scenario `nb-trix` applies to the Tri-X patch; for HP5 or FP4, copy the scenario and change the three coefficients (51, 15, 255 or 72, 34, 255) and the two curve bytes.
 
-## Résultat de `verifier` (octobre 2026, préréglages compris)
+## Result of `verifier` (October 2026, presets included)
 
-| Essai | Firmware | Scénario | Code attendu | Résultat |
+| Trial | Firmware | Scenario | Expected code | Result |
 |---|---|---|---|---|
-| a. N&B | d'origine | `nb-origine` | 0 | OK, 403 contrôles |
-| b. N&B Tri-X | `d200/patchs/d200-nb-trix.json` par `d40/patch.py` (10 patchs, 3 940 octets, CRC `f84f`) | `nb-trix` | 0 | OK, 1 738 contrôles |
-| b′. contre-épreuve | d'origine | `nb-trix` | 1 (doit échouer) | OK : 422 contrôles en échec |
-| c. couleur | d'origine | `couleur-origine` | 0 | OK, 157 contrôles |
-| c′. couleur | Tri-X | `couleur-origine` | 0 | OK : la couleur ne change pas |
-| b″. N&B | combiné Tri-X + noms + préréglages | `nb-trix` | 0 | OK, 1 738 contrôles : le N&B reste Tri-X |
-| d. préréglages | combiné | `preglages` | 0 | OK, 1 781 contrôles |
-| d′. contre-épreuve | d'origine | `preglages` | 1 (doit échouer) | OK : 1 218 contrôles en échec |
-| d″. contre-épreuve | Tri-X seul (sans crochets) | `preglages` | 1 (doit échouer) | OK : 1 218 contrôles en échec |
-| garde, créneau de délai | d'origine + `LDI:32` posé en `0xD93D6` | `garde-delai` | 2 | OK |
-| garde, noyau | d'origine | `garde-noyau` | 2 | OK (`get_tid` dans `FUN_0005d444`) |
+| a. B&W | original | `nb-origine` | 0 | OK, 403 checks |
+| b. Tri-X B&W | `d200/patchs/d200-nb-trix.json` through `d40/patch.py` (10 patches, 3,940 bytes, CRC `f84f`) | `nb-trix` | 0 | OK, 1,738 checks |
+| b′. counter-test | original | `nb-trix` | 1 (must fail) | OK: 422 checks fail |
+| c. color | original | `couleur-origine` | 0 | OK, 157 checks |
+| c′. color | Tri-X | `couleur-origine` | 0 | OK: the color does not change |
+| b″. B&W | Tri-X + names + presets combination | `nb-trix` | 0 | OK, 1,738 checks: the B&W stays Tri-X |
+| d. presets | combination | `preglages` | 0 | OK, 1,781 checks |
+| d′. counter-test | original | `preglages` | 1 (must fail) | OK: 1,218 checks fail |
+| d″. counter-test | Tri-X alone (without hooks) | `preglages` | 1 (must fail) | OK: 1,218 checks fail |
+| guard, delay slot | original + `LDI:32` placed at `0xD93D6` | `garde-delai` | 2 | OK |
+| guard, kernel | original | `garde-noyau` | 2 | OK (`get_tid` in `FUN_0005d444`) |
 
-## La chaîne jouée
+## The chain that is played
 
-| Étape | Fonction | Ce qu'elle fait | Statut |
+| Step | Function | What it does | Status |
 |---|---|---|---|
-| 1 | `FUN_0005d616` (`0x5D616`), R4 = fiche, R5 = 1 | appelée ainsi par la tâche de prise de vue `FUN_0005cc64` ; mode 0 si l'octet `0x35` de la fiche a le bit 7 à 0 (fiche pas encore traitée), mode 2 sinon ; appelle `FUN_000cd9a2` | vérifié |
-| 2 | `FUN_000cd9a2` | range le pointeur de fiche en `0x97BE3E4C` ; en mode 0, mesures et balance (aucun appel au noyau : 460 000 instructions sans `INT`), puis `FUN_000ce4fa` et `FUN_000cf86a` | vérifié |
-| 3 | `FUN_000ce4fa` | lit les octets `0x4C` à `0x4F` de la fiche ; Optimiser = 6 : `0x97BE3DBC` = 1 (N&B), `0x97BE3DB8` = bits 6-7 de `0x4E` (variante), teinte `0x97BE3DE8` = 3 | vérifié |
-| 4 | `FUN_000cf86a` → `FUN_000d57e6` (isp_matricesEtNB) | choisit le jeu de matrices, range la matrice caméra (9 mots signés en `0x97BE09F0`) et Y, Cb, Cr (9 mots en `0x97BE09CC`) ; N&B : valeurs en dur, puis jeu forcé à 500 | vérifié |
-| 5 | `FUN_000d846a` | recopie Y, Cb, Cr en `0x97BE09A8`, puis recalcule Cb et Cr (rotation de teinte, flottants logiciels), bornés à ±0x1FF ; Y n'est pas touché ; avec Cb = Cr = 0 (N&B) ils restent à 0 | vérifié |
-| 6 | `FUN_000d93a6` | **conversion** des mots vers la fiche, `+0x33C` (caméra) et `+0x34E` (Y, Cb, Cr), voir plus bas ; aussi l'étage à 16 secteurs (`+0x37A` à `+0x419`) | vérifié |
-| 7 | `isp_chargerPuce` (`0x5D716`), R4 = fiche | fiche `+0x33C` → registres `0x50010022` à `0x50010033`, `+0x34E` → `0x50010034` à `0x50010045` (copie de demi-mots, sans transformation) ; puis les courbes en `0x50018400`, `0x5001A400`, `0x5001C400` | vérifié |
+| 1 | `FUN_0005d616` (`0x5D616`), R4 = record, R5 = 1 | called this way by the shooting task `FUN_0005cc64`; mode 0 if byte `0x35` of the record has bit 7 at 0 (record not yet processed), mode 2 otherwise; calls `FUN_000cd9a2` | verified |
+| 2 | `FUN_000cd9a2` | stores the record pointer at `0x97BE3E4C`; in mode 0, metering and white balance (no call to the kernel: 460,000 instructions without an `INT`), then `FUN_000ce4fa` and `FUN_000cf86a` | verified |
+| 3 | `FUN_000ce4fa` | reads bytes `0x4C` to `0x4F` of the record; Optimize image = 6: `0x97BE3DBC` = 1 (B&W), `0x97BE3DB8` = bits 6-7 of `0x4E` (variant), hue `0x97BE3DE8` = 3 | verified |
+| 4 | `FUN_000cf86a` → `FUN_000d57e6` (isp_matricesEtNB) | chooses the matrix set, stores the camera matrix (9 signed words at `0x97BE09F0`) and Y, Cb, Cr (9 words at `0x97BE09CC`); B&W: hard-coded values, then set forced to 500 | verified |
+| 5 | `FUN_000d846a` | copies Y, Cb, Cr to `0x97BE09A8`, then recomputes Cb and Cr (hue rotation, software floating point), bounded to ±0x1FF; Y is not touched; with Cb = Cr = 0 (B&W) they stay at 0 | verified |
+| 6 | `FUN_000d93a6` | **conversion** of the words to the record, `+0x33C` (camera) and `+0x34E` (Y, Cb, Cr), see below; also the 16-sector stage (`+0x37A` to `+0x419`) | verified |
+| 7 | `isp_chargerPuce` (`0x5D716`), R4 = record | record `+0x33C` → registers `0x50010022` to `0x50010033`, `+0x34E` → `0x50010034` to `0x50010045` (copy of halfwords, without transformation); then the curves at `0x50018400`, `0x5001A400`, `0x5001C400` | verified |
 
-`isp_chargerPuce` est appelée directement : son appelant réel, `FUN_0005d444`, l'appelle puis attend un drapeau du noyau (`get_tid`, `wai_flg`), non émulé (scénario `garde-noyau`). Ce que `FUN_0005d444` écrit avant (`0x5001FF04` à `0x5001FF14`, `0x50010002`, `0x50010004`) n'est donc pas contrôlé.
+`isp_chargerPuce` is called directly: its real caller, `FUN_0005d444`, calls it then waits for a kernel flag (`get_tid`, `wai_flg`), not emulated (scenario `garde-noyau`). What `FUN_0005d444` writes before that (`0x5001FF04` to `0x5001FF14`, `0x50010002`, `0x50010004`) is therefore not checked.
 
-## Format des registres de matrice (le point à vérifier)
+## Format of the matrix registers (the point to verify)
 
-Relu dans les instructions de `FUN_000d93a6` (`0xD93E2` à `0xD9414`) et rejoué : **signe et module**, sans masque ni plafond.
+Read again in the instructions of `FUN_000d93a6` (`0xD93E2` to `0xD9414`) and replayed: **sign and magnitude**, without a mask or a ceiling.
 
-| Matrice | Registres | Fiche | Bit de signe | Valeur positive | Valeur négative v | Plage portée |
+| Matrix | Registers | Record | Sign bit | Positive value | Negative value v | Range carried |
 |---|---|---|---|---|---|---|
-| caméra (/512) | `0x50010022` + 2n, n = 0 à 8, ligne par ligne | `+0x33C` | bit 10 (`0x400`) | rangée telle quelle (`STH`, 16 bits bas) | `0x400 \| abs(v)` (`FUN_000cb07a`, `EXTUH`, `OR`) | −1023 à 1023 |
-| Y, Cb, Cr (/256) | `0x50010034` + 2n | `+0x34E` | bit 9 (`0x200`) | telle quelle | `0x200 \| abs(v)` | −511 à 511 |
+| camera (/512) | `0x50010022` + 2n, n = 0 to 8, row by row | `+0x33C` | bit 10 (`0x400`) | stored as is (`STH`, 16 low bits) | `0x400 \| abs(v)` (`FUN_000cb07a`, `EXTUH`, `OR`) | −1023 to 1023 |
+| Y, Cb, Cr (/256) | `0x50010034` + 2n | `+0x34E` | bit 9 (`0x200`) | as is | `0x200 \| abs(v)` | −511 to 511 |
 
-- Exemples relevés : −223 → `0x04DF`, −9 → `0x0409`, 542 → `0x021E`, −335 → `0x054F`, −50 (Cb) → `0x0232`. Vérifié.
-- **Rien ne borne une valeur positive** : 1023 → `0x03FF`, mais 1024 → `0x0400`, qui tombe sur le bit de signe (scénario `nb-origine`, « limite du format »). Vérifié pour ce que le firmware écrit ; que la puce lise alors −0 est une hypothèse. Seuls Cb et Cr passent par une borne (±0x1FF dans `FUN_000d846a`).
-- Que la puce lise bien bit 10 (bit 9) comme le signe : hypothèse, cohérente avec le simulateur `d200/outils/d200_simulateur.py`, qui interprète les registres ainsi et reproduit le N&B du boîtier à ΔE2000 médian 0,58 à 0,64.
-- Les courbes : 4 096 demi-mots par canal, valeur 0 à 255. En N&B, les 4 096 octets de `0x3B22DD` recopiés un par un (`FUN_0005debe`), la même table sur R, V, B ; en couleur, les 256 seuils de la courbe intégrée développés par `FUN_0005df82`. Vérifié.
+- Examples read: −223 → `0x04DF`, −9 → `0x0409`, 542 → `0x021E`, −335 → `0x054F`, −50 (Cb) → `0x0232`. Verified.
+- **Nothing bounds a positive value**: 1023 → `0x03FF`, but 1024 → `0x0400`, which falls on the sign bit (scenario `nb-origine`, "limit of the format"). Verified for what the firmware writes; that the chip then reads −0 is a hypothesis. Only Cb and Cr go through a bound (±0x1FF in `FUN_000d846a`).
+- That the chip does read bit 10 (bit 9) as the sign: hypothesis, consistent with the simulator `d200/outils/d200_simulateur.py`, which interprets the registers this way and reproduces the camera's B&W at median ΔE2000 0.58 to 0.64.
+- The curves: 4,096 halfwords per channel, value 0 to 255. In B&W, the 4,096 bytes of `0x3B22DD` copied one by one (`FUN_0005debe`), the same table on R, G, B; in color, the 256 thresholds of the built-in curve expanded by `FUN_0005df82`. Verified.
 
-## Ce que chaque scénario vérifie
+## What each scenario verifies
 
-Une commande `expect…` ratée donne le code 1 ; une garde, le code 2. Avant chaque appel, les mots `0x97BE09CC` à `0x97BE0A13`, la fiche `+0x33C` à `+0x35F` et les registres de matrices et de courbes sont remplis de `0xEE` : une valeur que le code n'aurait pas écrite fait échouer le contrôle.
+An `expect…` command that misses gives code 1; a guard, code 2. Before each call, the words `0x97BE09CC` to `0x97BE0A13`, the record `+0x33C` to `+0x35F` and the matrix and curve registers are filled with `0xEE`: a value that the code did not write makes the check fail.
 
-### a. `nb-origine` : N&B, firmware d'origine (vérifié)
+### a. `nb-origine`: B&W, original firmware (verified)
 
-Fiche à zéro, octet `0x4D` = `0x0C` (Optimiser = 6), `0x4E` = 0.
-- `0x97BE09F0` = 744, −223, −9, −41, 656, −103, −23, −7, 542 ; `0x97BE09CC` = 76, 151, 29, puis six 0 ; `0x97BE0A14` = 500.
-- Fiche `+0x33C` et registres `0x50010022` = `02E8 04DF 0409 0429 0290 0467 0417 0407 021E` ; `+0x34E` et `0x50010034` = `004C 0097 001D` puis six `0000` ; chaque demi-mot recalculé depuis le mot source (`expectconv`) et registres identiques à la fiche octet par octet.
-- Courbes : `0x50018400`, `0x5001A400`, `0x5001C400` = les 4 096 octets de `0x3B22DD` (premier 0, dernier 255).
-- Étage à 16 secteurs neutralisé : `0x5001E400` et `0x5001E460` = 16 × `0x00FF`, `0x5001E420` et `0x5001E440` = 16 × 0.
-- Balayage du LDI:8 du coefficient [2] (`0xD7850`, suivi d'`EXTSB`) de 0 à 255, chaîne complète rejouée à chaque valeur : le registre `0x50010026` vaut le signe et module de la valeur étendue en signe (127 → `0x007F`, 128 → `0x0480`, 255 → `0x0401`). C'est ce que donnerait le patch **sans** les `NOP`.
-- Limite du format : 1023 et 1024 posés dans le LDI:20 du coefficient [0] (voir ci-dessus).
+Record at zero, byte `0x4D` = `0x0C` (Optimize image = 6), `0x4E` = 0.
+- `0x97BE09F0` = 744, −223, −9, −41, 656, −103, −23, −7, 542; `0x97BE09CC` = 76, 151, 29, then six 0s; `0x97BE0A14` = 500.
+- Record `+0x33C` and registers `0x50010022` = `02E8 04DF 0409 0429 0290 0467 0417 0407 021E`; `+0x34E` and `0x50010034` = `004C 0097 001D` then six `0000`; each halfword recomputed from the source word (`expectconv`) and registers identical to the record byte by byte.
+- Curves: `0x50018400`, `0x5001A400`, `0x5001C400` = the 4,096 bytes of `0x3B22DD` (first 0, last 255).
+- 16-sector stage neutralized: `0x5001E400` and `0x5001E460` = 16 × `0x00FF`, `0x5001E420` and `0x5001E440` = 16 × 0.
+- Sweep of the LDI:8 of coefficient [2] (`0xD7850`, followed by `EXTSB`) from 0 to 255, complete chain replayed at each value: register `0x50010026` holds the sign and magnitude of the sign-extended value (127 → `0x007F`, 128 → `0x0480`, 255 → `0x0401`). This is what the patch would give **without** the `NOP`s.
+- Limit of the format: 1023 and 1024 placed in the LDI:20 of coefficient [0] (see above).
 
-### b. `nb-trix` : N&B, firmware patché Tri-X (vérifié)
+### b. `nb-trix`: B&W, Tri-X patched firmware (verified)
 
-- `0x97BE09F0` = 121, 65, 255, 121, 65, 255, −23, −7, 542 : **255 est rangé positif**, les `NOP` ont bien remplacé les `EXTSB` ; `0x97BE09CC` = 128, 128, 0, puis six 0.
-- Registres `0x50010022` = `0079 0041 00FF 0079 0041 00FF 0417 0407 021E` ; `0x50010034` = `0080 0080 0000` puis six `0000`.
-- Courbes : les 4 096 octets de `0x3B22DD` du firmware patché, sur R, V, B ; premier `0x09` et dernier `0xF3`, ceux de la courbe Tri-X du JSON.
-- Étage à 16 secteurs : identique au N&B d'origine.
-- **Balayages** des six LDI:8 du patch, v = 0 à 255, chaîne complète (`FUN_0005d616` puis `isp_chargerPuce`) à chaque valeur : coefficients [2], [3], [5] de la matrice (`0xD7850`, `0xD7858`, `0xD7868`, registres `0x50010026`, `0x50010028`, `0x5001002C`) et ligne Y (`0xD7888`, `0xD7892`, `0xD789C`, registres `0x50010034` à `0x50010038`) : le registre vaut v pour les 256 valeurs, 128 → `0x0080`, 255 → `0x00FF`. Ni signe, ni troncature. Les instructions sont remises ensuite et la chaîne redonne les valeurs du patch.
-- Variante sépia (octet `0x4E` = `0x40`, absente des menus), branche voisine du patch : matrice (152, 302, 58) sur les trois lignes, Y, Cb, Cr = (256, 0, 0 ; 0, −256, 0 ; 0, 0, 256), registres `0098 012E 003A` ×3 et `0100 0000 0000 0000 0300 0000 0000 0000 0100`, courbes `0x39DB30`, `0x39EB30`, `0x39FB30` sur R, V, B : identiques sur les deux firmwares. Les tables de V et B finissent à 0 : avec cette matrice YCbCr, elles portent sans doute le virage (Cb, Cr) selon la luminance, nul dans les blancs (hypothèse, utile pour un patch qui garderait le N&B Nikon et détournerait la sépia).
-- Aucune garde déclenchée, pile rendue à chaque appel (profondeur maximale 364 octets pour `FUN_0005d616`, 40 pour `isp_chargerPuce`).
-- **b′** : joué sur le firmware d'origine, ce scénario échoue (422 contrôles sur 1 738, dont les trois balayages de la matrice dès v = 128) : les contrôles distinguent bien les deux firmwares.
+- `0x97BE09F0` = 121, 65, 255, 121, 65, 255, −23, −7, 542: **255 is stored positive**, the `NOP`s have indeed replaced the `EXTSB`s; `0x97BE09CC` = 128, 128, 0, then six 0s.
+- Registers `0x50010022` = `0079 0041 00FF 0079 0041 00FF 0417 0407 021E`; `0x50010034` = `0080 0080 0000` then six `0000`.
+- Curves: the 4,096 bytes of `0x3B22DD` of the patched firmware, on R, G, B; first `0x09` and last `0xF3`, those of the JSON's Tri-X curve.
+- 16-sector stage: identical to the original B&W.
+- **Sweeps** of the patch's six LDI:8, v = 0 to 255, complete chain (`FUN_0005d616` then `isp_chargerPuce`) at each value: matrix coefficients [2], [3], [5] (`0xD7850`, `0xD7858`, `0xD7868`, registers `0x50010026`, `0x50010028`, `0x5001002C`) and Y row (`0xD7888`, `0xD7892`, `0xD789C`, registers `0x50010034` to `0x50010038`): the register holds v for all 256 values, 128 → `0x0080`, 255 → `0x00FF`. Neither sign nor truncation. The instructions are then put back and the chain gives the patch's values again.
+- Sepia variant (byte `0x4E` = `0x40`, absent from the menus), the branch next to the patch: matrix (152, 302, 58) on the three rows, Y, Cb, Cr = (256, 0, 0; 0, −256, 0; 0, 0, 256), registers `0098 012E 003A` ×3 and `0100 0000 0000 0000 0300 0000 0000 0000 0100`, curves `0x39DB30`, `0x39EB30`, `0x39FB30` on R, G, B: identical on both firmwares. The G and B tables end at 0: with this YCbCr matrix, they probably carry the toning (Cb, Cr) as a function of luminance, zero in the whites (hypothesis, useful for a patch that would keep the Nikon B&W and divert the sepia).
+- No guard triggered, stack returned at each call (maximum depth 364 bytes for `FUN_0005d616`, 40 for `isp_chargerPuce`).
+- **b′**: played on the original firmware, this scenario fails (422 checks out of 1,738, including the three matrix sweeps from v = 128 on): the checks do tell the two firmwares apart.
 
-### c. `couleur-origine` : un jeu de `tblMatrices` jusqu'aux registres (vérifié)
+### c. `couleur-origine`: a set from `tblMatrices` through to the registers (verified)
 
-Cinq fiches, une par cas. Pour chaque cas : numéro de jeu (`0x97BE0A14`) et de courbe (`0x97BE0A18`), registres de la caméra = les demi-mots 0 à 8 du jeu convertis (bit 10), registres Y, Cb, Cr = les demi-mots 9 à 17 convertis (bit 9), courbes = la courbe intégrée développée sur R, V, B.
+Five records, one per case. For each case: set number (`0x97BE0A14`) and curve number (`0x97BE0A18`), camera registers = halfwords 0 to 8 of the set converted (bit 10), Y, Cb, Cr registers = halfwords 9 to 17 converted (bit 9), curves = the built-in curve expanded on R, G, B.
 
-| Cas | Octets de la fiche | Jeu, courbe | Ce qui arrive dans les registres |
+| Case | Bytes of the record | Set, curve | What arrives in the registers |
 |---|---|---|---|
-| c1 | `0x4D` = 0 (Normal) | 11, 2 | les 18 demi-mots du jeu 11, convertis ; caméra `02C9 04C8 0401 041A 0264 044A 0408 0426 022E` |
-| c2 | `0x4D` = 2 (Optimiser = 1) | 13, 0 | jeu 13 converti |
-| c3 | `0x4D` = 4 (Optimiser = 2) | 94, 17 | jeu 94 converti : `02EF 054F 0060 0446 0298 0452 040A 0006 0204` (−335 et un 96 positif) |
-| c4 | `0x4D` = 6 (Optimiser = 3) | 91, 20 | jeu 91 converti |
-| c5 | `0x4D` = `0x0A` (Personnalisé), `0x4F` = +3 (teinte +9) | 11, 2 | caméra et ligne Y du jeu 11 telles quelles ; **Cb et Cr recalculés** par `FUN_000d846a` (−63, −119, 183 ; 154, −124, −29 au lieu de −50, −130, 180 ; 159, −114, −45), puis convertis : `023F 0277 00B7 009A 027C 021D` |
+| c1 | `0x4D` = 0 (Normal) | 11, 2 | the 18 halfwords of set 11, converted; camera `02C9 04C8 0401 041A 0264 044A 0408 0426 022E` |
+| c2 | `0x4D` = 2 (Optimize image = 1) | 13, 0 | set 13 converted |
+| c3 | `0x4D` = 4 (Optimize image = 2) | 94, 17 | set 94 converted: `02EF 054F 0060 0446 0298 0452 040A 0006 0204` (−335 and a positive 96) |
+| c4 | `0x4D` = 6 (Optimize image = 3) | 91, 20 | set 91 converted |
+| c5 | `0x4D` = `0x0A` (Custom), `0x4F` = +3 (hue +9) | 11, 2 | camera and Y row of set 11 as they are; **Cb and Cr recomputed** by `FUN_000d846a` (−63, −119, 183; 154, −124, −29 instead of −50, −130, 180; 159, −114, −45), then converted: `023F 0277 00B7 009A 027C 021D` |
 
-- La conversion est la même qu'en N&B : **une entrée de la table arrive convertie en signe et module, sans autre changement**, sauf Cb et Cr quand la teinte n'est pas neutre. Les 6 derniers demi-mots du jeu ne vont pas dans ces registres (non suivis). Vérifié.
-- Les numéros de jeu sont ceux que l'émulateur donne avec une fiche à zéro (mesures nulles, `0x97BE1C3C` = 85) : ils dépendent des mesures dans le boîtier. Les courbes 0, 17, 20 pour Optimiser = 1, 2, 3 concordent avec la séance d’octobre (Moins net 0, Saturé 17, Très saturé 20) ; les noms des modes 1 à 3 en viennent (hypothèse).
-- **c′** : les mêmes cas sur le firmware Tri-X donnent les mêmes registres : le patch ne touche pas la couleur.
+- The conversion is the same as in B&W: **an entry of the table arrives converted to sign and magnitude, without any other change**, except Cb and Cr when the hue is not neutral. The last 6 halfwords of the set do not go into these registers (not followed). Verified.
+- The set numbers are those that the emulator gives with a record at zero (metering at zero, `0x97BE1C3C` = 85): they depend on the metering in the camera. Curves 0, 17, 20 for Optimize image = 1, 2, 3 agree with the October session (Softer 0, Vivid 17, More vivid 20); the names of modes 1 to 3 come from it (hypothesis).
+- **c′**: the same cases on the Tri-X firmware give the same registers: the patch does not touch color.
 
-### d. `preglages` : les quatre rendus d'Optimiser l'image (vérifié)
+### d. `preglages`: the four Optimize image renderings (verified)
 
-Scénario écrit par `python3 -B d200/outils/d200_preglages.py scenario` (ne pas l'éditer à la main) : les valeurs attendues viennent des données des rendus (Chrome, Positive, FP4, HP5), converties en signe et module ; les courbes attendues sont posées en RAM libre (`0x97F80000`). Détail, adresses et résultats : [`d200/recherche/d200-preglages.md`](../recherche/d200-preglages.md) §6.
-- Moins net, Saturé, Très saturé, Portrait en ensoleillé (F = 1) et incandescent (F = 0), plus ombre, fluo (F = 4), Adobe RGB et balance auto : variables netteté 4, saturation 1, tons 1 ; jeu `42 E + 7 F + 3` ; registres caméra, YCbCr, 64 secteurs et 3 courbes = le rendu ; reste des registres, tables ISO et saturation = un Personnalisé réglé à la main joué juste avant.
-- Normal, Personnalisé, Noir et blanc : registres et fiche identiques à la même fiche jouée **sans crochets** (macros `sans_crochets` et `avec_crochets` : les deux constantes de Nikon remises le temps du passage, puis celles du firmware joué ; sur le firmware d'origine, rien ne change, d'où l'échec attendu de d′).
-- Deux photos, deux balances (chaque fiche porte son jeu) ; jeu 500 ou 52 dans la fiche et chemin des matrices en dur : rendu de Nikon.
+Scenario written by `python3 -B d200/outils/d200_preglages.py scenario` (do not edit it by hand): the expected values come from the data of the renderings (Chrome, Positive, FP4, HP5), converted to sign and magnitude; the expected curves are placed in free RAM (`0x97F80000`). Details, addresses and results: [`d200/recherche/d200-preglages.md`](../recherche/d200-preglages.md) §6.
+- Softer, Vivid, More vivid, Portrait in direct sunlight (F = 1) and incandescent (F = 0), plus shade, fluorescent (F = 4), Adobe RGB and auto white balance: variables sharpening 4, saturation 1, tone 1; set `42 E + 7 F + 3`; camera and YCbCr registers, 64 sectors and 3 curves = the rendering; rest of the registers, ISO and saturation tables = a Custom set by hand played just before.
+- Normal, Custom, Black-and-white: registers and record identical to the same record played **without hooks** (macros `sans_crochets` and `avec_crochets`: Nikon's two constants put back for the duration of the pass, then those of the firmware being played; on the original firmware, nothing changes, hence the expected failure of d′).
+- Two photos, two white balances (each record carries its set); set 500 or 52 in the record and hard-coded matrix path: Nikon's rendering.
 
-### Gardes
+### Guards
 
-- `garde-delai` : `LDI:32` posé en mémoire dans le créneau du `BRA:D` de `0xD93D4` : arrêt, code 2.
-- `garde-noyau` : `FUN_0005d444` atteint `get_tid` : arrêt, code 2.
+- `garde-delai`: `LDI:32` placed in memory in the slot of the `BRA:D` at `0xD93D4`: stop, code 2.
+- `garde-noyau`: `FUN_0005d444` reaches `get_tid`: stop, code 2.
 
-## La fiche de prise de vue
+## The shooting record
 
-- C'est l'argument R4 de `FUN_0005d616` et d'`isp_chargerPuce` ; `FUN_000cd9a2` range son adresse en `0x97BE3E4C`. Dans le boîtier, elle sort des files `0x979DAF3C` et `0x979DAF44` de `FUN_00051992` (adresse dynamique, hypothèse) ; l'émulateur la pose en `0x97F00000` (`0x97E00000` + n × `0x10000` en couleur), à zéro sauf les octets cités.
-- Octets lus par la chaîne avant d'être écrits (commande `lectures`, vérifié) : `+0x30` à `+0x33`, `+0x35`, `+0x4C` à `+0x4F`, `+0x54`, `+0x56`, `+0x57`, `+0x7C`, `+0x8E` à `+0x90`, `+0xA1`, `+0x105` à `+0x109`, `+0x10B` à `+0x10E`, `+0x110` à `+0x169`, `+0x16E`, `+0x174`, `+0x175`, `+0x199` à `+0x19B`, `+0x1EE` à `+0x1F3`, `+0x6B0`.
-- Rôle connu (lu dans `FUN_000ce4fa`, `FUN_0005d616`, `FUN_000cd9a2`) : `0x4D` bits 1 à 4 = mode d'Optimiser (6 = N&B, 5 = Personnalisé), bits 5-6 et 7 = mode couleur ; `0x4E` bits 6-7 = variante N&B ; `0x4F` = teinte (−3 à +3, signé) ; `0x4C` = autres réglages ; `0x35` bit 7 = fiche déjà traitée (mode 2 au second passage, remis à 0 par les balayages pour rejouer le même chemin) ; `0x6B0` = 1 retraitement (mode 3), 2 pas de calcul. Vérifié (code).
-- Le N&B n'est pris que si `0x97BE3DCC` = 0, soit le bit 4 de l'octet `0x9798D753` : aucune écriture de ce bit n'apparaît dans le pseudo-C (seuls les bits 6 et 7, par `FUN_000994d8`). Il vaut 0 dans l'émulateur, très probablement aussi dans le boîtier (hypothèse).
+- It is argument R4 of `FUN_0005d616` and of `isp_chargerPuce`; `FUN_000cd9a2` stores its address at `0x97BE3E4C`. In the camera, it comes out of the queues `0x979DAF3C` and `0x979DAF44` of `FUN_00051992` (dynamic address, hypothesis); the emulator places it at `0x97F00000` (`0x97E00000` + n × `0x10000` in color), at zero except for the bytes cited.
+- Bytes read by the chain before being written (command `lectures`, verified): `+0x30` to `+0x33`, `+0x35`, `+0x4C` to `+0x4F`, `+0x54`, `+0x56`, `+0x57`, `+0x7C`, `+0x8E` to `+0x90`, `+0xA1`, `+0x105` to `+0x109`, `+0x10B` to `+0x10E`, `+0x110` to `+0x169`, `+0x16E`, `+0x174`, `+0x175`, `+0x199` to `+0x19B`, `+0x1EE` to `+0x1F3`, `+0x6B0`.
+- Known role (read in `FUN_000ce4fa`, `FUN_0005d616`, `FUN_000cd9a2`): `0x4D` bits 1 to 4 = Optimize image mode (6 = B&W, 5 = Custom), bits 5-6 and 7 = color mode; `0x4E` bits 6-7 = B&W variant; `0x4F` = hue (−3 to +3, signed); `0x4C` = other settings; `0x35` bit 7 = record already processed (mode 2 on the second pass, reset to 0 by the sweeps to replay the same path); `0x6B0` = 1 reprocessing (mode 3), 2 no calculation. Verified (code).
+- The B&W is taken only if `0x97BE3DCC` = 0, that is, bit 4 of byte `0x9798D753`: no write of this bit appears in the pseudo-C (only bits 6 and 7, by `FUN_000994d8`). It is 0 in the emulator, very probably in the camera too (hypothesis).
 
-## Ce qui est émulé, bouché
+## What is emulated, what is stubbed
 
-| Bloc | Traitement |
+| Block | Treatment |
 |---|---|
-| Cœur FR (instructions, créneaux de délai) | nikon-firmware-tools, comme le D40 |
-| ROM `0x50000` à `0x40FFFF` | le fichier B2000201.bin ; une écriture du code y déclenche une garde |
-| RAM `0x9xxxxxxx`, `0x4xxxx`, registres `0x5001xxxx`, `0x5006xxxx`, `0x5009xxxx` | mémoire simple, mise à zéro, allouée à la demande ; aucun périphérique |
-| Noyau µITRON (`INT #0x40`) | **non émulé** : garde ; `noyau ok` le remplace par un retour E_OK journalisé (pas utilisé par les scénarios livrés) |
-| Interruptions, minuteries, démarrage | absents (interruptions masquées pendant un `appel`) |
-| Pile des appels | privée, `0x9FFF0000`, hors de la RAM réelle supposée (`0x90000000` à `0x97FFFFFF`) ; retour fictif `0x9FFFFFF0` |
+| FR core (instructions, delay slots) | nikon-firmware-tools, like the D40 |
+| ROM `0x50000` to `0x40FFFF` | the file B2000201.bin; a write by the code there triggers a guard |
+| RAM `0x9xxxxxxx`, `0x4xxxx`, registers `0x5001xxxx`, `0x5006xxxx`, `0x5009xxxx` | plain memory, zeroed, allocated on demand; no peripheral |
+| µITRON kernel (`INT #0x40`) | **not emulated**: guard; `noyau ok` replaces it with a logged E_OK return (not used by the scenarios supplied) |
+| Interrupts, timers, startup | absent (interrupts masked during an `appel`) |
+| Call stack | private, `0x9FFF0000`, outside the supposed real RAM (`0x90000000` to `0x97FFFFFF`); dummy return `0x9FFFFFF0` |
 
-Gardes (code 2) : instruction non définie ou `0xFFFF` ; saut, appel, retour ou instruction de plusieurs mots dans un créneau de délai ; PC hors ROM et RAM, ou dans `0xF0000` à `0x11FFFF` et `0x1D0000` à `0x1FFFFF` (jamais écrites par la mise à jour) ; écriture en ROM ; `INT` ; pile non rendue ; plus de 50 M instructions sans retour.
+Guards (code 2): undefined instruction or `0xFFFF`; jump, call, return or multi-word instruction in a delay slot; PC outside ROM and RAM, or in `0xF0000` to `0x11FFFF` and `0x1D0000` to `0x1FFFFF` (never written by the update); write to ROM; `INT`; stack not returned; more than 50 M instructions without returning.
 
-## Langage des scénarios (`scenarios/*.txt`)
+## Scenario language (`scenarios/*.txt`)
 
-Une commande par ligne, `#` commente. Nombres : `0x…` en hexadécimal, sinon décimal signé (`-223`) ; c'est différent du D40, où tout est lu en hexadécimal.
+One command per line, `#` starts a comment. Numbers: `0x…` in hexadecimal, otherwise signed decimal (`-223`); this differs from the D40, where everything is read in hexadecimal.
 
-| Commande | Effet |
+| Command | Effect |
 |---|---|
-| `appel <adr> [r4 r5 r6 r7]` | exécuter une fonction jusqu'à son retour (comme le D40) ; affiche instructions, R4, profondeur de pile |
-| `retour <adr> <v>` | la fonction rend aussitôt v |
-| `peek`, `peek16`, `peek32 <adr> [n]` | afficher octets, demi-mots, mots (valeur signée entre parenthèses) |
-| `poke8`, `poke16`, `poke32 <adr> <v>…`, `remplir <adr> <n> <octet>`, `copier <src> <dst> <n>`, `charger <fichier> <adr>` | écrire (aussi en ROM, pour poser une instruction) |
-| `expect8`, `expect16`, `expect32 <adr> <v>…` | vérifier une ou plusieurs valeurs consécutives |
-| `expectegal <a> <b> <n>` | n octets identiques |
-| `expectdemi <demi> <octets> <n>` | n demi-mots égaux à n octets (courbe recopiée) |
-| `expectcourbe <demi> <seuils>` | 4 096 demi-mots = 256 seuils développés (réécrit indépendamment de `FUN_0005df82`) |
-| `expectconv <reg> <src> <n> <taille> <bit>` | n demi-mots = signe et module des n valeurs signées de taille 2 ou 4 en src ; échec si une valeur dépasse le format |
-| `lectures <nom> <adr> <n>`, `bilanlectures` | octets lus par le code avant qu'il ne les écrive |
-| `watch <adr>…`, `watchw <adr> <n> [max]` | passages du PC, écritures dans une plage |
-| `macro <nom>` … `fin`, `jouer <nom>` | retenir et rejouer une suite de commandes |
-| `balayage <macro> <ldi8> <de> <à> <reg> <bit> brut\|signe` | pour chaque v : poser `LDI:8 #v` en ldi8, jouer la macro sans rien afficher, comparer le registre à v (brut) ou au signe et module de v étendu en signe ; l'instruction est remise à la fin |
-| `noyau ok\|garde`, `dis <adr> <n>`, `regs`, `titre <texte>` | |
+| `appel <adr> [r4 r5 r6 r7]` | run a function until it returns (like the D40); displays instructions, R4, stack depth |
+| `retour <adr> <v>` | the function immediately returns v |
+| `peek`, `peek16`, `peek32 <adr> [n]` | display bytes, halfwords, words (signed value in parentheses) |
+| `poke8`, `poke16`, `poke32 <adr> <v>…`, `remplir <adr> <n> <byte>`, `copier <src> <dst> <n>`, `charger <file> <adr>` | write (also in ROM, to place an instruction) |
+| `expect8`, `expect16`, `expect32 <adr> <v>…` | verify one or more consecutive values |
+| `expectegal <a> <b> <n>` | n identical bytes |
+| `expectdemi <half> <bytes> <n>` | n halfwords equal to n bytes (copied curve) |
+| `expectcourbe <half> <thresholds>` | 4,096 halfwords = 256 thresholds expanded (rewritten independently of `FUN_0005df82`) |
+| `expectconv <reg> <src> <n> <size> <bit>` | n halfwords = sign and magnitude of the n signed values of size 2 or 4 at src; failure if a value exceeds the format |
+| `lectures <name> <adr> <n>`, `bilanlectures` | bytes read by the code before it writes them |
+| `watch <adr>…`, `watchw <adr> <n> [max]` | passes of the PC, writes in a range |
+| `macro <name>` … `fin`, `jouer <name>` | store and replay a sequence of commands |
+| `balayage <macro> <ldi8> <from> <to> <reg> <bit> brut\|signe` | for each v: place `LDI:8 #v` at ldi8, play the macro without displaying anything, compare the register with v (brut) or with the sign and magnitude of v sign-extended; the instruction is put back at the end |
+| `noyau ok\|garde`, `dis <adr> <n>`, `regs`, `titre <text>` | |
 
-Fichiers : `d200emu.py` (lanceur), `java/D200Emu.java` (mémoire, gardes, traceur de lectures), `java/D200Boot.java` (scénarios), `scenarios/`.
+Files: `d200emu.py` (launcher), `java/D200Emu.java` (memory, guards, read tracer), `java/D200Boot.java` (scenarios), `scenarios/`.
 
-## Risques relevés pour le patch N&B
+## Risks noted for the B&W patch
 
-1. **`NOP` à la place d'`EXTSB`** : sans risque. Les trois coefficients concernés arrivent dans les registres tels quels pour toute valeur de 0 à 255 (balayages), 255 → `0x00FF`. Avec l'`EXTSB` d'origine, 255 donnerait `0x0401` (−1/512) et 128 `0x0480` (−128/512) : c'est ce que les `NOP` évitent. Vérifié.
-2. **Pas de plafond sur les valeurs positives** : un coefficient caméra de 1024 ou plus (512 ou plus pour Y, Cb, Cr) déborde sur le bit de signe sans alerte. Les patchs Tri-X, HP5 et FP4 restent sous 256 ; un futur patch qui écrirait un LDI:20 ou un LDI:32 au-delà de 1023 serait faux en silence. Vérifié.
-3. La ligne 2 de la matrice (−23, −7, 542) garde ses `EXTSB` et reste correcte (`0417 0407 021E`) ; la ligne Y (128, 128, 0) n'a pas besoin d'`EXTSB` (le LDI:8 d'origine de 151 n'en a pas). Vérifié.
-4. Le patch ne touche que la branche N&B neutre : couleur identique (c′), variante sépia identique (rejouée dans `nb-trix`) ; cyanotype (`0x97BE3DB8` = 2) hors des octets du patch (lu, non rejoué).
-5. Les lignes 0 et 1 font 441/512 : le blanc sort à 0,861 du plein, compensé par la courbe (entrée divisée par k, §5 de la recherche). Voulu, pas un défaut.
-6. Non couvert par l'émulateur : la façon dont la puce lit réellement ces registres (hypothèse ci-dessus), le reste du traitement (JPEG, netteté, `FUN_0005d444`), les autres chemins (retraitement d'un NEF, `FUN_00061ea0`), le chronométrage. Le choix du jeu en couleur dépend des mesures, nulles ici.
+1. **`NOP` in place of `EXTSB`**: no risk. The three coefficients concerned arrive in the registers as they are for any value from 0 to 255 (sweeps), 255 → `0x00FF`. With the original `EXTSB`, 255 would give `0x0401` (−1/512) and 128 `0x0480` (−128/512): this is what the `NOP`s avoid. Verified.
+2. **No ceiling on positive values**: a camera coefficient of 1024 or more (512 or more for Y, Cb, Cr) overflows onto the sign bit without warning. The Tri-X, HP5 and FP4 patches stay below 256; a future patch that wrote an LDI:20 or an LDI:32 beyond 1023 would be silently wrong. Verified.
+3. Row 2 of the matrix (−23, −7, 542) keeps its `EXTSB`s and remains correct (`0417 0407 021E`); the Y row (128, 128, 0) does not need `EXTSB` (the original LDI:8 of 151 has none). Verified.
+4. The patch touches only the neutral B&W branch: color identical (c′), sepia variant identical (replayed in `nb-trix`); cyanotype (`0x97BE3DB8` = 2) outside the patch's bytes (read, not replayed).
+5. Rows 0 and 1 sum to 441/512: white comes out at 0.861 of full scale, compensated by the curve (input divided by k, §5 of the research). Intended, not a defect.
+6. Not covered by the emulator: the way the chip really reads these registers (hypothesis above), the rest of the processing (JPEG, sharpening, `FUN_0005d444`), the other paths (reprocessing of a NEF, `FUN_00061ea0`), timing. The choice of the set in color depends on the metering, which is zero here.
 
-## Limites et suites possibles
+## Limits and possible next steps
 
-- Le noyau n'est pas émulé : toute fonction qui attend un drapeau ou un sémaphore s'arrête sur la garde (ou, avec `noyau ok`, continue sur un E_OK qui n'est qu'une hypothèse).
-- La fiche est à zéro hors des octets de mode : une fiche relevée dans le boîtier (mesures, balance) rendrait le choix du jeu de matrices réaliste ; la méthode serait de lire la fiche par USB ou depuis la MakerNote d'un NEF (non étudié).
-- Le nom des modes d'Optimiser 1 à 4 vient de la concordance des courbes avec la séance d’octobre, pas d'une lecture des menus.
+- The kernel is not emulated: any function that waits for a flag or a semaphore stops on the guard (or, with `noyau ok`, continues on an E_OK that is only a hypothesis).
+- The record is at zero apart from the mode bytes: a record read in the camera (metering, white balance) would make the choice of the matrix set realistic; the method would be to read the record over USB or from the MakerNote of a NEF (not studied).
+- The names of Optimize image modes 1 to 4 come from the agreement of the curves with the October session, not from a reading of the menus.

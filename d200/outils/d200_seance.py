@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
-"""Plan d'une séance de calibration du D200 par USB (une scène = un lot) : tout ce qu'il faut mesurer sans flasher
-pour fabriquer ensuite tous les rendus (N&B films, Classic Chrome, Hasselblad, Positive…) dans le firmware.
+"""Plan of a USB calibration session of the D200 (one scene = one batch): everything that has to be measured without flashing
+in order to build all the renderings afterwards (film B&W, Classic Chrome, Hasselblad, Positive…) in the firmware.
 
-Chaque vue = des réglages d'Optimiser l'image (et, pour certaines, une courbe perso envoyée par CurveUpload),
-un déclenchement, le NEF rapatrié (il embarque le JPEG du boîtier en pleine taille). d200_seance.swift l'exécute.
+Each shot = Optimize image settings (and, for some, a custom curve sent through CurveUpload),
+one release of the shutter, the NEF fetched (it embeds the camera's JPEG at full size). d200_seance.swift runs it.
 
-  d200_seance.py plan <dossier>      écrit <dossier>/plan.json et les courbes <dossier>/courbes/*.bin
-  d200_seance.py analyser <dossier>  après la prise de vue : écrit <dossier>/analyse.txt (voir analyser())
+  d200_seance.py plan <folder>       writes <folder>/plan.json and the curves <folder>/courbes/*.bin
+  d200_seance.py analyser <folder>   after shooting: writes <folder>/analyse.txt (see analyser())
   d200_seance.py --self-test
 
-Ce que chaque groupe de vues apprend :
-- les 7 choix d'Optimiser l'image : quel jeu de matrices et quelle courbe du firmware sert à quel choix du menu
-  (d200_simulateur.py valider) ; le N&B : fidélité du simulateur N&B, base des patchs Tri-X, HP5, FP4 ;
-- Personnalisé, tons, mode couleur, saturation : les autres jeux de tables ;
-- Personnalisé, teinte de −9 à +9 : ce que fait l'étage à 16 secteurs quand le boîtier tourne les teintes, pour
-  écrire ensuite les secteurs de Classic Chrome, Hasselblad et Positive (sur le D40, il avait fallu flasher une sonde) ;
-- courbes perso : « usine » (Personnalisée sans changement = Normale ?), « linéaire » (sortie = lumière : l'entrée de la
-  courbe est-elle linéaire, où est le blanc), puis les courbes de tonalité de Classic Chrome, Hasselblad et Positive,
-  composées comme le seraient celles du firmware (aperçu sans flash, et contrôle de l'exposition transposée).
-Le N&B est repris en fin de lot pour voir si la lumière a bougé.
+What each group of shots teaches:
+- the 7 Optimize image choices: which matrix set and which curve of the firmware serves which menu choice
+  (d200_simulateur.py valider); the B&W: fidelity of the B&W simulator, basis of the Tri-X, HP5, FP4 patches;
+- Custom, tone, color mode, saturation: the other sets of tables;
+- Custom, hue from −9 to +9: what the 16-sector stage does when the camera rotates the hues, in order to
+  write the sectors of Classic Chrome, Hasselblad and Positive afterwards (on the D40, a probe had to be flashed);
+- custom curves: "factory" (Custom without a change = Normal?), "linear" (output = light: is the input of the
+  curve linear, where is white), then the tone curves of Classic Chrome, Hasselblad and Positive,
+  composed as those of the firmware would be (preview without a flash, and check of the transposed exposure).
+The B&W is taken again at the end of the batch to see whether the light has moved.
 """
 import json
 import pathlib
@@ -31,17 +31,17 @@ ICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 sys.path.insert(0, str(ICI.parent.parent / 'd40' / 'outils'))
 
-# codes des réglages (d200/recherche/d200-ptp-usb.md §4) ; ordre des valeurs : celui des menus, calé sur les valeurs d'usine
+# codes of the settings (d200/recherche/d200-ptp-usb.md §4); order of the values: that of the menus, aligned with the factory values
 OPTIMISER, TONS, MODE, SATURATION, TEINTE, ESPACE = 0xD140, 0xD02B, 0xD02C, 0xD142, 0xD02D, 0xD032
 CHOIX = ['normal', 'moins-net', 'sature', 'tres-sature', 'portrait', 'perso', 'noir-et-blanc']
-PERSONNALISEE = 4   # Correction des tons › Personnalisée (la courbe perso)
+PERSONNALISEE = 4   # Tone compensation › Custom (the custom curve)
 MESURES = ICI.parent.parent / 'd40' / 'recettes' / 'mesures'
 LOOKS = {'chrome': 'classic-chrome.json', 'hasselblad': 'hncs.json', 'positive': 'positive-film.json'}
 
 
 def bloc(table, points=((0, 0), (255, 255))):
-    """Bloc CurveUpload de 0x844 octets : préambule (octets 0 et 1 non nuls : la courbe est utilisée), structure
-    PTPNIKONCurveData (axes 0-255, gamma 1,00, points recopiés dans le NEF), puis 2 048 sorties sur 8 bits."""
+    """CurveUpload block of 0x844 bytes: preamble (bytes 0 and 1 non-zero: the curve is used), structure
+    PTPNIKONCurveData (axes 0-255, gamma 1.00, points copied into the NEF), then 2,048 outputs on 8 bits."""
     t = np.asarray(table)
     assert t.shape == (2048,) and t.min() >= 0 and t.max() <= 255 and (np.diff(t) >= 0).all()
     pts = list(points)[:19]
@@ -51,7 +51,7 @@ def bloc(table, points=((0, 0), (255, 255))):
 
 
 def courbes():
-    """Tables de 2 048 sorties (entrée linéaire sur 12 bits, une valeur sur deux) : usine, linéaire, looks."""
+    """Tables of 2,048 outputs (linear input on 12 bits, every other value): factory, linear, looks."""
     import d200_simulateur as sim
     import films_nb
     b = sim.firmware()
@@ -60,7 +60,7 @@ def courbes():
            'lineaire': np.round(np.arange(2048) * 255 / 2047).astype(int)}
     for nom, f in LOOKS.items():
         T = json.loads((MESURES / f).read_text())['courbe']
-        c = films_nb.courbe_d40(T, usine * 4095 / 255)          # même gris 118 que la courbe Normale du D200
+        c = films_nb.courbe_d40(T, usine * 4095 / 255)          # same gray 118 as the D200's Normal curve
         out[nom] = np.maximum.accumulate(np.round(c[0::2] * 255 / 4095).astype(int).clip(0, 255))
     return out
 
@@ -69,8 +69,8 @@ def plan():
     vues = []
 
     def vue(nom, optimiser=5, tons=1, mode=0, saturation=1, teinte=0, courbe=None):
-        # tous les réglages à chaque vue (une reprise ne dépend pas des vues précédentes) ; Optimiser en dernier.
-        # Le mode couleur II n'existe qu'en Adobe RGB (refusé en sRGB, octobre 2026) : espace couleur avant le mode
+        # all the settings at each shot (resuming does not depend on the previous shots); Optimize image last.
+        # Color mode II exists only in Adobe RGB (refused in sRGB, October 2026): color space before the mode
         espace = 1 if mode == 1 else 0
         vues.append(dict(numero=len(vues) + 1, nom=nom, courbe=courbe,
                          reglages=[[TONS, tons], [ESPACE, espace], [MODE, mode], [SATURATION, saturation], [TEINTE, teinte],
@@ -79,7 +79,7 @@ def plan():
         vue(n if n != 'perso' else 'perso-reference', optimiser=i)
     vue('perso-tons-moins', tons=2)
     vue('perso-tons-plus', tons=3)
-    vue('perso-mode-II', mode=1)          # JPEG en Adobe RGB
+    vue('perso-mode-II', mode=1)          # JPEG in Adobe RGB
     vue('perso-mode-III', mode=2)
     vue('perso-saturation-moderee', saturation=2)
     vue('perso-saturation-accentuee', saturation=3)
@@ -99,12 +99,12 @@ def ecrire(dossier):
         (d / 'courbes' / f'{nom}.bin').write_bytes(bloc(t, pts))
     v = plan()
     (d / 'plan.json').write_text(json.dumps({'vues': v}, indent=1, ensure_ascii=False))
-    print(f'écrit {d / "plan.json"} : {len(v)} vues, dont {sum(1 for x in v if x["courbe"])} avec une courbe perso')
+    print(f'written {d / "plan.json"} : {len(v)} shots, including {sum(1 for x in v if x["courbe"])} with a custom curve')
 
 
 def rotation_cbcr(ref, jpg, reduction=8):
-    """Application linéaire 2×2 qui envoie (Cb, Cr) du JPEG `ref` sur ceux de `jpg` (même scène), pixels assez colorés
-    et ni bouchés ni brûlés : (rotation en degrés, échelle, résidu médian en niveaux)."""
+    """Linear 2×2 map that sends (Cb, Cr) of the JPEG `ref` to those of `jpg` (same scene), pixels colored enough
+    and neither blocked nor blown: (rotation in degrees, scale, median residual in levels)."""
     from PIL import Image
     lire = lambda f: np.asarray(Image.open(f).convert('YCbCr').reduce(reduction), float).reshape(-1, 3) - [0, 128, 128]
     r, t = lire(ref), lire(jpg)
@@ -115,11 +115,11 @@ def rotation_cbcr(ref, jpg, reduction=8):
 
 
 def analyser(dossier):
-    """Ce que la séance apprend, vue par vue, dans <dossier>/analyse.txt :
-    - N&B : ΔE2000 du N&B simulé (firmware d'origine) contre le JPEG du boîtier ;
-    - couleur sans courbe perso : jeu de matrices et courbe intégrée qui reproduisent le mieux le JPEG ;
-    - courbe perso : ΔE2000 avec la courbe envoyée imposée (meilleur jeu de matrices cherché) ;
-    - teinte, saturation, mode : rotation et échelle de (Cb, Cr) par rapport à la vue perso-reference."""
+    """What the session teaches, shot by shot, in <folder>/analyse.txt:
+    - B&W: ΔE2000 of the simulated B&W (original firmware) against the camera's JPEG;
+    - color without a custom curve: matrix set and built-in curve that best reproduce the JPEG;
+    - custom curve: ΔE2000 with the curve sent imposed (best matrix set searched for);
+    - hue, saturation, mode: rotation and scale of (Cb, Cr) relative to the shot perso-reference."""
     import d200_nb
     import d200_simulateur as sim
     d = pathlib.Path(dossier)
@@ -132,43 +132,43 @@ def analyser(dossier):
     for v in vues:
         nef = trouver(v, 'NEF')
         if nef is None:
-            lignes.append(f'{v["numero"]:2d} {v["nom"]:28s} NEF absent')
+            lignes.append(f'{v["numero"]:2d} {v["nom"]:28s} NEF missing')
             continue
         cam = sim.camera(nef)
         J = sim.jpeg_aligne(nef, cam)
         optimiser = dict(v['reglages'])[OPTIMISER]
         if optimiser == 6:
             (e,), ok = sim.ecarts(J, [d200_nb.rendre(cam, b)])
-            quoi = 'N&B simulé'
+            quoi = 'simulated B&W'
         elif v['courbe']:
             lut = sim.developper((d / v['courbe']).read_bytes()[68:])
             m, _, e, ok = sim.ajuster(cam, J, mats, cs, lut=lut)
-            quoi = f'courbe envoyée, jeu {m}'
+            quoi = f'curve sent, set {m}'
         else:
             m, k, e, ok = sim.ajuster(cam, J, mats, cs)
-            quoi = f'jeu {m}, courbe {k}'
-        ligne = (f'{v["numero"]:2d} {v["nom"]:28s} {quoi:24s} ΔE2000 médian {np.median(e):5.2f}, '
-                 f'90e centile {np.percentile(e, 90):5.2f}, lumière {cam.mean():.4f}')
+            quoi = f'jeu {m}, curve {k}'
+        ligne = (f'{v["numero"]:2d} {v["nom"]:28s} {quoi:24s} median ΔE2000 {np.median(e):5.2f}, '
+                 f'90e centile {np.percentile(e, 90):5.2f}, light {cam.mean():.4f}')
         if optimiser == 5 and not v['courbe'] and v['nom'] != 'perso-reference':
             a, s, r = rotation_cbcr(ref, trouver(v, 'JPG'))
-            ligne += f' ; (Cb, Cr) : rotation {a:+5.1f}°, échelle {s:.3f}, résidu {r:.2f}'
+            ligne += f' ; (Cb, Cr) : rotation {a:+5.1f}°, scale {s:.3f}, residual {r:.2f}'
         print(ligne)
         lignes.append(ligne)
     (d / 'analyse.txt').write_text('\n'.join(lignes) + '\n')
-    print('écrit', d / 'analyse.txt')
+    print('written', d / 'analyse.txt')
 
 
 def self_test():
     import d200_simulateur as sim
     cs = courbes()
-    assert all(len(t) == 2048 and t[0] <= 8 and t[-1] >= 230 for t in cs.values()), 'courbes'  # Chrome finit à 241 : blanc capteur sous 255, comme sur le D40
+    assert all(len(t) == 2048 and t[0] <= 8 and t[-1] >= 230 for t in cs.values()), 'courbes'  # Chrome ends at 241: sensor white below 255, as on the D40
     b = bloc(cs['usine'])
     assert len(b) == 0x844 and b[0] and b[1], 'bloc'
-    # la courbe « usine » envoyée doit redonner, développée, la courbe d'usine du firmware
+    # the "factory" curve sent must give back, once expanded, the firmware's factory curve
     assert (sim.developper(b[68:]) == sim.developper(sim.lire(sim.firmware(), sim.COURBE_USINE, 2048))).all()
     v = plan()
     assert len({x['nom'] for x in v}) == len(v) and v[-1]['nom'] == 'noir-et-blanc-fin'
-    print(f'self-test OK : {len(v)} vues, {len(cs)} courbes, bloc de {len(b)} octets')
+    print(f'self-test OK : {len(v)} shots, {len(cs)} curves, block of {len(b)} bytes')
 
 
 if __name__ == '__main__':

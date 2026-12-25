@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Rendus film noir et blanc pour le D200 (firmware B 2.01) : patchs du mode « Noir et blanc » d'Optimiser l'image.
+"""Black and white film renderings for the D200 (firmware B 2.01): patches of the "Black-and-white" mode of Optimize image.
 
-Le N&B neutre du D200 (d200/recherche/d200-firmware-image.md) : matrice caméra et ligne Y chargées en dur par des
-instructions LDI dans FUN_000d57e6 (0xD7840 à 0xD789C), courbe de 4 096 octets à 0x3B22DD appliquée aux trois
-canaux, Cb = Cr = 0. Le patch :
-- lignes 0 et 1 de la matrice caméra = k × pondération du film (R, G, B du RGB caméra équilibré, films_nb.poids
-  avec les sensibilités camspec du D200) ; trois EXTSB remplacés par NOP pour que les octets chargés par LDI:8
-  vaillent 0 à 255 (au lieu de −128 à 127) ; k ramène la plus grande pondération à 255/512 ;
-- ligne Y = (128, 128, 0) : Y = R′ = G′, donc gris = courbe(k × pondération · RGB caméra) ;
-- courbe : film + tirage (films_nb.courbe), gris moyen calé sur celui du N&B Nikon d'origine, épaule jusqu'au blanc.
-Rien n'est flashé : le JSON se fabrique avec `python3 d40/patch.py d40/patchs/d200-nb-<film>.json`.
+The D200's neutral B&W (d200/recherche/d200-firmware-image.md): camera matrix and Y row loaded as constants by
+LDI instructions in FUN_000d57e6 (0xD7840 to 0xD789C), curve of 4,096 bytes at 0x3B22DD applied to the three
+channels, Cb = Cr = 0. The patch:
+- rows 0 and 1 of the camera matrix = k × the film's weighting (R, G, B of the balanced camera RGB, films_nb.poids
+  with the D200's camspec sensitivities); three EXTSB replaced by NOP so that the bytes loaded by LDI:8
+  are worth 0 to 255 (instead of −128 to 127); k brings the largest weight to 255/512;
+- Y row = (128, 128, 0): Y = R′ = G′, so gray = curve(k × weighting · camera RGB);
+- curve: film + print (films_nb.courbe), middle gray aligned with that of the original Nikon B&W, shoulder up to white.
+Nothing is flashed: the JSON is built with `python3 d40/patch.py d40/patchs/d200-nb-<film>.json`.
 
   d200_nb.py patch <film> [--sortie d40/patchs/d200-nb-<film>.json]     film = trix, hp5, fp4
-  d200_nb.py planche <nef> <sortie.jpg> [--films trix hp5]          N&B Nikon | films, côte à côte
-  d200_nb.py comparer <dossier de séance>                           N&B simulé contre le JPEG du boîtier
+  d200_nb.py planche <nef> <output.jpg> [--films trix hp5]          Nikon B&W | films, side by side
+  d200_nb.py comparer <session folder>                              simulated B&W against the camera's JPEG
   d200_nb.py --self-test
 """
 import argparse
@@ -34,9 +34,9 @@ import d200_simulateur as sim  # noqa: E402
 
 CAMSPEC = pathlib.Path.home() / 'Library/Caches/retro-ingenierie-boitiers/camspec/camspec_database.txt'
 BASE = sim.BASE
-# Instructions du N&B neutre (FUN_000d57e6), relues dans le désassemblage : (adresse, forme, coefficient)
-# forme : 'l20' = LDI:20 #i,R0 (4 octets) ; 'l32' = LDI:32 #i,R0 (6 octets) ; 'l8' = LDI:8 #i,R0 (2 octets),
-# suivie ou non de EXTSB R0 (0x9780) à l'adresse + 2.
+# Instructions of the neutral B&W (FUN_000d57e6), read back in the disassembly: (address, form, coefficient)
+# form: 'l20' = LDI:20 #i,R0 (4 bytes); 'l32' = LDI:32 #i,R0 (6 bytes); 'l8' = LDI:8 #i,R0 (2 bytes),
+# followed or not by EXTSB R0 (0x9780) at address + 2.
 CAMERA = [(0xD7840, 'l20', 0), (0xD7846, 'l32', 1), (0xD7850, 'l8s', 2),
           (0xD7858, 'l8s', 3), (0xD7860, 'l20', 4), (0xD7868, 'l8s', 5),
           (0xD7870, 'l8s', 6), (0xD7878, 'l8s', 7), (0xD7880, 'l20', 8)]
@@ -45,7 +45,7 @@ EXTSB, NOP = b'\x97\x80', b'\x9f\xa0'
 
 
 def decoder(b, adresse, forme):
-    """Valeur chargée dans R0 par l'instruction (et l'éventuel EXTSB qui la suit)."""
+    """Value loaded into R0 by the instruction (and the EXTSB that may follow it)."""
     o = adresse - BASE
     if forme == 'l20':
         h, l = struct.unpack_from('>HH', b, o)
@@ -64,7 +64,7 @@ def decoder(b, adresse, forme):
 
 
 def parametres(b):
-    """Matrice caméra (/512) et ligne Y (/256) du N&B neutre, lues dans le firmware (patché ou non)."""
+    """Camera matrix (/512) and Y row (/256) of the neutral B&W, read in the firmware (patched or not)."""
     cam = np.array([decoder(b, a, f) for a, f, _ in CAMERA]).reshape(3, 3) / 512
     y = np.array([decoder(b, a, f) for a, f, _ in LIGNE_Y]) / 256
     return cam, np.vstack([y, np.zeros((2, 3))])
@@ -76,25 +76,25 @@ def rendre(cam_rgb, b):
 
 
 def epaule(c):
-    """Épaule des préréglages V1 du D40 (recettes_v1.epaule) : la courbe rejoint le blanc (4095) à la pleine échelle
-    seulement, en compression douce dès −1,5 IL ; sans elle, le blanc du tirage (243/255 pour Tri-X) arrivait dès
-    85 % de l'entrée et les hautes lumières sortaient en gris uniforme (relevé en octobre 2026)."""
+    """Shoulder of the D40's V1 presets (recettes_v1.epaule): the curve reaches white (4095) only at full scale,
+    in soft compression from −1.5 EV on; without it, the white of the print (243/255 for Tri-X) arrived as early as
+    85% of the input and the highlights came out as uniform gray (noted in October 2026)."""
     import recettes_v1
     return recettes_v1.epaule(c)
 
 
-# V2 (octobre 2026) : un tirage par film, pour des rendus typés (en V1, papier grade 2 commun : les trois films ne
-# s'écartaient que de 5 à 10 niveaux sur 255). R = étendue d'exposition du papier (grade 2 : 1,10 ; plus petit = plus
-# dur), dmax = noir du papier (grade 2 : 2,10 ; plus bas = noirs mats, plus haut = noirs bouchés). Niveaux obtenus
-# (gris de la scène à 118, comme le N&B de Nikon), de −2 à +2 IL : Tri-X 17, 47, 118, 200, 241 (contrasté, noirs
-# profonds, blancs francs) ; HP5 55, 78, 118, 162, 203 (doux, noirs mats vers 37) ; FP4 34, 64, 118, 180, 224
-# (contraste moyen, hautes lumières longues).
+# V2 (October 2026): one print per film, for typed renderings (in V1, common grade 2 paper: the three films
+# differed by only 5 to 10 levels out of 255). R = exposure range of the paper (grade 2: 1.10; smaller = harder),
+# dmax = black of the paper (grade 2: 2.10; lower = matte blacks, higher = blocked blacks). Levels obtained
+# (scene gray at 118, like Nikon's B&W), from −2 to +2 EV: Tri-X 17, 47, 118, 200, 241 (contrasty, deep
+# blacks, clean whites); HP5 55, 78, 118, 162, 203 (soft, matte blacks around 37); FP4 34, 64, 118, 180, 224
+# (medium contrast, long highlights).
 TIRAGE = {'trix': {'R': 0.75, 'dmax': 2.15}, 'hp5': {'R': 1.45, 'dmax': 1.75}, 'fp4': {'R': 1.45, 'dmax': 2.2}}
 
 
 def courbe_film(film, b, version=2):
-    """Courbe film + tirage (0..4095, entrée = gris linéaire, blanc capteur = 1) avec l'épaule ; version 1 : papier
-    grade 2 commun (V1 flashée en octobre 2026), version 2 : TIRAGE."""
+    """Film + print curve (0..4095, input = linear gray, sensor white = 1) with the shoulder; version 1: common
+    grade 2 paper (V1 flashed in October 2026), version 2: TIRAGE."""
     import films_nb
     ref = sim.courbe_nb(b).astype(float) * 4095 / 255
     c, info = films_nb.courbe(film, ref, 118, TIRAGE[film] if version == 2 else None)
@@ -104,7 +104,7 @@ def courbe_film(film, b, version=2):
 
 
 def table_film(film, k, b, version=2):
-    """4 096 octets : entrée = k × gris linéaire (blanc capteur = 1) sur 12 bits, sortie 8 bits."""
+    """4,096 bytes: input = k × linear gray (sensor white = 1) on 12 bits, 8-bit output."""
     c, info = courbe_film(film, b, version)
     v = np.minimum(np.arange(4096) / (4095 * k), 1)
     return np.round(np.interp(v, np.arange(4096) / 4095, c) / 4095 * 255).astype(np.uint8), info
@@ -127,20 +127,20 @@ def fabriquer(film, version=2):
     for (a, f, i), v in zip(CAMERA[:6], list(rang) * 2):
         o = a - BASE
         if f == 'l20':
-            remplacer(a, b[o:o + 4], struct.pack('>HH', 0x9B00, v), f'matrice N&B [{i}] = {v}')
+            remplacer(a, b[o:o + 4], struct.pack('>HH', 0x9B00, v), f'B&W matrix [{i}] = {v}')
         elif f == 'l32':
-            remplacer(a, b[o:o + 6], struct.pack('>HI', 0x9F80, v), f'matrice N&B [{i}] = {v}')
+            remplacer(a, b[o:o + 6], struct.pack('>HI', 0x9F80, v), f'B&W matrix [{i}] = {v}')
         else:
             assert b[o + 2:o + 4] == EXTSB
-            remplacer(a, b[o:o + 4], struct.pack('>H', 0xC000 | v << 4) + NOP, f'matrice N&B [{i}] = {v}, EXTSB → NOP')
+            remplacer(a, b[o:o + 4], struct.pack('>H', 0xC000 | v << 4) + NOP, f'B&W matrix [{i}] = {v}, EXTSB → NOP')
     for (a, f, i), v in zip(LIGNE_Y, (128, 128, 0)):
         o = a - BASE
-        remplacer(a, b[o:o + 2], struct.pack('>H', 0xC000 | v << 4), f'ligne Y [{i}] = {v}')
+        remplacer(a, b[o:o + 2], struct.pack('>H', 0xC000 | v << 4), f'Y row [{i}] = {v}')
     o = sim.COURBE_NB - BASE
-    remplacer(sim.COURBE_NB, b[o:o + 4096], bytes(table), f'courbe N&B {film}')
+    remplacer(sim.COURBE_NB, b[o:o + 4096], bytes(table), f'B&W curve {film}')
     doc = {'firmware': 'D200B',
-           'description': f'D200 2.01, mode Noir et blanc → {film} : pondération {(w / w.sum()).round(3).tolist()} '
-                          f'(erreur médiane {err:.3f}), k = {k:.3f}, {info}, tirage V{version}.',
+           'description': f'D200 2.01, Black-and-white mode → {film}: weighting {(w / w.sum()).round(3).tolist()} '
+                          f'(median error {err:.3f}), k = {k:.3f}, {info}, tirage V{version}.',
            'patchs': patchs}
     return doc
 
@@ -156,11 +156,11 @@ def planche(nef, sortie, films):
         chemin.unlink()
     img = np.concatenate(images, 1)
     Image.fromarray((img * 255 + .5).astype(np.uint8)).save(sortie, quality=88)
-    print('écrit', sortie, '(gauche : N&B Nikon, puis', ', '.join(films) + ')')
+    print('written', sortie, '(left: Nikon B&W, then', ', '.join(films) + ')')
 
 
 def comparer(dossier):
-    """N&B simulé (firmware d'origine) contre le JPEG du boîtier, pour les vues N&B d'une séance (d200_seance.swift)."""
+    """Simulated B&W (original firmware) against the camera's JPEG, for the B&W shots of a session (d200_seance.swift)."""
     from PIL import Image
     b = sim.firmware()
     nefs = sorted(pathlib.Path(dossier).glob('images/*noir-et-blanc*.NEF')) or sorted(pathlib.Path(dossier).glob('*.NEF'))
@@ -168,22 +168,22 @@ def comparer(dossier):
         cam = sim.camera(nef)
         J = np.asarray(sim.jpeg_boitier(nef).convert('RGB').resize((cam.shape[1], cam.shape[0]), Image.BOX), np.float32) / 255
         (e,), ok = sim.ecarts(J, [rendre(cam, b)])
-        print(f'{nef.name} : ΔE2000 médian {np.median(e):.2f}, 90e centile {np.percentile(e, 90):.2f} ({ok.sum()} blocs uniformes)')
+        print(f'{nef.name}: median ΔE2000 {np.median(e):.2f}, 90e centile {np.percentile(e, 90):.2f} ({ok.sum()} uniform blocks)')
 
 
 def self_test():
     b = sim.firmware()
     m, y = parametres(b)
-    assert np.allclose(m, sim.NB_CAMERA) and np.allclose(y, sim.NB_YCC), 'décodage des LDI du N&B neutre'
+    assert np.allclose(m, sim.NB_CAMERA) and np.allclose(y, sim.NB_YCC), 'decoding of the LDIs of the neutral B&W'
     doc = fabriquer('trix')
     chemin = sim.FIRMWARE.parent / '.d200-nb-test.json'
     chemin.write_text(json.dumps(doc))
     bp = sim.firmware(chemin)
     chemin.unlink()
     m2, y2 = parametres(bp)
-    assert np.allclose(m2[0], m2[1]) and np.allclose(y2[0], [.5, .5, 0]), 'lignes du patch'
+    assert np.allclose(m2[0], m2[1]) and np.allclose(y2[0], [.5, .5, 0]), 'rows of the patch'
     assert len(bp) == len(b) and sum(x != z for x, z in zip(b, bp)) < 4096 + 40
-    print('self-test OK : LDI du N&B relus, patch Tri-X cohérent, ligne 0 =', (m2[0] * 512).round().tolist())
+    print('self-test OK: LDIs of the B&W read back, Tri-X patch consistent, row 0 =', (m2[0] * 512).round().tolist())
 
 
 def main():
@@ -200,7 +200,7 @@ def main():
         film = a.args[0]
         sortie = pathlib.Path(a.sortie or ICI.parent / 'patchs' / f'd200-nb-{film}.json')
         sortie.write_text(json.dumps(fabriquer(film), indent=1, ensure_ascii=False))
-        return print('écrit', sortie)
+        return print('written', sortie)
     if a.commande == 'planche':
         return planche(a.args[0], a.args[1], a.films)
     if a.commande == 'comparer':

@@ -22,7 +22,7 @@
    "moyenne": 2.04,
    "centile_90": 4.93
   },
-  "source": "d40/recettes/mesures/classic-chrome.json (K, courbe) appliqué au XYZ exact ; capteur : camspec Nikon D200 ; 424 réflectances (ColorChecker Ohta + 400 spectres lisses, graine 0), D65 ; d200/outils/d200_rendus.py ajuster"
+  "source": "d40/recettes/mesures/classic-chrome.json (K, curve) applied to the exact XYZ; sensor: camspec Nikon D200; 424 reflectances (ColorChecker Ohta + 400 smooth spectra, seed 0), D65; d200/outils/d200_rendus.py ajuster"
  },
  "positive": {
   "matrice": [
@@ -47,6 +47,6 @@
    "moyenne": 0.99,
    "centile_90": 2.21
   },
-  "source": "d40/recettes/mesures/positive-film.json (K, courbe) appliqué au XYZ exact ; capteur : camspec Nikon D200 ; 424 réflectances (ColorChecker Ohta + 400 spectres lisses, graine 0), D65 ; d200/outils/d200_rendus.py ajuster"
+  "source": "d40/recettes/mesures/positive-film.json (K, curve) applied to the exact XYZ; sensor: camspec Nikon D200; 424 reflectances (ColorChecker Ohta + 400 smooth spectra, seed 0), D65; d200/outils/d200_rendus.py ajuster"
  }
 }

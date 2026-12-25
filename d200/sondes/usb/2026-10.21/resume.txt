@@ -1,177 +1,177 @@
-Fabricant : Nikon Corporation | modèle : D200 | firmware : V2.01 | extension : 0xa | réponse 0x2001
-Commandes annoncées : 30, événements : 11, réglages standard : 17
-  commandes : 0x1001 0x1002 0x1003 0x1004 0x1005 0x1006 0x1007 0x1008 0x1009 0x100A 0x100B 0x100C 0x100D 0x100E 0x100F 0x1014 0x1015 0x1016 0x101B 0x90C0 0x90C1 0x90C2 0x90C3 0x90C4 0x90C5 0x90C6 0x90C7 0x90C8 0x90C9 0x90CA
-  réglages standard : 0x5001 0x5003 0x5004 0x5005 0x5007 0x5008 0x500A 0x500B 0x500C 0x500D 0x500E 0x500F 0x5010 0x5011 0x5013 0x5018 0x501C
-CurveUpload 0x90C6 annoncée : OUI (non utilisée)
-  standard 0x5001 : lecture | 01 50 02 00 00 64 64 01 00 64 01
-  standard 0x5003 : écriture | 03 50 ff ff 01 0a 33 00 38 00 37 00 32 00 78 00 32 00 35 00 39 00 32 00 …
-  standard 0x5004 : écriture | 04 50 02 00 01 01 06 02 07 00 00 01 02 03 04 05 06
-  standard 0x5005 : écriture | 05 50 04 00 01 02 00 02 00 02 09 00 02 00 04 00 05 00 06 00 07 00 10 80 …
-  standard 0x5007 : écriture | 07 50 04 00 01 00 00 00 00 02 01 00 00 00
-  standard 0x5008 : lecture | 08 50 06 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 01 00 …
-  standard 0x500A : lecture | 0a 50 04 00 00 10 80 01 00 02 03 00 01 00 10 80 11 80
-  standard 0x500B : lecture | 0b 50 04 00 00 03 00 02 00 02 03 00 02 00 03 00 04 00
-  standard 0x500C : écriture | 0c 50 04 00 01 10 80 10 80 02 05 00 04 00 10 80 11 80 12 80 13 80
-  standard 0x500D : lecture | 0d 50 06 00 00 01 00 00 00 9a 02 00 00 02 1a 00 01 00 00 00 02 00 00 00 …
-  standard 0x500E : écriture | 0e 50 04 00 01 02 00 03 00 02 04 00 01 00 02 00 03 00 04 00
-  standard 0x500F : écriture | 0f 50 04 00 01 64 00 64 00 02 10 00 64 00 7d 00 a0 00 c8 00 fa 00 40 01 …
-  standard 0x5010 : écriture | 10 50 03 00 01 00 00 88 13 02 1f 00 78 ec c6 ed 13 ef 60 f0 ae f1 fb f2 …
-  standard 0x5011 : écriture | 11 50 ff ff 01 10 32 00 30 00 30 00 35 00 30 00 31 00 30 00 31 00 54 00 …
-  standard 0x5013 : lecture | 13 50 04 00 00 01 00 01 00 02 05 00 01 00 02 00 10 80 11 80 12 80
-  standard 0x5018 : écriture | 18 50 04 00 01 01 00 01 00 01 01 00 19 00 01 00
-  standard 0x501C : lecture | 1c 50 04 00 00 10 80 10 80 02 04 00 02 00 10 80 11 80 12 80
-Réglages Nikon annoncés (0x90CA) : 151 
+Manufacturer: Nikon Corporation | model: D200 | firmware: V2.01 | extension: 0xa | response 0x2001
+Commands announced: 30, events: 11, standard settings: 17
+  commands: 0x1001 0x1002 0x1003 0x1004 0x1005 0x1006 0x1007 0x1008 0x1009 0x100A 0x100B 0x100C 0x100D 0x100E 0x100F 0x1014 0x1015 0x1016 0x101B 0x90C0 0x90C1 0x90C2 0x90C3 0x90C4 0x90C5 0x90C6 0x90C7 0x90C8 0x90C9 0x90CA
+  standard settings: 0x5001 0x5003 0x5004 0x5005 0x5007 0x5008 0x500A 0x500B 0x500C 0x500D 0x500E 0x500F 0x5010 0x5011 0x5013 0x5018 0x501C
+CurveUpload 0x90C6 announced: YES (not used)
+  standard 0x5001: read | 01 50 02 00 00 64 64 01 00 64 01
+  standard 0x5003: write | 03 50 ff ff 01 0a 33 00 38 00 37 00 32 00 78 00 32 00 35 00 39 00 32 00 …
+  standard 0x5004: write | 04 50 02 00 01 01 06 02 07 00 00 01 02 03 04 05 06
+  standard 0x5005: write | 05 50 04 00 01 02 00 02 00 02 09 00 02 00 04 00 05 00 06 00 07 00 10 80 …
+  standard 0x5007: write | 07 50 04 00 01 00 00 00 00 02 01 00 00 00
+  standard 0x5008: read | 08 50 06 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 01 00 …
+  standard 0x500A: read | 0a 50 04 00 00 10 80 01 00 02 03 00 01 00 10 80 11 80
+  standard 0x500B: read | 0b 50 04 00 00 03 00 02 00 02 03 00 02 00 03 00 04 00
+  standard 0x500C: write | 0c 50 04 00 01 10 80 10 80 02 05 00 04 00 10 80 11 80 12 80 13 80
+  standard 0x500D: read | 0d 50 06 00 00 01 00 00 00 9a 02 00 00 02 1a 00 01 00 00 00 02 00 00 00 …
+  standard 0x500E: write | 0e 50 04 00 01 02 00 03 00 02 04 00 01 00 02 00 03 00 04 00
+  standard 0x500F: write | 0f 50 04 00 01 64 00 64 00 02 10 00 64 00 7d 00 a0 00 c8 00 fa 00 40 01 …
+  standard 0x5010: write | 10 50 03 00 01 00 00 88 13 02 1f 00 78 ec c6 ed 13 ef 60 f0 ae f1 fb f2 …
+  standard 0x5011: write | 11 50 ff ff 01 10 32 00 30 00 30 00 35 00 30 00 31 00 30 00 31 00 54 00 …
+  standard 0x5013: read | 13 50 04 00 00 01 00 01 00 02 05 00 01 00 02 00 10 80 11 80 12 80
+  standard 0x5018: write | 18 50 04 00 01 01 00 01 00 01 01 00 19 00 01 00
+  standard 0x501C: read | 1c 50 04 00 00 10 80 10 80 02 04 00 02 00 10 80 11 80 12 80
+Nikon settings announced (0x90CA): 151 
   0xD010 0xD011 0xD012 0xD013 0xD014 0xD015 0xD016 0xD017 0xD018 0xD019 0xD01A 0xD01B 0xD01C 0xD01D 0xD01E 0xD01F 0xD020 0xD021 0xD022 0xD023 0xD024 0xD025 0xD026 0xD027 0xD028 0xD029 0xD02A 0xD02B 0xD02C 0xD02D 0xD02E 0xD02F 0xD031 0xD032 0xD040 0xD041 0xD042 0xD043 0xD044 0xD045 0xD048 0xD049 0xD04A 0xD04B 0xD04F 0xD050 0xD051 0xD052 0xD054 0xD055 0xD056 0xD057 0xD058 0xD059 0xD05A 0xD05B 0xD05C 0xD05E 0xD05F 0xD062 0xD063 0xD064 0xD068 0xD06A 0xD06B 0xD06C 0xD06F 0xD070 0xD074 0xD075 0xD077 0xD078 0xD079 0xD07A 0xD07B 0xD080 0xD081 0xD082 0xD083 0xD084 0xD085 0xD086 0xD087 0xD088 0xD089 0xD08A 0xD08B 0xD090 0xD091 0xD092 0xD0C0 0xD0C1 0xD0C2 0xD0C3 0xD0C4 0xD0C5 0xD0E0 0xD0E1 0xD0E2 0xD0E3 0xD0E4 0xD0E5 0xD0E6 0xD100 0xD101 0xD102 0xD103 0xD104 0xD105 0xD106 0xD108 0xD109 0xD10A 0xD10B 0xD10C 0xD10D 0xD10E 0xD10F 0xD120 0xD121 0xD122 0xD124 0xD125 0xD126 0xD140 0xD142 0xD160 0xD163 0xD164 0xD166 0xD167 0xD16C 0xD16D 0xD181 0xD182 0xD183 0xD1C0 0xD1C1 0xD1D0 0xD1D1 0xD1D2 0xD1D3 0xD1D4 0xD1D5 0xD1D6 0xD1D7 0xD1D8 0xD1D9 0xD1DA 0xD1DB 0xD1DC
-  Nikon 0xD010 : écriture | 10 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD011 : écriture | 11 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD012 : écriture | 12 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD013 : écriture | 13 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD014 : écriture | 14 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD015 : écriture | 15 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD016 : écriture | 16 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD017 : écriture | 17 d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD018 : écriture | 18 d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD019 : écriture | 19 d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01A : écriture | 1a d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01B : écriture | 1b d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01C : écriture | 1c d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01D : écriture | 1d d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01E : écriture | 1e d0 04 00 01 14 00 14 00 01 00 00 1e 00 01 00
-  Nikon 0xD01F : écriture | 1f d0 02 00 01 00 00 01 00 04 01
-  Nikon 0xD020 : écriture | 20 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD021 : écriture | 21 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD022 : écriture | 22 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD023 : écriture | 23 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD024 : écriture | 24 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD025 : lecture | 25 d0 06 00 00 00 01 00 01 84 01 b0 01 00
-  Nikon 0xD026 : lecture | 26 d0 06 00 00 00 01 00 01 92 01 c5 01 00
-  Nikon 0xD027 : lecture | 27 d0 06 00 00 00 01 00 01 22 02 9b 01 00
-  Nikon 0xD028 : lecture | 28 d0 06 00 00 00 01 00 01 6c 01 2c 01 00
-  Nikon 0xD029 : lecture | 29 d0 06 00 00 00 01 00 01 66 01 cd 01 00
-  Nikon 0xD02A : écriture | 2a d0 02 00 01 00 04 01 00 06 01
-  Nikon 0xD02B : écriture | 2b d0 02 00 01 00 03 01 00 04 01
-  Nikon 0xD02C : écriture | 2c d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD02D : écriture | 2d d0 01 00 01 00 00 01 f7 09 03
-  Nikon 0xD02E : écriture | 2e d0 02 00 01 00 00 01 00 28 01
-  Nikon 0xD02F : écriture | 2f d0 02 00 01 00 00 01 00 16 01
-  Nikon 0xD031 : écriture | 31 d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD032 : écriture | 32 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD040 : écriture | 40 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD041 : écriture | 41 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD042 : écriture | 42 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD043 : écriture | 43 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD044 : écriture | 44 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD045 : écriture | 45 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD048 : écriture | 48 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD049 : écriture | 49 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD04A : écriture | 4a d0 02 00 01 02 02 01 00 03 01
-  Nikon 0xD04B : écriture | 4b d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD04F : écriture | 4f d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD050 : écriture | 50 d0 02 00 01 00 00 01 00 05 01
-  Nikon 0xD051 : écriture | 51 d0 02 00 01 01 01 01 00 03 01
-  Nikon 0xD052 : écriture | 52 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD054 : écriture | 54 d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD055 : écriture | 55 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD056 : écriture | 56 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD057 : écriture | 57 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD058 : écriture | 58 d0 02 00 01 00 01 01 00 02 01
-  Nikon 0xD059 : écriture | 59 d0 02 00 01 01 01 01 00 04 01
-  Nikon 0xD05A : écriture | 5a d0 01 00 01 00 00 01 fa 06 01
-  Nikon 0xD05B : écriture | 5b d0 01 00 01 00 00 01 fa 06 01
-  Nikon 0xD05C : écriture | 5c d0 01 00 01 00 00 01 fa 06 01
-  Nikon 0xD05E : écriture | 5e d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD05F : écriture | 5f d0 02 00 01 00 00 01 00 04 01
-  Nikon 0xD062 : écriture | 62 d0 02 00 01 01 01 01 00 04 01
-  Nikon 0xD063 : écriture | 63 d0 02 00 01 02 02 01 00 03 01
-  Nikon 0xD064 : écriture | 64 d0 02 00 01 01 01 01 00 04 01
-  Nikon 0xD068 : écriture | 68 d0 02 00 01 01 01 01 00 03 01
-  Nikon 0xD06A : écriture | 6a d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD06B : écriture | 6b d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD06C : écriture | 6c d0 02 00 01 00 01 01 00 02 01
-  Nikon 0xD06F : écriture | 6f d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD070 : écriture | 70 d0 02 00 01 02 02 01 00 03 01
-  Nikon 0xD074 : écriture | 74 d0 02 00 01 00 00 01 00 07 01
-  Nikon 0xD075 : écriture | 75 d0 02 00 01 00 00 01 00 0b 01
-  Nikon 0xD077 : écriture | 77 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD078 : écriture | 78 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD079 : écriture | 79 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD07A : écriture | 7a d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD07B : écriture | 7b d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD080 : écriture | 80 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD081 : écriture | 81 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD082 : écriture | 82 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD083 : écriture | 83 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD084 : écriture | 84 d0 02 00 01 00 06 01 00 09 01
-  Nikon 0xD085 : écriture | 85 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD086 : écriture | 86 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD087 : écriture | 87 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD088 : écriture | 88 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD089 : écriture | 89 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD08A : écriture | 8a d0 02 00 01 01 01 01 00 01 01
-  Nikon 0xD08B : écriture | 8b d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD090 : écriture | 90 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD091 : écriture | 91 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD092 : écriture | 92 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD0C0 : écriture | c0 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD0C1 : écriture | c1 d0 02 00 01 00 03 01 00 03 01
-  Nikon 0xD0C2 : écriture | c2 d0 02 00 01 04 00 01 00 07 01
-  Nikon 0xD0C3 : lecture | c3 d0 02 00 00 01 01 01 01 09 01
-  Nikon 0xD0C4 : écriture | c4 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD0C5 : écriture | c5 d0 02 00 01 04 00 01 00 07 01
-  Nikon 0xD0E0 : lecture | e0 d0 02 00 00 00 00 00
-  Nikon 0xD0E1 : lecture | e1 d0 02 00 00 01 00 01 00 01 01
-  Nikon 0xD0E2 : lecture | e2 d0 02 00 00 01 00 00
-  Nikon 0xD0E3 : lecture | e3 d0 06 00 00 88 13 00 00 00 00 00 00 00
-  Nikon 0xD0E4 : lecture | e4 d0 06 00 00 88 13 00 00 00 00 00 00 00
-  Nikon 0xD0E5 : lecture | e5 d0 04 00 00 8c 00 00 00 00
-  Nikon 0xD0E6 : lecture | e6 d0 04 00 00 40 06 00 00 00
-  Nikon 0xD100 : lecture | 00 d1 06 00 00 40 1f 01 00 0f 00 01 00 02 1c 00 40 1f 01 00 00 19 01 00 …
-  Nikon 0xD101 : lecture | 01 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD102 : lecture | 02 d1 02 00 00 00 00 00
-  Nikon 0xD103 : lecture | 03 d1 02 00 00 19 0a 01 01 19 01
-  Nikon 0xD104 : lecture | 04 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD105 : lecture | 05 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD106 : lecture | 06 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD108 : écriture | 08 d1 02 00 01 00 00 01 00 0a 01
-  Nikon 0xD109 : écriture | 09 d1 01 00 01 00 00 01 e2 1e 02
-  Nikon 0xD10A : lecture | 0a d1 01 00 00 00 fa 01 80 7f 01
-  Nikon 0xD10B : écriture | 0b d1 02 00 01 00 00 01 00 01 01
-  Nikon 0xD10C : lecture | 0c d1 02 00 00 00 01 01 00 01 01
-  Nikon 0xD10D : lecture | 0d d1 ff ff 00 15 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 …
-  Nikon 0xD10E : lecture | 0e d1 02 00 00 00 00 01 00 02 01
-  Nikon 0xD10F : lecture | 0f d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD120 : lecture | 20 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD121 : lecture | 21 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD122 : lecture | 22 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD124 : lecture | 24 d1 01 00 00 00 00 01 ee 12 01
-  Nikon 0xD125 : lecture | 25 d1 02 00 00 00 00 01 00 07 01
-  Nikon 0xD126 : écriture | 26 d1 01 00 01 00 00 01 ee 06 02
-  Nikon 0xD140 : écriture | 40 d1 02 00 01 00 05 01 00 06 01
-  Nikon 0xD142 : écriture | 42 d1 02 00 01 01 00 01 00 03 01
-  Nikon 0xD160 : écriture | 60 d1 02 00 01 00 02 01 00 02 01
-  Nikon 0xD163 : écriture | 63 d1 02 00 01 00 00 01 00 01 01
-  Nikon 0xD164 : écriture | 64 d1 02 00 01 08 09 01 00 0d 01
-  Nikon 0xD166 : écriture | 66 d1 02 00 01 00 00 01 00 02 01
-  Nikon 0xD167 : écriture | 67 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD16C : écriture | 6c d1 02 00 01 00 01 01 00 01 01
-  Nikon 0xD16D : écriture | 6d d1 02 00 01 00 00 01 00 07 01
-  Nikon 0xD181 : écriture | 81 d1 02 00 01 00 00 01 00 01 01
-  Nikon 0xD182 : écriture | 82 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD183 : écriture | 83 d1 02 00 01 03 01 01 00 03 01
-  Nikon 0xD1C0 : lecture | c0 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD1C1 : lecture | c1 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD1D0 : écriture | d0 d1 02 00 01 04 03 01 00 05 01
-  Nikon 0xD1D1 : écriture | d1 d1 02 00 01 09 08 01 00 0d 01
-  Nikon 0xD1D2 : écriture | d2 d1 02 00 01 09 09 01 00 0d 01
-  Nikon 0xD1D3 : écriture | d3 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD1D4 : écriture | d4 d1 02 00 01 00 00 01 00 02 01
-  Nikon 0xD1D5 : écriture | d5 d1 02 00 01 09 09 01 00 12 01
-  Nikon 0xD1D6 : écriture | d6 d1 02 00 01 00 00 01 00 07 01
-  Nikon 0xD1D7 : écriture | d7 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD1D8 : écriture | d8 d1 02 00 01 09 09 01 00 12 01
-  Nikon 0xD1D9 : écriture | d9 d1 02 00 01 00 00 01 00 07 01
-  Nikon 0xD1DA : écriture | da d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD1DB : écriture | db d1 02 00 01 09 09 01 00 12 01
-  Nikon 0xD1DC : écriture | dc d1 02 00 01 00 00 01 00 07 01
-CurveDownload 0x90C5 [] : 2116 octets → courbe_90c5_sans.bin | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 …
-CurveDownload 0x90C5 [0] : réponse 0x2006
+  Nikon 0xD010: write | 10 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD011: write | 11 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD012: write | 12 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD013: write | 13 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD014: write | 14 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD015: write | 15 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD016: write | 16 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD017: write | 17 d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD018: write | 18 d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD019: write | 19 d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01A: write | 1a d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01B: write | 1b d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01C: write | 1c d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01D: write | 1d d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01E: write | 1e d0 04 00 01 14 00 14 00 01 00 00 1e 00 01 00
+  Nikon 0xD01F: write | 1f d0 02 00 01 00 00 01 00 04 01
+  Nikon 0xD020: write | 20 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD021: write | 21 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD022: write | 22 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD023: write | 23 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD024: write | 24 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD025: read | 25 d0 06 00 00 00 01 00 01 84 01 b0 01 00
+  Nikon 0xD026: read | 26 d0 06 00 00 00 01 00 01 92 01 c5 01 00
+  Nikon 0xD027: read | 27 d0 06 00 00 00 01 00 01 22 02 9b 01 00
+  Nikon 0xD028: read | 28 d0 06 00 00 00 01 00 01 6c 01 2c 01 00
+  Nikon 0xD029: read | 29 d0 06 00 00 00 01 00 01 66 01 cd 01 00
+  Nikon 0xD02A: write | 2a d0 02 00 01 00 04 01 00 06 01
+  Nikon 0xD02B: write | 2b d0 02 00 01 00 03 01 00 04 01
+  Nikon 0xD02C: write | 2c d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD02D: write | 2d d0 01 00 01 00 00 01 f7 09 03
+  Nikon 0xD02E: write | 2e d0 02 00 01 00 00 01 00 28 01
+  Nikon 0xD02F: write | 2f d0 02 00 01 00 00 01 00 16 01
+  Nikon 0xD031: write | 31 d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD032: write | 32 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD040: write | 40 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD041: write | 41 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD042: write | 42 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD043: write | 43 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD044: write | 44 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD045: write | 45 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD048: write | 48 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD049: write | 49 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD04A: write | 4a d0 02 00 01 02 02 01 00 03 01
+  Nikon 0xD04B: write | 4b d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD04F: write | 4f d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD050: write | 50 d0 02 00 01 00 00 01 00 05 01
+  Nikon 0xD051: write | 51 d0 02 00 01 01 01 01 00 03 01
+  Nikon 0xD052: write | 52 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD054: write | 54 d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD055: write | 55 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD056: write | 56 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD057: write | 57 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD058: write | 58 d0 02 00 01 00 01 01 00 02 01
+  Nikon 0xD059: write | 59 d0 02 00 01 01 01 01 00 04 01
+  Nikon 0xD05A: write | 5a d0 01 00 01 00 00 01 fa 06 01
+  Nikon 0xD05B: write | 5b d0 01 00 01 00 00 01 fa 06 01
+  Nikon 0xD05C: write | 5c d0 01 00 01 00 00 01 fa 06 01
+  Nikon 0xD05E: write | 5e d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD05F: write | 5f d0 02 00 01 00 00 01 00 04 01
+  Nikon 0xD062: write | 62 d0 02 00 01 01 01 01 00 04 01
+  Nikon 0xD063: write | 63 d0 02 00 01 02 02 01 00 03 01
+  Nikon 0xD064: write | 64 d0 02 00 01 01 01 01 00 04 01
+  Nikon 0xD068: write | 68 d0 02 00 01 01 01 01 00 03 01
+  Nikon 0xD06A: write | 6a d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD06B: write | 6b d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD06C: write | 6c d0 02 00 01 00 01 01 00 02 01
+  Nikon 0xD06F: write | 6f d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD070: write | 70 d0 02 00 01 02 02 01 00 03 01
+  Nikon 0xD074: write | 74 d0 02 00 01 00 00 01 00 07 01
+  Nikon 0xD075: write | 75 d0 02 00 01 00 00 01 00 0b 01
+  Nikon 0xD077: write | 77 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD078: write | 78 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD079: write | 79 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD07A: write | 7a d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD07B: write | 7b d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD080: write | 80 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD081: write | 81 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD082: write | 82 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD083: write | 83 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD084: write | 84 d0 02 00 01 00 06 01 00 09 01
+  Nikon 0xD085: write | 85 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD086: write | 86 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD087: write | 87 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD088: write | 88 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD089: write | 89 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD08A: write | 8a d0 02 00 01 01 01 01 00 01 01
+  Nikon 0xD08B: write | 8b d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD090: write | 90 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD091: write | 91 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD092: write | 92 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD0C0: write | c0 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD0C1: write | c1 d0 02 00 01 00 03 01 00 03 01
+  Nikon 0xD0C2: write | c2 d0 02 00 01 04 00 01 00 07 01
+  Nikon 0xD0C3: read | c3 d0 02 00 00 01 01 01 01 09 01
+  Nikon 0xD0C4: write | c4 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD0C5: write | c5 d0 02 00 01 04 00 01 00 07 01
+  Nikon 0xD0E0: read | e0 d0 02 00 00 00 00 00
+  Nikon 0xD0E1: read | e1 d0 02 00 00 01 00 01 00 01 01
+  Nikon 0xD0E2: read | e2 d0 02 00 00 01 00 00
+  Nikon 0xD0E3: read | e3 d0 06 00 00 88 13 00 00 00 00 00 00 00
+  Nikon 0xD0E4: read | e4 d0 06 00 00 88 13 00 00 00 00 00 00 00
+  Nikon 0xD0E5: read | e5 d0 04 00 00 8c 00 00 00 00
+  Nikon 0xD0E6: read | e6 d0 04 00 00 40 06 00 00 00
+  Nikon 0xD100: read | 00 d1 06 00 00 40 1f 01 00 0f 00 01 00 02 1c 00 40 1f 01 00 00 19 01 00 …
+  Nikon 0xD101: read | 01 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD102: read | 02 d1 02 00 00 00 00 00
+  Nikon 0xD103: read | 03 d1 02 00 00 19 0a 01 01 19 01
+  Nikon 0xD104: read | 04 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD105: read | 05 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD106: read | 06 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD108: write | 08 d1 02 00 01 00 00 01 00 0a 01
+  Nikon 0xD109: write | 09 d1 01 00 01 00 00 01 e2 1e 02
+  Nikon 0xD10A: read | 0a d1 01 00 00 00 fa 01 80 7f 01
+  Nikon 0xD10B: write | 0b d1 02 00 01 00 00 01 00 01 01
+  Nikon 0xD10C: read | 0c d1 02 00 00 00 01 01 00 01 01
+  Nikon 0xD10D: read | 0d d1 ff ff 00 15 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 …
+  Nikon 0xD10E: read | 0e d1 02 00 00 00 00 01 00 02 01
+  Nikon 0xD10F: read | 0f d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD120: read | 20 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD121: read | 21 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD122: read | 22 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD124: read | 24 d1 01 00 00 00 00 01 ee 12 01
+  Nikon 0xD125: read | 25 d1 02 00 00 00 00 01 00 07 01
+  Nikon 0xD126: write | 26 d1 01 00 01 00 00 01 ee 06 02
+  Nikon 0xD140: write | 40 d1 02 00 01 00 05 01 00 06 01
+  Nikon 0xD142: write | 42 d1 02 00 01 01 00 01 00 03 01
+  Nikon 0xD160: write | 60 d1 02 00 01 00 02 01 00 02 01
+  Nikon 0xD163: write | 63 d1 02 00 01 00 00 01 00 01 01
+  Nikon 0xD164: write | 64 d1 02 00 01 08 09 01 00 0d 01
+  Nikon 0xD166: write | 66 d1 02 00 01 00 00 01 00 02 01
+  Nikon 0xD167: write | 67 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD16C: write | 6c d1 02 00 01 00 01 01 00 01 01
+  Nikon 0xD16D: write | 6d d1 02 00 01 00 00 01 00 07 01
+  Nikon 0xD181: write | 81 d1 02 00 01 00 00 01 00 01 01
+  Nikon 0xD182: write | 82 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD183: write | 83 d1 02 00 01 03 01 01 00 03 01
+  Nikon 0xD1C0: read | c0 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD1C1: read | c1 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD1D0: write | d0 d1 02 00 01 04 03 01 00 05 01
+  Nikon 0xD1D1: write | d1 d1 02 00 01 09 08 01 00 0d 01
+  Nikon 0xD1D2: write | d2 d1 02 00 01 09 09 01 00 0d 01
+  Nikon 0xD1D3: write | d3 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD1D4: write | d4 d1 02 00 01 00 00 01 00 02 01
+  Nikon 0xD1D5: write | d5 d1 02 00 01 09 09 01 00 12 01
+  Nikon 0xD1D6: write | d6 d1 02 00 01 00 00 01 00 07 01
+  Nikon 0xD1D7: write | d7 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD1D8: write | d8 d1 02 00 01 09 09 01 00 12 01
+  Nikon 0xD1D9: write | d9 d1 02 00 01 00 00 01 00 07 01
+  Nikon 0xD1DA: write | da d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD1DB: write | db d1 02 00 01 09 09 01 00 12 01
+  Nikon 0xD1DC: write | dc d1 02 00 01 00 00 01 00 07 01
+CurveDownload 0x90C5 []: 2116 bytes → courbe_90c5_sans.bin | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 …
+CurveDownload 0x90C5 [0]: response 0x2006

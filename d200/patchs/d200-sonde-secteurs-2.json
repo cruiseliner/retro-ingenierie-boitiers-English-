@@ -1,6 +1,6 @@
 {
  "firmware": "D200B",
- "description": "SONDE 2 (pas un firmware d'usage) : V1 du D200, secteurs de Positive (Saturé) en rampe : secteur s → chroma × (64 + 12 s)/256, pour lire l'ordre des 16 secteurs sur la roue",
+ "description": "PROBE 2 (not a firmware for use): V1 of the D200, sectors of Positive (Vivid) as a ramp: sector s → chroma × (64 + 12 s)/256, to read the order of the 16 sectors on the wheel",
  "patchs": [
   {
    "offset": "0x87840",
@@ -11,7 +11,7 @@
    "apres": {
     "hex": "9b000079"
    },
-   "note": "matrice N&B [0] = 121"
+   "note": "B&W matrix [0] = 121"
   },
   {
    "offset": "0x87846",
@@ -22,7 +22,7 @@
    "apres": {
     "hex": "9f8000000041"
    },
-   "note": "matrice N&B [1] = 65"
+   "note": "B&W matrix [1] = 65"
   },
   {
    "offset": "0x87850",
@@ -33,7 +33,7 @@
    "apres": {
     "hex": "cff09fa0"
    },
-   "note": "matrice N&B [2] = 255, EXTSB → NOP"
+   "note": "B&W matrix [2] = 255, EXTSB → NOP"
   },
   {
    "offset": "0x87858",
@@ -44,7 +44,7 @@
    "apres": {
     "hex": "c7909fa0"
    },
-   "note": "matrice N&B [3] = 121, EXTSB → NOP"
+   "note": "B&W matrix [3] = 121, EXTSB → NOP"
   },
   {
    "offset": "0x87860",
@@ -55,7 +55,7 @@
    "apres": {
     "hex": "9b000041"
    },
-   "note": "matrice N&B [4] = 65"
+   "note": "B&W matrix [4] = 65"
   },
   {
    "offset": "0x87868",
@@ -66,7 +66,7 @@
    "apres": {
     "hex": "cff09fa0"
    },
-   "note": "matrice N&B [5] = 255, EXTSB → NOP"
+   "note": "B&W matrix [5] = 255, EXTSB → NOP"
   },
   {
    "offset": "0x87888",
@@ -77,7 +77,7 @@
    "apres": {
     "hex": "c800"
    },
-   "note": "ligne Y [0] = 128"
+   "note": "Y row [0] = 128"
   },
   {
    "offset": "0x87892",
@@ -88,7 +88,7 @@
    "apres": {
     "hex": "c800"
    },
-   "note": "ligne Y [1] = 128"
+   "note": "Y row [1] = 128"
   },
   {
    "offset": "0x8789c",
@@ -99,7 +99,7 @@
    "apres": {
     "hex": "c000"
    },
-   "note": "ligne Y [2] = 0"
+   "note": "Y row [2] = 0"
   },
   {
    "offset": "0x3622dd",
@@ -110,7 +110,7 @@
    "apres": {
     "hex": "09090909090909090a0a0a0a0a0b0b0b0b0b0b0b0c0c0c0c0c0c0d0d0d0d0e0e0e0e0f0f0f0f0f10101010101111111212121313131414141515151516161617171717181818191919191a1a1a1b1b1b1c1c1c1d1d1d1d1e1e1e1f1f1f202020202121212222222323232424242425252526262626272727282828282929292a2a2a2a2b2b2b2c2c2c2d2d2d2d2e2e2e2f2f2f30303030313131323232333333333434343535353536363637373737383838393939393a3a3a3a3b3b3b3b3c3c3c3c3d3d3d3e3e3e3e3f3f3f3f4040404041414141424242424343434344444444454545454646464647474748484848494949494a4a4a4b4b4b4b4c4c4c4d4d4d4d4e4e4e4f4f4f4f50505050515151525252525353535354545454555555555656565757575758585858595959595a5a5a5a5b5b5b5b5c5c5c5c5d5d5d5d5e5e5e5e5f5f5f5f6060606061616161626262626363636364646464656565656566666666676767676868686869696969696a6a6a6a6b6b6b6b6c6c6c6c6c6d6d6d6d6e6e6e6e6e6f6f6f6f6f70707070717171717172727272737373737374747474747575757575767676767677777777787878787879797979797a7a7a7a7a7a7b7b7b7b7c7c7c7c7c7c7d7d7d7d7d7e7e7e7e7e7f7f7f7f7f8080808080808181818181828282828282838383838384848484848485858585858686868686868787878787878888888888888989898989898a8a8a8a8a8a8a8b8b8b8b8b8b8b8c8c8c8c8c8c8d8d8d8d8d8d8d8e8e8e8e8e8e8e8f8f8f8f8f8f8f9090909090909091919191919191929292929292929393939393939393949494949494949595959595959595969696969696969797979797979797989898989898989899999999999999999a9a9a9a9a9a9a9a9b9b9b9b9b9b9b9b9b9c9c9c9c9c9c9c9c9d9d9d9d9d9d9d9d9d9e9e9e9e9e9e9e9e9f9f9f9f9f9f9f9f9fa0a0a0a0a0a0a0a0a0a1a1a1a1a1a1a1a1a2a2a2a2a2a2a2a3a3a3a3a3a3a3a3a4a4a4a4a4a4a4a4a5a5a5a5a5a5a5a5a6a6a6a6a6a6a6a7a7a7a7a7a7a7a7a7a8a8a8a8a8a8a8a8a9a9a9a9a9a9a9a9aaaaaaaaaaaaaaaaaaababababababababacacacacacacacacacadadadadadadadadadaeaeaeaeaeaeaeaeaeafafafafafafafafafafb0b0b0b0b0b0b0b0b0b1b1b1b1b1b1b1b1b1b1b2b2b2b2b2b2b2b2b2b3b3b3b3b3b3b3b3b3b3b4b4b4b4b4b4b4b4b4b4b4b5b5b5b5b5b5b5b5b5b5b6b6b6b6b6b6b6b6b6b6b6b7b7b7b7b7b7b7b7b7b7b7b8b8b8b8b8b8b8b8b8b8b8b9b9b9b9b9b9b9b9b9b9b9babababababababababababbbbbbbbbbbbbbbbbbbbbbbbbcbcbcbcbcbcbcbcbcbcbcbcbdbdbdbdbdbdbdbdbdbdbdbdbdbebebebebebebebebebebebebfbfbfbfbfbfbfbfbfbfbfbfbfc0c0c0c0c0c0c0c0c0c0c0c0c0c1c1c1c1c1c1c1c1c1c1c1c1c1c1c2c2c2c2c2c2c2c2c2c2c2c2c2c3c3c3c3c3c3c3c3c3c3c3c3c3c3c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9cacacacacacacacacacacacacacacacacacbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcccccccccccccccccccccccccccccccccccccccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcecececececececececececececececececececececececfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9dadadadadadadadadadadadadadadadadadadadadadadadadadadadadbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddedededededededededededededededededededededededededededededededfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebecececececececececececececececececececececececececececececececececececececececececececececececececededededededededededededededededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeff0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
    },
-   "note": "courbe N&B trix"
+   "note": "B&W curve trix"
   },
   {
    "offset": "0x209292",
@@ -121,7 +121,7 @@
    "apres": {
     "hex": "024302680272026f026d0265ffffffffffffffffffffffff"
    },
-   "note": "fr id 251 (0x259292) : « Moins nette » -> « Chrome »"
+   "note": "fr id 251 (0x259292): \"Moins nette\" -> \"Chrome\""
   },
   {
    "offset": "0x207DDA",
@@ -132,7 +132,7 @@
    "apres": {
     "hex": "024302680272026f026d0265003a02200263026f0275026c026502750272027302200273026f02750272026402650273ffff"
    },
-   "note": "fr id 508 (0x257DDA) : « Moins nette`: adoucit les » -> « Chrome`: couleurs sourdes »"
+   "note": "fr id 508 (0x257DDA): \"Moins nette`: adoucit les\" -> \"Chrome`: couleurs sourdes\""
   },
   {
    "offset": "0x207DA8",
@@ -143,7 +143,7 @@
    "apres": {
     "hex": "026502740220026f026d0262027202650273022002640265026e027302650273022effffffffffffffffffffffffffffffff"
    },
-   "note": "fr id 509 (0x257DA8) : « contours et le contraste » -> « et ombres denses. »"
+   "note": "fr id 509 (0x257DA8): \"contours et le contraste\" -> \"et ombres denses.\""
   },
   {
    "offset": "0x126600",
@@ -154,7 +154,7 @@
    "apres": {
     "hex": "0250026f027302690274026902760265ffff"
    },
-   "note": "fr id 252 (0x259282) : « Saturée » -> « Positive » (nouveau texte, zone libre)"
+   "note": "fr id 252 (0x259282): \"Saturée\" -> \"Positive\" (new text, free area)"
   },
   {
    "offset": "0x1F69F0",
@@ -165,7 +165,7 @@
    "apres": {
     "hex": "00176600"
    },
-   "note": "pointeur fr:252, 0x259282 -> 0x176600"
+   "note": "pointer fr:252, 0x259282 -> 0x176600"
   },
   {
    "offset": "0x207D84",
@@ -176,7 +176,7 @@
    "apres": {
     "hex": "0250026f027302690274026902760265003a02200264026902610270026fffffffffffff"
    },
-   "note": "fr id 510 (0x257D84) : « Saturée`: augmente » -> « Positive`: diapo »"
+   "note": "fr id 510 (0x257D84): \"Saturée`: augmente\" -> \"Positive`: diapo\""
   },
   {
    "offset": "0x207D5C",
@@ -187,7 +187,7 @@
    "apres": {
     "hex": "0263026f0275026c0265027502720273022002760269027602650273022cffffffffffffffffffff"
    },
-   "note": "fr id 511 (0x257D5C) : « le contraste et la  » -> « couleurs vives, »"
+   "note": "fr id 511 (0x257D5C): \"le contraste et la \" -> \"couleurs vives,\""
   },
   {
    "offset": "0x207D32",
@@ -198,7 +198,7 @@
    "apres": {
     "hex": "0263026f026e02740272026102730274026502200264026f02750278022cffffffffffffffffffffffff"
    },
-   "note": "fr id 512 (0x257D32) : « saturation pour des  » -> « contraste doux, »"
+   "note": "fr id 512 (0x257D32): \"saturation pour des \" -> \"contraste doux,\""
   },
   {
    "offset": "0x207D02",
@@ -209,7 +209,7 @@
    "apres": {
     "hex": "026602610285026f026e022002660269026c026d02200269026e027602650272027302690262026c0265022effffffff"
    },
-   "note": "fr id 513 (0x257D02) : « images nettes et vives. » -> « façon film inversible. »"
+   "note": "fr id 513 (0x257D02): \"images nettes et vives.\" -> \"façon film inversible.\""
   },
   {
    "offset": "0x209268",
@@ -220,7 +220,7 @@
    "apres": {
     "hex": "024602500234ffffffffffffffffffffffffffffffffffffffff"
    },
-   "note": "fr id 253 (0x259268) : « Plus saturée » -> « FP4 »"
+   "note": "fr id 253 (0x259268): \"Plus saturée\" -> \"FP4\""
   },
   {
    "offset": "0x207CD4",
@@ -231,7 +231,7 @@
    "apres": {
     "hex": "024602500234003a0220026e026f0269027202200265027402200262026c0261026e0263ffffffffffffffffffff"
    },
-   "note": "fr id 514 (0x257CD4) : « Plus saturée`: augmente » -> « FP4`: noir et blanc »"
+   "note": "fr id 514 (0x257CD4): \"Plus saturée`: augmente\" -> \"FP4`: noir et blanc\""
   },
   {
    "offset": "0x207CA4",
@@ -242,7 +242,7 @@
    "apres": {
     "hex": "02660269026e022c02200274026f026e02730220026702720269027302200264026f02750278022cffffffffffffffff"
    },
-   "note": "fr id 515 (0x257CA4) : « contraste et saturation » -> « fin, tons gris doux, »"
+   "note": "fr id 515 (0x257CA4): \"contraste et saturation\" -> \"fin, tons gris doux,\""
   },
   {
    "offset": "0x207C76",
@@ -253,7 +253,7 @@
    "apres": {
     "hex": "027402790270026502200249026c0266026f02720264022002460250023402200250026c02750273022effffffff"
    },
-   "note": "fr id 516 (0x257C76) : « pour des images encore » -> « type Ilford FP4 Plus. »"
+   "note": "fr id 516 (0x257C76): \"pour des images encore\" -> \"type Ilford FP4 Plus.\""
   },
   {
    "offset": "0x207C44",
@@ -264,7 +264,7 @@
    "apres": {
     "hex": "024302690265026c02200263026c026102690272022c0220027602650272027402200273026f026d026202720265022effff"
    },
-   "note": "fr id 517 (0x257C44) : « plus nettes, plus vives. » -> « Ciel clair, vert sombre. »"
+   "note": "fr id 517 (0x257C44): \"plus nettes, plus vives.\" -> \"Ciel clair, vert sombre.\""
   },
   {
    "offset": "0x20955A",
@@ -275,7 +275,7 @@
    "apres": {
     "hex": "024802500235ffffffffffffffffffffffff"
    },
-   "note": "fr id 217 (0x25955A) : « Portrait » -> « HP5 »"
+   "note": "fr id 217 (0x25955A): \"Portrait\" -> \"HP5\""
   },
   {
    "offset": "0x207C12",
@@ -286,7 +286,7 @@
    "apres": {
     "hex": "024802500235003a0220026e026f0269027202200265027402200262026c0261026e0263ffffffffffffffffffffffffffff"
    },
-   "note": "fr id 518 (0x257C12) : « Portrait`: contraste doux » -> « HP5`: noir et blanc »"
+   "note": "fr id 518 (0x257C12): \"Portrait`: contraste doux\" -> \"HP5`: noir et blanc\""
   },
   {
    "offset": "0x207BE0",
@@ -297,7 +297,7 @@
    "apres": {
     "hex": "0263026f026e027402720261027302740287022c0220026e026f026902720273022002640265026e027302650273022cffff"
    },
-   "note": "fr id 519 (0x257BE0) : « pour portraits naturels, » -> « contrasté, noirs denses, »"
+   "note": "fr id 519 (0x257BE0): \"pour portraits naturels,\" -> \"contrasté, noirs denses,\""
   },
   {
    "offset": "0x207BB0",
@@ -308,7 +308,7 @@
    "apres": {
     "hex": "027402790270026502200249026c0266026f02720264022002480250023502200250026c02750273022effffffffffff"
    },
-   "note": "fr id 520 (0x257BB0) : « effet trois dimensions. » -> « type Ilford HP5 Plus. »"
+   "note": "fr id 520 (0x257BB0): \"effet trois dimensions.\" -> \"type Ilford HP5 Plus.\""
   },
   {
    "offset": "0x20924C",
@@ -319,7 +319,7 @@
    "apres": {
     "hex": "025402720269022d0258ffffffffffffffffffffffffffffffffffff"
    },
-   "note": "fr id 254 (0x25924C) : « Noir et blanc » -> « Tri-X »"
+   "note": "fr id 254 (0x25924C): \"Noir et blanc\" -> \"Tri-X\""
   },
   {
    "offset": "0x7dfae",
@@ -330,7 +330,7 @@
    "apres": {
     "hex": "9f8c00177000"
    },
-   "texte": "FUN_000cd9a2 : LDI:32 #0xCF86A (FUN_000cf86a) → #0x177000 (preglage_reglages : netteté Moyenne +, saturation Normale, tons Normale pour les 4 rendus), CALL @R12 sans créneau, inchangé"
+   "texte": "FUN_000cd9a2: LDI:32 #0xCF86A (FUN_000cf86a) → #0x177000 (preglage_reglages: sharpening Medium high, saturation Normal, tone Normal for the 4 renderings), CALL @R12 without a slot, unchanged"
   },
   {
    "offset": "0xda28",
@@ -341,7 +341,7 @@
    "apres": {
     "hex": "9f8c00177060"
    },
-   "texte": "isp_chargerPuce : LDI:32 #0xDCFF8 (FUN_000dcff8) → #0x177060 (preglage_puce : matrice, YCbCr, secteurs et courbes du rendu), CALL @R12 sans créneau, inchangé"
+   "texte": "isp_chargerPuce: LDI:32 #0xDCFF8 (FUN_000dcff8) → #0x177060 (preglage_puce: matrix, YCbCr, sectors and curves of the rendering), CALL @R12 without a slot, unchanged"
   },
   {
    "offset": "0x127000",
@@ -352,7 +352,7 @@
    "apres": {
     "hex": "9f8197be3e4c0411c4dd0210c1f28220b0109f8200177210a6020620a840eb1c9f8297be3dcc0422a802e316b4209f8200177220a60206209f8197be3dd41410a41206209f8197be3df81410a41206209f8197be3e0814109f8c000cf86a970c178117089f8c000dcff8971c17042061c4dd0210c1f28220b0109f8200177210a6020620a840eb6e9b0d04240212c173aa32eb689f8297be3dcc0422a802e3629b0d042201129b030126aa32e55b9f8300177240a6230632c0c3aa32e553b4209f8300177230a60304388b23b443b412a623a6839f8550010022c09605301550a423a425a5f6e3fa9b0300d8a6839f8550010034c09605301550a423a425a5f6e3fa9b0300eaa6839f855001e400c40605301550a423a425a5f6e3fa9b040180a6849f85500184009b0610009f8c0005debe971c9b040180a6849f855001a4009b0610009f8c0005debe971c9b040180a6849f855001c4009b0610009f8c0005debe971c0704070807819720"
    },
-   "texte": "preglage_reglages et preglage_puce (364 octets)"
+   "texte": "preglage_reglages and preglage_puce (364 bytes)"
   },
   {
    "offset": "0x127200",
@@ -363,7 +363,7 @@
    "apres": {
     "hex": "505245474c414745532d443230300000ff00010203ffffffffffffffffffffff040101000401010004010100040101000017740000178580001797000017a880000000000000000101010101010102020202020202030303030303030404040404040405050505050505ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000101010101010102020202020202030303030303030404040404040405050505050505ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff060606060606060707070707070708080808080808090909090909090a0a0a0a0a0a0a0b0b0b0b0b0b0b060606060606060707070707070708080808080808090909090909090a0a0a0a0a0a0a0b0b0b0b0b0b0b"
    },
-   "texte": "tables : signature, mode d'Optimiser → emplacement, netteté/saturation/tons, adresses des 4 emplacements, jeu de Nikon (0-293) → n° de matrice (F, F + 6 en Adobe)"
+   "texte": "tables: signature, Optimize image mode → slot, sharpening/saturation/tone, addresses of the 4 slots, Nikon set (0-293) → matrix no. (F, F + 6 in Adobe)"
   },
   {
    "offset": "0x127400",
@@ -374,7 +374,7 @@
    "apres": {
     "hex": "0392055904390433023e040b002a04dd02b303d405bb041904250252042d001b04bc02a103e805e304050422027d045b001104a3029203bb057e043d040802480440001c0475025903e705d104160429024f0426001a04ac029203d405bb041904250252042d001b04bc02a1028e046e042004160221040b004004c30283029d0497040604130237042400290497026e02ca04bd040d040802600458002a048f026502ae048d042104020237043500260465023f02d204e70015040e02210413003104a50274029d0497040604130237042400290497026e004d0096001d022b025500800080026b02150100010001000100010001000100010001000100010001000100010001000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100010001000100010001000100010001000100010001000100010001000100000000000000000000000000000000000000000000000000000101010102020202030303030404040405050505060606060707070708080808090909090a0a0a0a0b0b0b0b0c0c0c0c0d0d0d0d0e0e0e0e0f0f0f0f101010101111111112121212131313131414141415151515161616161717171718181818191919191a1a1a1a1b1b1b1b1c1c1c1c1d1d1d1d1e1e1e1e1f1f1f1f202020202121212122222222232323232424242425252525262626262727272728282828292929292a2a2a2a2b2b2b2b2c2c2c2c2d2d2d2d2e2e2e2e2f2f2f2f30303030313131313232323233333333333434343435353535363636363737373738383838393939393a3a3a3a3b3b3b3b3c3c3c3c3d3d3d3d3e3e3e3e3f3f3f3f404040404141414142424242434343434444444445454545464646464747474748484848494949494a4a4a4a4b4b4b4b4c4c4c4c4d4d4d4d4e4e4e4e4f4f4f4f505050505151515152525252535353535454545455555555565656565757575758585858595959595a5a5a5a5b5b5b5b5c5c5c5c5d5d5d5d5e5e5e5e5f5f5f5f60606060616161616262626263636363646464646565656566666666666767676768686868696969696a6a6a6a6b6b6b6b6c6c6c6c6d6d6d6d6d6e6e6e6e6e6e6f6f6f6f6f6f6f7070707070707171717171717172727272727273737373737373747474747474747575757575757576767676767676777777777777777878787878787878797979797979797a7a7a7a7a7a7a7b7b7b7b7b7b7b7b7c7c7c7c7c7c7c7c7d7d7d7d7d7d7d7e7e7e7e7e7e7e7e7f7f7f7f7f7f7f7f80808080808080808181818181818181818282828282828282838383838383838384848484848484848585858585858585868686868686868687878787878787878888888888888888888889898989898989898a8a8a8a8a8a8a8a8a8b8b8b8b8b8b8b8b8b8c8c8c8c8c8c8c8c8c8d8d8d8d8d8d8d8d8d8e8e8e8e8e8e8e8e8e8f8f8f8f8f8f8f8f8f8f90909090909090909091919191919191919191929292929292929292939393939393939393939494949494949494949495959595959595959595969696969696969696969697979797979797979797989898989898989898989899999999999999999999999a9a9a9a9a9a9a9a9a9a9a9b9b9b9b9b9b9b9b9b9b9b9c9c9c9c9c9c9c9c9c9c9c9d9d9d9d9d9d9d9d9d9d9d9e9e9e9e9e9e9e9e9e9e9e9e9f9f9f9f9f9f9f9f9f9f9fa0a0a0a0a0a0a0a0a0a0a0a0a1a1a1a1a1a1a1a1a1a1a1a1a1a2a2a2a2a2a2a2a2a2a2a2a2a2a3a3a3a3a3a3a3a3a3a3a3a3a3a3a4a4a4a4a4a4a4a4a4a4a4a4a4a4a5a5a5a5a5a5a5a5a5a5a5a5a5a6a6a6a6a6a6a6a6a6a6a6a6a6a6a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a8a8a8a8a8a8a8a8a8a8a8a8a8a8a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabababababababababababababababacacacacacacacacacacacacacacacacadadadadadadadadadadadadadadadaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeafafafafafafafafafafafafafafafafb0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9babababababababababababababababababababbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbebebebebebebebebebebebebebebebebebebebebebebfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9cacacacacacacacacacacacacacacacacacacacacacacacacacacacacbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcecececececececececececececececececececececececececececececfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9dadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddededededededededededededededededededededededededededededededededededededededededededfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebecececececececececececececececececececececececececececececececececececececececececececececececececececececececececececececededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeff0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeffffffffffffffffffffffffffffffffff"
    },
-   "texte": "emplacement 0 « Chrome » (Optimiser = 1, ex-Moins net) : 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, secteurs, courbe 4 096 octets ; source d200_rendus.recette('chrome') : matrice ajustée pour le D200 (d200/recettes/matrices.json), secteurs neutres, courbe d40/recettes/mesures/classic-chrome.json ; déclinée sur les matrices de Nikon E = 0 (sRGB) et 5 (Adobe) ; déclinaison réduite (t) : {2: 0.675, 4: 0.175}"
+   "texte": "slot 0 \"Chrome\" (Optimize image = 1, formerly Softer): 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, sectors, curve 4,096 bytes; source d200_rendus.recette('chrome'): matrix fitted for the D200 (d200/recettes/matrices.json), neutral sectors, curve d40/recettes/mesures/classic-chrome.json; varied according to Nikon's matrices of E = 0 (sRGB) and 5 (Adobe); reduced variation (t): {2: 0.675, 4: 0.175}"
   },
   {
    "offset": "0x128580",
@@ -385,7 +385,7 @@
    "apres": {
     "hex": "034d046c04e104c9039904d004530435028803b604dc04da04a303d40531045a0005025503c004e304dd049d03e7054a045b0014024703a304f704ac0487037004e9045b0022023903e7052404c304b103b4050304600026023a03b604dc04da04a303d40531045a00050255023900b704f00495038104ec0432000e0224027a006604e0047d03b005330444003c02080276007404ea047e03c105430445004801fd02ac040f049d045a033b04e104370031020602b1003404e5048e03b9052b044f006401eb027a006604e0047d03b005330444003c0208004d0096001d022b025500800080026b02150040004c005800640070007c0088009400a000ac00b800c400d000dc00e800f4000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040004c005800640070007c0088009400a000ac00b800c400d000dc00e800f40000000000000000000000000000000000000000000000000101010102020202030303040404040505050506060607070707080808090909090a0a0a0a0b0b0b0c0c0c0c0d0d0d0d0e0e0e0f0f0f0f1010101111111112121212131313141414141515151516161617171717181818181919191a1a1a1a1b1b1b1c1c1c1c1d1d1d1d1e1e1e1f1f1f1f202020202121212222222223232323242424252525252626262627272728282828292929292a2a2a2a2b2b2b2b2c2c2c2c2d2d2d2d2d2e2e2e2e2f2f2f30303031313132323232333333343434343535353636363637373738383838393939393a3a3a3b3b3b3b3c3c3c3c3d3d3d3d3e3e3e3e3f3f3f3f40404040404141414142424242434343434344444444444545454546464647474747484848494949494a4a4a4a4b4b4b4b4c4c4c4d4d4d4d4e4e4e4e4f4f4f4f50505050515151515252525252535353535454545455555555555656565657575757575858585859595959595a5a5a5a5b5b5b5b5b5c5c5c5c5c5d5d5d5d5d5e5e5e5e5e5f5f5f5f5f606060606061616161616262626262636363636364646464646565656565656666666666676767676767686868686869696969696a6a6a6a6a6a6b6b6b6b6b6b6c6c6c6c6c6d6d6d6d6d6d6e6e6e6e6e6e6f6f6f6f6f6f707070707070717171717171727272727272737373737373747474747474747575757575757676767676767677777777777777787878787878797979797979797a7a7a7a7a7a7a7b7b7b7b7b7b7b7c7c7c7c7c7c7c7d7d7d7d7d7d7d7e7e7e7e7e7e7e7f7f7f7f7f7f7f80808080808080808181818181818182828282828282828383838383838383848484848484848484858585858585858586868686868686868787878787878787878888888888888888888989898989898989898a8a8a8a8a8a8a8a8a8b8b8b8b8b8b8b8b8b8c8c8c8c8c8c8c8c8c8d8d8d8d8d8d8d8d8d8d8e8e8e8e8e8e8e8e8e8f8f8f8f8f8f8f8f8f8f90909090909090909091919191919191919191929292929292929292929393939393939393939394949494949494949494949595959595959595959596969696969696969696969797979797979797979798989898989898989898989999999999999999999999999a9a9a9a9a9a9a9a9a9a9a9b9b9b9b9b9b9b9b9b9b9b9c9c9c9c9c9c9c9c9c9c9c9c9d9d9d9d9d9d9d9d9d9d9d9d9e9e9e9e9e9e9e9e9e9e9e9f9f9f9f9f9f9f9f9f9f9f9fa0a0a0a0a0a0a0a0a0a0a0a0a0a1a1a1a1a1a1a1a1a1a1a1a1a1a2a2a2a2a2a2a2a2a2a2a2a2a2a3a3a3a3a3a3a3a3a3a3a3a3a3a4a4a4a4a4a4a4a4a4a4a4a4a4a4a5a5a5a5a5a5a5a5a5a5a5a5a5a6a6a6a6a6a6a6a6a6a6a6a6a6a6a7a7a7a7a7a7a7a7a7a7a7a7a7a7a8a8a8a8a8a8a8a8a8a8a8a8a8a8a9a9a9a9a9a9a9a9a9a9a9a9a9a9a9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabababababababababababababababacacacacacacacacacacacacacacacadadadadadadadadadadadadadadadadaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeafafafafafafafafafafafafafafafafb0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b1b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b6b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9b9bababababababababababababababababababbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbebebebebebebebebebebebebebebebebebebebebebfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfc0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c0c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c2c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9cacacacacacacacacacacacacacacacacacacacacacacacacbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcccccccccccccccccccccccccccccccccccccccccccccccccccccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcecececececececececececececececececececececececececfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9dadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddededededededededededededededededededededededededededededededededededededfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebececececececececececececececececececececececececececececececececececececececececececececededededededededededededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeff0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeffffffffffffffffffffffffffffffffffffffffffffffff"
    },
-   "texte": "emplacement 1 « Positive » (Optimiser = 2, ex-Saturé) : 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, secteurs, courbe 4 096 octets ; source d200_rendus.recette('positive') : matrice ajustée pour le D200 (d200/recettes/matrices.json), secteurs de SONDE 2 (rampe : secteur s → gain de chroma (64 + 12 s)/256, de 0,25 à 0,95, sans rotation), courbe d40/recettes/mesures/positive-film.json ; déclinée sur les matrices de Nikon E = 2 (sRGB) et 6 (Adobe) ; déclinaison réduite (t) : {2: 0.2, 4: 0.45}"
+   "texte": "slot 1 \"Positive\" (Optimize image = 2, formerly Vivid): 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, sectors, curve 4,096 bytes; source d200_rendus.recette('positive'): matrix fitted for the D200 (d200/recettes/matrices.json), sectors of PROBE 2 (ramp: sector s → chroma gain (64 + 12 s)/256, from 0.25 to 0.95, without rotation), curve d40/recettes/mesures/positive-film.json; varied according to Nikon's matrices of E = 2 (sRGB) and 6 (Adobe); reduced variation (t): {2: 0.2, 4: 0.45}"
   },
   {
    "offset": "0x129700",
@@ -396,7 +396,7 @@
    "apres": {
     "hex": "00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a00660030016a004d0096001d022b025500800080026b0215010001000100010001000100010001000100010001000100010001000100010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010001000100010001000100010001000100010001000100010001000100010000000000000000000000000000000000000000000000050505050505050505050505050505050505050505050505050506060606060606060607070707070708080808080809090909090a0a0a0a0a0b0b0b0b0b0c0c0c0c0d0d0d0d0d0e0e0e0e0e0f0f0f0f101010101011111111111212121213131313131414141415151515151616161617171717171818181819191919191a1a1a1a1b1b1b1b1b1c1c1c1c1d1d1d1d1d1e1e1e1e1e1f1f1f1f20202020212121212122222222232323232324242424252525252526262626272727272828282828292929292a2a2a2a2b2b2b2b2c2c2c2c2c2d2d2d2d2e2e2e2e2f2f2f2f303030303031313131323232323333333334343434353535353636363637373737383838383939393a3a3a3a3b3b3b3b3c3c3c3c3d3d3d3d3e3e3e3e3f3f3f3f404040404141414142424243434343444444444545454646464647474747484848494949494a4a4a4a4b4b4b4c4c4c4c4d4d4d4d4e4e4e4f4f4f4f50505050515151515252525353535354545454555555555656565657575758585858595959595a5a5a5b5b5b5b5c5c5c5c5d5d5d5d5e5e5e5f5f5f5f6060606061616161626262636363636464646465656565666666666767676768686868696969696a6a6a6a6b6b6b6b6c6c6c6c6d6d6d6d6e6e6e6e6f6f6f6f70707070717171717272727273737373747474747575757576767676777777777778787878797979797a7a7a7a7a7b7b7b7b7c7c7c7c7d7d7d7d7d7e7e7e7e7f7f7f7f80808080808181818182828282828383838384848484848585858585868686868787878787888888888889898989898a8a8a8a8a8b8b8b8b8c8c8c8c8c8d8d8d8d8d8e8e8e8e8e8f8f8f8f8f909090909090919191919192929292929393939393949494949494959595959596969696969797979797979898989898989999999999999a9a9a9a9a9b9b9b9b9b9b9c9c9c9c9c9c9d9d9d9d9d9d9e9e9e9e9e9e9f9f9f9f9f9fa0a0a0a0a0a0a1a1a1a1a1a1a2a2a2a2a2a2a3a3a3a3a3a3a3a4a4a4a4a4a4a5a5a5a5a5a5a5a6a6a6a6a6a6a6a7a7a7a7a7a7a7a8a8a8a8a8a8a8a9a9a9a9a9a9a9aaaaaaaaaaaaaaaaabababababababacacacacacacacadadadadadadadadaeaeaeaeaeaeaeaeafafafafafafafafb0b0b0b0b0b0b0b0b1b1b1b1b1b1b1b1b2b2b2b2b2b2b2b2b3b3b3b3b3b3b3b3b4b4b4b4b4b4b4b4b4b5b5b5b5b5b5b5b5b5b6b6b6b6b6b6b6b6b7b7b7b7b7b7b7b7b7b8b8b8b8b8b8b8b8b8b8b9b9b9b9b9b9b9b9b9babababababababababbbbbbbbbbbbbbbbbbbbbbbcbcbcbcbcbcbcbcbcbcbdbdbdbdbdbdbdbdbdbebebebebebebebebebebebfbfbfbfbfbfbfbfbfbfc0c0c0c0c0c0c0c0c0c0c1c1c1c1c1c1c1c1c1c1c1c2c2c2c2c2c2c2c2c2c2c2c3c3c3c3c3c3c3c3c3c3c3c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c5c5c5c5c5c5c5c5c5c6c6c6c6c6c6c6c6c6c6c6c6c7c7c7c7c7c7c7c7c7c7c7c7c8c8c8c8c8c8c8c8c8c8c8c8c8c9c9c9c9c9c9c9c9c9c9c9c9c9cacacacacacacacacacacacacacbcbcbcbcbcbcbcbcbcbcbcbcbcbcccccccccccccccccccccccccccccccdcdcdcdcdcdcdcdcdcdcdcdcdcdcecececececececececececececececfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9dadadadadadadadadadadadadadadadadadadadadadbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdddddddddddddddddddddddddddddddddddddddddddddddddddededededededededededededededededededededededededfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebecececececececececececececececececececececececececececececececececececececececececececececececececececececededededededededededededededededededededededededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeff0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeffffffffffffffffffffffffffffffffffffffffffffff"
    },
-   "texte": "emplacement 2 « FP4 » (Optimiser = 3, ex-Très saturé) : 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, secteurs, courbe 4 096 octets ; source films_nb.poids('fp4', camspec D200) = [0.199, 0.095, 0.706] (écart médian 0.038) → [102, 48, 362] ×3 ; courbe films_nb.courbe {'logH_gris': 2.23, 'densite_gris': 0.8, 'v_gris': 0.1206}"
+   "texte": "slot 2 \"FP4\" (Optimize image = 3, formerly More vivid): 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, sectors, curve 4,096 bytes; source films_nb.poids('fp4', camspec D200) = [0.199, 0.095, 0.706] (median difference 0.038) → [102, 48, 362] ×3; curve films_nb.courbe {'logH_gris': 2.23, 'densite_gris': 0.8, 'v_gris': 0.1206}"
   },
   {
    "offset": "0x12a880",
@@ -407,7 +407,7 @@
    "apres": {
     "hex": "005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197005100180197004d0096001d022b025500800080026b02150100010001000100010001000100010001000100010001000100010001000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100010001000100010001000100010001000100010001000100010001000100000000000000000000000000000000000000000000000707070707070707070707070707070707070707070708080808080808090909090909090a0a0a0a0a0a0b0b0b0b0b0c0c0c0c0c0c0d0d0d0d0d0e0e0e0e0e0f0f0f0f0f101010101011111111111112121212121313131313141414141515151516161616161717171718181818191919191a1a1a1a1b1b1b1b1b1c1c1c1c1d1d1d1d1e1e1e1e1f1f1f1f1f2020202020212121212222222222232323232324242424242525252525262626262727272727282828292929292a2a2a2a2b2b2b2c2c2c2c2d2d2d2e2e2e2e2f2f2f2f303030313131313232323333333334343434353535353636363737373738383838393939393a3a3a3a3b3b3b3b3c3c3c3c3d3d3d3d3e3e3e3f3f3f3f40404040414141414242424243434343444444444545454546464647474747484848484949494a4a4a4a4b4b4b4b4c4c4c4d4d4d4d4e4e4e4e4f4f4f4f50505051515151525252525353535454545455555555565656565757575758585858595959595a5a5a5a5b5b5b5b5b5c5c5c5c5d5d5d5d5e5e5e5e5e5f5f5f5f6060606061616161616262626263636363636464646465656565656666666667676767676868686868696969696a6a6a6a6a6b6b6b6b6b6c6c6c6c6d6d6d6d6d6e6e6e6e6e6f6f6f6f707070707071717171727272727273737373747474747475757575767676767677777777777878787879797979797a7a7a7a7b7b7b7b7b7c7c7c7c7c7d7d7d7d7d7e7e7e7e7e7f7f7f7f80808080808181818181828282828283838383838484848484858585858585868686868687878787878888888888888989898989898a8a8a8a8a8a8a8b8b8b8b8b8b8c8c8c8c8c8c8c8d8d8d8d8d8d8e8e8e8e8e8e8e8f8f8f8f8f8f8f909090909090909191919191919192929292929292939393939393939494949494949495959595959595969696969696969697979797979797989898989898989899999999999999999a9a9a9a9a9a9a9a9b9b9b9b9b9b9b9b9c9c9c9c9c9c9c9c9d9d9d9d9d9d9d9d9e9e9e9e9e9e9e9e9e9f9f9f9f9f9f9f9fa0a0a0a0a0a0a0a0a0a0a1a1a1a1a1a1a1a1a1a2a2a2a2a2a2a2a2a2a2a3a3a3a3a3a3a3a3a3a4a4a4a4a4a4a4a4a4a4a5a5a5a5a5a5a5a5a5a5a6a6a6a6a6a6a6a6a6a6a6a7a7a7a7a7a7a7a7a7a7a8a8a8a8a8a8a8a8a8a8a8a9a9a9a9a9a9a9a9a9a9a9aaaaaaaaaaaaaaaaaaaaaaababababababababababababacacacacacacacacacacacadadadadadadadadadadadadaeaeaeaeaeaeaeaeaeaeaeaeafafafafafafafafafafafafb0b0b0b0b0b0b0b0b0b0b0b0b1b1b1b1b1b1b1b1b1b1b1b1b1b2b2b2b2b2b2b2b2b2b2b2b2b2b3b3b3b3b3b3b3b3b3b3b3b4b4b4b4b4b4b4b4b4b4b5b5b5b5b5b5b5b5b5b5b6b6b6b6b6b6b6b6b6b6b6b7b7b7b7b7b7b7b7b7b7b8b8b8b8b8b8b8b8b8b8b8b9b9b9b9b9b9b9b9b9b9b9babababababababababababbbbbbbbbbbbbbbbbbbbbbbbbcbcbcbcbcbcbcbcbcbcbcbcbdbdbdbdbdbdbdbdbdbdbdbebebebebebebebebebebebebebfbfbfbfbfbfbfbfbfbfbfbfc0c0c0c0c0c0c0c0c0c0c0c0c0c1c1c1c1c1c1c1c1c1c1c1c1c1c2c2c2c2c2c2c2c2c2c2c2c2c2c3c3c3c3c3c3c3c3c3c3c3c3c3c4c4c4c4c4c4c4c4c4c4c4c4c4c4c5c5c5c5c5c5c5c5c5c5c5c5c5c5c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c7c7c7c7c7c7c7c7c7c7c7c7c7c7c7c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c8c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9c9cacacacacacacacacacacacacacacacacacacacacacbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcccccccccccccccccccccccccccccccccccccccccccccccccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcecececececececececececececececececececececececececfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfd0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d0d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d2d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d3d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d5d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d6d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d7d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d8d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9d9dadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadadbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddedededededededededededededededededededededededededededededededededededededededfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebecececececececececececececececececececececececececececececececececececececececececececececececececececececececececececededededededededededededededededededededededededededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeff0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
    },
-   "texte": "emplacement 3 « HP5 » (Optimiser = 4, ex-Portrait) : 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, secteurs, courbe 4 096 octets ; source films_nb.poids('hp5', camspec D200) = [0.158, 0.048, 0.794] (écart médian 0.053) → [81, 24, 407] ×3 ; courbe films_nb.courbe {'logH_gris': 2.07, 'densite_gris': 0.83, 'v_gris': 0.1206}"
+   "texte": "slot 3 \"HP5\" (Optimize image = 4, formerly Portrait): 12 matrices (F 0-5 sRGB, F 0-5 Adobe), YCbCr, sectors, curve 4,096 bytes; source films_nb.poids('hp5', camspec D200) = [0.158, 0.048, 0.794] (median difference 0.053) → [81, 24, 407] ×3; curve films_nb.courbe {'logH_gris': 2.07, 'densite_gris': 0.83, 'v_gris': 0.1206}"
   }
  ]
 }

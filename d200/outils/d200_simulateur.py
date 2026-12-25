@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Simulateur du rendu JPEG du D200 (firmware B 2.01) : NEF → ce que le boîtier produirait, avec le firmware
-d'origine ou avec des patchs (JSON au format de d40/patch.py), pour juger un rendu avant de flasher.
+"""Simulator of the D200's JPEG rendering (firmware B 2.01): NEF → what the camera would produce, with the original
+firmware or with patches (JSON in the format of d40/patch.py), to judge a rendering before flashing.
 
-Chaîne lue dans le firmware (d200/recherche/d200-firmware-image.md) :
-  NEF (LibRaw : linéarisation, noir, balance du boîtier, dématriçage) → RGB caméra linéaire, saturation = 1
-  → matrice caméra (3×3, /512) → courbe par canal (4 096 entrées, entrée linéaire 12 bits, sortie 8 bits)
-  → matrice YCbCr (3×3, /256 : Y, Cb, Cr) → JPEG.
-  Couleur : les deux matrices viennent de la table 0x384BF8 (294 entrées, 126 à 209 vides), la courbe des 21 courbes intégrées
-  (0x3884D8) ou de la courbe perso ; N&B neutre : matrice caméra et Y en dur dans le code (0xD57E6), courbe
-  0x3B22DD sur les trois canaux, Cb = Cr = 0.
-Non simulé : étage à 16 secteurs, table de saturation (0x5001EC00), netteté, réduction de bruit.
+Chain read in the firmware (d200/recherche/d200-firmware-image.md):
+  NEF (LibRaw: linearization, black, camera white balance, demosaicing) → linear camera RGB, saturation = 1
+  → camera matrix (3×3, /512) → curve per channel (4,096 entries, 12-bit linear input, 8-bit output)
+  → YCbCr matrix (3×3, /256: Y, Cb, Cr) → JPEG.
+  Color: both matrices come from table 0x384BF8 (294 entries, 126 to 209 empty), the curve from the 21 built-in curves
+  (0x3884D8) or from the custom curve; neutral B&W: camera matrix and Y hard-coded in the code (0xD57E6), curve
+  0x3B22DD on the three channels, Cb = Cr = 0.
+Not simulated: 16-sector stage, saturation table (0x5001EC00), sharpening, noise reduction.
 
-  d200_simulateur.py rendu <nef> <sortie.jpg> [--patch p.json] [--nb] [--matrice n] [--courbe n]
-  d200_simulateur.py valider <nef>…       meilleure matrice et meilleure courbe, ΔE2000 contre le JPEG du boîtier
+  d200_simulateur.py rendu <nef> <output.jpg> [--patch p.json] [--nb] [--matrice n] [--courbe n]
+  d200_simulateur.py valider <nef>…       best matrix and best curve, ΔE2000 against the camera's JPEG
   d200_simulateur.py --self-test
 """
 import argparse
@@ -29,10 +29,10 @@ import numpy as np
 warnings.filterwarnings('ignore')
 FIRMWARE = pathlib.Path.home() / 'Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin'
 BASE = 0x50000
-MATRICES, N_MATRICES = 0x384BF8, 294      # 24 demi-mots par entrée : caméra (9), YCbCr (9), 6 autres
-COURBES, N_COURBES = 0x3884D8, 21         # 256 seuils 16 bits par courbe (FUN_0005df82)
-COURBE_NB = 0x3B22DD                      # 4 096 octets, N&B neutre (FUN_000dcf50, index 0)
-COURBE_USINE = 0x17329C                   # 2 048 octets, courbe perso quand aucune n'est chargée
+MATRICES, N_MATRICES = 0x384BF8, 294      # 24 halfwords per entry: camera (9), YCbCr (9), 6 others
+COURBES, N_COURBES = 0x3884D8, 21         # 256 16-bit thresholds per curve (FUN_0005df82)
+COURBE_NB = 0x3B22DD                      # 4,096 bytes, neutral B&W (FUN_000dcf50, index 0)
+COURBE_USINE = 0x17329C                   # 2,048 bytes, custom curve when none is loaded
 # N&B neutre (FUN_000d57e6, _DAT_97be3dbc = 1, _DAT_97be3db8 = 0)
 NB_CAMERA = np.array([[744, -223, -9], [-41, 656, -103], [-23, -7, 542]]) / 512
 NB_YCC = np.array([[76, 151, 29], [0, 0, 0], [0, 0, 0]]) / 256
@@ -43,7 +43,7 @@ def firmware(patch=None):
     if patch:
         for p in json.loads(pathlib.Path(patch).read_text())['patchs']:
             o, avant, apres = int(p['offset'], 16), bytes.fromhex(p['avant']['hex']), bytes.fromhex(p['apres']['hex'])
-            assert b[o:o + len(avant)] == avant, f'patch {p["offset"]} : octets d’origine différents'
+            assert b[o:o + len(avant)] == avant, f'patch {p["offset"]}: original bytes differ'
             b[o:o + len(apres)] = apres
     return bytes(b)
 
@@ -53,7 +53,7 @@ def lire(b, adresse, n):
 
 
 def matrices(b):
-    """294 couples (caméra /512, YCbCr /256)."""
+    """294 pairs (camera /512, YCbCr /256)."""
     out = []
     for n in range(N_MATRICES):
         v = struct.unpack('>24h', lire(b, MATRICES + 48 * n, 48))
@@ -62,7 +62,7 @@ def matrices(b):
 
 
 def courbe_seuils(seuils):
-    """256 seuils (entrée 12 bits) → table de 4 096 sorties 8 bits, comme FUN_0005df82."""
+    """256 thresholds (12-bit input) → table of 4,096 8-bit outputs, like FUN_0005df82."""
     lut, i = np.zeros(4096, np.uint8), 0
     for k, s in enumerate(seuils):
         s = min(s, 0xFFF)
@@ -77,7 +77,7 @@ def courbes(b):
 
 
 def developper(t2048):
-    """Table perso de 2 048 octets → 4 096 entrées (valeur, puis moyenne avec la suivante), comme FUN_0005DF30."""
+    """Custom table of 2,048 bytes → 4,096 entries (value, then mean with the next one), like FUN_0005DF30."""
     t = np.frombuffer(bytes(t2048), np.uint8).astype(np.int32)
     out = np.empty(4096, np.int32)
     out[0:4094:2], out[1:4095:2] = t[:2047], (t[:2047] + t[1:]) >> 1
@@ -90,7 +90,7 @@ def courbe_nb(b):
 
 
 def rgb(ycc):
-    """Y, Cb, Cr (0..255, Cb et Cr centrés sur 0) → sRGB codé 0..1 (BT.601 plein, comme un décodeur JPEG)."""
+    """Y, Cb, Cr (0..255, Cb and Cr centered on 0) → encoded sRGB 0..1 (full BT.601, like a JPEG decoder)."""
     y, cb, cr = ycc[..., 0], ycc[..., 1], ycc[..., 2]
     return np.clip(np.stack([y + 1.402 * cr, y - .344136 * cb - .714136 * cr, y + 1.772 * cb], -1) / 255, 0, 1)
 
@@ -118,7 +118,7 @@ def jpeg_boitier(nef):
 
 
 def ecarts(J, sims, F=6):
-    """ΔE2000 bloc par bloc (blocs F×F uniformes du JPEG du boîtier J) entre J et chaque rendu simulé."""
+    """ΔE2000 block by block (uniform F×F blocks of the camera JPEG J) between J and each simulated rendering."""
     import colour
     S = colour.RGB_COLOURSPACES['sRGB']
     d65 = colour.CCS_ILLUMINANTS['CIE 1931 2 Degree Standard Observer']['D65']
@@ -136,8 +136,8 @@ def reduire(img, f):
 
 
 def ajuster(cam, J, mats, cs, petit=8, lut=None):
-    """Meilleure courbe intégrée (ou la courbe `lut` imposée, courbe perso), puis meilleur jeu de matrices, puis
-    ΔE2000 en pleine définition. Rend (jeu, courbe ou None, ΔE par bloc, blocs retenus)."""
+    """Best built-in curve (or the curve `lut` imposed, custom curve), then best matrix set, then
+    ΔE2000 at full resolution. Returns (set, curve or None, ΔE per block, blocks kept)."""
     utiles = [i for i, (m, _) in enumerate(mats) if m.any()]
     c, Jp = reduire(cam, petit), reduire(J, petit)
     err = lambda s: float(np.mean(np.abs(s - Jp)))
@@ -157,27 +157,27 @@ def jpeg_aligne(nef, cam):
 
 
 def valider(nefs, petit=8):
-    """Pour chaque NEF : meilleure courbe intégrée, puis meilleure entrée de matrice, puis ΔE2000 en pleine définition."""
+    """For each NEF: best built-in curve, then best matrix entry, then ΔE2000 at full resolution."""
     b = firmware()
     mats, cs = matrices(b), courbes(b)
     for nef in nefs:
         cam = camera(nef)
         m, k, e, ok = ajuster(cam, jpeg_aligne(nef, cam), mats, cs, petit)
-        print(f'{pathlib.Path(nef).name}  matrice {m}, courbe {k} : ΔE2000 médiane {np.median(e):.2f}, '
-              f'90e centile {np.percentile(e, 90):.2f} ({ok.sum()} blocs uniformes)')
+        print(f'{pathlib.Path(nef).name}  matrix {m}, curve {k}: median ΔE2000 {np.median(e):.2f}, '
+              f'90e centile {np.percentile(e, 90):.2f} ({ok.sum()} uniform blocks)')
 
 
 def self_test():
     b = firmware()
     mats, cs = matrices(b), courbes(b)
     vides = [i for i, (m, _) in enumerate(mats) if not m.any()]
-    assert vides == list(range(126, 210)), f'entrées vides inattendues : {vides}'
-    assert all(abs(m.sum(1) - 1).max() < 0.01 for m, _ in mats if m.any()), 'lignes des matrices caméra ≠ 1'
-    assert all((np.diff(c.astype(int)) >= 0).all() and c[0] < 8 and c[-1] == 255 for c in cs), 'courbes intégrées'
+    assert vides == list(range(126, 210)), f'unexpected empty entries: {vides}'
+    assert all(abs(m.sum(1) - 1).max() < 0.01 for m, _ in mats if m.any()), 'rows of the camera matrices ≠ 1'
+    assert all((np.diff(c.astype(int)) >= 0).all() and c[0] < 8 and c[-1] == 255 for c in cs), 'built-in curves'
     assert abs(NB_CAMERA.sum(1) - 1).max() < 0.01 and NB_YCC[0].sum() == 1
     u = developper(lire(b, COURBE_USINE, 2048))
-    assert [int(u[i]) for i in (0, 256, 4095)] == [0, 63, 255], 'courbe perso d’usine'
-    print('self-test OK : 294 matrices (126 à 209 vides), 21 courbes, N&B, courbe perso d’usine')
+    assert [int(u[i]) for i in (0, 256, 4095)] == [0, 63, 255], 'factory custom curve'
+    print('self-test OK: 294 matrices (126 to 209 empty), 21 curves, B&W, factory custom curve')
 
 
 def main():
@@ -204,7 +204,7 @@ def main():
             m = matrices(b)[a.matrice]
             img = rendre(cam, m[0], courbes(b)[a.courbe], m[1])
         Image.fromarray((img * 255 + .5).astype(np.uint8)).save(a.fichiers[1], quality=95)
-        return print('écrit', a.fichiers[1])
+        return print('written', a.fichiers[1])
     ap.print_help()
 
 

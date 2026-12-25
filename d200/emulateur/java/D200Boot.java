@@ -8,51 +8,51 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Lanceur de l'émulateur du processeur B du D200 (appel de fonctions, pas de démarrage).
+ * Launcher of the emulator of the D200's processor B (function calls, no startup).
  *
  *   D200Boot <B2000201.bin> --script f.txt
- *   D200Boot <B2000201.bin> --disasm <adresse> <n>
+ *   D200Boot <B2000201.bin> --disasm <address> <n>
  *
- * Codes de sortie : 0 tout est conforme, 1 un contrôle (expect…) n'est pas tenu, 2 garde (instruction non
- * définie, créneau de délai, exécution hors code, écriture en ROM, appel au noyau, pile non rendue),
- * 3 autre exception.
+ * Exit codes: 0 everything conforms, 1 a check (expect…) does not hold, 2 guard (undefined
+ * instruction, delay slot, execution outside code, write to ROM, call to the kernel, stack not returned),
+ * 3 other exception.
  *
- * Nombres : 0x… en hexadécimal, sinon décimal, signe « - » accepté (-223, -0xDF). Les adresses s'écrivent en 0x….
+ * Numbers: 0x… in hexadecimal, otherwise decimal, "-" sign accepted (-223, -0xDF). Addresses are written as 0x….
  *
- * Langage des scénarios (une commande par ligne, « # » commente) :
- *   titre <texte>                     afficher un intertitre
- *   peek|peek16|peek32 <adr> [n]      afficher n octets, demi-mots, mots (avec leur valeur signée)
- *   poke8|poke16|poke32 <adr> <v>…    écrire une ou plusieurs valeurs consécutives
- *   remplir <adr> <n> <octet>         écrire n fois l'octet
- *   copier <src> <dst> <n>            recopier n octets
- *   charger <fichier> <adr>           recopier un fichier en mémoire (chemin relatif : au dossier du scénario)
- *   expect8|expect16|expect32 <adr> <v>…   vérifier une ou plusieurs valeurs consécutives (code 1 sinon)
- *   expectegal <a> <b> <n>            n octets identiques en a et b
- *   expectdemi <demi> <octets> <n>    n demi-mots en <demi> égaux aux n octets en <octets> (courbe 8 bits recopiée
- *                                     en demi-mots dans les registres de la puce)
- *   expectcourbe <demi> <seuils>      les 4096 demi-mots en <demi> sont la courbe développée des 256 seuils 16 bits
- *                                     en <seuils> (sortie k pour les entrées jusqu'au seuil k, comme FUN_0005df82,
- *                                     réécrit ici indépendamment)
- *   expectconv <reg> <src> <n> <taille> <bit>   les n demi-mots en <reg> sont les n valeurs signées de <taille>
- *                                     octets (2 ou 4) en <src>, converties en signe et module : v si v >= 0,
- *                                     <bit> | -v sinon ; échec aussi si |v| >= <bit> (le format ne peut pas la porter)
- *   appel <adr> [r4 r5 r6 r7]         exécuter une fonction jusqu'à son retour, comme un CALL : interruptions
- *                                     masquées, pile à part (0x9FFF0000), registres, PS et PC rendus ; garde si la
- *                                     pile n'est pas rendue
- *   retour <adr> <valeur>             la fonction en adr rend aussitôt valeur dans R4
- *   noyau ok|garde                    INT #0x40 : retour immédiat E_OK journalisé, ou garde (défaut)
- *   watch <adr>…                      journaliser chaque passage du PC
- *   watchw <adr> <n> [max]            journaliser les écritures du code dans une plage
- *   lectures <nom> <adr> <n>          noter ce que le code lit dans la plage avant de l'avoir écrit
- *   bilanlectures                     afficher, pour chaque plage suivie, les octets lus avant écriture
- *   dis <adr> <n> | regs              désassembler, registres
- *   macro <nom> … fin                 retenir une suite de commandes ; jouer <nom> la rejoue
- *   balayage <macro> <ldi8> <de> <à> <reg> <bit> brut|signe
- *                                     pour chaque v de <de> à <à> : poser LDI:8 #v en <ldi8> (même registre de
- *                                     destination), jouer la macro sans rien afficher, puis comparer le demi-mot en
- *                                     <reg> à la conversion signe et module de v lu tel quel (brut, 0 à 255) ou
- *                                     étendu en signe (signe, −128 à 127, comme avec EXTSB) ; l'instruction
- *                                     d'origine est remise à la fin
+ * Scenario language (one command per line, "#" starts a comment):
+ *   titre <text>                      display a subheading
+ *   peek|peek16|peek32 <adr> [n]      display n bytes, halfwords, words (with their signed value)
+ *   poke8|poke16|poke32 <adr> <v>…    write one or more consecutive values
+ *   remplir <adr> <n> <byte>          write the byte n times
+ *   copier <src> <dst> <n>            copy n bytes
+ *   charger <file> <adr>              copy a file into memory (relative path: from the scenario's folder)
+ *   expect8|expect16|expect32 <adr> <v>…   verify one or more consecutive values (code 1 otherwise)
+ *   expectegal <a> <b> <n>            n identical bytes at a and b
+ *   expectdemi <half> <bytes> <n>     n halfwords at <half> equal to the n bytes at <bytes> (8-bit curve copied
+ *                                     as halfwords into the chip's registers)
+ *   expectcourbe <half> <thresholds>  the 4096 halfwords at <half> are the expanded curve of the 256 16-bit thresholds
+ *                                     at <thresholds> (output k for the inputs up to threshold k, like FUN_0005df82,
+ *                                     rewritten here independently)
+ *   expectconv <reg> <src> <n> <size> <bit>   the n halfwords at <reg> are the n signed values of <size>
+ *                                     bytes (2 or 4) at <src>, converted to sign and magnitude: v if v >= 0,
+ *                                     <bit> | -v otherwise; also fails if |v| >= <bit> (the format cannot carry it)
+ *   appel <adr> [r4 r5 r6 r7]         run a function until it returns, like a CALL: interrupts
+ *                                     masked, separate stack (0x9FFF0000), registers, PS and PC restored; guard if the
+ *                                     stack is not returned
+ *   retour <adr> <value>              the function at adr immediately returns value in R4
+ *   noyau ok|garde                    INT #0x40: immediate logged E_OK return, or guard (default)
+ *   watch <adr>…                      log each pass of the PC
+ *   watchw <adr> <n> [max]            log the code's writes in a range
+ *   lectures <name> <adr> <n>         note what the code reads in the range before having written it
+ *   bilanlectures                     display, for each range followed, the bytes read before being written
+ *   dis <adr> <n> | regs              disassemble, registers
+ *   macro <name> … fin                store a sequence of commands; jouer <name> replays it
+ *   balayage <macro> <ldi8> <from> <to> <reg> <bit> brut|signe
+ *                                     for each v from <from> to <to>: place LDI:8 #v at <ldi8> (same destination
+ *                                     register), play the macro without displaying anything, then compare the halfword at
+ *                                     <reg> with the sign and magnitude conversion of v read as is (brut, 0 to 255) or
+ *                                     sign-extended (signe, −128 to 127, as with EXTSB); the original instruction
+ *                                     is put back at the end
  */
 public class D200Boot {
     static long val(String s) {
@@ -71,7 +71,7 @@ public class D200Boot {
     static void controle(boolean ok, String f, Object... a) {
         controles++;
         if (!ok) echecs++;
-        if (!muet || !ok) out.printf("  " + (ok ? "OK" : "ÉCHEC") + " : " + f + "%n", a);
+        if (!muet || !ok) out.printf("  " + (ok ? "OK" : "FAILED") + " : " + f + "%n", a);
     }
 
     static final Map<String, List<String>> macros = new LinkedHashMap<>();
@@ -85,7 +85,7 @@ public class D200Boot {
             if (args[i].equals("--disasm")) { System.out.print(e.disasm(adr(args[i + 1]), Integer.parseInt(args[i + 2]))); return; }
             if (args[i].equals("--script")) scriptFile = args[++i];
         }
-        if (scriptFile == null) { System.out.println("--script manquant"); System.exit(3); }
+        if (scriptFile == null) { System.out.println("--script missing"); System.exit(3); }
         dossierScenario = new File(scriptFile).getAbsoluteFile().getParentFile();
         List<String> script = new ArrayList<>();
         for (String l : java.nio.file.Files.readAllLines(new File(scriptFile).toPath())) {
@@ -99,20 +99,20 @@ public class D200Boot {
             executer(e, script);
             if (echecs > 0) code = 1;
         } catch (D200Emu.Garde g) {
-            System.out.println("ARRÊT, GARDE : " + g.getMessage());
+            System.out.println("STOP, GUARD: " + g.getMessage());
             System.out.println(e.regs());
             System.out.println("64 derniers PC :" + e.derniersPc());
             code = 2;
         } catch (Throwable t) {
-            System.out.println("ARRÊT sur exception : " + t);
+            System.out.println("STOP on exception: " + t);
             t.printStackTrace(System.out);
             System.out.println(e.regs());
             code = 3;
         }
         long dt = System.currentTimeMillis() - t0;
-        System.out.printf("== bilan : %d contrôles, %d échec(s) ; %.3f M instructions en %.1f s%n", controles, echecs, e.steps / 1e6, dt / 1000.0);
-        if (!e.appelsNoyau.isEmpty()) System.out.println("appels au noyau remplacés par E_OK : " + e.appelsNoyau);
-        System.out.println(code == 0 ? "RÉSULTAT : OK" : "RÉSULTAT : ÉCHEC (code " + code + ")");
+        System.out.printf("== summary: %d checks, %d failure(s); %.3f M instructions in %.1f s%n", controles, echecs, e.steps / 1e6, dt / 1000.0);
+        if (!e.appelsNoyau.isEmpty()) System.out.println("calls to the kernel replaced with E_OK: " + e.appelsNoyau);
+        System.out.println(code == 0 ? "RESULT: OK" : "RESULT: FAILED (code " + code + ")");
         System.exit(code);
     }
 
@@ -163,7 +163,7 @@ public class D200Boot {
                 byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
                 int a = adr(w[2]);
                 for (int k = 0; k < b.length; k++) e.wr8(a + k, b[k] & 0xFF);
-                dire("  %d octets chargés en %08X", b.length, a);
+                dire("  %d bytes loaded at %08X", b.length, a);
                 break;
             }
             case "expect8": case "expect16": case "expect32": {
@@ -173,26 +173,26 @@ public class D200Boot {
                     long att = val(w[k]) & masque;
                     long v = (t == 1 ? e.rd8(a) : t == 2 ? e.rd16(a) : e.rd32(a)) & masque;
                     long sv = t == 1 ? (byte) v : t == 2 ? (short) v : (int) v;
-                    controle(v == att, "%s %08X = 0x%0" + (2 * t) + "X (%d), attendu %s", t == 1 ? "octet" : t == 2 ? "demi-mot" : "mot", a, v, sv, w[k]);
+                    controle(v == att, "%s %08X = 0x%0" + (2 * t) + "X (%d), expected %s", t == 1 ? "octet" : t == 2 ? "demi-mot" : "mot", a, v, sv, w[k]);
                 }
                 break;
             }
             case "expectegal": {
                 int a = adr(w[1]), b = adr(w[2]), n = adr(w[3]), diff = -1;
                 for (int k = 0; k < n && diff < 0; k++) if (e.rd8(a + k) != e.rd8(b + k)) diff = k;
-                if (diff < 0) controle(true, "%d octets identiques en %s et %s", n, w[1], w[2]);
-                else controle(false, "%s et %s diffèrent à +%d (%02X au lieu de %02X)", w[1], w[2], diff, e.rd8(a + diff), e.rd8(b + diff));
+                if (diff < 0) controle(true, "%d identical bytes at %s and %s", n, w[1], w[2]);
+                else controle(false, "%s and %s differ at +%d (%02X instead of %02X)", w[1], w[2], diff, e.rd8(a + diff), e.rd8(b + diff));
                 break;
             }
             case "expectdemi": {
                 int a = adr(w[1]), b = adr(w[2]), n = adr(w[3]), diff = -1;
                 for (int k = 0; k < n && diff < 0; k++) if (e.rd16(a + 2 * k) != e.rd8(b + k)) diff = k;
-                if (diff < 0) controle(true, "%d demi-mots en %s = les %d octets en %s (premier %04X, dernier %04X)", n, w[1], n, w[2],
+                if (diff < 0) controle(true, "%d halfwords at %s = the %d bytes at %s (first %04X, last %04X)", n, w[1], n, w[2],
                         e.rd16(a), e.rd16(a + 2 * (n - 1)));
-                else controle(false, "demi-mot %d en %s = %04X, octet en %s = %02X", diff, w[1], e.rd16(a + 2 * diff), w[2], e.rd8(b + diff));
+                else controle(false, "halfword %d at %s = %04X, byte at %s = %02X", diff, w[1], e.rd16(a + 2 * diff), w[2], e.rd8(b + diff));
                 break;
             }
-            case "expectcourbe": { // expectcourbe <demi> <seuils> : 256 seuils 16 bits développés comme FUN_0005df82
+            case "expectcourbe": { // expectcourbe <half> <thresholds>: 256 16-bit thresholds expanded like FUN_0005df82
                 int a = adr(w[1]), s = adr(w[2]), i = 0, diff = -1;
                 int[] lut = new int[4096];
                 for (int k = 0; k < 256; k++) {
@@ -200,9 +200,9 @@ public class D200Boot {
                     for (; i <= seuil; i++) lut[i] = k;
                 }
                 for (int k = 0; k < 4096 && diff < 0; k++) if (e.rd16(a + 2 * k) != lut[k]) diff = k;
-                if (diff < 0) controle(true, "4096 demi-mots en %s = courbe développée des seuils en %s (entrée 2048 -> %d, 4095 -> %d)",
+                if (diff < 0) controle(true, "4096 halfwords at %s = expanded curve of the thresholds at %s (input 2048 -> %d, 4095 -> %d)",
                         w[1], w[2], lut[2048], lut[4095]);
-                else controle(false, "demi-mot %d en %s = %04X, courbe développée des seuils en %s : %d", diff, w[1], e.rd16(a + 2 * diff), w[2], lut[diff]);
+                else controle(false, "halfword %d at %s = %04X, expanded curve of the thresholds at %s: %d", diff, w[1], e.rd16(a + 2 * diff), w[2], lut[diff]);
                 break;
             }
             case "expectconv": {
@@ -235,7 +235,7 @@ public class D200Boot {
             case "watchw": e.memory.addActivityListener(new Surveillance200(e, adr(w[1]), adr(w[2]), w.length > 3 ? Integer.parseInt(w[3]) : 50)); break;
             case "lectures": e.tracer(w[1], adr(w[2]), adr(w[3])); break;
             case "bilanlectures":
-                for (D200Emu.Lectures l : e.traceurs) dire("  %s (%08X, %d octets), lu avant écriture : %s", l.nom, l.a0, l.a1 - l.a0, l.plages());
+                for (D200Emu.Lectures l : e.traceurs) dire("  %s (%08X, %d bytes), read before being written: %s", l.nom, l.a0, l.a1 - l.a0, l.plages());
                 break;
             case "dis": dire("%s", e.disasm(adr(w[1]), Integer.parseInt(w[2]))); break;
             case "regs": dire("  %s", e.regs()); break;
@@ -250,12 +250,12 @@ public class D200Boot {
         }
     }
 
-    /** balayage <macro> <ldi8> <de> <à> <reg> <bit> brut|signe */
+    /** balayage <macro> <ldi8> <from> <to> <reg> <bit> brut|signe */
     static void balayage(D200Emu e, String[] w) throws Exception {
         int ldi = adr(w[2]), de = adr(w[3]), a = adr(w[4]), reg = adr(w[5]), bit = adr(w[6]);
         boolean signe = w[7].equals("signe");
         int orig = e.rd16(ldi);
-        if ((orig & 0xF000) != 0xC000) throw new IllegalArgumentException(String.format("%08X n'est pas un LDI:8 (%04X)", ldi, orig));
+        if ((orig & 0xF000) != 0xC000) throw new IllegalArgumentException(String.format("%08X is not an LDI:8 (%04X)", ldi, orig));
         int c0 = controles, f0 = echecs, premierEchec = -1;
         StringBuilder exemples = new StringBuilder();
         for (int v = de; v <= a; v++) {
@@ -274,15 +274,15 @@ public class D200Boot {
         }
         e.wr16(ldi, orig);
         boolean ok = echecs == f0;
-        out.printf("  %s : balayage de LDI:8 en %08X, v = %d à %d (%s), demi-mot %08X = %s : %d contrôles%s%n",
-                ok ? "OK" : "ÉCHEC", ldi, de, a, signe ? "étendu en signe" : "brut", reg,
-                signe ? "signe et module de v étendu en signe" : "v", controles - c0,
-                ok ? "" : String.format(", %d échec(s), premier à v = %d", echecs - f0, premierEchec));
-        out.printf("    relevés :%s%n", exemples);
+        out.printf("  %s: sweep of LDI:8 at %08X, v = %d to %d (%s), halfword %08X = %s: %d checks%s%n",
+                ok ? "OK" : "FAILED", ldi, de, a, signe ? "sign-extended" : "brut", reg,
+                signe ? "sign and magnitude of v sign-extended" : "v", controles - c0,
+                ok ? "" : String.format(", %d failure(s), first at v = %d", echecs - f0, premierEchec));
+        out.printf("    values read:%s%n", exemples);
     }
 
-    /** Adresse de retour fictive (jamais exécutée) et pile privée de l'appel : hors de la RAM réelle du D200
-     *  (0x90000000-0x97FFFFFF, hypothèse), que l'émulateur accepte comme n'importe quelle adresse de données. */
+    /** Dummy return address (never executed) and private stack of the call: outside the D200's real RAM
+     *  (0x90000000-0x97FFFFFF, hypothesis), which the emulator accepts like any data address. */
     static final int RETOUR_APPEL = 0x9FFFFFF0, PILE_APPEL = 0x9FFF0000;
 
     static void appel(D200Emu e, String[] w) throws EmulationException {
@@ -302,19 +302,19 @@ public class D200Boot {
         while (c.pc != RETOUR_APPEL || e.inDelaySlot()) {
             e.step();
             if (e.r(15) < spMin) spMin = e.r(15);
-            if (++n > 50_000_000L) throw new D200Emu.Garde("appel " + w[1] + " : pas de retour après 50 M instructions");
+            if (++n > 50_000_000L) throw new D200Emu.Garde("call " + w[1] + ": no return after 50 M instructions");
         }
         int r4 = e.r(4), spFin = e.r(15);
         c.setPS(ps, false);
         for (int k = 0; k < regs.length; k++) if (k != 15) c.setReg(k, regs[k]);
         c.setReg(15, sp);
         c.pc = pc;
-        dire("  retour de %s après %d instructions : R4=%08X, pile %s, profondeur max %d octets", w[1], n, r4,
-                spFin == PILE_APPEL ? "rendue" : String.format("DÉCALÉE (%08X)", spFin), PILE_APPEL - spMin);
-        if (spFin != PILE_APPEL) throw new D200Emu.Garde("appel " + w[1] + " : la pile n'est pas rendue");
+        dire("  return from %s after %d instructions: R4=%08X, stack %s, max depth %d bytes", w[1], n, r4,
+                spFin == PILE_APPEL ? "rendue" : String.format("SHIFTED (%08X)", spFin), PILE_APPEL - spMin);
+        if (spFin != PILE_APPEL) throw new D200Emu.Garde("call " + w[1] + ": the stack is not returned");
     }
 
-    /** watchw : journal des écritures du code dans une plage (PC, RP, valeur). */
+    /** watchw: log of the code's writes in a range (PC, RP, value). */
     static class Surveillance200 implements MemoryActivityListener {
         final D200Emu e; final int a0, a1; int reste;
         Surveillance200(D200Emu e, int a, int n, int max) { this.e = e; a0 = a; a1 = a + n; reste = max; }
@@ -323,7 +323,7 @@ public class D200Boot {
         void note(int a, int v, int size) {
             if (a + size <= a0 || a >= a1 || reste <= 0) return;
             reste--;
-            dire("  écriture %08X <- %0" + (size * 2) + "X PC=%08X RP=%08X (%d)", a, v, e.cpu.pc, e.r(FrCPUState.RP), e.steps);
+            dire("  write %08X <- %0" + (size * 2) + "X PC=%08X RP=%08X (%d)", a, v, e.cpu.pc, e.r(FrCPUState.RP), e.steps);
         }
         public Byte onLoadData8(byte[] p, int a, byte v, DebuggableMemory.AccessSource s) { return null; }
         public Integer onLoadData16(byte[] p, int a, int v, DebuggableMemory.AccessSource s) { return null; }

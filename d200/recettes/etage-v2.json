@@ -123,7 +123,7 @@
    87,
    324
   ],
-  "source": "13 paires RAW+JPEG (ech-Classic_Chrome, liste dans le même dossier), 300 blocs par image, graine 0, lissage 1.0 ; images tenues à part : [3, 7, 11] ; d200/outils/d200_rendus.py etage"
+  "source": "13 RAW+JPEG pairs (ech-Classic_Chrome, list in the same folder), 300 blocks per image, seed 0, lissage 1.0; images held out: [3, 7, 11]; d200/outils/d200_rendus.py etage"
  },
  "positive": {
   "matrice": [
@@ -249,6 +249,6 @@
    6469,
    127
   ],
-  "source": "40 paires RAW+JPEG (ech-Positive_Film, liste dans le même dossier), 300 blocs par image, graine 0, lissage 1.0 ; images tenues à part : [3, 7, 11, 15, 19, 23, 27, 31, 35, 39] ; d200/outils/d200_rendus.py etage"
+  "source": "40 RAW+JPEG pairs (ech-Positive_Film, list in the same folder), 300 blocks per image, seed 0, lissage 1.0; images held out: [3, 7, 11, 15, 19, 23, 27, 31, 35, 39]; d200/outils/d200_rendus.py etage"
  }
 }

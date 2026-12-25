@@ -1,7 +1,7 @@
-  lecture de 168 réglages
-Banque d'origine : A ; passage sur C
-  banque C : active, vérifiée
-  lecture de 168 réglages
-  banque A : active, vérifiée
-  lecture de 168 réglages
-Retour vérifié : tous les réglages sont comme avant.
+  reading 168 settings
+Original bank: A; switching to C
+  bank C: active, verified
+  reading 168 settings
+  bank A: active, verified
+  reading 168 settings
+Return verified: all the settings are as before.

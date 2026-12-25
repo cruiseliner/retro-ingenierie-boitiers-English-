@@ -1,1036 +1,1036 @@
-Vu : D200
-Boîtier retenu : D200
-Fabricant : Nikon Corporation | modèle : D200 | firmware : V2.01 | extension : 0xa | réponse 0x2001
-Commandes annoncées : 30, événements : 11, réglages standard : 17
-  commandes : 0x1001 0x1002 0x1003 0x1004 0x1005 0x1006 0x1007 0x1008 0x1009 0x100A 0x100B 0x100C 0x100D 0x100E 0x100F 0x1014 0x1015 0x1016 0x101B 0x90C0 0x90C1 0x90C2 0x90C3 0x90C4 0x90C5 0x90C6 0x90C7 0x90C8 0x90C9 0x90CA
-  réglages standard : 0x5001 0x5003 0x5004 0x5005 0x5007 0x5008 0x500A 0x500B 0x500C 0x500D 0x500E 0x500F 0x5010 0x5011 0x5013 0x5018 0x501C
-CurveUpload 0x90C6 annoncée : OUI (non utilisée)
-  standard 0x5001 : lecture | 01 50 02 00 00 64 64 01 00 64 01
-  standard 0x5003 : écriture | 03 50 ff ff 01 0a 33 00 38 00 37 00 32 00 78 00 32 00 35 00 39 00 32 00 …
-  standard 0x5004 : écriture | 04 50 02 00 01 01 06 02 07 00 00 01 02 03 04 05 06
-  standard 0x5005 : écriture | 05 50 04 00 01 02 00 02 00 02 09 00 02 00 04 00 05 00 06 00 07 00 10 80 …
-  standard 0x5007 : écriture | 07 50 04 00 01 00 00 00 00 02 01 00 00 00
-  standard 0x5008 : lecture | 08 50 06 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 01 00 …
-  standard 0x500A : lecture | 0a 50 04 00 00 10 80 01 00 02 03 00 01 00 10 80 11 80
-  standard 0x500B : lecture | 0b 50 04 00 00 03 00 02 00 02 03 00 02 00 03 00 04 00
-  standard 0x500C : écriture | 0c 50 04 00 01 10 80 10 80 02 05 00 04 00 10 80 11 80 12 80 13 80
-  standard 0x500D : lecture | 0d 50 06 00 00 01 00 00 00 9a 02 00 00 02 1a 00 01 00 00 00 02 00 00 00 …
-  standard 0x500E : écriture | 0e 50 04 00 01 02 00 03 00 02 04 00 01 00 02 00 03 00 04 00
-  standard 0x500F : écriture | 0f 50 04 00 01 64 00 64 00 02 10 00 64 00 7d 00 a0 00 c8 00 fa 00 40 01 …
-  standard 0x5010 : écriture | 10 50 03 00 01 00 00 88 13 02 1f 00 78 ec c6 ed 13 ef 60 f0 ae f1 fb f2 …
-  standard 0x5011 : écriture | 11 50 ff ff 01 10 32 00 30 00 30 00 35 00 30 00 31 00 30 00 31 00 54 00 …
-  standard 0x5013 : lecture | 13 50 04 00 00 01 00 01 00 02 05 00 01 00 02 00 10 80 11 80 12 80
-  standard 0x5018 : écriture | 18 50 04 00 01 01 00 01 00 01 01 00 19 00 01 00
-  standard 0x501C : lecture | 1c 50 04 00 00 10 80 10 80 02 04 00 02 00 10 80 11 80 12 80
-Réglages Nikon annoncés (0x90CA) : 151 
+Seen: D200
+Camera selected: D200
+Manufacturer: Nikon Corporation | model: D200 | firmware: V2.01 | extension: 0xa | response 0x2001
+Commands announced: 30, events: 11, standard settings: 17
+  commands: 0x1001 0x1002 0x1003 0x1004 0x1005 0x1006 0x1007 0x1008 0x1009 0x100A 0x100B 0x100C 0x100D 0x100E 0x100F 0x1014 0x1015 0x1016 0x101B 0x90C0 0x90C1 0x90C2 0x90C3 0x90C4 0x90C5 0x90C6 0x90C7 0x90C8 0x90C9 0x90CA
+  standard settings: 0x5001 0x5003 0x5004 0x5005 0x5007 0x5008 0x500A 0x500B 0x500C 0x500D 0x500E 0x500F 0x5010 0x5011 0x5013 0x5018 0x501C
+CurveUpload 0x90C6 announced: YES (not used)
+  standard 0x5001: read | 01 50 02 00 00 64 64 01 00 64 01
+  standard 0x5003: write | 03 50 ff ff 01 0a 33 00 38 00 37 00 32 00 78 00 32 00 35 00 39 00 32 00 …
+  standard 0x5004: write | 04 50 02 00 01 01 06 02 07 00 00 01 02 03 04 05 06
+  standard 0x5005: write | 05 50 04 00 01 02 00 02 00 02 09 00 02 00 04 00 05 00 06 00 07 00 10 80 …
+  standard 0x5007: write | 07 50 04 00 01 00 00 00 00 02 01 00 00 00
+  standard 0x5008: read | 08 50 06 00 00 00 00 00 00 00 00 00 00 01 00 00 00 00 00 00 00 00 01 00 …
+  standard 0x500A: read | 0a 50 04 00 00 10 80 01 00 02 03 00 01 00 10 80 11 80
+  standard 0x500B: read | 0b 50 04 00 00 03 00 02 00 02 03 00 02 00 03 00 04 00
+  standard 0x500C: write | 0c 50 04 00 01 10 80 10 80 02 05 00 04 00 10 80 11 80 12 80 13 80
+  standard 0x500D: read | 0d 50 06 00 00 01 00 00 00 9a 02 00 00 02 1a 00 01 00 00 00 02 00 00 00 …
+  standard 0x500E: write | 0e 50 04 00 01 02 00 03 00 02 04 00 01 00 02 00 03 00 04 00
+  standard 0x500F: write | 0f 50 04 00 01 64 00 64 00 02 10 00 64 00 7d 00 a0 00 c8 00 fa 00 40 01 …
+  standard 0x5010: write | 10 50 03 00 01 00 00 88 13 02 1f 00 78 ec c6 ed 13 ef 60 f0 ae f1 fb f2 …
+  standard 0x5011: write | 11 50 ff ff 01 10 32 00 30 00 30 00 35 00 30 00 31 00 30 00 31 00 54 00 …
+  standard 0x5013: read | 13 50 04 00 00 01 00 01 00 02 05 00 01 00 02 00 10 80 11 80 12 80
+  standard 0x5018: write | 18 50 04 00 01 01 00 01 00 01 01 00 19 00 01 00
+  standard 0x501C: read | 1c 50 04 00 00 10 80 10 80 02 04 00 02 00 10 80 11 80 12 80
+Nikon settings announced (0x90CA): 151 
   0xD010 0xD011 0xD012 0xD013 0xD014 0xD015 0xD016 0xD017 0xD018 0xD019 0xD01A 0xD01B 0xD01C 0xD01D 0xD01E 0xD01F 0xD020 0xD021 0xD022 0xD023 0xD024 0xD025 0xD026 0xD027 0xD028 0xD029 0xD02A 0xD02B 0xD02C 0xD02D 0xD02E 0xD02F 0xD031 0xD032 0xD040 0xD041 0xD042 0xD043 0xD044 0xD045 0xD048 0xD049 0xD04A 0xD04B 0xD04F 0xD050 0xD051 0xD052 0xD054 0xD055 0xD056 0xD057 0xD058 0xD059 0xD05A 0xD05B 0xD05C 0xD05E 0xD05F 0xD062 0xD063 0xD064 0xD068 0xD06A 0xD06B 0xD06C 0xD06F 0xD070 0xD074 0xD075 0xD077 0xD078 0xD079 0xD07A 0xD07B 0xD080 0xD081 0xD082 0xD083 0xD084 0xD085 0xD086 0xD087 0xD088 0xD089 0xD08A 0xD08B 0xD090 0xD091 0xD092 0xD0C0 0xD0C1 0xD0C2 0xD0C3 0xD0C4 0xD0C5 0xD0E0 0xD0E1 0xD0E2 0xD0E3 0xD0E4 0xD0E5 0xD0E6 0xD100 0xD101 0xD102 0xD103 0xD104 0xD105 0xD106 0xD108 0xD109 0xD10A 0xD10B 0xD10C 0xD10D 0xD10E 0xD10F 0xD120 0xD121 0xD122 0xD124 0xD125 0xD126 0xD140 0xD142 0xD160 0xD163 0xD164 0xD166 0xD167 0xD16C 0xD16D 0xD181 0xD182 0xD183 0xD1C0 0xD1C1 0xD1D0 0xD1D1 0xD1D2 0xD1D3 0xD1D4 0xD1D5 0xD1D6 0xD1D7 0xD1D8 0xD1D9 0xD1DA 0xD1DB 0xD1DC
-  Nikon 0xD010 : écriture | 10 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD011 : écriture | 11 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD012 : écriture | 12 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD013 : écriture | 13 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD014 : écriture | 14 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD015 : écriture | 15 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD016 : écriture | 16 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD017 : écriture | 17 d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD018 : écriture | 18 d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD019 : écriture | 19 d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01A : écriture | 1a d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01B : écriture | 1b d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01C : écriture | 1c d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01D : écriture | 1d d0 01 00 01 00 00 01 fd 03 01
-  Nikon 0xD01E : écriture | 1e d0 04 00 01 14 00 14 00 01 00 00 1e 00 01 00
-  Nikon 0xD01F : écriture | 1f d0 02 00 01 00 00 01 00 04 01
-  Nikon 0xD020 : écriture | 20 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD021 : écriture | 21 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD022 : écriture | 22 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD023 : écriture | 23 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD024 : écriture | 24 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD025 : lecture | 25 d0 06 00 00 00 01 00 01 84 01 b0 01 00
-  Nikon 0xD026 : lecture | 26 d0 06 00 00 00 01 00 01 92 01 c5 01 00
-  Nikon 0xD027 : lecture | 27 d0 06 00 00 00 01 00 01 22 02 9b 01 00
-  Nikon 0xD028 : lecture | 28 d0 06 00 00 00 01 00 01 6c 01 2c 01 00
-  Nikon 0xD029 : lecture | 29 d0 06 00 00 00 01 00 01 66 01 cd 01 00
-  Nikon 0xD02A : écriture | 2a d0 02 00 01 00 04 01 00 06 01
-  Nikon 0xD02B : écriture | 2b d0 02 00 01 00 03 01 00 04 01
-  Nikon 0xD02C : écriture | 2c d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD02D : écriture | 2d d0 01 00 01 00 00 01 f7 09 03
-  Nikon 0xD02E : écriture | 2e d0 02 00 01 00 00 01 00 28 01
-  Nikon 0xD02F : écriture | 2f d0 02 00 01 00 00 01 00 16 01
-  Nikon 0xD031 : écriture | 31 d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD032 : écriture | 32 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD040 : écriture | 40 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD041 : écriture | 41 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD042 : écriture | 42 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD043 : écriture | 43 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD044 : écriture | 44 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD045 : écriture | 45 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD048 : écriture | 48 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD049 : écriture | 49 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD04A : écriture | 4a d0 02 00 01 02 02 01 00 03 01
-  Nikon 0xD04B : écriture | 4b d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD04F : écriture | 4f d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD050 : écriture | 50 d0 02 00 01 00 00 01 00 05 01
-  Nikon 0xD051 : écriture | 51 d0 02 00 01 01 01 01 00 03 01
-  Nikon 0xD052 : écriture | 52 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD054 : écriture | 54 d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD055 : écriture | 55 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD056 : écriture | 56 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD057 : écriture | 57 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD058 : écriture | 58 d0 02 00 01 00 01 01 00 02 01
-  Nikon 0xD059 : écriture | 59 d0 02 00 01 01 01 01 00 04 01
-  Nikon 0xD05A : écriture | 5a d0 01 00 01 00 00 01 fa 06 01
-  Nikon 0xD05B : écriture | 5b d0 01 00 01 00 00 01 fa 06 01
-  Nikon 0xD05C : écriture | 5c d0 01 00 01 00 00 01 fa 06 01
-  Nikon 0xD05E : écriture | 5e d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD05F : écriture | 5f d0 02 00 01 00 00 01 00 04 01
-  Nikon 0xD062 : écriture | 62 d0 02 00 01 01 01 01 00 04 01
-  Nikon 0xD063 : écriture | 63 d0 02 00 01 02 02 01 00 03 01
-  Nikon 0xD064 : écriture | 64 d0 02 00 01 01 01 01 00 04 01
-  Nikon 0xD068 : écriture | 68 d0 02 00 01 01 01 01 00 03 01
-  Nikon 0xD06A : écriture | 6a d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD06B : écriture | 6b d0 02 00 01 00 01 01 00 01 01
-  Nikon 0xD06C : écriture | 6c d0 02 00 01 00 01 01 00 02 01
-  Nikon 0xD06F : écriture | 6f d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD070 : écriture | 70 d0 02 00 01 02 02 01 00 03 01
-  Nikon 0xD074 : écriture | 74 d0 02 00 01 00 00 01 00 07 01
-  Nikon 0xD075 : écriture | 75 d0 02 00 01 00 00 01 00 0b 01
-  Nikon 0xD077 : écriture | 77 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD078 : écriture | 78 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD079 : écriture | 79 d0 02 00 01 00 00 01 00 03 01
-  Nikon 0xD07A : écriture | 7a d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD07B : écriture | 7b d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD080 : écriture | 80 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD081 : écriture | 81 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD082 : écriture | 82 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD083 : écriture | 83 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD084 : écriture | 84 d0 02 00 01 00 06 01 00 09 01
-  Nikon 0xD085 : écriture | 85 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD086 : écriture | 86 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD087 : écriture | 87 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD088 : écriture | 88 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD089 : écriture | 89 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD08A : écriture | 8a d0 02 00 01 01 01 01 00 01 01
-  Nikon 0xD08B : écriture | 8b d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD090 : écriture | 90 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
-  Nikon 0xD091 : écriture | 91 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD092 : écriture | 92 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD0C0 : écriture | c0 d0 02 00 01 00 00 01 00 01 01
-  Nikon 0xD0C1 : écriture | c1 d0 02 00 01 00 03 01 00 03 01
-  Nikon 0xD0C2 : écriture | c2 d0 02 00 01 04 00 01 00 07 01
-  Nikon 0xD0C3 : lecture | c3 d0 02 00 00 01 01 01 01 09 01
-  Nikon 0xD0C4 : écriture | c4 d0 02 00 01 00 00 01 00 02 01
-  Nikon 0xD0C5 : écriture | c5 d0 02 00 01 04 00 01 00 07 01
-  Nikon 0xD0E0 : lecture | e0 d0 02 00 00 00 00 00
-  Nikon 0xD0E1 : lecture | e1 d0 02 00 00 01 00 01 00 01 01
-  Nikon 0xD0E2 : lecture | e2 d0 02 00 00 01 00 00
-  Nikon 0xD0E3 : lecture | e3 d0 06 00 00 88 13 00 00 00 00 00 00 00
-  Nikon 0xD0E4 : lecture | e4 d0 06 00 00 88 13 00 00 00 00 00 00 00
-  Nikon 0xD0E5 : lecture | e5 d0 04 00 00 8c 00 00 00 00
-  Nikon 0xD0E6 : lecture | e6 d0 04 00 00 40 06 00 00 00
-  Nikon 0xD100 : lecture | 00 d1 06 00 00 40 1f 01 00 0f 00 01 00 02 1c 00 40 1f 01 00 00 19 01 00 …
-  Nikon 0xD101 : lecture | 01 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD102 : lecture | 02 d1 02 00 00 00 00 00
-  Nikon 0xD103 : lecture | 03 d1 02 00 00 19 0a 01 01 19 01
-  Nikon 0xD104 : lecture | 04 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD105 : lecture | 05 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD106 : lecture | 06 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD108 : écriture | 08 d1 02 00 01 00 00 01 00 0a 01
-  Nikon 0xD109 : écriture | 09 d1 01 00 01 00 00 01 e2 1e 02
-  Nikon 0xD10A : lecture | 0a d1 01 00 00 00 fe 01 80 7f 01
-  Nikon 0xD10B : écriture | 0b d1 02 00 01 00 00 01 00 01 01
-  Nikon 0xD10C : lecture | 0c d1 02 00 00 00 01 01 00 01 01
-  Nikon 0xD10D : lecture | 0d d1 ff ff 00 15 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 …
-  Nikon 0xD10E : lecture | 0e d1 02 00 00 00 00 01 00 02 01
-  Nikon 0xD10F : lecture | 0f d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD120 : lecture | 20 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD121 : lecture | 21 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD122 : lecture | 22 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD124 : lecture | 24 d1 01 00 00 00 00 01 ee 12 01
-  Nikon 0xD125 : lecture | 25 d1 02 00 00 00 00 01 00 07 01
-  Nikon 0xD126 : écriture | 26 d1 01 00 01 00 00 01 ee 06 02
-  Nikon 0xD140 : écriture | 40 d1 02 00 01 00 05 01 00 06 01
-  Nikon 0xD142 : écriture | 42 d1 02 00 01 01 00 01 00 03 01
-  Nikon 0xD160 : écriture | 60 d1 02 00 01 00 02 01 00 02 01
-  Nikon 0xD163 : écriture | 63 d1 02 00 01 00 00 01 00 01 01
-  Nikon 0xD164 : écriture | 64 d1 02 00 01 08 09 01 00 0d 01
-  Nikon 0xD166 : écriture | 66 d1 02 00 01 00 00 01 00 02 01
-  Nikon 0xD167 : écriture | 67 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD16C : écriture | 6c d1 02 00 01 00 01 01 00 01 01
-  Nikon 0xD16D : écriture | 6d d1 02 00 01 00 00 01 00 07 01
-  Nikon 0xD181 : écriture | 81 d1 02 00 01 00 00 01 00 01 01
-  Nikon 0xD182 : écriture | 82 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD183 : écriture | 83 d1 02 00 01 03 01 01 00 03 01
-  Nikon 0xD1C0 : lecture | c0 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD1C1 : lecture | c1 d1 02 00 00 00 00 01 00 01 01
-  Nikon 0xD1D0 : écriture | d0 d1 02 00 01 04 03 01 00 05 01
-  Nikon 0xD1D1 : écriture | d1 d1 02 00 01 09 08 01 00 0d 01
-  Nikon 0xD1D2 : écriture | d2 d1 02 00 01 09 09 01 00 0d 01
-  Nikon 0xD1D3 : écriture | d3 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD1D4 : écriture | d4 d1 02 00 01 00 00 01 00 02 01
-  Nikon 0xD1D5 : écriture | d5 d1 02 00 01 09 09 01 00 12 01
-  Nikon 0xD1D6 : écriture | d6 d1 02 00 01 00 00 01 00 07 01
-  Nikon 0xD1D7 : écriture | d7 d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD1D8 : écriture | d8 d1 02 00 01 09 09 01 00 12 01
-  Nikon 0xD1D9 : écriture | d9 d1 02 00 01 00 00 01 00 07 01
-  Nikon 0xD1DA : écriture | da d1 02 00 01 00 00 01 00 03 01
-  Nikon 0xD1DB : écriture | db d1 02 00 01 09 09 01 00 12 01
-  Nikon 0xD1DC : écriture | dc d1 02 00 01 00 00 01 00 07 01
-  caché ? 0x5000 : réponse 0x2006
-  caché ? 0x5002 : réponse 0x2006
-  caché ? 0x5006 : réponse 0x2006
-  caché ? 0x5009 : réponse 0x2006
-  caché ? 0x5012 : réponse 0x2006
-  caché ? 0x5014 : réponse 0x2006
-  caché ? 0x5015 : réponse 0x2006
-  caché ? 0x5016 : réponse 0x2006
-  caché ? 0x5017 : réponse 0x2006
-  caché ? 0x5019 : réponse 0x2006
-  caché ? 0x501A : réponse 0x2006
-  caché ? 0x501B : réponse 0x2006
-  caché ? 0x501D : réponse 0x2006
-  caché ? 0x501E : réponse 0x2006
-  caché ? 0x501F : réponse 0x2006
-  caché ? 0x5020 : réponse 0x2006
-  caché ? 0x5021 : réponse 0x2006
-  caché ? 0x5022 : réponse 0x2006
-  caché ? 0x5023 : réponse 0x2006
-  caché ? 0x5024 : réponse 0x2006
-  caché ? 0x5025 : réponse 0x2006
-  caché ? 0x5026 : réponse 0x2006
-  caché ? 0x5027 : réponse 0x2006
-  caché ? 0x5028 : réponse 0x2006
-  caché ? 0x5029 : réponse 0x2006
-  caché ? 0x502A : réponse 0x2006
-  caché ? 0x502B : réponse 0x2006
-  caché ? 0x502C : réponse 0x2006
-  caché ? 0x502D : réponse 0x2006
-  caché ? 0x502E : réponse 0x2006
-  caché ? 0x502F : réponse 0x2006
-  caché ? 0x5030 : réponse 0x2006
-  caché ? 0x5031 : réponse 0x2006
-  caché ? 0x5032 : réponse 0x2006
-  caché ? 0x5033 : réponse 0x2006
-  caché ? 0x5034 : réponse 0x2006
-  caché ? 0x5035 : réponse 0x2006
-  caché ? 0x5036 : réponse 0x2006
-  caché ? 0x5037 : réponse 0x2006
-  caché ? 0x5038 : réponse 0x2006
-  caché ? 0x5039 : réponse 0x2006
-  caché ? 0x503A : réponse 0x2006
-  caché ? 0x503B : réponse 0x2006
-  caché ? 0x503C : réponse 0x2006
-  caché ? 0x503D : réponse 0x2006
-  caché ? 0x503E : réponse 0x2006
-  caché ? 0x503F : réponse 0x2006
-  caché ? 0x5040 : réponse 0x2006
-  caché ? 0x5041 : réponse 0x2006
-  caché ? 0x5042 : réponse 0x2006
-  caché ? 0x5043 : réponse 0x2006
-  caché ? 0x5044 : réponse 0x2006
-  caché ? 0x5045 : réponse 0x2006
-  caché ? 0x5046 : réponse 0x2006
-  caché ? 0x5047 : réponse 0x2006
-  caché ? 0x5048 : réponse 0x2006
-  caché ? 0x5049 : réponse 0x2006
-  caché ? 0x504A : réponse 0x2006
-  caché ? 0x504B : réponse 0x2006
-  caché ? 0x504C : réponse 0x2006
-  caché ? 0x504D : réponse 0x2006
-  caché ? 0x504E : réponse 0x2006
-  caché ? 0x504F : réponse 0x2006
-  caché ? 0x5050 : réponse 0x2006
-  caché ? 0x5051 : réponse 0x2006
-  caché ? 0x5052 : réponse 0x2006
-  caché ? 0x5053 : réponse 0x2006
-  caché ? 0x5054 : réponse 0x2006
-  caché ? 0x5055 : réponse 0x2006
-  caché ? 0x5056 : réponse 0x2006
-  caché ? 0x5057 : réponse 0x2006
-  caché ? 0x5058 : réponse 0x2006
-  caché ? 0x5059 : réponse 0x2006
-  caché ? 0x505A : réponse 0x2006
-  caché ? 0x505B : réponse 0x2006
-  caché ? 0x505C : réponse 0x2006
-  caché ? 0x505D : réponse 0x2006
-  caché ? 0x505E : réponse 0x2006
-  caché ? 0x505F : réponse 0x2006
-  caché ? 0x5060 : réponse 0x2006
-  caché ? 0x5061 : réponse 0x2006
-  caché ? 0x5062 : réponse 0x2006
-  caché ? 0x5063 : réponse 0x2006
-  caché ? 0x5064 : réponse 0x2006
-  caché ? 0x5065 : réponse 0x2006
-  caché ? 0x5066 : réponse 0x2006
-  caché ? 0x5067 : réponse 0x2006
-  caché ? 0x5068 : réponse 0x2006
-  caché ? 0x5069 : réponse 0x2006
-  caché ? 0x506A : réponse 0x2006
-  caché ? 0x506B : réponse 0x2006
-  caché ? 0x506C : réponse 0x2006
-  caché ? 0x506D : réponse 0x2006
-  caché ? 0x506E : réponse 0x2006
-  caché ? 0x506F : réponse 0x2006
-  caché ? 0x5070 : réponse 0x2006
-  caché ? 0x5071 : réponse 0x2006
-  caché ? 0x5072 : réponse 0x2006
-  caché ? 0x5073 : réponse 0x2006
-  caché ? 0x5074 : réponse 0x2006
-  caché ? 0x5075 : réponse 0x2006
-  caché ? 0x5076 : réponse 0x2006
-  caché ? 0x5077 : réponse 0x2006
-  caché ? 0x5078 : réponse 0x2006
-  caché ? 0x5079 : réponse 0x2006
-  caché ? 0x507A : réponse 0x2006
-  caché ? 0x507B : réponse 0x2006
-  caché ? 0x507C : réponse 0x2006
-  caché ? 0x507D : réponse 0x2006
-  caché ? 0x507E : réponse 0x2006
-  caché ? 0x507F : réponse 0x2006
-  caché ? 0x5080 : réponse 0x2006
-  caché ? 0x5081 : réponse 0x2006
-  caché ? 0x5082 : réponse 0x2006
-  caché ? 0x5083 : réponse 0x2006
-  caché ? 0x5084 : réponse 0x2006
-  caché ? 0x5085 : réponse 0x2006
-  caché ? 0x5086 : réponse 0x2006
-  caché ? 0x5087 : réponse 0x2006
-  caché ? 0x5088 : réponse 0x2006
-  caché ? 0x5089 : réponse 0x2006
-  caché ? 0x508A : réponse 0x2006
-  caché ? 0x508B : réponse 0x2006
-  caché ? 0x508C : réponse 0x2006
-  caché ? 0x508D : réponse 0x2006
-  caché ? 0x508E : réponse 0x2006
-  caché ? 0x508F : réponse 0x2006
-  caché ? 0x5090 : réponse 0x2006
-  caché ? 0x5091 : réponse 0x2006
-  caché ? 0x5092 : réponse 0x2006
-  caché ? 0x5093 : réponse 0x2006
-  caché ? 0x5094 : réponse 0x2006
-  caché ? 0x5095 : réponse 0x2006
-  caché ? 0x5096 : réponse 0x2006
-  caché ? 0x5097 : réponse 0x2006
-  caché ? 0x5098 : réponse 0x2006
-  caché ? 0x5099 : réponse 0x2006
-  caché ? 0x509A : réponse 0x2006
-  caché ? 0x509B : réponse 0x2006
-  caché ? 0x509C : réponse 0x2006
-  caché ? 0x509D : réponse 0x2006
-  caché ? 0x509E : réponse 0x2006
-  caché ? 0x509F : réponse 0x2006
-  caché ? 0x50A0 : réponse 0x2006
-  caché ? 0x50A1 : réponse 0x2006
-  caché ? 0x50A2 : réponse 0x2006
-  caché ? 0x50A3 : réponse 0x2006
-  caché ? 0x50A4 : réponse 0x2006
-  caché ? 0x50A5 : réponse 0x2006
-  caché ? 0x50A6 : réponse 0x2006
-  caché ? 0x50A7 : réponse 0x2006
-  caché ? 0x50A8 : réponse 0x2006
-  caché ? 0x50A9 : réponse 0x2006
-  caché ? 0x50AA : réponse 0x2006
-  caché ? 0x50AB : réponse 0x2006
-  caché ? 0x50AC : réponse 0x2006
-  caché ? 0x50AD : réponse 0x2006
-  caché ? 0x50AE : réponse 0x2006
-  caché ? 0x50AF : réponse 0x2006
-  caché ? 0x50B0 : réponse 0x2006
-  caché ? 0x50B1 : réponse 0x2006
-  caché ? 0x50B2 : réponse 0x2006
-  caché ? 0x50B3 : réponse 0x2006
-  caché ? 0x50B4 : réponse 0x2006
-  caché ? 0x50B5 : réponse 0x2006
-  caché ? 0x50B6 : réponse 0x2006
-  caché ? 0x50B7 : réponse 0x2006
-  caché ? 0x50B8 : réponse 0x2006
-  caché ? 0x50B9 : réponse 0x2006
-  caché ? 0x50BA : réponse 0x2006
-  caché ? 0x50BB : réponse 0x2006
-  caché ? 0x50BC : réponse 0x2006
-  caché ? 0x50BD : réponse 0x2006
-  caché ? 0x50BE : réponse 0x2006
-  caché ? 0x50BF : réponse 0x2006
-  caché ? 0x50C0 : réponse 0x2006
-  caché ? 0x50C1 : réponse 0x2006
-  caché ? 0x50C2 : réponse 0x2006
-  caché ? 0x50C3 : réponse 0x2006
-  caché ? 0x50C4 : réponse 0x2006
-  caché ? 0x50C5 : réponse 0x2006
-  caché ? 0x50C6 : réponse 0x2006
-  caché ? 0x50C7 : réponse 0x2006
-  caché ? 0x50C8 : réponse 0x2006
-  caché ? 0x50C9 : réponse 0x2006
-  caché ? 0x50CA : réponse 0x2006
-  caché ? 0x50CB : réponse 0x2006
-  caché ? 0x50CC : réponse 0x2006
-  caché ? 0x50CD : réponse 0x2006
-  caché ? 0x50CE : réponse 0x2006
-  caché ? 0x50CF : réponse 0x2006
-  caché ? 0x50D0 : réponse 0x2006
-  caché ? 0x50D1 : réponse 0x2006
-  caché ? 0x50D2 : réponse 0x2006
-  caché ? 0x50D3 : réponse 0x2006
-  caché ? 0x50D4 : réponse 0x2006
-  caché ? 0x50D5 : réponse 0x2006
-  caché ? 0x50D6 : réponse 0x2006
-  caché ? 0x50D7 : réponse 0x2006
-  caché ? 0x50D8 : réponse 0x2006
-  caché ? 0x50D9 : réponse 0x2006
-  caché ? 0x50DA : réponse 0x2006
-  caché ? 0x50DB : réponse 0x2006
-  caché ? 0x50DC : réponse 0x2006
-  caché ? 0x50DD : réponse 0x2006
-  caché ? 0x50DE : réponse 0x2006
-  caché ? 0x50DF : réponse 0x2006
-  caché ? 0x50E0 : réponse 0x2006
-  caché ? 0x50E1 : réponse 0x2006
-  caché ? 0x50E2 : réponse 0x2006
-  caché ? 0x50E3 : réponse 0x2006
-  caché ? 0x50E4 : réponse 0x2006
-  caché ? 0x50E5 : réponse 0x2006
-  caché ? 0x50E6 : réponse 0x2006
-  caché ? 0x50E7 : réponse 0x2006
-  caché ? 0x50E8 : réponse 0x2006
-  caché ? 0x50E9 : réponse 0x2006
-  caché ? 0x50EA : réponse 0x2006
-  caché ? 0x50EB : réponse 0x2006
-  caché ? 0x50EC : réponse 0x2006
-  caché ? 0x50ED : réponse 0x2006
-  caché ? 0x50EE : réponse 0x2006
-  caché ? 0x50EF : réponse 0x2006
-  caché ? 0x50F0 : réponse 0x2006
-  caché ? 0x50F1 : réponse 0x2006
-  caché ? 0x50F2 : réponse 0x2006
-  caché ? 0x50F3 : réponse 0x2006
-  caché ? 0x50F4 : réponse 0x2006
-  caché ? 0x50F5 : réponse 0x2006
-  caché ? 0x50F6 : réponse 0x2006
-  caché ? 0x50F7 : réponse 0x2006
-  caché ? 0x50F8 : réponse 0x2006
-  caché ? 0x50F9 : réponse 0x2006
-  caché ? 0x50FA : réponse 0x2006
-  caché ? 0x50FB : réponse 0x2006
-  caché ? 0x50FC : réponse 0x2006
-  caché ? 0x50FD : réponse 0x2006
-  caché ? 0x50FE : réponse 0x2006
-  caché ? 0x50FF : réponse 0x2006
-  caché ? 0xD000 : réponse 0x2006
-  caché ? 0xD001 : réponse 0x2006
-  caché ? 0xD002 : réponse 0x2006
-  caché ? 0xD003 : réponse 0x2006
-  caché ? 0xD004 : réponse 0x2006
-  caché ? 0xD005 : réponse 0x2006
-  caché ? 0xD006 : réponse 0x2006
-  caché ? 0xD007 : réponse 0x2006
-  caché ? 0xD008 : réponse 0x2006
-  caché ? 0xD009 : réponse 0x2006
-  caché ? 0xD00A : réponse 0x2006
-  caché ? 0xD00B : réponse 0x2006
-  caché ? 0xD00C : réponse 0x2006
-  caché ? 0xD00D : réponse 0x2006
-  caché ? 0xD00E : réponse 0x2006
-  caché ? 0xD00F : réponse 0x2006
-  caché ? 0xD030 : réponse 0x2006
-  caché ? 0xD033 : réponse 0x2006
-  caché ? 0xD034 : réponse 0x2006
-  caché ? 0xD035 : réponse 0x2006
-  caché ? 0xD036 : réponse 0x2006
-  caché ? 0xD037 : réponse 0x2006
-  caché ? 0xD038 : réponse 0x2006
-  caché ? 0xD039 : réponse 0x2006
-  caché ? 0xD03A : réponse 0x2006
-  caché ? 0xD03B : réponse 0x2006
-  caché ? 0xD03C : réponse 0x2006
-  caché ? 0xD03D : réponse 0x2006
-  caché ? 0xD03E : réponse 0x2006
-  caché ? 0xD03F : réponse 0x2006
-  caché ? 0xD046 : réponse 0x2006
-  caché ? 0xD047 : réponse 0x2006
-  caché ? 0xD04C : réponse 0x2006
-  caché ? 0xD04D : réponse 0x2006
-  caché ? 0xD04E : réponse 0x2006
-  caché ? 0xD053 : réponse 0x2006
-  caché ? 0xD05D : réponse 0x2006
-  caché ? 0xD060 : réponse 0x2006
-  caché ? 0xD061 : réponse 0x2006
-  caché ? 0xD065 : réponse 0x2006
-  caché ? 0xD066 : réponse 0x2006
-  caché ? 0xD067 : réponse 0x2006
-  caché ? 0xD069 : réponse 0x2006
-  caché ? 0xD06D : réponse 0x2006
-  caché ? 0xD06E : réponse 0x2006
-  caché ? 0xD071 : réponse 0x2006
-  caché ? 0xD072 : réponse 0x2006
-  caché ? 0xD073 : réponse 0x2006
-  caché ? 0xD076 : réponse 0x2006
-  caché ? 0xD07C : réponse 0x2006
-  caché ? 0xD07D : réponse 0x2006
-  caché ? 0xD07E : réponse 0x2006
-  caché ? 0xD07F : réponse 0x2006
-  caché ? 0xD08C : réponse 0x2006
-  caché ? 0xD08D : réponse 0x2006
-  caché ? 0xD08E : réponse 0x2006
-  caché ? 0xD08F : réponse 0x2006
-  caché ? 0xD093 : réponse 0x2006
-  caché ? 0xD094 : réponse 0x2006
-  caché ? 0xD095 : réponse 0x2006
-  caché ? 0xD096 : réponse 0x2006
-  caché ? 0xD097 : réponse 0x2006
-  caché ? 0xD098 : réponse 0x2006
-  caché ? 0xD099 : réponse 0x2006
-  caché ? 0xD09A : réponse 0x2006
-  caché ? 0xD09B : réponse 0x2006
-  caché ? 0xD09C : réponse 0x2006
-  caché ? 0xD09D : réponse 0x2006
-  caché ? 0xD09E : réponse 0x2006
-  caché ? 0xD09F : réponse 0x2006
-  caché ? 0xD0A0 : réponse 0x2006
-  caché ? 0xD0A1 : réponse 0x2006
-  caché ? 0xD0A2 : réponse 0x2006
-  caché ? 0xD0A3 : réponse 0x2006
-  caché ? 0xD0A4 : réponse 0x2006
-  caché ? 0xD0A5 : réponse 0x2006
-  caché ? 0xD0A6 : réponse 0x2006
-  caché ? 0xD0A7 : réponse 0x2006
-  caché ? 0xD0A8 : réponse 0x2006
-  caché ? 0xD0A9 : réponse 0x2006
-  caché ? 0xD0AA : réponse 0x2006
-  caché ? 0xD0AB : réponse 0x2006
-  caché ? 0xD0AC : réponse 0x2006
-  caché ? 0xD0AD : réponse 0x2006
-  caché ? 0xD0AE : réponse 0x2006
-  caché ? 0xD0AF : réponse 0x2006
-  caché ? 0xD0B0 : réponse 0x2006
-  caché ? 0xD0B1 : réponse 0x2006
-  caché ? 0xD0B2 : réponse 0x2006
-  caché ? 0xD0B3 : réponse 0x2006
-  caché ? 0xD0B4 : réponse 0x2006
-  caché ? 0xD0B5 : réponse 0x2006
-  caché ? 0xD0B6 : réponse 0x2006
-  caché ? 0xD0B7 : réponse 0x2006
-  caché ? 0xD0B8 : réponse 0x2006
-  caché ? 0xD0B9 : réponse 0x2006
-  caché ? 0xD0BA : réponse 0x2006
-  caché ? 0xD0BB : réponse 0x2006
-  caché ? 0xD0BC : réponse 0x2006
-  caché ? 0xD0BD : réponse 0x2006
-  caché ? 0xD0BE : réponse 0x2006
-  caché ? 0xD0BF : réponse 0x2006
-  caché ? 0xD0C6 : réponse 0x2006
-  caché ? 0xD0C7 : réponse 0x2006
-  caché ? 0xD0C8 : réponse 0x2006
-  caché ? 0xD0C9 : réponse 0x2006
-  caché ? 0xD0CA : réponse 0x2006
-  caché ? 0xD0CB : réponse 0x2006
-  caché ? 0xD0CC : réponse 0x2006
-  caché ? 0xD0CD : réponse 0x2006
-  caché ? 0xD0CE : réponse 0x2006
-  caché ? 0xD0CF : réponse 0x2006
-  caché ? 0xD0D0 : réponse 0x2006
-  caché ? 0xD0D1 : réponse 0x2006
-  caché ? 0xD0D2 : réponse 0x2006
-  caché ? 0xD0D3 : réponse 0x2006
-  caché ? 0xD0D4 : réponse 0x2006
-  caché ? 0xD0D5 : réponse 0x2006
-  caché ? 0xD0D6 : réponse 0x2006
-  caché ? 0xD0D7 : réponse 0x2006
-  caché ? 0xD0D8 : réponse 0x2006
-  caché ? 0xD0D9 : réponse 0x2006
-  caché ? 0xD0DA : réponse 0x2006
-  caché ? 0xD0DB : réponse 0x2006
-  caché ? 0xD0DC : réponse 0x2006
-  caché ? 0xD0DD : réponse 0x2006
-  caché ? 0xD0DE : réponse 0x2006
-  caché ? 0xD0DF : réponse 0x2006
-  caché ? 0xD0E7 : réponse 0x2006
-  caché ? 0xD0E8 : réponse 0x2006
-  caché ? 0xD0E9 : réponse 0x2006
-  caché ? 0xD0EA : réponse 0x2006
-  caché ? 0xD0EB : réponse 0x2006
-  caché ? 0xD0EC : réponse 0x2006
-  caché ? 0xD0ED : réponse 0x2006
-  caché ? 0xD0EE : réponse 0x2006
-  caché ? 0xD0EF : réponse 0x2006
-  caché ? 0xD0F0 : réponse 0x2006
-  caché ? 0xD0F1 : réponse 0x2006
-  caché ? 0xD0F2 : réponse 0x2006
-  caché ? 0xD0F3 : réponse 0x2006
-  caché ? 0xD0F4 : réponse 0x2006
-  caché ? 0xD0F5 : réponse 0x2006
-  caché ? 0xD0F6 : réponse 0x2006
-  caché ? 0xD0F7 : réponse 0x2006
-  caché ? 0xD0F8 : réponse 0x2006
-  caché ? 0xD0F9 : réponse 0x2006
-  caché ? 0xD0FA : réponse 0x2006
-  caché ? 0xD0FB : réponse 0x2006
-  caché ? 0xD0FC : réponse 0x2006
-  caché ? 0xD0FD : réponse 0x2006
-  caché ? 0xD0FE : réponse 0x2006
-  caché ? 0xD0FF : réponse 0x2006
-  caché ? 0xD107 : réponse 0x2006
-  caché ? 0xD110 : réponse 0x2006
-  caché ? 0xD111 : réponse 0x2006
-  caché ? 0xD112 : réponse 0x2006
-  caché ? 0xD113 : réponse 0x2006
-  caché ? 0xD114 : réponse 0x2006
-  caché ? 0xD115 : réponse 0x2006
-  caché ? 0xD116 : réponse 0x2006
-  caché ? 0xD117 : réponse 0x2006
-  caché ? 0xD118 : réponse 0x2006
-  caché ? 0xD119 : réponse 0x2006
-  caché ? 0xD11A : réponse 0x2006
-  caché ? 0xD11B : réponse 0x2006
-  caché ? 0xD11C : réponse 0x2006
-  caché ? 0xD11D : réponse 0x2006
-  caché ? 0xD11E : réponse 0x2006
-  caché ? 0xD11F : réponse 0x2006
-  caché ? 0xD123 : réponse 0x2006
-  caché ? 0xD127 : réponse 0x2006
-  caché ? 0xD128 : réponse 0x2006
-  caché ? 0xD129 : réponse 0x2006
-  caché ? 0xD12A : réponse 0x2006
-  caché ? 0xD12B : réponse 0x2006
-  caché ? 0xD12C : réponse 0x2006
-  caché ? 0xD12D : réponse 0x2006
-  caché ? 0xD12E : réponse 0x2006
-  caché ? 0xD12F : réponse 0x2006
-  caché ? 0xD130 : réponse 0x2006
-  caché ? 0xD131 : réponse 0x2006
-  caché ? 0xD132 : réponse 0x2006
-  caché ? 0xD133 : réponse 0x2006
-  caché ? 0xD134 : réponse 0x2006
-  caché ? 0xD135 : réponse 0x2006
-  caché ? 0xD136 : réponse 0x2006
-  caché ? 0xD137 : réponse 0x2006
-  caché ? 0xD138 : réponse 0x2006
-  caché ? 0xD139 : réponse 0x2006
-  caché ? 0xD13A : réponse 0x2006
-  caché ? 0xD13B : réponse 0x2006
-  caché ? 0xD13C : réponse 0x2006
-  caché ? 0xD13D : réponse 0x2006
-  caché ? 0xD13E : réponse 0x2006
-  caché ? 0xD13F : réponse 0x2006
-  caché ? 0xD141 : réponse 0x2006
-  caché ? 0xD143 : réponse 0x2006
-  caché ? 0xD144 : réponse 0x2006
-  caché ? 0xD145 : réponse 0x2006
-  caché ? 0xD146 : réponse 0x2006
-  caché ? 0xD147 : réponse 0x2006
-  caché ? 0xD148 : réponse 0x2006
-  caché ? 0xD149 : réponse 0x2006
-  caché ? 0xD14A : réponse 0x2006
-  caché ? 0xD14B : réponse 0x2006
-  caché ? 0xD14C : réponse 0x2006
-  caché ? 0xD14D : réponse 0x2006
-  caché ? 0xD14E : réponse 0x2006
-  caché ? 0xD14F : réponse 0x2006
-  caché ? 0xD150 : réponse 0x2006
-  caché ? 0xD151 : réponse 0x2006
-  caché ? 0xD152 : réponse 0x2006
-  caché ? 0xD153 : réponse 0x2006
-  caché ? 0xD154 : réponse 0x2006
-  caché ? 0xD155 : réponse 0x2006
-  caché ? 0xD156 : réponse 0x2006
-  caché ? 0xD157 : réponse 0x2006
-  caché ? 0xD158 : réponse 0x2006
-  caché ? 0xD159 : réponse 0x2006
-  caché ? 0xD15A : réponse 0x2006
-  caché ? 0xD15B : réponse 0x2006
-  caché ? 0xD15C : réponse 0x2006
-  caché ? 0xD15D : réponse 0x2006
-  caché ? 0xD15E : réponse 0x2006
-  caché ? 0xD15F : réponse 0x2006
-  caché ? 0xD161 : réponse 0x2006
-  caché ? 0xD162 : réponse 0x2006
-  caché ? 0xD165 : réponse 0x2006
-  caché ? 0xD168 : réponse 0x2006
-  caché ? 0xD169 : réponse 0x2006
-  caché ? 0xD16A : réponse 0x2006
-  caché ? 0xD16B : réponse 0x2006
-  caché ? 0xD16E : réponse 0x2006
-  caché ? 0xD16F : réponse 0x2006
-  caché ? 0xD170 : réponse 0x2006
-  caché ? 0xD171 : réponse 0x2006
-  caché ? 0xD172 : réponse 0x2006
-  caché ? 0xD173 : réponse 0x2006
-  caché ? 0xD174 : réponse 0x2006
-  caché ? 0xD175 : réponse 0x2006
-  caché ? 0xD176 : réponse 0x2006
-  caché ? 0xD177 : réponse 0x2006
-  caché ? 0xD178 : réponse 0x2006
-  caché ? 0xD179 : réponse 0x2006
-  caché ? 0xD17A : réponse 0x2006
-  caché ? 0xD17B : réponse 0x2006
-  caché ? 0xD17C : réponse 0x2006
-  caché ? 0xD17D : réponse 0x2006
-  caché ? 0xD17E : réponse 0x2006
-  caché ? 0xD17F : réponse 0x2006
-  caché ? 0xD180 : réponse 0x2006
-  caché ? 0xD184 : réponse 0x2006
-  caché ? 0xD185 : réponse 0x2006
-  caché ? 0xD186 : réponse 0x2006
-  caché ? 0xD187 : réponse 0x2006
-  caché ? 0xD188 : réponse 0x2006
-  caché ? 0xD189 : réponse 0x2006
-  caché ? 0xD18A : réponse 0x2006
-  caché ? 0xD18B : réponse 0x2006
-  caché ? 0xD18C : réponse 0x2006
-  caché ? 0xD18D : réponse 0x2006
-  caché ? 0xD18E : réponse 0x2006
-  caché ? 0xD18F : réponse 0x2006
-  caché ? 0xD190 : réponse 0x2006
-  caché ? 0xD191 : réponse 0x2006
-  caché ? 0xD192 : réponse 0x2006
-  caché ? 0xD193 : réponse 0x2006
-  caché ? 0xD194 : réponse 0x2006
-  caché ? 0xD195 : réponse 0x2006
-  caché ? 0xD196 : réponse 0x2006
-  caché ? 0xD197 : réponse 0x2006
-  caché ? 0xD198 : réponse 0x2006
-  caché ? 0xD199 : réponse 0x2006
-  caché ? 0xD19A : réponse 0x2006
-  caché ? 0xD19B : réponse 0x2006
-  caché ? 0xD19C : réponse 0x2006
-  caché ? 0xD19D : réponse 0x2006
-  caché ? 0xD19E : réponse 0x2006
-  caché ? 0xD19F : réponse 0x2006
-  caché ? 0xD1A0 : réponse 0x2006
-  caché ? 0xD1A1 : réponse 0x2006
-  caché ? 0xD1A2 : réponse 0x2006
-  caché ? 0xD1A3 : réponse 0x2006
-  caché ? 0xD1A4 : réponse 0x2006
-  caché ? 0xD1A5 : réponse 0x2006
-  caché ? 0xD1A6 : réponse 0x2006
-  caché ? 0xD1A7 : réponse 0x2006
-  caché ? 0xD1A8 : réponse 0x2006
-  caché ? 0xD1A9 : réponse 0x2006
-  caché ? 0xD1AA : réponse 0x2006
-  caché ? 0xD1AB : réponse 0x2006
-  caché ? 0xD1AC : réponse 0x2006
-  caché ? 0xD1AD : réponse 0x2006
-  caché ? 0xD1AE : réponse 0x2006
-  caché ? 0xD1AF : réponse 0x2006
-  caché ? 0xD1B0 : réponse 0x2006
-  caché ? 0xD1B1 : réponse 0x2006
-  caché ? 0xD1B2 : réponse 0x2006
-  caché ? 0xD1B3 : réponse 0x2006
-  caché ? 0xD1B4 : réponse 0x2006
-  caché ? 0xD1B5 : réponse 0x2006
-  caché ? 0xD1B6 : réponse 0x2006
-  caché ? 0xD1B7 : réponse 0x2006
-  caché ? 0xD1B8 : réponse 0x2006
-  caché ? 0xD1B9 : réponse 0x2006
-  caché ? 0xD1BA : réponse 0x2006
-  caché ? 0xD1BB : réponse 0x2006
-  caché ? 0xD1BC : réponse 0x2006
-  caché ? 0xD1BD : réponse 0x2006
-  caché ? 0xD1BE : réponse 0x2006
-  caché ? 0xD1BF : réponse 0x2006
-  caché ? 0xD1C2 : réponse 0x2006
-  caché ? 0xD1C3 : réponse 0x2006
-  caché ? 0xD1C4 : réponse 0x2006
-  caché ? 0xD1C5 : réponse 0x2006
-  caché ? 0xD1C6 : réponse 0x2006
-  caché ? 0xD1C7 : réponse 0x2006
-  caché ? 0xD1C8 : réponse 0x2006
-  caché ? 0xD1C9 : réponse 0x2006
-  caché ? 0xD1CA : réponse 0x2006
-  caché ? 0xD1CB : réponse 0x2006
-  caché ? 0xD1CC : réponse 0x2006
-  caché ? 0xD1CD : réponse 0x2006
-  caché ? 0xD1CE : réponse 0x2006
-  caché ? 0xD1CF : réponse 0x2006
-  caché ? 0xD1DD : réponse 0x2006
-  caché ? 0xD1DE : réponse 0x2006
-  caché ? 0xD1DF : réponse 0x2006
-  caché ? 0xD1E0 : réponse 0x2006
-  caché ? 0xD1E1 : réponse 0x2006
-  caché ? 0xD1E2 : réponse 0x2006
-  caché ? 0xD1E3 : réponse 0x2006
-  caché ? 0xD1E4 : réponse 0x2006
-  caché ? 0xD1E5 : réponse 0x2006
-  caché ? 0xD1E6 : réponse 0x2006
-  caché ? 0xD1E7 : réponse 0x2006
-  caché ? 0xD1E8 : réponse 0x2006
-  caché ? 0xD1E9 : réponse 0x2006
-  caché ? 0xD1EA : réponse 0x2006
-  caché ? 0xD1EB : réponse 0x2006
-  caché ? 0xD1EC : réponse 0x2006
-  caché ? 0xD1ED : réponse 0x2006
-  caché ? 0xD1EE : réponse 0x2006
-  caché ? 0xD1EF : réponse 0x2006
-  caché ? 0xD1F0 : réponse 0x2006
-  caché ? 0xD1F1 : réponse 0x2006
-  caché ? 0xD1F2 : réponse 0x2006
-  caché ? 0xD1F3 : réponse 0x2006
-  caché ? 0xD1F4 : réponse 0x2006
-  caché ? 0xD1F5 : réponse 0x2006
-  caché ? 0xD1F6 : réponse 0x2006
-  caché ? 0xD1F7 : réponse 0x2006
-  caché ? 0xD1F8 : réponse 0x2006
-  caché ? 0xD1F9 : réponse 0x2006
-  caché ? 0xD1FA : réponse 0x2006
-  caché ? 0xD1FB : réponse 0x2006
-  caché ? 0xD1FC : réponse 0x2006
-  caché ? 0xD1FD : réponse 0x2006
-  caché ? 0xD1FE : réponse 0x2006
-  caché ? 0xD1FF : réponse 0x2006
-  caché ? 0xD200 : réponse 0x2006
-  caché ? 0xD201 : réponse 0x2006
-  caché ? 0xD202 : réponse 0x2006
-  caché ? 0xD203 : réponse 0x2006
-  caché ? 0xD204 : réponse 0x2006
-  caché ? 0xD205 : réponse 0x2006
-  caché ? 0xD206 : réponse 0x2006
-  caché ? 0xD207 : réponse 0x2006
-  caché ? 0xD208 : réponse 0x2006
-  caché ? 0xD209 : réponse 0x2006
-  caché ? 0xD20A : réponse 0x2006
-  caché ? 0xD20B : réponse 0x2006
-  caché ? 0xD20C : réponse 0x2006
-  caché ? 0xD20D : réponse 0x2006
-  caché ? 0xD20E : réponse 0x2006
-  caché ? 0xD20F : réponse 0x2006
-  caché ? 0xD210 : réponse 0x2006
-  caché ? 0xD211 : réponse 0x2006
-  caché ? 0xD212 : réponse 0x2006
-  caché ? 0xD213 : réponse 0x2006
-  caché ? 0xD214 : réponse 0x2006
-  caché ? 0xD215 : réponse 0x2006
-  caché ? 0xD216 : réponse 0x2006
-  caché ? 0xD217 : réponse 0x2006
-  caché ? 0xD218 : réponse 0x2006
-  caché ? 0xD219 : réponse 0x2006
-  caché ? 0xD21A : réponse 0x2006
-  caché ? 0xD21B : réponse 0x2006
-  caché ? 0xD21C : réponse 0x2006
-  caché ? 0xD21D : réponse 0x2006
-  caché ? 0xD21E : réponse 0x2006
-  caché ? 0xD21F : réponse 0x2006
-  caché ? 0xD220 : réponse 0x2006
-  caché ? 0xD221 : réponse 0x2006
-  caché ? 0xD222 : réponse 0x2006
-  caché ? 0xD223 : réponse 0x2006
-  caché ? 0xD224 : réponse 0x2006
-  caché ? 0xD225 : réponse 0x2006
-  caché ? 0xD226 : réponse 0x2006
-  caché ? 0xD227 : réponse 0x2006
-  caché ? 0xD228 : réponse 0x2006
-  caché ? 0xD229 : réponse 0x2006
-  caché ? 0xD22A : réponse 0x2006
-  caché ? 0xD22B : réponse 0x2006
-  caché ? 0xD22C : réponse 0x2006
-  caché ? 0xD22D : réponse 0x2006
-  caché ? 0xD22E : réponse 0x2006
-  caché ? 0xD22F : réponse 0x2006
-  caché ? 0xD230 : réponse 0x2006
-  caché ? 0xD231 : réponse 0x2006
-  caché ? 0xD232 : réponse 0x2006
-  caché ? 0xD233 : réponse 0x2006
-  caché ? 0xD234 : réponse 0x2006
-  caché ? 0xD235 : réponse 0x2006
-  caché ? 0xD236 : réponse 0x2006
-  caché ? 0xD237 : réponse 0x2006
-  caché ? 0xD238 : réponse 0x2006
-  caché ? 0xD239 : réponse 0x2006
-  caché ? 0xD23A : réponse 0x2006
-  caché ? 0xD23B : réponse 0x2006
-  caché ? 0xD23C : réponse 0x2006
-  caché ? 0xD23D : réponse 0x2006
-  caché ? 0xD23E : réponse 0x2006
-  caché ? 0xD23F : réponse 0x2006
-  caché ? 0xD240 : réponse 0x2006
-  caché ? 0xD241 : réponse 0x2006
-  caché ? 0xD242 : réponse 0x2006
-  caché ? 0xD243 : réponse 0x2006
-  caché ? 0xD244 : réponse 0x2006
-  caché ? 0xD245 : réponse 0x2006
-  caché ? 0xD246 : réponse 0x2006
-  caché ? 0xD247 : réponse 0x2006
-  caché ? 0xD248 : réponse 0x2006
-  caché ? 0xD249 : réponse 0x2006
-  caché ? 0xD24A : réponse 0x2006
-  caché ? 0xD24B : réponse 0x2006
-  caché ? 0xD24C : réponse 0x2006
-  caché ? 0xD24D : réponse 0x2006
-  caché ? 0xD24E : réponse 0x2006
-  caché ? 0xD24F : réponse 0x2006
-  caché ? 0xD250 : réponse 0x2006
-  caché ? 0xD251 : réponse 0x2006
-  caché ? 0xD252 : réponse 0x2006
-  caché ? 0xD253 : réponse 0x2006
-  caché ? 0xD254 : réponse 0x2006
-  caché ? 0xD255 : réponse 0x2006
-  caché ? 0xD256 : réponse 0x2006
-  caché ? 0xD257 : réponse 0x2006
-  caché ? 0xD258 : réponse 0x2006
-  caché ? 0xD259 : réponse 0x2006
-  caché ? 0xD25A : réponse 0x2006
-  caché ? 0xD25B : réponse 0x2006
-  caché ? 0xD25C : réponse 0x2006
-  caché ? 0xD25D : réponse 0x2006
-  caché ? 0xD25E : réponse 0x2006
-  caché ? 0xD25F : réponse 0x2006
-  caché ? 0xD260 : réponse 0x2006
-  caché ? 0xD261 : réponse 0x2006
-  caché ? 0xD262 : réponse 0x2006
-  caché ? 0xD263 : réponse 0x2006
-  caché ? 0xD264 : réponse 0x2006
-  caché ? 0xD265 : réponse 0x2006
-  caché ? 0xD266 : réponse 0x2006
-  caché ? 0xD267 : réponse 0x2006
-  caché ? 0xD268 : réponse 0x2006
-  caché ? 0xD269 : réponse 0x2006
-  caché ? 0xD26A : réponse 0x2006
-  caché ? 0xD26B : réponse 0x2006
-  caché ? 0xD26C : réponse 0x2006
-  caché ? 0xD26D : réponse 0x2006
-  caché ? 0xD26E : réponse 0x2006
-  caché ? 0xD26F : réponse 0x2006
-  caché ? 0xD270 : réponse 0x2006
-  caché ? 0xD271 : réponse 0x2006
-  caché ? 0xD272 : réponse 0x2006
-  caché ? 0xD273 : réponse 0x2006
-  caché ? 0xD274 : réponse 0x2006
-  caché ? 0xD275 : réponse 0x2006
-  caché ? 0xD276 : réponse 0x2006
-  caché ? 0xD277 : réponse 0x2006
-  caché ? 0xD278 : réponse 0x2006
-  caché ? 0xD279 : réponse 0x2006
-  caché ? 0xD27A : réponse 0x2006
-  caché ? 0xD27B : réponse 0x2006
-  caché ? 0xD27C : réponse 0x2006
-  caché ? 0xD27D : réponse 0x2006
-  caché ? 0xD27E : réponse 0x2006
-  caché ? 0xD27F : réponse 0x2006
-  caché ? 0xD280 : réponse 0x2006
-  caché ? 0xD281 : réponse 0x2006
-  caché ? 0xD282 : réponse 0x2006
-  caché ? 0xD283 : réponse 0x2006
-  caché ? 0xD284 : réponse 0x2006
-  caché ? 0xD285 : réponse 0x2006
-  caché ? 0xD286 : réponse 0x2006
-  caché ? 0xD287 : réponse 0x2006
-  caché ? 0xD288 : réponse 0x2006
-  caché ? 0xD289 : réponse 0x2006
-  caché ? 0xD28A : réponse 0x2006
-  caché ? 0xD28B : réponse 0x2006
-  caché ? 0xD28C : réponse 0x2006
-  caché ? 0xD28D : réponse 0x2006
-  caché ? 0xD28E : réponse 0x2006
-  caché ? 0xD28F : réponse 0x2006
-  caché ? 0xD290 : réponse 0x2006
-  caché ? 0xD291 : réponse 0x2006
-  caché ? 0xD292 : réponse 0x2006
-  caché ? 0xD293 : réponse 0x2006
-  caché ? 0xD294 : réponse 0x2006
-  caché ? 0xD295 : réponse 0x2006
-  caché ? 0xD296 : réponse 0x2006
-  caché ? 0xD297 : réponse 0x2006
-  caché ? 0xD298 : réponse 0x2006
-  caché ? 0xD299 : réponse 0x2006
-  caché ? 0xD29A : réponse 0x2006
-  caché ? 0xD29B : réponse 0x2006
-  caché ? 0xD29C : réponse 0x2006
-  caché ? 0xD29D : réponse 0x2006
-  caché ? 0xD29E : réponse 0x2006
-  caché ? 0xD29F : réponse 0x2006
-  caché ? 0xD2A0 : réponse 0x2006
-  caché ? 0xD2A1 : réponse 0x2006
-  caché ? 0xD2A2 : réponse 0x2006
-  caché ? 0xD2A3 : réponse 0x2006
-  caché ? 0xD2A4 : réponse 0x2006
-  caché ? 0xD2A5 : réponse 0x2006
-  caché ? 0xD2A6 : réponse 0x2006
-  caché ? 0xD2A7 : réponse 0x2006
-  caché ? 0xD2A8 : réponse 0x2006
-  caché ? 0xD2A9 : réponse 0x2006
-  caché ? 0xD2AA : réponse 0x2006
-  caché ? 0xD2AB : réponse 0x2006
-  caché ? 0xD2AC : réponse 0x2006
-  caché ? 0xD2AD : réponse 0x2006
-  caché ? 0xD2AE : réponse 0x2006
-  caché ? 0xD2AF : réponse 0x2006
-  caché ? 0xD2B0 : réponse 0x2006
-  caché ? 0xD2B1 : réponse 0x2006
-  caché ? 0xD2B2 : réponse 0x2006
-  caché ? 0xD2B3 : réponse 0x2006
-  caché ? 0xD2B4 : réponse 0x2006
-  caché ? 0xD2B5 : réponse 0x2006
-  caché ? 0xD2B6 : réponse 0x2006
-  caché ? 0xD2B7 : réponse 0x2006
-  caché ? 0xD2B8 : réponse 0x2006
-  caché ? 0xD2B9 : réponse 0x2006
-  caché ? 0xD2BA : réponse 0x2006
-  caché ? 0xD2BB : réponse 0x2006
-  caché ? 0xD2BC : réponse 0x2006
-  caché ? 0xD2BD : réponse 0x2006
-  caché ? 0xD2BE : réponse 0x2006
-  caché ? 0xD2BF : réponse 0x2006
-  caché ? 0xD2C0 : réponse 0x2006
-  caché ? 0xD2C1 : réponse 0x2006
-  caché ? 0xD2C2 : réponse 0x2006
-  caché ? 0xD2C3 : réponse 0x2006
-  caché ? 0xD2C4 : réponse 0x2006
-  caché ? 0xD2C5 : réponse 0x2006
-  caché ? 0xD2C6 : réponse 0x2006
-  caché ? 0xD2C7 : réponse 0x2006
-  caché ? 0xD2C8 : réponse 0x2006
-  caché ? 0xD2C9 : réponse 0x2006
-  caché ? 0xD2CA : réponse 0x2006
-  caché ? 0xD2CB : réponse 0x2006
-  caché ? 0xD2CC : réponse 0x2006
-  caché ? 0xD2CD : réponse 0x2006
-  caché ? 0xD2CE : réponse 0x2006
-  caché ? 0xD2CF : réponse 0x2006
-  caché ? 0xD2D0 : réponse 0x2006
-  caché ? 0xD2D1 : réponse 0x2006
-  caché ? 0xD2D2 : réponse 0x2006
-  caché ? 0xD2D3 : réponse 0x2006
-  caché ? 0xD2D4 : réponse 0x2006
-  caché ? 0xD2D5 : réponse 0x2006
-  caché ? 0xD2D6 : réponse 0x2006
-  caché ? 0xD2D7 : réponse 0x2006
-  caché ? 0xD2D8 : réponse 0x2006
-  caché ? 0xD2D9 : réponse 0x2006
-  caché ? 0xD2DA : réponse 0x2006
-  caché ? 0xD2DB : réponse 0x2006
-  caché ? 0xD2DC : réponse 0x2006
-  caché ? 0xD2DD : réponse 0x2006
-  caché ? 0xD2DE : réponse 0x2006
-  caché ? 0xD2DF : réponse 0x2006
-  caché ? 0xD2E0 : réponse 0x2006
-  caché ? 0xD2E1 : réponse 0x2006
-  caché ? 0xD2E2 : réponse 0x2006
-  caché ? 0xD2E3 : réponse 0x2006
-  caché ? 0xD2E4 : réponse 0x2006
-  caché ? 0xD2E5 : réponse 0x2006
-  caché ? 0xD2E6 : réponse 0x2006
-  caché ? 0xD2E7 : réponse 0x2006
-  caché ? 0xD2E8 : réponse 0x2006
-  caché ? 0xD2E9 : réponse 0x2006
-  caché ? 0xD2EA : réponse 0x2006
-  caché ? 0xD2EB : réponse 0x2006
-  caché ? 0xD2EC : réponse 0x2006
-  caché ? 0xD2ED : réponse 0x2006
-  caché ? 0xD2EE : réponse 0x2006
-  caché ? 0xD2EF : réponse 0x2006
-  caché ? 0xD2F0 : réponse 0x2006
-  caché ? 0xD2F1 : réponse 0x2006
-  caché ? 0xD2F2 : réponse 0x2006
-  caché ? 0xD2F3 : réponse 0x2006
-  caché ? 0xD2F4 : réponse 0x2006
-  caché ? 0xD2F5 : réponse 0x2006
-  caché ? 0xD2F6 : réponse 0x2006
-  caché ? 0xD2F7 : réponse 0x2006
-  caché ? 0xD2F8 : réponse 0x2006
-  caché ? 0xD2F9 : réponse 0x2006
-  caché ? 0xD2FA : réponse 0x2006
-  caché ? 0xD2FB : réponse 0x2006
-  caché ? 0xD2FC : réponse 0x2006
-  caché ? 0xD2FD : réponse 0x2006
-  caché ? 0xD2FE : réponse 0x2006
-  caché ? 0xD2FF : réponse 0x2006
-CurveDownload 0x90C5 [] : 2116 octets → courbe_90c5_sans.bin | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 …
-CurveDownload 0x90C5 [0] : réponse 0x2006
-Résultats dans sondes/d200/usb/2026-10.22
+  Nikon 0xD010: write | 10 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD011: write | 11 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD012: write | 12 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD013: write | 13 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD014: write | 14 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD015: write | 15 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD016: write | 16 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD017: write | 17 d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD018: write | 18 d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD019: write | 19 d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01A: write | 1a d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01B: write | 1b d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01C: write | 1c d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01D: write | 1d d0 01 00 01 00 00 01 fd 03 01
+  Nikon 0xD01E: write | 1e d0 04 00 01 14 00 14 00 01 00 00 1e 00 01 00
+  Nikon 0xD01F: write | 1f d0 02 00 01 00 00 01 00 04 01
+  Nikon 0xD020: write | 20 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD021: write | 21 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD022: write | 22 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD023: write | 23 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD024: write | 24 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD025: read | 25 d0 06 00 00 00 01 00 01 84 01 b0 01 00
+  Nikon 0xD026: read | 26 d0 06 00 00 00 01 00 01 92 01 c5 01 00
+  Nikon 0xD027: read | 27 d0 06 00 00 00 01 00 01 22 02 9b 01 00
+  Nikon 0xD028: read | 28 d0 06 00 00 00 01 00 01 6c 01 2c 01 00
+  Nikon 0xD029: read | 29 d0 06 00 00 00 01 00 01 66 01 cd 01 00
+  Nikon 0xD02A: write | 2a d0 02 00 01 00 04 01 00 06 01
+  Nikon 0xD02B: write | 2b d0 02 00 01 00 03 01 00 04 01
+  Nikon 0xD02C: write | 2c d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD02D: write | 2d d0 01 00 01 00 00 01 f7 09 03
+  Nikon 0xD02E: write | 2e d0 02 00 01 00 00 01 00 28 01
+  Nikon 0xD02F: write | 2f d0 02 00 01 00 00 01 00 16 01
+  Nikon 0xD031: write | 31 d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD032: write | 32 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD040: write | 40 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD041: write | 41 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD042: write | 42 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD043: write | 43 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD044: write | 44 d0 ff ff 01 15 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD045: write | 45 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD048: write | 48 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD049: write | 49 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD04A: write | 4a d0 02 00 01 02 02 01 00 03 01
+  Nikon 0xD04B: write | 4b d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD04F: write | 4f d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD050: write | 50 d0 02 00 01 00 00 01 00 05 01
+  Nikon 0xD051: write | 51 d0 02 00 01 01 01 01 00 03 01
+  Nikon 0xD052: write | 52 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD054: write | 54 d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD055: write | 55 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD056: write | 56 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD057: write | 57 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD058: write | 58 d0 02 00 01 00 01 01 00 02 01
+  Nikon 0xD059: write | 59 d0 02 00 01 01 01 01 00 04 01
+  Nikon 0xD05A: write | 5a d0 01 00 01 00 00 01 fa 06 01
+  Nikon 0xD05B: write | 5b d0 01 00 01 00 00 01 fa 06 01
+  Nikon 0xD05C: write | 5c d0 01 00 01 00 00 01 fa 06 01
+  Nikon 0xD05E: write | 5e d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD05F: write | 5f d0 02 00 01 00 00 01 00 04 01
+  Nikon 0xD062: write | 62 d0 02 00 01 01 01 01 00 04 01
+  Nikon 0xD063: write | 63 d0 02 00 01 02 02 01 00 03 01
+  Nikon 0xD064: write | 64 d0 02 00 01 01 01 01 00 04 01
+  Nikon 0xD068: write | 68 d0 02 00 01 01 01 01 00 03 01
+  Nikon 0xD06A: write | 6a d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD06B: write | 6b d0 02 00 01 00 01 01 00 01 01
+  Nikon 0xD06C: write | 6c d0 02 00 01 00 01 01 00 02 01
+  Nikon 0xD06F: write | 6f d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD070: write | 70 d0 02 00 01 02 02 01 00 03 01
+  Nikon 0xD074: write | 74 d0 02 00 01 00 00 01 00 07 01
+  Nikon 0xD075: write | 75 d0 02 00 01 00 00 01 00 0b 01
+  Nikon 0xD077: write | 77 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD078: write | 78 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD079: write | 79 d0 02 00 01 00 00 01 00 03 01
+  Nikon 0xD07A: write | 7a d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD07B: write | 7b d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD080: write | 80 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD081: write | 81 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD082: write | 82 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD083: write | 83 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD084: write | 84 d0 02 00 01 00 06 01 00 09 01
+  Nikon 0xD085: write | 85 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD086: write | 86 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD087: write | 87 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD088: write | 88 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD089: write | 89 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD08A: write | 8a d0 02 00 01 01 01 01 00 01 01
+  Nikon 0xD08B: write | 8b d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD090: write | 90 d0 ff ff 01 25 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 20 00 …
+  Nikon 0xD091: write | 91 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD092: write | 92 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD0C0: write | c0 d0 02 00 01 00 00 01 00 01 01
+  Nikon 0xD0C1: write | c1 d0 02 00 01 00 03 01 00 03 01
+  Nikon 0xD0C2: write | c2 d0 02 00 01 04 00 01 00 07 01
+  Nikon 0xD0C3: read | c3 d0 02 00 00 01 01 01 01 09 01
+  Nikon 0xD0C4: write | c4 d0 02 00 01 00 00 01 00 02 01
+  Nikon 0xD0C5: write | c5 d0 02 00 01 04 00 01 00 07 01
+  Nikon 0xD0E0: read | e0 d0 02 00 00 00 00 00
+  Nikon 0xD0E1: read | e1 d0 02 00 00 01 00 01 00 01 01
+  Nikon 0xD0E2: read | e2 d0 02 00 00 01 00 00
+  Nikon 0xD0E3: read | e3 d0 06 00 00 88 13 00 00 00 00 00 00 00
+  Nikon 0xD0E4: read | e4 d0 06 00 00 88 13 00 00 00 00 00 00 00
+  Nikon 0xD0E5: read | e5 d0 04 00 00 8c 00 00 00 00
+  Nikon 0xD0E6: read | e6 d0 04 00 00 40 06 00 00 00
+  Nikon 0xD100: read | 00 d1 06 00 00 40 1f 01 00 0f 00 01 00 02 1c 00 40 1f 01 00 00 19 01 00 …
+  Nikon 0xD101: read | 01 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD102: read | 02 d1 02 00 00 00 00 00
+  Nikon 0xD103: read | 03 d1 02 00 00 19 0a 01 01 19 01
+  Nikon 0xD104: read | 04 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD105: read | 05 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD106: read | 06 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD108: write | 08 d1 02 00 01 00 00 01 00 0a 01
+  Nikon 0xD109: write | 09 d1 01 00 01 00 00 01 e2 1e 02
+  Nikon 0xD10A: read | 0a d1 01 00 00 00 fe 01 80 7f 01
+  Nikon 0xD10B: write | 0b d1 02 00 01 00 00 01 00 01 01
+  Nikon 0xD10C: read | 0c d1 02 00 00 00 01 01 00 01 01
+  Nikon 0xD10D: read | 0d d1 ff ff 00 15 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 30 00 …
+  Nikon 0xD10E: read | 0e d1 02 00 00 00 00 01 00 02 01
+  Nikon 0xD10F: read | 0f d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD120: read | 20 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD121: read | 21 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD122: read | 22 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD124: read | 24 d1 01 00 00 00 00 01 ee 12 01
+  Nikon 0xD125: read | 25 d1 02 00 00 00 00 01 00 07 01
+  Nikon 0xD126: write | 26 d1 01 00 01 00 00 01 ee 06 02
+  Nikon 0xD140: write | 40 d1 02 00 01 00 05 01 00 06 01
+  Nikon 0xD142: write | 42 d1 02 00 01 01 00 01 00 03 01
+  Nikon 0xD160: write | 60 d1 02 00 01 00 02 01 00 02 01
+  Nikon 0xD163: write | 63 d1 02 00 01 00 00 01 00 01 01
+  Nikon 0xD164: write | 64 d1 02 00 01 08 09 01 00 0d 01
+  Nikon 0xD166: write | 66 d1 02 00 01 00 00 01 00 02 01
+  Nikon 0xD167: write | 67 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD16C: write | 6c d1 02 00 01 00 01 01 00 01 01
+  Nikon 0xD16D: write | 6d d1 02 00 01 00 00 01 00 07 01
+  Nikon 0xD181: write | 81 d1 02 00 01 00 00 01 00 01 01
+  Nikon 0xD182: write | 82 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD183: write | 83 d1 02 00 01 03 01 01 00 03 01
+  Nikon 0xD1C0: read | c0 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD1C1: read | c1 d1 02 00 00 00 00 01 00 01 01
+  Nikon 0xD1D0: write | d0 d1 02 00 01 04 03 01 00 05 01
+  Nikon 0xD1D1: write | d1 d1 02 00 01 09 08 01 00 0d 01
+  Nikon 0xD1D2: write | d2 d1 02 00 01 09 09 01 00 0d 01
+  Nikon 0xD1D3: write | d3 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD1D4: write | d4 d1 02 00 01 00 00 01 00 02 01
+  Nikon 0xD1D5: write | d5 d1 02 00 01 09 09 01 00 12 01
+  Nikon 0xD1D6: write | d6 d1 02 00 01 00 00 01 00 07 01
+  Nikon 0xD1D7: write | d7 d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD1D8: write | d8 d1 02 00 01 09 09 01 00 12 01
+  Nikon 0xD1D9: write | d9 d1 02 00 01 00 00 01 00 07 01
+  Nikon 0xD1DA: write | da d1 02 00 01 00 00 01 00 03 01
+  Nikon 0xD1DB: write | db d1 02 00 01 09 09 01 00 12 01
+  Nikon 0xD1DC: write | dc d1 02 00 01 00 00 01 00 07 01
+  hidden? 0x5000: response 0x2006
+  hidden? 0x5002: response 0x2006
+  hidden? 0x5006: response 0x2006
+  hidden? 0x5009: response 0x2006
+  hidden? 0x5012: response 0x2006
+  hidden? 0x5014: response 0x2006
+  hidden? 0x5015: response 0x2006
+  hidden? 0x5016: response 0x2006
+  hidden? 0x5017: response 0x2006
+  hidden? 0x5019: response 0x2006
+  hidden? 0x501A: response 0x2006
+  hidden? 0x501B: response 0x2006
+  hidden? 0x501D: response 0x2006
+  hidden? 0x501E: response 0x2006
+  hidden? 0x501F: response 0x2006
+  hidden? 0x5020: response 0x2006
+  hidden? 0x5021: response 0x2006
+  hidden? 0x5022: response 0x2006
+  hidden? 0x5023: response 0x2006
+  hidden? 0x5024: response 0x2006
+  hidden? 0x5025: response 0x2006
+  hidden? 0x5026: response 0x2006
+  hidden? 0x5027: response 0x2006
+  hidden? 0x5028: response 0x2006
+  hidden? 0x5029: response 0x2006
+  hidden? 0x502A: response 0x2006
+  hidden? 0x502B: response 0x2006
+  hidden? 0x502C: response 0x2006
+  hidden? 0x502D: response 0x2006
+  hidden? 0x502E: response 0x2006
+  hidden? 0x502F: response 0x2006
+  hidden? 0x5030: response 0x2006
+  hidden? 0x5031: response 0x2006
+  hidden? 0x5032: response 0x2006
+  hidden? 0x5033: response 0x2006
+  hidden? 0x5034: response 0x2006
+  hidden? 0x5035: response 0x2006
+  hidden? 0x5036: response 0x2006
+  hidden? 0x5037: response 0x2006
+  hidden? 0x5038: response 0x2006
+  hidden? 0x5039: response 0x2006
+  hidden? 0x503A: response 0x2006
+  hidden? 0x503B: response 0x2006
+  hidden? 0x503C: response 0x2006
+  hidden? 0x503D: response 0x2006
+  hidden? 0x503E: response 0x2006
+  hidden? 0x503F: response 0x2006
+  hidden? 0x5040: response 0x2006
+  hidden? 0x5041: response 0x2006
+  hidden? 0x5042: response 0x2006
+  hidden? 0x5043: response 0x2006
+  hidden? 0x5044: response 0x2006
+  hidden? 0x5045: response 0x2006
+  hidden? 0x5046: response 0x2006
+  hidden? 0x5047: response 0x2006
+  hidden? 0x5048: response 0x2006
+  hidden? 0x5049: response 0x2006
+  hidden? 0x504A: response 0x2006
+  hidden? 0x504B: response 0x2006
+  hidden? 0x504C: response 0x2006
+  hidden? 0x504D: response 0x2006
+  hidden? 0x504E: response 0x2006
+  hidden? 0x504F: response 0x2006
+  hidden? 0x5050: response 0x2006
+  hidden? 0x5051: response 0x2006
+  hidden? 0x5052: response 0x2006
+  hidden? 0x5053: response 0x2006
+  hidden? 0x5054: response 0x2006
+  hidden? 0x5055: response 0x2006
+  hidden? 0x5056: response 0x2006
+  hidden? 0x5057: response 0x2006
+  hidden? 0x5058: response 0x2006
+  hidden? 0x5059: response 0x2006
+  hidden? 0x505A: response 0x2006
+  hidden? 0x505B: response 0x2006
+  hidden? 0x505C: response 0x2006
+  hidden? 0x505D: response 0x2006
+  hidden? 0x505E: response 0x2006
+  hidden? 0x505F: response 0x2006
+  hidden? 0x5060: response 0x2006
+  hidden? 0x5061: response 0x2006
+  hidden? 0x5062: response 0x2006
+  hidden? 0x5063: response 0x2006
+  hidden? 0x5064: response 0x2006
+  hidden? 0x5065: response 0x2006
+  hidden? 0x5066: response 0x2006
+  hidden? 0x5067: response 0x2006
+  hidden? 0x5068: response 0x2006
+  hidden? 0x5069: response 0x2006
+  hidden? 0x506A: response 0x2006
+  hidden? 0x506B: response 0x2006
+  hidden? 0x506C: response 0x2006
+  hidden? 0x506D: response 0x2006
+  hidden? 0x506E: response 0x2006
+  hidden? 0x506F: response 0x2006
+  hidden? 0x5070: response 0x2006
+  hidden? 0x5071: response 0x2006
+  hidden? 0x5072: response 0x2006
+  hidden? 0x5073: response 0x2006
+  hidden? 0x5074: response 0x2006
+  hidden? 0x5075: response 0x2006
+  hidden? 0x5076: response 0x2006
+  hidden? 0x5077: response 0x2006
+  hidden? 0x5078: response 0x2006
+  hidden? 0x5079: response 0x2006
+  hidden? 0x507A: response 0x2006
+  hidden? 0x507B: response 0x2006
+  hidden? 0x507C: response 0x2006
+  hidden? 0x507D: response 0x2006
+  hidden? 0x507E: response 0x2006
+  hidden? 0x507F: response 0x2006
+  hidden? 0x5080: response 0x2006
+  hidden? 0x5081: response 0x2006
+  hidden? 0x5082: response 0x2006
+  hidden? 0x5083: response 0x2006
+  hidden? 0x5084: response 0x2006
+  hidden? 0x5085: response 0x2006
+  hidden? 0x5086: response 0x2006
+  hidden? 0x5087: response 0x2006
+  hidden? 0x5088: response 0x2006
+  hidden? 0x5089: response 0x2006
+  hidden? 0x508A: response 0x2006
+  hidden? 0x508B: response 0x2006
+  hidden? 0x508C: response 0x2006
+  hidden? 0x508D: response 0x2006
+  hidden? 0x508E: response 0x2006
+  hidden? 0x508F: response 0x2006
+  hidden? 0x5090: response 0x2006
+  hidden? 0x5091: response 0x2006
+  hidden? 0x5092: response 0x2006
+  hidden? 0x5093: response 0x2006
+  hidden? 0x5094: response 0x2006
+  hidden? 0x5095: response 0x2006
+  hidden? 0x5096: response 0x2006
+  hidden? 0x5097: response 0x2006
+  hidden? 0x5098: response 0x2006
+  hidden? 0x5099: response 0x2006
+  hidden? 0x509A: response 0x2006
+  hidden? 0x509B: response 0x2006
+  hidden? 0x509C: response 0x2006
+  hidden? 0x509D: response 0x2006
+  hidden? 0x509E: response 0x2006
+  hidden? 0x509F: response 0x2006
+  hidden? 0x50A0: response 0x2006
+  hidden? 0x50A1: response 0x2006
+  hidden? 0x50A2: response 0x2006
+  hidden? 0x50A3: response 0x2006
+  hidden? 0x50A4: response 0x2006
+  hidden? 0x50A5: response 0x2006
+  hidden? 0x50A6: response 0x2006
+  hidden? 0x50A7: response 0x2006
+  hidden? 0x50A8: response 0x2006
+  hidden? 0x50A9: response 0x2006
+  hidden? 0x50AA: response 0x2006
+  hidden? 0x50AB: response 0x2006
+  hidden? 0x50AC: response 0x2006
+  hidden? 0x50AD: response 0x2006
+  hidden? 0x50AE: response 0x2006
+  hidden? 0x50AF: response 0x2006
+  hidden? 0x50B0: response 0x2006
+  hidden? 0x50B1: response 0x2006
+  hidden? 0x50B2: response 0x2006
+  hidden? 0x50B3: response 0x2006
+  hidden? 0x50B4: response 0x2006
+  hidden? 0x50B5: response 0x2006
+  hidden? 0x50B6: response 0x2006
+  hidden? 0x50B7: response 0x2006
+  hidden? 0x50B8: response 0x2006
+  hidden? 0x50B9: response 0x2006
+  hidden? 0x50BA: response 0x2006
+  hidden? 0x50BB: response 0x2006
+  hidden? 0x50BC: response 0x2006
+  hidden? 0x50BD: response 0x2006
+  hidden? 0x50BE: response 0x2006
+  hidden? 0x50BF: response 0x2006
+  hidden? 0x50C0: response 0x2006
+  hidden? 0x50C1: response 0x2006
+  hidden? 0x50C2: response 0x2006
+  hidden? 0x50C3: response 0x2006
+  hidden? 0x50C4: response 0x2006
+  hidden? 0x50C5: response 0x2006
+  hidden? 0x50C6: response 0x2006
+  hidden? 0x50C7: response 0x2006
+  hidden? 0x50C8: response 0x2006
+  hidden? 0x50C9: response 0x2006
+  hidden? 0x50CA: response 0x2006
+  hidden? 0x50CB: response 0x2006
+  hidden? 0x50CC: response 0x2006
+  hidden? 0x50CD: response 0x2006
+  hidden? 0x50CE: response 0x2006
+  hidden? 0x50CF: response 0x2006
+  hidden? 0x50D0: response 0x2006
+  hidden? 0x50D1: response 0x2006
+  hidden? 0x50D2: response 0x2006
+  hidden? 0x50D3: response 0x2006
+  hidden? 0x50D4: response 0x2006
+  hidden? 0x50D5: response 0x2006
+  hidden? 0x50D6: response 0x2006
+  hidden? 0x50D7: response 0x2006
+  hidden? 0x50D8: response 0x2006
+  hidden? 0x50D9: response 0x2006
+  hidden? 0x50DA: response 0x2006
+  hidden? 0x50DB: response 0x2006
+  hidden? 0x50DC: response 0x2006
+  hidden? 0x50DD: response 0x2006
+  hidden? 0x50DE: response 0x2006
+  hidden? 0x50DF: response 0x2006
+  hidden? 0x50E0: response 0x2006
+  hidden? 0x50E1: response 0x2006
+  hidden? 0x50E2: response 0x2006
+  hidden? 0x50E3: response 0x2006
+  hidden? 0x50E4: response 0x2006
+  hidden? 0x50E5: response 0x2006
+  hidden? 0x50E6: response 0x2006
+  hidden? 0x50E7: response 0x2006
+  hidden? 0x50E8: response 0x2006
+  hidden? 0x50E9: response 0x2006
+  hidden? 0x50EA: response 0x2006
+  hidden? 0x50EB: response 0x2006
+  hidden? 0x50EC: response 0x2006
+  hidden? 0x50ED: response 0x2006
+  hidden? 0x50EE: response 0x2006
+  hidden? 0x50EF: response 0x2006
+  hidden? 0x50F0: response 0x2006
+  hidden? 0x50F1: response 0x2006
+  hidden? 0x50F2: response 0x2006
+  hidden? 0x50F3: response 0x2006
+  hidden? 0x50F4: response 0x2006
+  hidden? 0x50F5: response 0x2006
+  hidden? 0x50F6: response 0x2006
+  hidden? 0x50F7: response 0x2006
+  hidden? 0x50F8: response 0x2006
+  hidden? 0x50F9: response 0x2006
+  hidden? 0x50FA: response 0x2006
+  hidden? 0x50FB: response 0x2006
+  hidden? 0x50FC: response 0x2006
+  hidden? 0x50FD: response 0x2006
+  hidden? 0x50FE: response 0x2006
+  hidden? 0x50FF: response 0x2006
+  hidden? 0xD000: response 0x2006
+  hidden? 0xD001: response 0x2006
+  hidden? 0xD002: response 0x2006
+  hidden? 0xD003: response 0x2006
+  hidden? 0xD004: response 0x2006
+  hidden? 0xD005: response 0x2006
+  hidden? 0xD006: response 0x2006
+  hidden? 0xD007: response 0x2006
+  hidden? 0xD008: response 0x2006
+  hidden? 0xD009: response 0x2006
+  hidden? 0xD00A: response 0x2006
+  hidden? 0xD00B: response 0x2006
+  hidden? 0xD00C: response 0x2006
+  hidden? 0xD00D: response 0x2006
+  hidden? 0xD00E: response 0x2006
+  hidden? 0xD00F: response 0x2006
+  hidden? 0xD030: response 0x2006
+  hidden? 0xD033: response 0x2006
+  hidden? 0xD034: response 0x2006
+  hidden? 0xD035: response 0x2006
+  hidden? 0xD036: response 0x2006
+  hidden? 0xD037: response 0x2006
+  hidden? 0xD038: response 0x2006
+  hidden? 0xD039: response 0x2006
+  hidden? 0xD03A: response 0x2006
+  hidden? 0xD03B: response 0x2006
+  hidden? 0xD03C: response 0x2006
+  hidden? 0xD03D: response 0x2006
+  hidden? 0xD03E: response 0x2006
+  hidden? 0xD03F: response 0x2006
+  hidden? 0xD046: response 0x2006
+  hidden? 0xD047: response 0x2006
+  hidden? 0xD04C: response 0x2006
+  hidden? 0xD04D: response 0x2006
+  hidden? 0xD04E: response 0x2006
+  hidden? 0xD053: response 0x2006
+  hidden? 0xD05D: response 0x2006
+  hidden? 0xD060: response 0x2006
+  hidden? 0xD061: response 0x2006
+  hidden? 0xD065: response 0x2006
+  hidden? 0xD066: response 0x2006
+  hidden? 0xD067: response 0x2006
+  hidden? 0xD069: response 0x2006
+  hidden? 0xD06D: response 0x2006
+  hidden? 0xD06E: response 0x2006
+  hidden? 0xD071: response 0x2006
+  hidden? 0xD072: response 0x2006
+  hidden? 0xD073: response 0x2006
+  hidden? 0xD076: response 0x2006
+  hidden? 0xD07C: response 0x2006
+  hidden? 0xD07D: response 0x2006
+  hidden? 0xD07E: response 0x2006
+  hidden? 0xD07F: response 0x2006
+  hidden? 0xD08C: response 0x2006
+  hidden? 0xD08D: response 0x2006
+  hidden? 0xD08E: response 0x2006
+  hidden? 0xD08F: response 0x2006
+  hidden? 0xD093: response 0x2006
+  hidden? 0xD094: response 0x2006
+  hidden? 0xD095: response 0x2006
+  hidden? 0xD096: response 0x2006
+  hidden? 0xD097: response 0x2006
+  hidden? 0xD098: response 0x2006
+  hidden? 0xD099: response 0x2006
+  hidden? 0xD09A: response 0x2006
+  hidden? 0xD09B: response 0x2006
+  hidden? 0xD09C: response 0x2006
+  hidden? 0xD09D: response 0x2006
+  hidden? 0xD09E: response 0x2006
+  hidden? 0xD09F: response 0x2006
+  hidden? 0xD0A0: response 0x2006
+  hidden? 0xD0A1: response 0x2006
+  hidden? 0xD0A2: response 0x2006
+  hidden? 0xD0A3: response 0x2006
+  hidden? 0xD0A4: response 0x2006
+  hidden? 0xD0A5: response 0x2006
+  hidden? 0xD0A6: response 0x2006
+  hidden? 0xD0A7: response 0x2006
+  hidden? 0xD0A8: response 0x2006
+  hidden? 0xD0A9: response 0x2006
+  hidden? 0xD0AA: response 0x2006
+  hidden? 0xD0AB: response 0x2006
+  hidden? 0xD0AC: response 0x2006
+  hidden? 0xD0AD: response 0x2006
+  hidden? 0xD0AE: response 0x2006
+  hidden? 0xD0AF: response 0x2006
+  hidden? 0xD0B0: response 0x2006
+  hidden? 0xD0B1: response 0x2006
+  hidden? 0xD0B2: response 0x2006
+  hidden? 0xD0B3: response 0x2006
+  hidden? 0xD0B4: response 0x2006
+  hidden? 0xD0B5: response 0x2006
+  hidden? 0xD0B6: response 0x2006
+  hidden? 0xD0B7: response 0x2006
+  hidden? 0xD0B8: response 0x2006
+  hidden? 0xD0B9: response 0x2006
+  hidden? 0xD0BA: response 0x2006
+  hidden? 0xD0BB: response 0x2006
+  hidden? 0xD0BC: response 0x2006
+  hidden? 0xD0BD: response 0x2006
+  hidden? 0xD0BE: response 0x2006
+  hidden? 0xD0BF: response 0x2006
+  hidden? 0xD0C6: response 0x2006
+  hidden? 0xD0C7: response 0x2006
+  hidden? 0xD0C8: response 0x2006
+  hidden? 0xD0C9: response 0x2006
+  hidden? 0xD0CA: response 0x2006
+  hidden? 0xD0CB: response 0x2006
+  hidden? 0xD0CC: response 0x2006
+  hidden? 0xD0CD: response 0x2006
+  hidden? 0xD0CE: response 0x2006
+  hidden? 0xD0CF: response 0x2006
+  hidden? 0xD0D0: response 0x2006
+  hidden? 0xD0D1: response 0x2006
+  hidden? 0xD0D2: response 0x2006
+  hidden? 0xD0D3: response 0x2006
+  hidden? 0xD0D4: response 0x2006
+  hidden? 0xD0D5: response 0x2006
+  hidden? 0xD0D6: response 0x2006
+  hidden? 0xD0D7: response 0x2006
+  hidden? 0xD0D8: response 0x2006
+  hidden? 0xD0D9: response 0x2006
+  hidden? 0xD0DA: response 0x2006
+  hidden? 0xD0DB: response 0x2006
+  hidden? 0xD0DC: response 0x2006
+  hidden? 0xD0DD: response 0x2006
+  hidden? 0xD0DE: response 0x2006
+  hidden? 0xD0DF: response 0x2006
+  hidden? 0xD0E7: response 0x2006
+  hidden? 0xD0E8: response 0x2006
+  hidden? 0xD0E9: response 0x2006
+  hidden? 0xD0EA: response 0x2006
+  hidden? 0xD0EB: response 0x2006
+  hidden? 0xD0EC: response 0x2006
+  hidden? 0xD0ED: response 0x2006
+  hidden? 0xD0EE: response 0x2006
+  hidden? 0xD0EF: response 0x2006
+  hidden? 0xD0F0: response 0x2006
+  hidden? 0xD0F1: response 0x2006
+  hidden? 0xD0F2: response 0x2006
+  hidden? 0xD0F3: response 0x2006
+  hidden? 0xD0F4: response 0x2006
+  hidden? 0xD0F5: response 0x2006
+  hidden? 0xD0F6: response 0x2006
+  hidden? 0xD0F7: response 0x2006
+  hidden? 0xD0F8: response 0x2006
+  hidden? 0xD0F9: response 0x2006
+  hidden? 0xD0FA: response 0x2006
+  hidden? 0xD0FB: response 0x2006
+  hidden? 0xD0FC: response 0x2006
+  hidden? 0xD0FD: response 0x2006
+  hidden? 0xD0FE: response 0x2006
+  hidden? 0xD0FF: response 0x2006
+  hidden? 0xD107: response 0x2006
+  hidden? 0xD110: response 0x2006
+  hidden? 0xD111: response 0x2006
+  hidden? 0xD112: response 0x2006
+  hidden? 0xD113: response 0x2006
+  hidden? 0xD114: response 0x2006
+  hidden? 0xD115: response 0x2006
+  hidden? 0xD116: response 0x2006
+  hidden? 0xD117: response 0x2006
+  hidden? 0xD118: response 0x2006
+  hidden? 0xD119: response 0x2006
+  hidden? 0xD11A: response 0x2006
+  hidden? 0xD11B: response 0x2006
+  hidden? 0xD11C: response 0x2006
+  hidden? 0xD11D: response 0x2006
+  hidden? 0xD11E: response 0x2006
+  hidden? 0xD11F: response 0x2006
+  hidden? 0xD123: response 0x2006
+  hidden? 0xD127: response 0x2006
+  hidden? 0xD128: response 0x2006
+  hidden? 0xD129: response 0x2006
+  hidden? 0xD12A: response 0x2006
+  hidden? 0xD12B: response 0x2006
+  hidden? 0xD12C: response 0x2006
+  hidden? 0xD12D: response 0x2006
+  hidden? 0xD12E: response 0x2006
+  hidden? 0xD12F: response 0x2006
+  hidden? 0xD130: response 0x2006
+  hidden? 0xD131: response 0x2006
+  hidden? 0xD132: response 0x2006
+  hidden? 0xD133: response 0x2006
+  hidden? 0xD134: response 0x2006
+  hidden? 0xD135: response 0x2006
+  hidden? 0xD136: response 0x2006
+  hidden? 0xD137: response 0x2006
+  hidden? 0xD138: response 0x2006
+  hidden? 0xD139: response 0x2006
+  hidden? 0xD13A: response 0x2006
+  hidden? 0xD13B: response 0x2006
+  hidden? 0xD13C: response 0x2006
+  hidden? 0xD13D: response 0x2006
+  hidden? 0xD13E: response 0x2006
+  hidden? 0xD13F: response 0x2006
+  hidden? 0xD141: response 0x2006
+  hidden? 0xD143: response 0x2006
+  hidden? 0xD144: response 0x2006
+  hidden? 0xD145: response 0x2006
+  hidden? 0xD146: response 0x2006
+  hidden? 0xD147: response 0x2006
+  hidden? 0xD148: response 0x2006
+  hidden? 0xD149: response 0x2006
+  hidden? 0xD14A: response 0x2006
+  hidden? 0xD14B: response 0x2006
+  hidden? 0xD14C: response 0x2006
+  hidden? 0xD14D: response 0x2006
+  hidden? 0xD14E: response 0x2006
+  hidden? 0xD14F: response 0x2006
+  hidden? 0xD150: response 0x2006
+  hidden? 0xD151: response 0x2006
+  hidden? 0xD152: response 0x2006
+  hidden? 0xD153: response 0x2006
+  hidden? 0xD154: response 0x2006
+  hidden? 0xD155: response 0x2006
+  hidden? 0xD156: response 0x2006
+  hidden? 0xD157: response 0x2006
+  hidden? 0xD158: response 0x2006
+  hidden? 0xD159: response 0x2006
+  hidden? 0xD15A: response 0x2006
+  hidden? 0xD15B: response 0x2006
+  hidden? 0xD15C: response 0x2006
+  hidden? 0xD15D: response 0x2006
+  hidden? 0xD15E: response 0x2006
+  hidden? 0xD15F: response 0x2006
+  hidden? 0xD161: response 0x2006
+  hidden? 0xD162: response 0x2006
+  hidden? 0xD165: response 0x2006
+  hidden? 0xD168: response 0x2006
+  hidden? 0xD169: response 0x2006
+  hidden? 0xD16A: response 0x2006
+  hidden? 0xD16B: response 0x2006
+  hidden? 0xD16E: response 0x2006
+  hidden? 0xD16F: response 0x2006
+  hidden? 0xD170: response 0x2006
+  hidden? 0xD171: response 0x2006
+  hidden? 0xD172: response 0x2006
+  hidden? 0xD173: response 0x2006
+  hidden? 0xD174: response 0x2006
+  hidden? 0xD175: response 0x2006
+  hidden? 0xD176: response 0x2006
+  hidden? 0xD177: response 0x2006
+  hidden? 0xD178: response 0x2006
+  hidden? 0xD179: response 0x2006
+  hidden? 0xD17A: response 0x2006
+  hidden? 0xD17B: response 0x2006
+  hidden? 0xD17C: response 0x2006
+  hidden? 0xD17D: response 0x2006
+  hidden? 0xD17E: response 0x2006
+  hidden? 0xD17F: response 0x2006
+  hidden? 0xD180: response 0x2006
+  hidden? 0xD184: response 0x2006
+  hidden? 0xD185: response 0x2006
+  hidden? 0xD186: response 0x2006
+  hidden? 0xD187: response 0x2006
+  hidden? 0xD188: response 0x2006
+  hidden? 0xD189: response 0x2006
+  hidden? 0xD18A: response 0x2006
+  hidden? 0xD18B: response 0x2006
+  hidden? 0xD18C: response 0x2006
+  hidden? 0xD18D: response 0x2006
+  hidden? 0xD18E: response 0x2006
+  hidden? 0xD18F: response 0x2006
+  hidden? 0xD190: response 0x2006
+  hidden? 0xD191: response 0x2006
+  hidden? 0xD192: response 0x2006
+  hidden? 0xD193: response 0x2006
+  hidden? 0xD194: response 0x2006
+  hidden? 0xD195: response 0x2006
+  hidden? 0xD196: response 0x2006
+  hidden? 0xD197: response 0x2006
+  hidden? 0xD198: response 0x2006
+  hidden? 0xD199: response 0x2006
+  hidden? 0xD19A: response 0x2006
+  hidden? 0xD19B: response 0x2006
+  hidden? 0xD19C: response 0x2006
+  hidden? 0xD19D: response 0x2006
+  hidden? 0xD19E: response 0x2006
+  hidden? 0xD19F: response 0x2006
+  hidden? 0xD1A0: response 0x2006
+  hidden? 0xD1A1: response 0x2006
+  hidden? 0xD1A2: response 0x2006
+  hidden? 0xD1A3: response 0x2006
+  hidden? 0xD1A4: response 0x2006
+  hidden? 0xD1A5: response 0x2006
+  hidden? 0xD1A6: response 0x2006
+  hidden? 0xD1A7: response 0x2006
+  hidden? 0xD1A8: response 0x2006
+  hidden? 0xD1A9: response 0x2006
+  hidden? 0xD1AA: response 0x2006
+  hidden? 0xD1AB: response 0x2006
+  hidden? 0xD1AC: response 0x2006
+  hidden? 0xD1AD: response 0x2006
+  hidden? 0xD1AE: response 0x2006
+  hidden? 0xD1AF: response 0x2006
+  hidden? 0xD1B0: response 0x2006
+  hidden? 0xD1B1: response 0x2006
+  hidden? 0xD1B2: response 0x2006
+  hidden? 0xD1B3: response 0x2006
+  hidden? 0xD1B4: response 0x2006
+  hidden? 0xD1B5: response 0x2006
+  hidden? 0xD1B6: response 0x2006
+  hidden? 0xD1B7: response 0x2006
+  hidden? 0xD1B8: response 0x2006
+  hidden? 0xD1B9: response 0x2006
+  hidden? 0xD1BA: response 0x2006
+  hidden? 0xD1BB: response 0x2006
+  hidden? 0xD1BC: response 0x2006
+  hidden? 0xD1BD: response 0x2006
+  hidden? 0xD1BE: response 0x2006
+  hidden? 0xD1BF: response 0x2006
+  hidden? 0xD1C2: response 0x2006
+  hidden? 0xD1C3: response 0x2006
+  hidden? 0xD1C4: response 0x2006
+  hidden? 0xD1C5: response 0x2006
+  hidden? 0xD1C6: response 0x2006
+  hidden? 0xD1C7: response 0x2006
+  hidden? 0xD1C8: response 0x2006
+  hidden? 0xD1C9: response 0x2006
+  hidden? 0xD1CA: response 0x2006
+  hidden? 0xD1CB: response 0x2006
+  hidden? 0xD1CC: response 0x2006
+  hidden? 0xD1CD: response 0x2006
+  hidden? 0xD1CE: response 0x2006
+  hidden? 0xD1CF: response 0x2006
+  hidden? 0xD1DD: response 0x2006
+  hidden? 0xD1DE: response 0x2006
+  hidden? 0xD1DF: response 0x2006
+  hidden? 0xD1E0: response 0x2006
+  hidden? 0xD1E1: response 0x2006
+  hidden? 0xD1E2: response 0x2006
+  hidden? 0xD1E3: response 0x2006
+  hidden? 0xD1E4: response 0x2006
+  hidden? 0xD1E5: response 0x2006
+  hidden? 0xD1E6: response 0x2006
+  hidden? 0xD1E7: response 0x2006
+  hidden? 0xD1E8: response 0x2006
+  hidden? 0xD1E9: response 0x2006
+  hidden? 0xD1EA: response 0x2006
+  hidden? 0xD1EB: response 0x2006
+  hidden? 0xD1EC: response 0x2006
+  hidden? 0xD1ED: response 0x2006
+  hidden? 0xD1EE: response 0x2006
+  hidden? 0xD1EF: response 0x2006
+  hidden? 0xD1F0: response 0x2006
+  hidden? 0xD1F1: response 0x2006
+  hidden? 0xD1F2: response 0x2006
+  hidden? 0xD1F3: response 0x2006
+  hidden? 0xD1F4: response 0x2006
+  hidden? 0xD1F5: response 0x2006
+  hidden? 0xD1F6: response 0x2006
+  hidden? 0xD1F7: response 0x2006
+  hidden? 0xD1F8: response 0x2006
+  hidden? 0xD1F9: response 0x2006
+  hidden? 0xD1FA: response 0x2006
+  hidden? 0xD1FB: response 0x2006
+  hidden? 0xD1FC: response 0x2006
+  hidden? 0xD1FD: response 0x2006
+  hidden? 0xD1FE: response 0x2006
+  hidden? 0xD1FF: response 0x2006
+  hidden? 0xD200: response 0x2006
+  hidden? 0xD201: response 0x2006
+  hidden? 0xD202: response 0x2006
+  hidden? 0xD203: response 0x2006
+  hidden? 0xD204: response 0x2006
+  hidden? 0xD205: response 0x2006
+  hidden? 0xD206: response 0x2006
+  hidden? 0xD207: response 0x2006
+  hidden? 0xD208: response 0x2006
+  hidden? 0xD209: response 0x2006
+  hidden? 0xD20A: response 0x2006
+  hidden? 0xD20B: response 0x2006
+  hidden? 0xD20C: response 0x2006
+  hidden? 0xD20D: response 0x2006
+  hidden? 0xD20E: response 0x2006
+  hidden? 0xD20F: response 0x2006
+  hidden? 0xD210: response 0x2006
+  hidden? 0xD211: response 0x2006
+  hidden? 0xD212: response 0x2006
+  hidden? 0xD213: response 0x2006
+  hidden? 0xD214: response 0x2006
+  hidden? 0xD215: response 0x2006
+  hidden? 0xD216: response 0x2006
+  hidden? 0xD217: response 0x2006
+  hidden? 0xD218: response 0x2006
+  hidden? 0xD219: response 0x2006
+  hidden? 0xD21A: response 0x2006
+  hidden? 0xD21B: response 0x2006
+  hidden? 0xD21C: response 0x2006
+  hidden? 0xD21D: response 0x2006
+  hidden? 0xD21E: response 0x2006
+  hidden? 0xD21F: response 0x2006
+  hidden? 0xD220: response 0x2006
+  hidden? 0xD221: response 0x2006
+  hidden? 0xD222: response 0x2006
+  hidden? 0xD223: response 0x2006
+  hidden? 0xD224: response 0x2006
+  hidden? 0xD225: response 0x2006
+  hidden? 0xD226: response 0x2006
+  hidden? 0xD227: response 0x2006
+  hidden? 0xD228: response 0x2006
+  hidden? 0xD229: response 0x2006
+  hidden? 0xD22A: response 0x2006
+  hidden? 0xD22B: response 0x2006
+  hidden? 0xD22C: response 0x2006
+  hidden? 0xD22D: response 0x2006
+  hidden? 0xD22E: response 0x2006
+  hidden? 0xD22F: response 0x2006
+  hidden? 0xD230: response 0x2006
+  hidden? 0xD231: response 0x2006
+  hidden? 0xD232: response 0x2006
+  hidden? 0xD233: response 0x2006
+  hidden? 0xD234: response 0x2006
+  hidden? 0xD235: response 0x2006
+  hidden? 0xD236: response 0x2006
+  hidden? 0xD237: response 0x2006
+  hidden? 0xD238: response 0x2006
+  hidden? 0xD239: response 0x2006
+  hidden? 0xD23A: response 0x2006
+  hidden? 0xD23B: response 0x2006
+  hidden? 0xD23C: response 0x2006
+  hidden? 0xD23D: response 0x2006
+  hidden? 0xD23E: response 0x2006
+  hidden? 0xD23F: response 0x2006
+  hidden? 0xD240: response 0x2006
+  hidden? 0xD241: response 0x2006
+  hidden? 0xD242: response 0x2006
+  hidden? 0xD243: response 0x2006
+  hidden? 0xD244: response 0x2006
+  hidden? 0xD245: response 0x2006
+  hidden? 0xD246: response 0x2006
+  hidden? 0xD247: response 0x2006
+  hidden? 0xD248: response 0x2006
+  hidden? 0xD249: response 0x2006
+  hidden? 0xD24A: response 0x2006
+  hidden? 0xD24B: response 0x2006
+  hidden? 0xD24C: response 0x2006
+  hidden? 0xD24D: response 0x2006
+  hidden? 0xD24E: response 0x2006
+  hidden? 0xD24F: response 0x2006
+  hidden? 0xD250: response 0x2006
+  hidden? 0xD251: response 0x2006
+  hidden? 0xD252: response 0x2006
+  hidden? 0xD253: response 0x2006
+  hidden? 0xD254: response 0x2006
+  hidden? 0xD255: response 0x2006
+  hidden? 0xD256: response 0x2006
+  hidden? 0xD257: response 0x2006
+  hidden? 0xD258: response 0x2006
+  hidden? 0xD259: response 0x2006
+  hidden? 0xD25A: response 0x2006
+  hidden? 0xD25B: response 0x2006
+  hidden? 0xD25C: response 0x2006
+  hidden? 0xD25D: response 0x2006
+  hidden? 0xD25E: response 0x2006
+  hidden? 0xD25F: response 0x2006
+  hidden? 0xD260: response 0x2006
+  hidden? 0xD261: response 0x2006
+  hidden? 0xD262: response 0x2006
+  hidden? 0xD263: response 0x2006
+  hidden? 0xD264: response 0x2006
+  hidden? 0xD265: response 0x2006
+  hidden? 0xD266: response 0x2006
+  hidden? 0xD267: response 0x2006
+  hidden? 0xD268: response 0x2006
+  hidden? 0xD269: response 0x2006
+  hidden? 0xD26A: response 0x2006
+  hidden? 0xD26B: response 0x2006
+  hidden? 0xD26C: response 0x2006
+  hidden? 0xD26D: response 0x2006
+  hidden? 0xD26E: response 0x2006
+  hidden? 0xD26F: response 0x2006
+  hidden? 0xD270: response 0x2006
+  hidden? 0xD271: response 0x2006
+  hidden? 0xD272: response 0x2006
+  hidden? 0xD273: response 0x2006
+  hidden? 0xD274: response 0x2006
+  hidden? 0xD275: response 0x2006
+  hidden? 0xD276: response 0x2006
+  hidden? 0xD277: response 0x2006
+  hidden? 0xD278: response 0x2006
+  hidden? 0xD279: response 0x2006
+  hidden? 0xD27A: response 0x2006
+  hidden? 0xD27B: response 0x2006
+  hidden? 0xD27C: response 0x2006
+  hidden? 0xD27D: response 0x2006
+  hidden? 0xD27E: response 0x2006
+  hidden? 0xD27F: response 0x2006
+  hidden? 0xD280: response 0x2006
+  hidden? 0xD281: response 0x2006
+  hidden? 0xD282: response 0x2006
+  hidden? 0xD283: response 0x2006
+  hidden? 0xD284: response 0x2006
+  hidden? 0xD285: response 0x2006
+  hidden? 0xD286: response 0x2006
+  hidden? 0xD287: response 0x2006
+  hidden? 0xD288: response 0x2006
+  hidden? 0xD289: response 0x2006
+  hidden? 0xD28A: response 0x2006
+  hidden? 0xD28B: response 0x2006
+  hidden? 0xD28C: response 0x2006
+  hidden? 0xD28D: response 0x2006
+  hidden? 0xD28E: response 0x2006
+  hidden? 0xD28F: response 0x2006
+  hidden? 0xD290: response 0x2006
+  hidden? 0xD291: response 0x2006
+  hidden? 0xD292: response 0x2006
+  hidden? 0xD293: response 0x2006
+  hidden? 0xD294: response 0x2006
+  hidden? 0xD295: response 0x2006
+  hidden? 0xD296: response 0x2006
+  hidden? 0xD297: response 0x2006
+  hidden? 0xD298: response 0x2006
+  hidden? 0xD299: response 0x2006
+  hidden? 0xD29A: response 0x2006
+  hidden? 0xD29B: response 0x2006
+  hidden? 0xD29C: response 0x2006
+  hidden? 0xD29D: response 0x2006
+  hidden? 0xD29E: response 0x2006
+  hidden? 0xD29F: response 0x2006
+  hidden? 0xD2A0: response 0x2006
+  hidden? 0xD2A1: response 0x2006
+  hidden? 0xD2A2: response 0x2006
+  hidden? 0xD2A3: response 0x2006
+  hidden? 0xD2A4: response 0x2006
+  hidden? 0xD2A5: response 0x2006
+  hidden? 0xD2A6: response 0x2006
+  hidden? 0xD2A7: response 0x2006
+  hidden? 0xD2A8: response 0x2006
+  hidden? 0xD2A9: response 0x2006
+  hidden? 0xD2AA: response 0x2006
+  hidden? 0xD2AB: response 0x2006
+  hidden? 0xD2AC: response 0x2006
+  hidden? 0xD2AD: response 0x2006
+  hidden? 0xD2AE: response 0x2006
+  hidden? 0xD2AF: response 0x2006
+  hidden? 0xD2B0: response 0x2006
+  hidden? 0xD2B1: response 0x2006
+  hidden? 0xD2B2: response 0x2006
+  hidden? 0xD2B3: response 0x2006
+  hidden? 0xD2B4: response 0x2006
+  hidden? 0xD2B5: response 0x2006
+  hidden? 0xD2B6: response 0x2006
+  hidden? 0xD2B7: response 0x2006
+  hidden? 0xD2B8: response 0x2006
+  hidden? 0xD2B9: response 0x2006
+  hidden? 0xD2BA: response 0x2006
+  hidden? 0xD2BB: response 0x2006
+  hidden? 0xD2BC: response 0x2006
+  hidden? 0xD2BD: response 0x2006
+  hidden? 0xD2BE: response 0x2006
+  hidden? 0xD2BF: response 0x2006
+  hidden? 0xD2C0: response 0x2006
+  hidden? 0xD2C1: response 0x2006
+  hidden? 0xD2C2: response 0x2006
+  hidden? 0xD2C3: response 0x2006
+  hidden? 0xD2C4: response 0x2006
+  hidden? 0xD2C5: response 0x2006
+  hidden? 0xD2C6: response 0x2006
+  hidden? 0xD2C7: response 0x2006
+  hidden? 0xD2C8: response 0x2006
+  hidden? 0xD2C9: response 0x2006
+  hidden? 0xD2CA: response 0x2006
+  hidden? 0xD2CB: response 0x2006
+  hidden? 0xD2CC: response 0x2006
+  hidden? 0xD2CD: response 0x2006
+  hidden? 0xD2CE: response 0x2006
+  hidden? 0xD2CF: response 0x2006
+  hidden? 0xD2D0: response 0x2006
+  hidden? 0xD2D1: response 0x2006
+  hidden? 0xD2D2: response 0x2006
+  hidden? 0xD2D3: response 0x2006
+  hidden? 0xD2D4: response 0x2006
+  hidden? 0xD2D5: response 0x2006
+  hidden? 0xD2D6: response 0x2006
+  hidden? 0xD2D7: response 0x2006
+  hidden? 0xD2D8: response 0x2006
+  hidden? 0xD2D9: response 0x2006
+  hidden? 0xD2DA: response 0x2006
+  hidden? 0xD2DB: response 0x2006
+  hidden? 0xD2DC: response 0x2006
+  hidden? 0xD2DD: response 0x2006
+  hidden? 0xD2DE: response 0x2006
+  hidden? 0xD2DF: response 0x2006
+  hidden? 0xD2E0: response 0x2006
+  hidden? 0xD2E1: response 0x2006
+  hidden? 0xD2E2: response 0x2006
+  hidden? 0xD2E3: response 0x2006
+  hidden? 0xD2E4: response 0x2006
+  hidden? 0xD2E5: response 0x2006
+  hidden? 0xD2E6: response 0x2006
+  hidden? 0xD2E7: response 0x2006
+  hidden? 0xD2E8: response 0x2006
+  hidden? 0xD2E9: response 0x2006
+  hidden? 0xD2EA: response 0x2006
+  hidden? 0xD2EB: response 0x2006
+  hidden? 0xD2EC: response 0x2006
+  hidden? 0xD2ED: response 0x2006
+  hidden? 0xD2EE: response 0x2006
+  hidden? 0xD2EF: response 0x2006
+  hidden? 0xD2F0: response 0x2006
+  hidden? 0xD2F1: response 0x2006
+  hidden? 0xD2F2: response 0x2006
+  hidden? 0xD2F3: response 0x2006
+  hidden? 0xD2F4: response 0x2006
+  hidden? 0xD2F5: response 0x2006
+  hidden? 0xD2F6: response 0x2006
+  hidden? 0xD2F7: response 0x2006
+  hidden? 0xD2F8: response 0x2006
+  hidden? 0xD2F9: response 0x2006
+  hidden? 0xD2FA: response 0x2006
+  hidden? 0xD2FB: response 0x2006
+  hidden? 0xD2FC: response 0x2006
+  hidden? 0xD2FD: response 0x2006
+  hidden? 0xD2FE: response 0x2006
+  hidden? 0xD2FF: response 0x2006
+CurveDownload 0x90C5 []: 2116 bytes → courbe_90c5_sans.bin | 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 …
+CurveDownload 0x90C5 [0]: response 0x2006
+Results in sondes/d200/usb/2026-10.22

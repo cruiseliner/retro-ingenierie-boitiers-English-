@@ -1,6 +1,6 @@
 {
  "firmware": "D200B",
- "description": "D200 2.01, mode Noir et blanc → trix : pondération [0.274, 0.148, 0.578] (erreur médiane 0.043), k = 0.861, {'logH_gris': -1.71, 'densite_gris': 0.91, 'v_gris': 0.1206, 'tirage': {'R': 0.75, 'dmax': 2.15}}, tirage V2.",
+ "description": "D200 2.01, Black-and-white mode → trix: weighting [0.274, 0.148, 0.578] (median error 0.043), k = 0.861, {'logH_gris': -1.71, 'densite_gris': 0.91, 'v_gris': 0.1206, 'tirage': {'R': 0.75, 'dmax': 2.15}}, V2 print.",
  "patchs": [
   {
    "offset": "0x87840",
@@ -11,7 +11,7 @@
    "apres": {
     "hex": "9b000079"
    },
-   "note": "matrice N&B [0] = 121"
+   "note": "B&W matrix [0] = 121"
   },
   {
    "offset": "0x87846",
@@ -22,7 +22,7 @@
    "apres": {
     "hex": "9f8000000041"
    },
-   "note": "matrice N&B [1] = 65"
+   "note": "B&W matrix [1] = 65"
   },
   {
    "offset": "0x87850",
@@ -33,7 +33,7 @@
    "apres": {
     "hex": "cff09fa0"
    },
-   "note": "matrice N&B [2] = 255, EXTSB → NOP"
+   "note": "B&W matrix [2] = 255, EXTSB → NOP"
   },
   {
    "offset": "0x87858",
@@ -44,7 +44,7 @@
    "apres": {
     "hex": "c7909fa0"
    },
-   "note": "matrice N&B [3] = 121, EXTSB → NOP"
+   "note": "B&W matrix [3] = 121, EXTSB → NOP"
   },
   {
    "offset": "0x87860",
@@ -55,7 +55,7 @@
    "apres": {
     "hex": "9b000041"
    },
-   "note": "matrice N&B [4] = 65"
+   "note": "B&W matrix [4] = 65"
   },
   {
    "offset": "0x87868",
@@ -66,7 +66,7 @@
    "apres": {
     "hex": "cff09fa0"
    },
-   "note": "matrice N&B [5] = 255, EXTSB → NOP"
+   "note": "B&W matrix [5] = 255, EXTSB → NOP"
   },
   {
    "offset": "0x87888",
@@ -77,7 +77,7 @@
    "apres": {
     "hex": "c800"
    },
-   "note": "ligne Y [0] = 128"
+   "note": "Y row [0] = 128"
   },
   {
    "offset": "0x87892",
@@ -88,7 +88,7 @@
    "apres": {
     "hex": "c800"
    },
-   "note": "ligne Y [1] = 128"
+   "note": "Y row [1] = 128"
   },
   {
    "offset": "0x8789c",
@@ -99,7 +99,7 @@
    "apres": {
     "hex": "c000"
    },
-   "note": "ligne Y [2] = 0"
+   "note": "Y row [2] = 0"
   },
   {
    "offset": "0x3622dd",
@@ -110,7 +110,7 @@
    "apres": {
     "hex": "0000000000000000000000000000000000000000000000000000000000000000000000000000000001010101010101010202020202020303030303030404040404040505050505060606060607070708080808090909090a0a0a0b0b0b0c0c0c0c0d0d0d0e0e0e0e0f0f0f10101010111111121212121313131314141415151515161616171717171818181919191a1a1a1a1b1b1b1c1c1c1d1d1d1d1e1e1e1f1f1f202020212121212222222323232424242425252526262626272727282828282929292a2a2a2a2b2b2b2c2c2c2c2d2d2d2e2e2e2f2f2f2f303030313131313232323333333434343535353636363737373838383939393a3a3a3b3b3b3c3c3d3d3d3e3e3e3f3f3f404040414141424242434343444445454546464647474748484849494a4a4a4b4b4b4c4c4c4d4d4d4e4e4e4f4f4f505051515152525253535354545455555556565657575858585959595a5a5a5b5b5b5c5c5c5d5d5d5e5e5e5f5f5f6060606161616262626363636464646565656666666767676868686969696a6a6a6b6b6b6c6c6c6d6d6d6e6e6e6f6f6f7070707171717172727273737374747475757575767676777777787878797979797a7a7a7b7b7b7c7c7c7c7d7d7d7e7e7e7f7f7f7f8080808181818182828283838383848484848585858686868687878788888888898989898a8a8a8a8b8b8b8c8c8c8c8d8d8d8d8e8e8e8e8f8f8f8f90909090919191919292929293939393939494949495959595959696969697979797979898989899999999999a9a9a9a9a9b9b9b9b9b9c9c9c9c9c9d9d9d9d9d9e9e9e9e9e9f9f9f9f9fa0a0a0a0a0a1a1a1a1a1a2a2a2a2a2a3a3a3a3a3a3a4a4a4a4a4a5a5a5a5a5a5a6a6a6a6a6a7a7a7a7a7a7a8a8a8a8a8a8a9a9a9a9a9aaaaaaaaaaaaababababababacacacacacacadadadadadadadaeaeaeaeaeaeafafafafafafb0b0b0b0b0b0b0b1b1b1b1b1b1b2b2b2b2b2b2b2b3b3b3b3b3b3b4b4b4b4b4b4b5b5b5b5b5b5b6b6b6b6b6b6b7b7b7b7b7b8b8b8b8b8b8b9b9b9b9b9b9babababababababbbbbbbbbbbbbcbcbcbcbcbcbdbdbdbdbdbdbdbebebebebebebfbfbfbfbfbfbfc0c0c0c0c0c0c0c1c1c1c1c1c1c1c2c2c2c2c2c2c2c3c3c3c3c3c3c3c3c4c4c4c4c4c4c4c5c5c5c5c5c5c5c5c6c6c6c6c6c6c6c7c7c7c7c7c7c7c7c7c8c8c8c8c8c8c8c8c9c9c9c9c9c9c9c9cacacacacacacacacacbcbcbcbcbcbcbcbcbcccccccccccccccccdcdcdcdcdcdcdcdcdcdcecececececececececfcfcfcfcfcfcfcfcfcfd0d0d0d0d0d0d0d0d0d0d1d1d1d1d1d1d1d1d1d1d2d2d2d2d2d2d2d2d2d2d2d3d3d3d3d3d3d3d3d3d3d3d4d4d4d4d4d4d4d4d4d4d4d5d5d5d5d5d5d5d5d5d5d5d5d6d6d6d6d6d6d6d6d6d6d6d7d7d7d7d7d7d7d7d7d7d7d7d7d8d8d8d8d8d8d8d8d8d8d8d8d9d9d9d9d9d9d9d9d9d9d9d9d9d9dadadadadadadadadadadadadadbdbdbdbdbdbdbdbdbdbdbdbdbdbdbdcdcdcdcdcdcdcdcdcdcdcdcdcdcdddddddddddddddddddddddddddddddddededededededededededededededededfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfe0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e0e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e2e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e3e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e6e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e7e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e8e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9e9eaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaeaebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebebecececececececececececececececececececececececececececececececececececececececedededededededededededededededededededededededededededededededededededededededededededeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeff0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f1f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f2f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f3f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f4f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f5f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9f9fafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfdfefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
    },
-   "note": "courbe N&B trix"
+   "note": "B&W curve trix"
   }
  ]
 }

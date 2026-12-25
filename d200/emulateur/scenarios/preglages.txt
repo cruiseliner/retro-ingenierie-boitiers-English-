@@ -1,31 +1,31 @@
-# Préréglages du D200 (d200/outils/d200_preglages.py scenario, ne pas éditer à la main) : registres de la puce pour
-# Optimiser = 0 à 6, sur le firmware combiné (Tri-X + noms + préréglages). Valeurs attendues écrites ici depuis
-# les données des rendus (d200_rendus.recette, films_nb), converties en signe et module ; références
-# « Personnalisé réglé à la main » et « sans crochets » jouées dans le même scénario (constantes d'origine
-# remises en place le temps du passage, puis celles du firmware joué). Joué sur le firmware d'origine, ce
-# scénario doit échouer (code 1) : contre-épreuve de « verifier ».
+# Presets of the D200 (d200/outils/d200_preglages.py scenario, do not edit by hand): registers of the chip for
+# Optimize image = 0 to 6, on the combined firmware (Tri-X + names + presets). Expected values written here from
+# the data of the renderings (d200_rendus.recette, films_nb), converted to sign and magnitude; the references
+# "Custom set by hand" and "without hooks" are played in the same scenario (original constants
+# put back for the duration of the pass, then those of the firmware being played). Played on the original firmware,
+# this scenario must fail (code 1): counter-test of "verifier".
 
 macro temoins
 remplir 0x97BE09CC 0x48 0xEE
 remplir 0x50010000 0x58 0xEE
-remplir 0x50018400 0x7000 0xEE           # courbes, secteurs, tables ISO, saturation (jusqu'à 0x5001F3FF)
+remplir 0x50018400 0x7000 0xEE           # curves, sectors, ISO tables, saturation (up to 0x5001F3FF)
 fin
-macro sans_crochets                      # constantes de Nikon (sur le firmware d'origine : rien ne change)
+macro sans_crochets                      # Nikon's constants (on the original firmware: nothing changes)
 copier 0xcdfb0 0x97f7ff00 4
 copier 0x5da2a 0x97f7ff04 4
 poke32 0xcdfb0 0x000cf86a
 poke32 0x5da2a 0x000dcff8
 fin
-macro avec_crochets                      # constantes du firmware joué
+macro avec_crochets                      # constants of the firmware being played
 copier 0x97f7ff00 0xcdfb0 4
 copier 0x97f7ff04 0x5da2a 4
 fin
-macro garder                             # registres de la référence
+macro garder                             # registers of the reference
 copier 0x50010000 0x97f90000 0x58
 copier 0x50018400 0x97f90100 0x7000
 fin
 
-titre courbes attendues des 4 rendus, posées en RAM libre
+titre expected curves of the 4 renderings, placed in free RAM
 poke8 0x97f80000 0 0 0 1 1 1 1 2 2 2 2 3 3 3 3 4 4 4 4 5 5 5 5 6 6 6 6 7 7 7 7 8 8 8 8 9 9 9 9 10 10 10 10 11 11 11 11 12 12 12 12 13 13 13 13 14 14 14 14 15 15 15 15 16
 poke8 0x97f80040 16 16 16 17 17 17 17 18 18 18 18 19 19 19 19 20 20 20 20 21 21 21 21 22 22 22 22 23 23 23 23 24 24 24 24 25 25 25 25 26 26 26 26 27 27 27 27 28 28 28 28 29 29 29 29 30 30 30 30 31 31 31 31 32
 poke8 0x97f80080 32 32 32 33 33 33 33 34 34 34 34 35 35 35 35 36 36 36 36 37 37 37 37 38 38 38 38 39 39 39 39 40 40 40 40 41 41 41 41 42 42 42 42 43 43 43 43 44 44 44 44 45 45 45 45 46 46 46 46 47 47 47 47 48
@@ -283,8 +283,8 @@ poke8 0x97f83f40 251 251 251 251 251 251 251 251 251 251 251 251 251 251 251 251
 poke8 0x97f83f80 252 252 252 252 252 252 252 252 252 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 253 254 254 254 254 254 254 254 254 254
 poke8 0x97f83fc0 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 254 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255 255
 
-titre Optimiser = 1 (Moins net) → Chrome, balance ensoleille (F = 1), sRGB : jeu 10, courbe 3, matrice n° 1
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 1 (Softer) → Chrome, white balance ensoleille (F = 1), sRGB: set 10, curve 3, matrix no. 1
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d00000 0x800 0
@@ -301,12 +301,12 @@ remplir 0x97d01000 0x800 0
 poke8 0x97d0104d 0x02
 poke8 0x97d01056 3
 appel 0x5D616 0x97d01000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 10 3
-expect8 0x97d0104c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0133c 0x384dd8 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0104c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0133c 0x384dd8 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d01000
 expect16 0x50010022 0x03D4 0x0641 0x006D 0x001B 0x025C 0x0477 0x0054 0x0523 0x02CF   # [980, -577, 109, 27, 604, -119, 84, -291, 719]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -317,12 +317,12 @@ expect16 0x5001e460 0x00DE 0x00DB 0x00DA 0x00DB 0x00D7 0x00DA 0x00DA 0x00D8 0x00
 expectdemi 0x50018400 0x97f80000 4096
 expectdemi 0x5001a400 0x97f80000 4096
 expectdemi 0x5001c400 0x97f80000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 1 (Moins net) → Chrome, balance incandescent (F = 0), sRGB : jeu 3, courbe 3, matrice n° 0
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 1 (Softer) → Chrome, white balance incandescent (F = 0), sRGB: set 3, curve 3, matrix no. 0
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d02000 0x800 0
@@ -339,12 +339,12 @@ remplir 0x97d03000 0x800 0
 poke8 0x97d0304d 0x02
 poke8 0x97d03056 1
 appel 0x5D616 0x97d03000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 3 3
-expect8 0x97d0304c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0333c 0x384c88 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0304c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0333c 0x384c88 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d03000
 expect16 0x50010022 0x0398 0x05E3 0x004B 0x0006 0x0252 0x0458 0x0063 0x053F 0x02DC   # [920, -483, 75, 6, 594, -88, 99, -319, 732]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -355,12 +355,12 @@ expect16 0x5001e460 0x00DE 0x00DB 0x00DA 0x00DB 0x00D7 0x00DA 0x00DA 0x00D8 0x00
 expectdemi 0x50018400 0x97f80000 4096
 expectdemi 0x5001a400 0x97f80000 4096
 expectdemi 0x5001c400 0x97f80000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 2 (Saturé) → Positive, balance ensoleille (F = 1), sRGB : jeu 94, courbe 17, matrice n° 1
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 2 (Vivid) → Positive, white balance ensoleille (F = 1), sRGB: set 94, curve 17, matrix no. 1
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d04000 0x800 0
@@ -377,12 +377,12 @@ remplir 0x97d05000 0x800 0
 poke8 0x97d0504d 0x04
 poke8 0x97d05056 3
 appel 0x5D616 0x97d05000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 94 17
-expect8 0x97d0504c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0533c 0x385d98 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0504c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0533c 0x385d98 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d05000
 expect16 0x50010022 0x03D4 0x050D 0x04C7 0x04BB 0x03D4 0x0519 0x045F 0x002E 0x0231   # [980, -269, -199, -187, 980, -281, -95, 46, 561]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -393,12 +393,12 @@ expect16 0x5001e460 0x011F 0x011F 0x011E 0x011C 0x011E 0x011E 0x011E 0x0114 0x01
 expectdemi 0x50018400 0x97f81000 4096
 expectdemi 0x5001a400 0x97f81000 4096
 expectdemi 0x5001c400 0x97f81000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 2 (Saturé) → Positive, balance incandescent (F = 0), sRGB : jeu 87, courbe 17, matrice n° 0
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 2 (Vivid) → Positive, white balance incandescent (F = 0), sRGB: set 87, curve 17, matrix no. 0
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d06000 0x800 0
@@ -415,12 +415,12 @@ remplir 0x97d07000 0x800 0
 poke8 0x97d0704d 0x04
 poke8 0x97d07056 1
 appel 0x5D616 0x97d07000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 87 17
-expect8 0x97d0704c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0733c 0x385c48 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0704c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0733c 0x385c48 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d07000
 expect16 0x50010022 0x036A 0x0498 0x04D2 0x04DE 0x0395 0x04B7 0x045A 0x040C 0x0266   # [874, -152, -210, -222, 917, -183, -90, -12, 614]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -431,12 +431,12 @@ expect16 0x5001e460 0x011F 0x011F 0x011E 0x011C 0x011E 0x011E 0x011E 0x0114 0x01
 expectdemi 0x50018400 0x97f81000 4096
 expectdemi 0x5001a400 0x97f81000 4096
 expectdemi 0x5001c400 0x97f81000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 3 (Très saturé) → FP4, balance ensoleille (F = 1), sRGB : jeu 94, courbe 17, matrice n° 1
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 3 (More vivid) → FP4, white balance ensoleille (F = 1), sRGB: set 94, curve 17, matrix no. 1
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d08000 0x800 0
@@ -453,12 +453,12 @@ remplir 0x97d09000 0x800 0
 poke8 0x97d0904d 0x06
 poke8 0x97d09056 3
 appel 0x5D616 0x97d09000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 94 17
-expect8 0x97d0904c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0933c 0x385d98 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0904c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0933c 0x385d98 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d09000
 expect16 0x50010022 0x0066 0x0030 0x016A 0x0066 0x0030 0x016A 0x0066 0x0030 0x016A   # [102, 48, 362, 102, 48, 362, 102, 48, 362]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -469,12 +469,12 @@ expect16 0x5001e460 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x01
 expectdemi 0x50018400 0x97f82000 4096
 expectdemi 0x5001a400 0x97f82000 4096
 expectdemi 0x5001c400 0x97f82000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 3 (Très saturé) → FP4, balance incandescent (F = 0), sRGB : jeu 87, courbe 17, matrice n° 0
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 3 (More vivid) → FP4, white balance incandescent (F = 0), sRGB: set 87, curve 17, matrix no. 0
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d0a000 0x800 0
@@ -491,12 +491,12 @@ remplir 0x97d0b000 0x800 0
 poke8 0x97d0b04d 0x06
 poke8 0x97d0b056 1
 appel 0x5D616 0x97d0b000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 87 17
-expect8 0x97d0b04c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0b33c 0x385c48 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0b04c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0b33c 0x385c48 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d0b000
 expect16 0x50010022 0x0066 0x0030 0x016A 0x0066 0x0030 0x016A 0x0066 0x0030 0x016A   # [102, 48, 362, 102, 48, 362, 102, 48, 362]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -507,12 +507,12 @@ expect16 0x5001e460 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x01
 expectdemi 0x50018400 0x97f82000 4096
 expectdemi 0x5001a400 0x97f82000 4096
 expectdemi 0x5001c400 0x97f82000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 4 (Portrait) → HP5, balance ensoleille (F = 1), sRGB : jeu 10, courbe 3, matrice n° 1
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 4 (Portrait) → HP5, white balance ensoleille (F = 1), sRGB: set 10, curve 3, matrix no. 1
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d0c000 0x800 0
@@ -529,12 +529,12 @@ remplir 0x97d0d000 0x800 0
 poke8 0x97d0d04d 0x08
 poke8 0x97d0d056 3
 appel 0x5D616 0x97d0d000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 10 3
-expect8 0x97d0d04c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0d33c 0x384dd8 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0d04c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0d33c 0x384dd8 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d0d000
 expect16 0x50010022 0x0051 0x0018 0x0197 0x0051 0x0018 0x0197 0x0051 0x0018 0x0197   # [81, 24, 407, 81, 24, 407, 81, 24, 407]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -545,12 +545,12 @@ expect16 0x5001e460 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x01
 expectdemi 0x50018400 0x97f83000 4096
 expectdemi 0x5001a400 0x97f83000 4096
 expectdemi 0x5001c400 0x97f83000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 4 (Portrait) → HP5, balance incandescent (F = 0), sRGB : jeu 3, courbe 3, matrice n° 0
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 4 (Portrait) → HP5, white balance incandescent (F = 0), sRGB: set 3, curve 3, matrix no. 0
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d0e000 0x800 0
@@ -567,12 +567,12 @@ remplir 0x97d0f000 0x800 0
 poke8 0x97d0f04d 0x08
 poke8 0x97d0f056 1
 appel 0x5D616 0x97d0f000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 3 3
-expect8 0x97d0f04c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d0f33c 0x384c88 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d0f04c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d0f33c 0x384c88 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d0f000
 expect16 0x50010022 0x0051 0x0018 0x0197 0x0051 0x0018 0x0197 0x0051 0x0018 0x0197   # [81, 24, 407, 81, 24, 407, 81, 24, 407]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -583,12 +583,12 @@ expect16 0x5001e460 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x01
 expectdemi 0x50018400 0x97f83000 4096
 expectdemi 0x5001a400 0x97f83000 4096
 expectdemi 0x5001c400 0x97f83000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 1 (Moins net) → Chrome, balance ombre (F = 2), sRGB : jeu 17, courbe 3, matrice n° 2
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 1 (Softer) → Chrome, white balance ombre (F = 2), sRGB: set 17, curve 3, matrix no. 2
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d10000 0x800 0
@@ -605,12 +605,12 @@ remplir 0x97d11000 0x800 0
 poke8 0x97d1104d 0x02
 poke8 0x97d11056 6
 appel 0x5D616 0x97d11000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 17 3
-expect8 0x97d1104c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1133c 0x384f28 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1104c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1133c 0x384f28 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d11000
 expect16 0x50010022 0x03E8 0x0672 0x008A 0x0021 0x0289 0x04AA 0x0048 0x050C 0x02C4   # [1000, -626, 138, 33, 649, -170, 72, -268, 708]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -621,12 +621,12 @@ expect16 0x5001e460 0x00DE 0x00DB 0x00DA 0x00DB 0x00D7 0x00DA 0x00DA 0x00D8 0x00
 expectdemi 0x50018400 0x97f80000 4096
 expectdemi 0x5001a400 0x97f80000 4096
 expectdemi 0x5001c400 0x97f80000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 2 (Saturé) → Positive, balance fluo (F = 4), sRGB : jeu 115, courbe 17, matrice n° 4 (déclinaison réduite)
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 2 (Vivid) → Positive, white balance fluo (F = 4), sRGB: set 115, curve 17, matrix no. 4 (reduced variation)
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d12000 0x800 0
@@ -643,12 +643,12 @@ remplir 0x97d13000 0x800 0
 poke8 0x97d1304d 0x04
 poke8 0x97d13056 2
 appel 0x5D616 0x97d13000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 115 17
-expect8 0x97d1304c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1333c 0x386188 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1304c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1333c 0x386188 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d13000
 expect16 0x50010022 0x03E8 0x0529 0x04BF 0x04C1 0x03C9 0x0508 0x0462 0x003A 0x0228   # [1000, -297, -191, -193, 969, -264, -98, 58, 552]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -659,12 +659,12 @@ expect16 0x5001e460 0x011F 0x011F 0x011E 0x011C 0x011E 0x011E 0x011E 0x0114 0x01
 expectdemi 0x50018400 0x97f81000 4096
 expectdemi 0x5001a400 0x97f81000 4096
 expectdemi 0x5001c400 0x97f81000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 3 (Très saturé) → FP4, balance ombre (F = 2), sRGB : jeu 101, courbe 17, matrice n° 2
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 3 (More vivid) → FP4, white balance ombre (F = 2), sRGB: set 101, curve 17, matrix no. 2
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d14000 0x800 0
@@ -681,12 +681,12 @@ remplir 0x97d15000 0x800 0
 poke8 0x97d1504d 0x06
 poke8 0x97d15056 6
 appel 0x5D616 0x97d15000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 101 17
-expect8 0x97d1504c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1533c 0x385ee8 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1504c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1533c 0x385ee8 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d15000
 expect16 0x50010022 0x0066 0x0030 0x016A 0x0066 0x0030 0x016A 0x0066 0x0030 0x016A   # [102, 48, 362, 102, 48, 362, 102, 48, 362]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -697,12 +697,12 @@ expect16 0x5001e460 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x01
 expectdemi 0x50018400 0x97f82000 4096
 expectdemi 0x5001a400 0x97f82000 4096
 expectdemi 0x5001c400 0x97f82000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 1 (Moins net) → Chrome, balance ensoleille (F = 1), Adobe RGB : jeu 220, courbe 3, matrice n° 7
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 1 (Softer) → Chrome, white balance ensoleille (F = 1), Adobe RGB: set 220, curve 3, matrix no. 7
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d16000 0x800 0
@@ -719,12 +719,12 @@ remplir 0x97d17000 0x800 0
 poke8 0x97d1704d 0x82
 poke8 0x97d17056 3
 appel 0x5D616 0x97d17000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 220 3
-expect8 0x97d1704c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1733c 0x387538 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1704c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1733c 0x387538 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d17000
 expect16 0x50010022 0x02B0 0x04F5 0x0045 0x002C 0x023D 0x0469 0x0061 0x04F8 0x0297   # [688, -245, 69, 44, 573, -105, 97, -248, 663]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -735,12 +735,12 @@ expect16 0x5001e460 0x00DE 0x00DB 0x00DA 0x00DB 0x00D7 0x00DA 0x00DA 0x00D8 0x00
 expectdemi 0x50018400 0x97f80000 4096
 expectdemi 0x5001a400 0x97f80000 4096
 expectdemi 0x5001c400 0x97f80000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 2 (Saturé) → Positive, balance incandescent (F = 0), Adobe RGB : jeu 255, courbe 17, matrice n° 6
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur III), sans crochets
+titre Optimize image = 2 (Vivid) → Positive, white balance incandescent (F = 0), Adobe RGB: set 255, curve 17, matrix no. 6
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode III), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d18000 0x800 0
@@ -757,12 +757,12 @@ remplir 0x97d19000 0x800 0
 poke8 0x97d1904d 0x84
 poke8 0x97d19056 1
 appel 0x5D616 0x97d19000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 255 17
-expect8 0x97d1904c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1933c 0x387bc8 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1904c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1933c 0x387bc8 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d19000
 expect16 0x50010022 0x0249 0x0094 0x04DD 0x04A8 0x037A 0x04D2 0x0438 0x002F 0x0209   # [585, 148, -221, -168, 890, -210, -56, 47, 521]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -773,12 +773,12 @@ expect16 0x5001e460 0x011F 0x011F 0x011E 0x011C 0x011E 0x011E 0x011E 0x0114 0x01
 expectdemi 0x50018400 0x97f81000 4096
 expectdemi 0x5001a400 0x97f81000 4096
 expectdemi 0x5001c400 0x97f81000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 4 (Portrait) → HP5, balance ensoleille (F = 1), Adobe RGB : jeu 220, courbe 3, matrice n° 7
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 4 (Portrait) → HP5, white balance ensoleille (F = 1), Adobe RGB: set 220, curve 3, matrix no. 7
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d1a000 0x800 0
@@ -795,12 +795,12 @@ remplir 0x97d1b000 0x800 0
 poke8 0x97d1b04d 0x88
 poke8 0x97d1b056 3
 appel 0x5D616 0x97d1b000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 220 3
-expect8 0x97d1b04c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1b33c 0x387538 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1b04c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1b33c 0x387538 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d1b000
 expect16 0x50010022 0x0051 0x0018 0x0197 0x0051 0x0018 0x0197 0x0051 0x0018 0x0197   # [81, 24, 407, 81, 24, 407, 81, 24, 407]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -811,12 +811,12 @@ expect16 0x5001e460 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x0100 0x01
 expectdemi 0x50018400 0x97f83000 4096
 expectdemi 0x5001a400 0x97f83000 4096
 expectdemi 0x5001c400 0x97f83000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Optimiser = 1 (Moins net) → Chrome, balance auto (F = 1), sRGB : jeu 10, courbe 3, matrice n° 1, fiche à zéro
-# référence : Personnalisé réglé à la main (netteté Moyenne +, tons Normale, saturation Normale, mode couleur I), sans crochets
+titre Optimize image = 1 (Softer) → Chrome, white balance auto (F = 1), sRGB: set 10, curve 3, matrix no. 1, record at zero
+# reference: Custom set by hand (sharpening Medium high, tone Normal, saturation Normal, color mode I), without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d1c000 0x800 0
@@ -833,12 +833,12 @@ remplir 0x97d1d000 0x800 0
 poke8 0x97d1d04d 0x02
 poke8 0x97d1d056 0
 appel 0x5D616 0x97d1d000 1
-expect32 0x97be3dd4 4                # netteté Moyenne +
-expect32 0x97be3df8 1                # saturation Normale
-expect32 0x97be3e08 1                # tons Normale
+expect32 0x97be3dd4 4                # sharpening Medium high
+expect32 0x97be3df8 1                # saturation Normal
+expect32 0x97be3e08 1                # tone Normal
 expect32 0x97be0a14 10 3
-expect8 0x97d1d04c 0x85               # fiche (+0x4C) : netteté 4, tons 1, saturation 1
-expectconv 0x97d1d33c 0x384dd8 9 2 0x400   # la fiche garde la matrice de Nikon
+expect8 0x97d1d04c 0x85               # record (+0x4C): sharpening 4, tone 1, saturation 1
+expectconv 0x97d1d33c 0x384dd8 9 2 0x400   # the record keeps Nikon's matrix
 appel 0x5D716 0x97d1d000
 expect16 0x50010022 0x03D4 0x0641 0x006D 0x001B 0x025C 0x0477 0x0054 0x0523 0x02CF   # [980, -577, 109, 27, 604, -119, 84, -291, 719]
 expect16 0x50010034 0x004D 0x0096 0x001D 0x022B 0x0255 0x0080 0x0080 0x026B 0x0215
@@ -849,11 +849,11 @@ expect16 0x5001e460 0x00DE 0x00DB 0x00DA 0x00DB 0x00D7 0x00DA 0x00DA 0x00D8 0x00
 expectdemi 0x50018400 0x97f80000 4096
 expectdemi 0x5001a400 0x97f80000 4096
 expectdemi 0x5001c400 0x97f80000 4096
-expectegal 0x50010000 0x97f90000 0x22                 # avant la matrice caméra : comme la référence
-expectegal 0x50010046 0x97f90046 0x12          # dont netteté (0x50010054) et 0x50010056
-expectegal 0x5001E600 0x97f96300 0xE00      # tables ISO et saturation (0x5001EC00)
+expectegal 0x50010000 0x97f90000 0x22                 # before the camera matrix: like the reference
+expectegal 0x50010046 0x97f90046 0x12          # including sharpening (0x50010054) and 0x50010056
+expectegal 0x5001E600 0x97f96300 0xE00      # ISO and saturation tables (0x5001EC00)
 
-titre Normal (Optimiser = 0), balance ensoleille : identique sans crochets
+titre Normal (Optimize image = 0), white balance ensoleille: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d1e000 0x800 0
@@ -870,10 +870,10 @@ poke8 0x97d1f056 3
 appel 0x5D616 0x97d1f000 1
 appel 0x5D716 0x97d1f000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d1f300 0x97d1e300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d1f300 0x97d1e300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Personnalisé (Optimiser = 5), réglages de la fiche, balance ensoleille : identique sans crochets
+titre Custom (Optimize image = 5), settings of the record, white balance ensoleille: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d20000 0x800 0
@@ -892,10 +892,10 @@ poke8 0x97d21056 3
 appel 0x5D616 0x97d21000 1
 appel 0x5D716 0x97d21000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d21300 0x97d20300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d21300 0x97d20300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Noir et blanc (Optimiser = 6, Tri-X), balance ensoleille : identique sans crochets
+titre Black-and-white (Optimize image =  6, Tri-X), white balance ensoleille: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d22000 0x800 0
@@ -912,10 +912,10 @@ poke8 0x97d23056 3
 appel 0x5D616 0x97d23000 1
 appel 0x5D716 0x97d23000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d23300 0x97d22300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d23300 0x97d22300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Normal (Optimiser = 0), balance incandescent : identique sans crochets
+titre Normal (Optimize image = 0), white balance incandescent: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d24000 0x800 0
@@ -932,10 +932,10 @@ poke8 0x97d25056 1
 appel 0x5D616 0x97d25000 1
 appel 0x5D716 0x97d25000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d25300 0x97d24300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d25300 0x97d24300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Personnalisé (Optimiser = 5), réglages de la fiche, balance incandescent : identique sans crochets
+titre Custom (Optimize image = 5), settings of the record, white balance incandescent: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d26000 0x800 0
@@ -954,10 +954,10 @@ poke8 0x97d27056 1
 appel 0x5D616 0x97d27000 1
 appel 0x5D716 0x97d27000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d27300 0x97d26300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d27300 0x97d26300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Noir et blanc (Optimiser = 6, Tri-X), balance incandescent : identique sans crochets
+titre Black-and-white (Optimize image =  6, Tri-X), white balance incandescent: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d28000 0x800 0
@@ -974,10 +974,10 @@ poke8 0x97d29056 1
 appel 0x5D616 0x97d29000 1
 appel 0x5D716 0x97d29000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d29300 0x97d28300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d29300 0x97d28300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Normal (Optimiser = 0), Adobe RGB : identique sans crochets
+titre Normal (Optimize image = 0), Adobe RGB: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d2a000 0x800 0
@@ -994,10 +994,10 @@ poke8 0x97d2b056 3
 appel 0x5D616 0x97d2b000 1
 appel 0x5D716 0x97d2b000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d2b300 0x97d2a300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d2b300 0x97d2a300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre Personnalisé (Optimiser = 5), Normale, mode I, Adobe RGB : identique sans crochets
+titre Custom (Optimize image = 5), Normal, mode I, Adobe RGB: identical without hooks
 jouer sans_crochets
 jouer temoins
 remplir 0x97d2c000 0x800 0
@@ -1016,10 +1016,10 @@ poke8 0x97d2d056 3
 appel 0x5D616 0x97d2d000 1
 appel 0x5D716 0x97d2d000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d2d300 0x97d2c300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d2d300 0x97d2c300 0x160     # record: matrices, sectors, set, curve, settings
 
-titre deux photos, deux balances : fiches calculées l'une après l'autre, puces chargées ensuite
+titre two photos, two white balances: records computed one after the other, chips loaded afterwards
 jouer avec_crochets
 remplir 0x97d2e000 0x800 0
 poke8 0x97d2e04d 0x02
@@ -1054,7 +1054,7 @@ expectdemi 0x50018400 0x97f80000 4096
 expectdemi 0x5001a400 0x97f80000 4096
 expectdemi 0x5001c400 0x97f80000 4096
 
-titre jeu hors table (500) puis jeu du mode II (52) dans la fiche : rendu de Nikon tel que la fiche le dit
+titre set outside the table (500) then set of mode II (52) in the record: Nikon's rendering as the record states it
 remplir 0x97d30000 0x800 0
 poke8 0x97d3004d 0x02
 poke8 0x97d30056 3
@@ -1062,17 +1062,17 @@ appel 0x5D616 0x97d30000 1
 jouer temoins
 poke16 0x97d30422 500
 appel 0x5D716 0x97d30000
-expectegal 0x50010022 0x97d3033c 36            # caméra et YCbCr : la fiche
-expectegal 0x5001E400 0x97d3039a 0x80              # secteurs : la fiche
-expectcourbe 0x50018400 0x388ad8         # courbe intégrée 3 de Nikon
+expectegal 0x50010022 0x97d3033c 36            # camera and YCbCr: the record
+expectegal 0x5001E400 0x97d3039a 0x80              # sectors: the record
+expectcourbe 0x50018400 0x388ad8         # Nikon's built-in curve 3
 jouer temoins
 poke16 0x97d30422 52
 appel 0x5D716 0x97d30000
-expectegal 0x50010022 0x97d3033c 36            # caméra et YCbCr : la fiche
-expectegal 0x5001E400 0x97d3039a 0x80              # secteurs : la fiche
-expectcourbe 0x50018400 0x388ad8         # courbe intégrée 3 de Nikon
+expectegal 0x50010022 0x97d3033c 36            # camera and YCbCr: the record
+expectegal 0x5001E400 0x97d3039a 0x80              # sectors: the record
+expectcourbe 0x50018400 0x388ad8         # Nikon's built-in curve 3
 
-titre Moins net, chemin des matrices en dur (bit 4 de 0x9798D753) : identique sans crochets
+titre Softer, hard-coded matrix path (bit 4 of 0x9798D753): identical without hooks
 poke8 0x9798D753 0x10
 jouer sans_crochets
 jouer temoins
@@ -1090,7 +1090,7 @@ poke8 0x97d32056 3
 appel 0x5D616 0x97d32000 1
 appel 0x5D716 0x97d32000
 expectegal 0x50010000 0x97f90000 0x58
-expectegal 0x50018400 0x97f90100 0x7000      # courbes, secteurs, tables ISO, saturation
-expectegal 0x97d32300 0x97d31300 0x160     # fiche : matrices, secteurs, jeu, courbe, réglages
+expectegal 0x50018400 0x97f90100 0x7000      # curves, sectors, ISO tables, saturation
+expectegal 0x97d32300 0x97d31300 0x160     # record: matrices, sectors, set, curve, settings
 expect32 0x97BE3DCC 1
 poke8 0x9798D753 0

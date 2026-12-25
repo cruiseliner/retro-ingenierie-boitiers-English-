@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Étage à 16 secteurs du D200 : lecture sur une roue de teintes photographiée (d200/images/2026-10-roue-teintes/).
+"""16-sector stage of the D200: reading from a photographed hue wheel (d200/images/2026-10-roue-teintes/).
 
-Pour une vue NEF + JPEG prise avec un rendu des préréglages (emplacement de d200_preglages.rendus, matrice F = 1),
-le simulateur donne (Cb, Cr) avant l'étage ; le JPEG du boîtier donne (Cb, Cr) après. Par tranche de teinte
-θ = atan2(Cr, Cb) du simulé : gain (module du rapport médian) et rotation (son argument). Seules les zones
-uniformes et non écrêtées comptent (fenêtre 5 × 5, écart-type < 0,02, chroma simulée > 8).
+For a NEF + JPEG shot taken with a rendering from the presets (slot of d200_preglages.rendus, matrix F = 1),
+the simulator gives (Cb, Cr) before the stage; the camera's JPEG gives (Cb, Cr) after it. Per hue slice
+θ = atan2(Cr, Cb) of the simulated values: gain (magnitude of the median ratio) and rotation (its argument). Only
+uniform and unclipped areas count (5 × 5 window, standard deviation < 0.02, simulated chroma > 8).
 
-  d200_etage.py profil <nef> <rendu> [--temoin <nef> <rendu>]   gain et rotation par tranche de 5,625°
-  d200_etage.py carte <nef> <rendu> [--temoin <nef> <rendu>]    sonde n° 2 (rampe 64 + 12 s) : numéro du secteur par tranche
+  d200_etage.py profil <nef> <rendering> [--temoin <nef> <rendering>]   gain and rotation per slice of 5.625°
+  d200_etage.py carte <nef> <rendering> [--temoin <nef> <rendering>]    probe no. 2 (ramp 64 + 12 s): sector number per slice
   d200_etage.py --self-test
 
-<rendu> : chrome, positive (emplacements couleur). Le témoin (même roue, secteurs neutres) sert de plancher :
-le gain de la sonde est divisé par celui du témoin à la même teinte.
+<rendering>: chrome, positive (color slots). The reference (same wheel, neutral sectors) serves as a floor:
+the probe's gain is divided by the reference's at the same hue.
 
-Modèle de l'étage (sondes n° 1 à 3 d’octobre 2026, d200/recherche/d200-preglages.md §7) : la matrice du secteur s,
-[b1 b2 ; b3 b4] / 256, s'applique à (Cb, Cr) ; 16 nœuds tous les 22,5° de θ = atan2(Cr, Cb), interpolation linéaire
-entre deux nœuds voisins. Nœud k (à 22,5° k) → secteur NOEUDS[k] : les axes −Cb, +Cb, −Cr, +Cr portent les secteurs
-0, 4, 8, 12 ; dans chaque quadrant, groupe g = 2·(Cr > 0) + (Cb > 0), secteurs 4g + 1 à 4g + 3 de l'axe Cb vers l'axe Cr.
+Model of the stage (probes no. 1 to 3 of October 2026, d200/recherche/d200-preglages.md §7): the matrix of sector s,
+[b1 b2 ; b3 b4] / 256, applies to (Cb, Cr); 16 nodes every 22.5° of θ = atan2(Cr, Cb), linear interpolation
+between two neighboring nodes. Node k (at 22.5° k) → sector NOEUDS[k]: the axes −Cb, +Cb, −Cr, +Cr carry sectors
+0, 4, 8, 12; in each quadrant, group g = 2·(Cr > 0) + (Cb > 0), sectors 4g + 1 to 4g + 3 from the Cb axis to the Cr axis.
 """
 import argparse
 import pathlib
@@ -30,11 +30,11 @@ sys.path.insert(0, str(ICI.parent.parent / 'd40' / 'outils'))
 import d200_simulateur as sim  # noqa: E402
 
 PAS = 5.625
-NOEUDS = [4, 13, 14, 15, 12, 11, 10, 9, 0, 1, 2, 3, 8, 7, 6, 5]   # secteur du nœud k, à 22,5° k
+NOEUDS = [4, 13, 14, 15, 12, 11, 10, 9, 0, 1, 2, 3, 8, 7, 6, 5]   # sector of node k, at 22.5° k
 
 
 def appliquer(C, secteurs):
-    """(Cb, Cr) de forme (n, 2) → après l'étage ; secteurs = 4 blocs de 16 valeurs (b1, b2, b3, b4), /256."""
+    """(Cb, Cr) of shape (n, 2) → after the stage; secteurs = 4 blocks of 16 values (b1, b2, b3, b4), /256."""
     C = np.asarray(C, float)
     A = np.stack([np.asarray(b, float) for b in secteurs], -1).reshape(16, 2, 2) / 256
     h = np.degrees(np.arctan2(C[:, 1], C[:, 0])) % 360 / 22.5
@@ -52,7 +52,7 @@ def ycc_jpeg(J):
 
 
 def preparer(nef, rendu, emplacements=None):
-    """(Cb, Cr) simulés avant l'étage et (Cb, Cr) du JPEG, sur les zones uniformes et non écrêtées."""
+    """(Cb, Cr) simulated before the stage and (Cb, Cr) of the JPEG, on the uniform and unclipped areas."""
     import d200_preglages as P
     from scipy.ndimage import uniform_filter
     if emplacements is None:
@@ -71,7 +71,7 @@ def preparer(nef, rendu, emplacements=None):
 
 
 def profil(S, J, pas=PAS, mini=60):
-    """[(teinte de début, gain, rotation en degrés, pixels)] ; nan si moins de `mini` pixels."""
+    """[(start hue, gain, rotation in degrees, pixels)]; nan if fewer than `mini` pixels."""
     zs, zj = S[:, 0] + 1j * S[:, 1], J[:, 0] + 1j * J[:, 1]
     h = np.degrees(np.angle(zs)) % 360
     out = []
@@ -111,10 +111,10 @@ def main():
         print('self-test OK')
         return
     if not (a.commande and a.nef and a.rendu):
-        ap.error('commande, NEF et rendu requis')
+        ap.error('command, NEF and rendering required')
     p, t = lire(a)
-    print(f'{"teinte":>8}  {"gain":>5} {"rot":>6}  {"n":>6}' + ('   témoin gain   rot' if t else '')
-          + ('   gain/témoin  secteur' if a.commande == 'carte' else ''))
+    print(f'{"teinte":>8}  {"gain":>5} {"rot":>6}  {"n":>6}' + ('   ref.   gain   rot' if t else '')
+          + ('   gain/ref.    sector' if a.commande == 'carte' else ''))
     for k, (h, g, r, n) in enumerate(p):
         ligne = f'{h:7.2f}°  {g:5.2f} {r:+6.1f}° {n:6d}'
         gt = 1.

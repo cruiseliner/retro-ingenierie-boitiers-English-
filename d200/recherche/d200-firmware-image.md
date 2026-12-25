@@ -1,230 +1,230 @@
-# D200 : le firmware B 2.01, moteur d'image, noir et blanc et mise à jour
+# D200: firmware B 2.01, image engine, black and white and update
 
-Carte du firmware B du D200 (version 2.01, celle du boîtier de Thomas) pour des patchs de données comme sur le D40. Lecture seule : **rien n'a été flashé**. Chaque fait est marqué *vérifié* (lu dans le code ou les octets, à l'adresse donnée) ou *hypothèse*. Les adresses sont celles du processeur, fichier chargé en `0x50000` : **offset dans le fichier = adresse − 0x50000**.
+Map of the D200's firmware B (version 2.01, that of Thomas's camera) for data patches as on the D40. Read only: **nothing was flashed**. Each fact is marked *verified* (read in the code or the bytes, at the address given) or *hypothesis*. The addresses are the processor's, with the file loaded at `0x50000`: **offset in the file = address − 0x50000**.
 
-Compagnons : [`d200-ptp-usb.md`](d200-ptp-usb.md) (ce qui se règle par USB sans firmware), `perspectives-d200-xt4-d750.md` §1 (ouverture du paquet, comparaison avec le D40).
+Companions: [`d200-ptp-usb.md`](d200-ptp-usb.md) (what can be set over USB without firmware), `perspectives-d200-xt4-d750.md` §1 (opening the package, comparison with the D40).
 
-## 1. En bref
+## 1. In short
 
-- **Rendu couleur** : chaîne matrice caméra → courbe par canal → matrice YCbCr → étage à 16 secteurs → table de saturation, chargée dans la puce d'image (registres `0x5001xxxx`) par `isp_chargerPuce` avant chaque photo. 294 jeux de matrices, 21 courbes. Le simulateur rejoue la chaîne sur un NEF : ΔE2000 médian de 1,3 à 2,7 contre le JPEG du boîtier sur six NEF de « Test D200 ». Vérifié.
-- **Noir et blanc** : matrice et ligne Y écrites en dur dans le code, une courbe de 4 096 octets, aucun réglage. Sépia et cyanotype existent dans le code mais l'interface ne les propose pas. Vérifié.
-- **Firmware V2 prêt en octobre 2026** (§11) : `d200/build/v2/B2000201.BIN`, sha256 `428473ff8f915932327add759fd68dcec6c4c5ae2e0ce7b0c6530403e4aedbce`, relu (GO) ; mêmes entrées que la V1, Chrome et Positive « typés » avec l'étage à 16 secteurs, Tri-X, HP5, FP4 avec un tirage par film.
-- **Firmware V1 flashé en octobre 2026** (§10 ; premières vues : `d200/images/2026-10-test-v1/`, chaque entrée applique son rendu, mais Chrome et Positive, Tri-X, HP5 et FP4 sont trop proches entre eux : `d200-preglages.md` §7) : `d200/build/v1/B2000201.BIN`. Normal et Personnalisé gardent le rendu de Nikon ; Moins net → **Chrome**, Saturé → **Positive**, Très saturé → **FP4**, Portrait → **HP5**, Noir et blanc → **Tri-X** ; noms du menu et aides en français. 37 patchs, vérifiés dans l'émulateur registre par registre.
-- **Séance USB d’octobre 2026** (bibliothèque et pédalier, 25 vues chacune, `d200/images/2026-10-seance-*`, `analyse.txt`) : N&B simulé fidèle (ΔE2000 médian 0,58 à 0,64) ; courbes perso envoyées reproduites (1,5 à 1,8) ; chaque choix du menu associé à sa courbe intégrée (§3). Vérifié.
-- **Mise à jour** : même famille que le D40 (signature « Q220FirmwareSignature », CRC16 XMODEM, taille fixe 0x3C0000), aucun contrôle de version, flasheur qui réécrit trois plages fixes. Ce qu'il ne faut pas toucher est listé au §6. Vérifié.
+- **Color rendering**: chain camera matrix → curve per channel → YCbCr matrix → 16-sector stage → saturation table, loaded into the image chip (registers `0x5001xxxx`) by `isp_chargerPuce` before each photo. 294 matrix sets, 21 curves. The simulator replays the chain on a NEF: median ΔE2000 of 1.3 to 2.7 against the camera JPEG on six NEFs from "Test D200". Verified.
+- **Black and white**: matrix and Y row hard-coded in the code, a curve of 4,096 bytes, no setting. Sepia and cyanotype exist in the code but the interface does not offer them. Verified.
+- **Firmware V2 ready in October 2026** (§11): `d200/build/v2/B2000201.BIN`, sha256 `428473ff8f915932327add759fd68dcec6c4c5ae2e0ce7b0c6530403e4aedbce`, reviewed (GO); same entries as V1, Chrome and Positive "typed" with the 16-sector stage, Tri-X, HP5, FP4 with one print per film.
+- **Firmware V1 flashed in October 2026** (§10; first shots: `d200/images/2026-10-test-v1/`, each entry applies its rendering, but Chrome and Positive, Tri-X, HP5 and FP4 are too close to one another: `d200-preglages.md` §7): `d200/build/v1/B2000201.BIN`. Normal and Custom keep Nikon's rendering; Softer → **Chrome**, Vivid → **Positive**, More vivid → **FP4**, Portrait → **HP5**, Black-and-white → **Tri-X**; menu names and help in French. 37 patches, verified in the emulator register by register.
+- **USB session of October 2026** (library and crankset, 25 shots each, `d200/images/2026-10-seance-*`, `analyse.txt`): simulated B&W faithful (median ΔE2000 0.58 to 0.64); custom curves sent reproduced (1.5 to 1.8); each menu choice associated with its built-in curve (§3). Verified.
+- **Update**: same family as the D40 (signature "Q220FirmwareSignature", CRC16 XMODEM, fixed size 0x3C0000), no version check, flasher that rewrites three fixed ranges. What must not be touched is listed in §6. Verified.
 
-## 2. Fichiers et outils
+## 2. Files and tools
 
-| Quoi | Où |
+| What | Where |
 |---|---|
-| Binaire B 2.01 (hors du dépôt, paquet Nikon ouvert avec `unar`) | `~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin` |
-| Analyse Ghidra (projet, pseudo-C de tout le firmware) | `d200/desassemblage/regenerer.sh <dossier hors du dépôt>` ; symboles dans [`symboles.tsv`](../desassemblage/symboles.tsv), appliqués par `D200Setup.java` |
-| Pseudo-C des passages lus | [`d200/desassemblage/`](../desassemblage/regenerer.sh) : courbe perso (`ptp-courbe.c`, `lecteurs-courbe.c`, `expansion-courbe.c`, `courbe-2.c`, `appelant.c`), balance (`prewb.c`), mise à jour (`maj-lot1.c`, `maj-flasheur.c`, `maj-ecrivains.c`, `maj-liaisonA.c`) |
-| Simulateur | [`d200/outils/d200_simulateur.py`](../outils/d200_simulateur.py) : `rendu`, `valider`, `--self-test` |
-| Choix des tables (jeu de matrices, courbe, teinte, saturation), lu dans le code en octobre | [`d200-choix-des-tables.md`](d200-choix-des-tables.md) |
-| Émulateur par appel de fonctions (fiche posée en RAM, registres de la puce relus) | [`d200/emulateur/README.md`](../emulateur/README.md) : `python3 d200/emulateur/d200emu.py verifier` |
-| Rendus couleur au format du D200, planche titrée | [`d200/outils/d200_rendus.py`](../outils/d200_rendus.py) : `recette`, `planche`, `--self-test` ; figure |
-| Patchs N&B films | [`d200/outils/d200_nb.py`](../outils/d200_nb.py) : `patch <film>`, `planche <nef> <sortie>`, `--self-test` ; JSON dans `d200/patchs/d200-nb-{trix,hp5,fp4}.json` |
-| Séance de calibration par USB | [`d200/outils/d200_seance.py`](../outils/d200_seance.py) : `plan <dossier>`, `analyser <dossier>` ; prise de vue : [`d200/outils/d200_seance.swift`](../outils/d200_seance.swift) `<dossier> [--depuis N]` |
-| Fabrication du fichier à flasher | `python3 d40/patch.py d200/patchs/d200-nb-trix.json --sortie <dossier>` (`"firmware": "D200B"`, sha256 de l'original contrôlé, CRC recalculé) |
+| Binary B 2.01 (outside the repository, Nikon package opened with `unar`) | `~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin` |
+| Ghidra analysis (project, pseudo-C of the whole firmware) | `d200/desassemblage/regenerer.sh <folder outside the repository>`; symbols in [`symboles.tsv`](../desassemblage/symboles.tsv), applied by `D200Setup.java` |
+| Pseudo-C of the passages read | [`d200/desassemblage/`](../desassemblage/regenerer.sh): custom curve (`ptp-courbe.c`, `lecteurs-courbe.c`, `expansion-courbe.c`, `courbe-2.c`, `appelant.c`), white balance (`prewb.c`), update (`maj-lot1.c`, `maj-flasheur.c`, `maj-ecrivains.c`, `maj-liaisonA.c`) |
+| Simulator | [`d200/outils/d200_simulateur.py`](../outils/d200_simulateur.py): `rendu`, `valider`, `--self-test` |
+| Choice of the tables (matrix set, curve, hue, saturation), read in the code in October | [`d200-choix-des-tables.md`](d200-choix-des-tables.md) |
+| Emulator by function calls (record placed in RAM, chip registers read back) | [`d200/emulateur/README.md`](../emulateur/README.md): `python3 d200/emulateur/d200emu.py verifier` |
+| Color renderings in the D200's format, titled contact sheet | [`d200/outils/d200_rendus.py`](../outils/d200_rendus.py): `recette`, `planche`, `--self-test`; figure |
+| Film B&W patches | [`d200/outils/d200_nb.py`](../outils/d200_nb.py): `patch <film>`, `planche <nef> <output>`, `--self-test`; JSON in `d200/patchs/d200-nb-{trix,hp5,fp4}.json` |
+| Calibration session over USB | [`d200/outils/d200_seance.py`](../outils/d200_seance.py): `plan <folder>`, `analyser <folder>`; shooting: [`d200/outils/d200_seance.swift`](../outils/d200_seance.swift) `<folder> [--depuis N]` |
+| Building the file to flash | `python3 d40/patch.py d200/patchs/d200-nb-trix.json --sortie <folder>` (`"firmware": "D200B"`, sha256 of the original checked, CRC recomputed) |
 
-## 3. Moteur d'image (couleur)
+## 3. Image engine (color)
 
-| Étage | Données | Statut |
+| Stage | Data | Status |
 |---|---|---|
-| Chargement | `isp_chargerPuce` (`0x5D716`) recopie la fiche de prise de vue dans les registres `0x5001xxxx` (le D40 utilise `0x4001xxxx`), puis les trois courbes | vérifié |
-| Matrice caméra | 3×3, ×512, signe et module sur 11 bits ; table de **294 jeux** à `0x384BF8` (24 demi-mots par jeu : caméra 9, YCbCr 9, 6 autres) ; jeux 126 à 209 vides ; numéro du jeu choisi dans `FUN_000d57e6` (variable `0x97BE0A14`) | vérifié |
-| Courbe de tonalité | une table de 4 096 entrées par canal (entrée linéaire 12 bits, sortie 8 bits), copiée vers `0x50018400`, `0x5001A400`, `0x5001C400` ; **21 courbes** intégrées à `0x3884D8`, 256 seuils 16 bits chacune, développées par `FUN_0005df82` ; numéro = 7 × groupe + cran (`FUN_000d3ee6`) ; courbe perso : §5 de [`d200-ptp-usb.md`](d200-ptp-usb.md) | vérifié |
-| Matrice YCbCr | 3×3, ×256 (Y, Cb, Cr), même jeu que la matrice caméra | vérifié |
-| 16 secteurs de teinte | 4 blocs de 16 demi-mots copiés vers `0x5001E400`, `E420`, `E440`, `E460` depuis la fiche (décalages `0x39A` à `0x419`) ; tables à `0x38B6C0` (0x50 demi-mots par jeu) | vérifié (copie) ; **format et carte vérifiés par trois sondes** en octobre : matrice 2×2 `[b1 b2 ; b3 b4]/256` sur (Cb, Cr), 16 nœuds tous les 22,5°, interpolés (`d200-preglages.md` §7, `d200/outils/d200_etage.py`) |
-| Saturation | table à `0x5001EC00` | vérifié (adresse) ; format : hypothèse |
+| Loading | `isp_chargerPuce` (`0x5D716`) copies the shooting record to the registers `0x5001xxxx` (the D40 uses `0x4001xxxx`), then the three curves | verified |
+| Camera matrix | 3×3, ×512, sign and magnitude on 11 bits; table of **294 sets** at `0x384BF8` (24 halfwords per set: camera 9, YCbCr 9, 6 others); sets 126 to 209 empty; number of the set chosen in `FUN_000d57e6` (variable `0x97BE0A14`) | verified |
+| Tone curve | a table of 4,096 entries per channel (12-bit linear input, 8-bit output), copied to `0x50018400`, `0x5001A400`, `0x5001C400`; **21 built-in curves** at `0x3884D8`, 256 16-bit thresholds each, expanded by `FUN_0005df82`; number = 7 × group + step (`FUN_000d3ee6`); custom curve: §5 of [`d200-ptp-usb.md`](d200-ptp-usb.md) | verified |
+| YCbCr matrix | 3×3, ×256 (Y, Cb, Cr), same set as the camera matrix | verified |
+| 16 hue sectors | 4 blocks of 16 halfwords copied to `0x5001E400`, `E420`, `E440`, `E460` from the record (offsets `0x39A` to `0x419`); tables at `0x38B6C0` (0x50 halfwords per set) | verified (copy); **format and map verified by three probes** in October: 2×2 matrix `[b1 b2 ; b3 b4]/256` on (Cb, Cr), 16 nodes every 22.5°, interpolated (`d200-preglages.md` §7, `d200/outils/d200_etage.py`) |
+| Saturation | table at `0x5001EC00` | verified (address); format: hypothesis |
 
-**Ce que fait chaque réglage** (séance d’octobre 2026, `d200_seance.py analyser`, deux scènes) :
+**What each setting does** (October 2026 session, `d200_seance.py analyser`, two scenes):
 
-| Réglage | Courbe intégrée (bibliothèque, pédalier) | Jeu de matrices | (Cb, Cr) par rapport à Personnalisé de référence |
+| Setting | Built-in curve (library, crankset) | Matrix set | (Cb, Cr) relative to the reference Custom |
 |---|---|---|---|
-| Normal, Portrait | 2, 1 (Correction des tons Auto : le cran suit la scène) | 9, 11 | — |
-| Moins net ; Personnalisé tons Moins contrasté | 0, 0 | 11, 12 | — |
-| Personnalisé de référence (tons Normale, mode I, saturation Normale) | 3, 3 | 8, 9 | référence |
-| Personnalisé tons Plus contrasté | 6, 6 | 21, 7 | inchangé |
-| Mode couleur II (Adobe RGB) | 10, 10 | 66, 52 | échelle 0,69 et 0,81 (Adobe RGB codé) |
-| Mode couleur III ; Saturé | 17, 17 | 93, 94 ; 19, 97 | rotation +6 à +7°, échelle 1,09 |
-| Très saturé | 20, 20 | 15, 93 | — |
-| Saturation Modérée, Accentuée | 3, 3 | 72, 7 ; 26, 12 | échelle 0,82 à 0,84 ; 1,16 à 1,21 |
-| Teinte −9, −6, −3, +3, +6, +9 | 3 | sans rapport | rotation −5,3 / −2,7 / −0,5 / +3,7 / +5,3 / +6,4° (bibliothèque) ; −7,8 / −4,9 / −2,4 / +1,0 / +2,9 / +4,3° (pédalier), échelle 0,96 à 1,01 |
+| Normal, Portrait | 2, 1 (Tone compensation Auto: the step follows the scene) | 9, 11 | — |
+| Softer; Custom tone Less contrast | 0, 0 | 11, 12 | — |
+| Reference Custom (tone Normal, mode I, saturation Normal) | 3, 3 | 8, 9 | reference |
+| Custom tone More contrast | 6, 6 | 21, 7 | unchanged |
+| Color mode II (Adobe RGB) | 10, 10 | 66, 52 | scale 0.69 and 0.81 (encoded Adobe RGB) |
+| Color mode III; Vivid | 17, 17 | 93, 94; 19, 97 | rotation +6 to +7°, scale 1.09 |
+| More vivid | 20, 20 | 15, 93 | — |
+| Saturation Moderate, Enhanced | 3, 3 | 72, 7; 26, 12 | scale 0.82 to 0.84; 1.16 to 1.21 |
+| Hue −9, −6, −3, +3, +6, +9 | 3 | unrelated | rotation −5.3 / −2.7 / −0.5 / +3.7 / +5.3 / +6.4° (library); −7.8 / −4.9 / −2.4 / +1.0 / +2.9 / +4.3° (crankset), scale 0.96 to 1.01 |
 
-- **Courbes** : stables d'une scène à l'autre et conformes à « numéro = 7 × groupe + cran » : groupe = mode couleur (I : 0 à 6, II : 7 à 13, III : 14 à 20), cran 0 = Moins contrasté, 3 = Normale, 6 = Plus contrasté, 1 et 2 pour Auto. Vérifié.
-- **Jeux de matrices** : **jeu = 42 × E + 7 × F + (6 − K)**, E = classe couleur (mode I, II, III, et variantes Adobe RGB), F = famille d'éclairage (selon la balance des blancs : chaud, moyen, froid, deux classes de fluo, flash), K = numéro de courbe modulo 7 ; E = 3 et 4 jamais produits (jeux 126 à 209 vides). Les préréglages Normal, Moins net, Saturé, Très saturé et Portrait ne sont que des Personnalisé réglés d'avance (`FUN_000ce4fa`) : **aucune table n'appartient à un seul préréglage**. Le jeu de l'ajustement change d'une scène à l'autre parce que les tons Auto choisissent leur cran selon la scène et que l'ajustement ne dispose pas de la saturation ni de la teinte. Détail : [`d200-choix-des-tables.md`](d200-choix-des-tables.md). Vérifié (code ; traduction de l'arbre rejouée sur 8 918 cas).
-- **Teinte** : `FUN_000d846a` tourne les lignes Cb et Cr de la matrice YCbCr déjà choisie (table de 7 rotations à `0x388318` : −7,2 / −4,5 / −2,1 / 0 / +1,9 / +3,55 / +5,0°), seulement en Personnalisé ; ni jeu ni secteur touché. Les angles mesurés sur les JPEG (environ 0,6° par degré du menu, décalés selon la scène) s'y accordent. Vérifié (code et mesure).
-- **Saturation** : une colonne parmi 48 de la table 1 024 × 48 à `0x3A62DD`, copiée vers `0x5001EC00` (`FUN_000dd1ca`) ; Normale, Modérée (plateau 0,84), Accentuée (jusqu'à ×1,30), Auto selon la scène. Vérifié.
-- **Courbe perso d'usine** (`0x17329C`) : envoyée telle quelle en Personnalisée, elle **n'égale pas** la courbe Normale (3) : plus sombre dans les ombres et les tons moyens (sortie 89 contre 104 au quart de l'entrée, 139 contre 151 à la moitié). Vérifié (vue 20 : ΔE2000 1,80 avec la courbe envoyée, 4,57 avec la 3).
+- **Curves**: stable from one scene to another and consistent with "number = 7 × group + step": group = color mode (I: 0 to 6, II: 7 to 13, III: 14 to 20), step 0 = Less contrast, 3 = Normal, 6 = More contrast, 1 and 2 for Auto. Verified.
+- **Matrix sets**: **set = 42 × E + 7 × F + (6 − K)**, E = color class (mode I, II, III, and Adobe RGB variants), F = lighting family (depending on the white balance: warm, medium, cool, two classes of fluorescent, flash), K = curve number modulo 7; E = 3 and 4 never produced (sets 126 to 209 empty). The presets Normal, Softer, Vivid, More vivid and Portrait are only Customs set in advance (`FUN_000ce4fa`): **no table belongs to a single preset**. The set of the fit changes from one scene to another because Auto tone chooses its step according to the scene and because the fit has neither saturation nor hue at its disposal. Details: [`d200-choix-des-tables.md`](d200-choix-des-tables.md). Verified (code; translation of the tree replayed on 8,918 cases).
+- **Hue**: `FUN_000d846a` rotates the Cb and Cr rows of the YCbCr matrix already chosen (table of 7 rotations at `0x388318`: −7.2 / −4.5 / −2.1 / 0 / +1.9 / +3.55 / +5.0°), only in Custom; neither set nor sector touched. The angles measured on the JPEGs (about 0.6° per menu degree, offset depending on the scene) agree with it. Verified (code and measurement).
+- **Saturation**: one column out of 48 of the 1,024 × 48 table at `0x3A62DD`, copied to `0x5001EC00` (`FUN_000dd1ca`); Normal, Moderate (plateau 0.84), Enhanced (up to ×1.30), Auto depending on the scene. Verified.
+- **Factory custom curve** (`0x17329C`): sent as it is in Custom, it **does not equal** the Normal curve (3): darker in the shadows and the midtones (output 89 against 104 at a quarter of the input, 139 against 151 at half). Verified (shot 20: ΔE2000 1.80 with the curve sent, 4.57 with curve 3).
 
-**Simulateur** (`d200_simulateur.py valider`) : pour chaque NEF, LibRaw donne le RGB caméra équilibré par la balance du boîtier ; la meilleure courbe et le meilleur jeu de matrices sont cherchés, puis comparés au JPEG du boîtier embarqué dans le NEF : **ΔE2000 médian 1,29 à 2,71** sur les six NEF de « Test D200 » (blocs uniformes). Non simulés : secteurs, saturation, netteté, bruit. Vérifié.
+**Simulator** (`d200_simulateur.py valider`): for each NEF, LibRaw gives the camera RGB balanced by the camera's white balance; the best curve and the best matrix set are searched for, then compared with the camera JPEG embedded in the NEF: **median ΔE2000 1.29 to 2.71** on the six NEFs from "Test D200" (uniform blocks). Not simulated: sectors, saturation, sharpening, noise. Verified.
 
-## 4. Noir et blanc
+## 4. Black and white
 
-Choisi quand le mode d'Optimiser l'image vaut 6 (bits 1 à 4 de l'octet `0x4D` de la fiche).
+Chosen when the Optimize image mode is 6 (bits 1 to 4 of byte `0x4D` of the record).
 
-| Élément | Où | Valeur d'origine | Statut |
+| Item | Where | Original value | Status |
 |---|---|---|---|
-| Matrice caméra N&B | instructions `LDI` dans `FUN_000d57e6`, `0xD7840` à `0xD7880` | (744, −223, −9 ; −41, 656, −103 ; −23, −7, 542) / 512 | vérifié |
-| Ligne Y | `LDI:8` à `0xD7888`, `0xD7892`, `0xD789C` | (76, 151, 29) / 256 ; Cb = Cr = 0 | vérifié |
-| Courbe | `0x3B22DD`, 4 096 octets, **la même sur R, V, B** ; seule référence : `FUN_000dcf50` (`0xDCF52`), appelée seulement par `isp_chargerPuce` | courbe N&B Nikon | vérifié |
-| Variante | octet `0x4E` de la fiche, bits 6-7, traduit par la table `0x162978` = (0, 1, 2, 0) : 0 = N&B, 1 = sépia (tables `0x39DB30`, `0x39EB30`, `0x39FB30`), 2 = cyanotype (`0x3A2CCB`, `0x3A3CCB`, `0x3A4CCB`) | toujours 0 depuis les menus | vérifié (code) |
+| B&W camera matrix | `LDI` instructions in `FUN_000d57e6`, `0xD7840` to `0xD7880` | (744, −223, −9; −41, 656, −103; −23, −7, 542) / 512 | verified |
+| Y row | `LDI:8` at `0xD7888`, `0xD7892`, `0xD789C` | (76, 151, 29) / 256; Cb = Cr = 0 | verified |
+| Curve | `0x3B22DD`, 4,096 bytes, **the same on R, G, B**; only reference: `FUN_000dcf50` (`0xDCF52`), called only by `isp_chargerPuce` | Nikon B&W curve | verified |
+| Variant | byte `0x4E` of the record, bits 6-7, translated by table `0x162978` = (0, 1, 2, 0): 0 = B&W, 1 = sepia (tables `0x39DB30`, `0x39EB30`, `0x39FB30`), 2 = cyanotype (`0x3A2CCB`, `0x3A3CCB`, `0x3A4CCB`) | always 0 from the menus | verified (code) |
 
-Le virage sépia ou cyanotype n'est atteignable que dans le chemin de retraitement d'un NEF (`FUN_00061ea0`, `0x622D8`) ; les menus du boîtier ne le proposent pas (manuel p. 45). Un patch qui l'ouvrirait en prise de vue toucherait aussi la matrice YCbCr (Cb, Cr) : pas étudié. Hypothèse.
+Sepia or cyanotype toning is reachable only on the path that reprocesses a NEF (`FUN_00061ea0`, `0x622D8`); the camera's menus do not offer it (manual p. 45). A patch that opened it up at capture would also touch the YCbCr matrix (Cb, Cr): not studied. Hypothesis.
 
-## 5. Patch « film N&B » (Tri-X, HP5, FP4)
+## 5. "B&W film" patch (Tri-X, HP5, FP4)
 
-**Principe** (le même que les rendus film du D40) : le gris = courbe(film) appliquée à une somme pondérée du RGB caméra qui reproduit la sensibilité spectrale du film.
+**Principle** (the same as the D40's film renderings): gray = curve(film) applied to a weighted sum of the camera RGB that reproduces the film's spectral sensitivity.
 
-1. **Pondération** : `films_nb.poids` ajuste (R, V, B) du RGB caméra équilibré pour reproduire la réponse du film sur des réflectances naturelles, sous D65, avec les sensibilités spectrales du D200 (camspec, Jiang et al. 2013). Poids ≥ 0, somme 1.
-2. **Matrice** : lignes 0 et 1 de la matrice caméra N&B = k × pondération × 512. Trois des six coefficients sont chargés par `LDI:8` suivi de `EXTSB` (extension de signe, plage −128 à 127) : l'`EXTSB` est remplacé par `NOP` pour obtenir 0 à 255. k ramène le plus grand coefficient à 255.
-3. **Ligne Y** = (128, 128, 0) / 256 : Y = R′ = V′, le canal bleu sort du calcul.
-4. **Courbe** : `films_nb.courbe` (film, puis tirage sur papier grade 2), gris moyen calé sur celui du N&B Nikon d'origine, entrée divisée par k.
+1. **Weighting**: `films_nb.poids` fits (R, G, B) of the balanced camera RGB to reproduce the film's response on natural reflectances, under D65, with the D200's spectral sensitivities (camspec, Jiang et al. 2013). Weights ≥ 0, sum 1.
+2. **Matrix**: rows 0 and 1 of the B&W camera matrix = k × weighting × 512. Three of the six coefficients are loaded by `LDI:8` followed by `EXTSB` (sign extension, range −128 to 127): the `EXTSB` is replaced by `NOP` to obtain 0 to 255. k brings the largest coefficient to 255.
+3. **Y row** = (128, 128, 0) / 256: Y = R′ = G′, the blue channel drops out of the calculation.
+4. **Curve**: `films_nb.courbe` (film, then print on grade 2 paper), middle gray aligned with that of the original Nikon B&W, input divided by k.
 
-| Film | Pondération R, V, B | Écart médian au film | k | Coefficients écrits |
+| Film | R, G, B weighting | Median difference to the film | k | Coefficients written |
 |---|---|---|---|---|
-| Tri-X | 0,274 ; 0,148 ; 0,578 | 4,3 % | 0,861 | 121, 65, 255 |
-| HP5 | 0,158 ; 0,048 ; 0,794 | 5,3 % | 0,627 | 51, 15, 255 |
-| FP4 | 0,199 ; 0,095 ; 0,706 | 3,8 % | 0,705 | 72, 34, 255 |
+| Tri-X | 0.274; 0.148; 0.578 | 4.3% | 0.861 | 121, 65, 255 |
+| HP5 | 0.158; 0.048; 0.794 | 5.3% | 0.627 | 51, 15, 255 |
+| FP4 | 0.199; 0.095; 0.706 | 3.8% | 0.705 | 72, 34, 255 |
 
-**Patch** : 10 remplacements à longueur égale (6 instructions de la matrice, 3 de la ligne Y, la courbe), environ 4 000 octets changés avec le CRC. Tous dans les plages réécrites par la mise à jour et hors de la chaîne de mise à jour (§6). `d200_nb.py --self-test` relit les instructions d'origine, applique le patch Tri-X et contrôle les lignes obtenues. Vérifié.
+**Patch**: 10 replacements of equal length (6 matrix instructions, 3 for the Y row, the curve), about 4,000 bytes changed with the CRC. All in the ranges rewritten by the update and outside the update chain (§6). `d200_nb.py --self-test` reads back the original instructions, applies the Tri-X patch and checks the rows obtained. Verified.
 
-**Rendus simulés** sur les six NEF de « Test D200 » (de gauche à droite : N&B Nikon, Tri-X, HP5, FP4) :
+**Simulated renderings** on the six NEFs from "Test D200" (left to right: Nikon B&W, Tri-X, HP5, FP4):
 
-!N&B Nikon, Tri-X, HP5, FP4
+!Nikon B&W, Tri-X, HP5, FP4
 
-Le feuillage s'assombrit (films plus sensibles au bleu qu'au vert), les ombres se ferment en HP5, le FP4 a l'épaule la plus douce.
+Foliage darkens (films more sensitive to blue than to green), the shadows close up in HP5, FP4 has the softest shoulder.
 
-**Limites** :
-- Le N&B simulé est **validé** sur les JPEG N&B du boîtier (séance d’octobre, deux scènes, début et fin de lot) : ΔE2000 médian 0,58 à 0,64, 90e centile 3,0 à 5,5. Outils : [`d200/outils/d200_seance.py`](../outils/d200_seance.py) (plan) et [`d200/outils/d200_seance.swift`](../outils/d200_seance.swift) (prise de vue), 25 vues par scène sur trépied, bibliothèque et pédalier comme le D750 : les 7 choix d'Optimiser l'image, les crans de Personnalisé (tons, mode couleur, saturation, teinte de −9 à +9 pour l'étage à 16 secteurs), 5 courbes perso (usine, linéaire, Classic Chrome, Hasselblad, Positive), le N&B au début et à la fin ; réglages et courbe de départ remis et relus à la fin. Séance faite en octobre (`d200/images/2026-10-seance-*`) ; analyse : `d200_seance.py analyser <dossier>` (N&B, couleur, courbes perso, teinte), résultats au §3.
-- `NOP` à la place d'`EXTSB` : chaque coefficient suit le même motif, `LDI` vers R0, `EXTSB R0` pour les négatifs, puis `ST R0` dans un mot de la mémoire vive (`0x97BE09F0` + 4 n pour la matrice, `0x97BE09CC` et suivants pour la ligne Y) ; l'`EXTSB` ne sert qu'à la valeur rangée juste après. Vérifié (octets `0xD783A`–`0xD78AE`). Conversion vers les registres (`FUN_000d93a6`) : signe et grandeur, bit 0x400 pour la matrice caméra, 0x200 pour Y, Cb, Cr, valeur positive rangée telle quelle. **Rejoué dans l'émulateur en octobre** : le patch Tri-X arrive dans les registres (`0x50010022` = 0x79, 0x41, 0xFF deux fois puis la 3e ligne d'origine ; `0x50010034` = 0x80, 0x80, 0) et chacun des six coefficients balayé de 0 à 255 donne v dans le registre ; avec l'`EXTSB` d'origine, 255 aurait donné −1/512. Aucun plafond sur les valeurs positives : un coefficient au-delà de 1 023 tomberait sur le bit de signe sans alerte. Vérifié (émulateur, `d200/emulateur/README.md`).
-- Le patch remplace le N&B Nikon : pour garder les deux, il faudrait détourner une autre entrée (sépia, ou une courbe intégrée inutilisée). Pas étudié.
+**Limits**:
+- The simulated B&W is **validated** on the camera's B&W JPEGs (October session, two scenes, start and end of the batch): median ΔE2000 0.58 to 0.64, 90th percentile 3.0 to 5.5. Tools: [`d200/outils/d200_seance.py`](../outils/d200_seance.py) (plan) and [`d200/outils/d200_seance.swift`](../outils/d200_seance.swift) (shooting), 25 shots per scene on a tripod, library and crankset as for the D750: the 7 Optimize image choices, the steps of Custom (tone, color mode, saturation, hue from −9 to +9 for the 16-sector stage), 5 custom curves (factory, linear, Classic Chrome, Hasselblad, Positive), B&W at the start and at the end; starting settings and curve restored and read back at the end. Session done in October (`d200/images/2026-10-seance-*`); analysis: `d200_seance.py analyser <folder>` (B&W, color, custom curves, hue), results in §3.
+- `NOP` in place of `EXTSB`: each coefficient follows the same pattern, `LDI` to R0, `EXTSB R0` for the negatives, then `ST R0` into a word of RAM (`0x97BE09F0` + 4 n for the matrix, `0x97BE09CC` and following for the Y row); the `EXTSB` serves only the value stored right after. Verified (bytes `0xD783A`–`0xD78AE`). Conversion to the registers (`FUN_000d93a6`): sign and magnitude, bit 0x400 for the camera matrix, 0x200 for Y, Cb, Cr, positive value stored as is. **Replayed in the emulator in October**: the Tri-X patch arrives in the registers (`0x50010022` = 0x79, 0x41, 0xFF twice then the original 3rd row; `0x50010034` = 0x80, 0x80, 0) and each of the six coefficients swept from 0 to 255 gives v in the register; with the original `EXTSB`, 255 would have given −1/512. No ceiling on positive values: a coefficient beyond 1,023 would fall on the sign bit without warning. Verified (emulator, `d200/emulateur/README.md`).
+- The patch replaces Nikon's B&W: to keep both, another entry would have to be diverted (sepia, or an unused built-in curve). Not studied.
 
-## 6. Mise à jour et flasheur
+## 6. Update and flasher
 
-Lu en octobre 2026 dans le firmware installé (c'est lui qui contrôle et flashe le nouveau fichier). Pseudo-C : `d200/desassemblage/maj-*.c`. Vérifié sauf mention.
+Read in October 2026 in the installed firmware (it is the one that checks and flashes the new file). Pseudo-C: `d200/desassemblage/maj-*.c`. Verified unless stated otherwise.
 
-**Chaîne** :
-- Recherche à la racine de la carte (`0x9A680`, parcours `0x9B0B0`, casse ignorée) : `B200????.BIN`, sinon `A200????.BIN`, sinon `_WT3????.BIN` (émetteur WT-3). Le premier trouvé gagne. Lancée depuis l'écran Version du menu Configuration.
-- Contrôles du B (`0x9ACAC`) : taille **exactement 0x3C0000** ; mot à `0xEFBF4` → 32 octets comparés à la signature du firmware en cours (« Q220FirmwareSignature », zéro compris) ; pointeur `0xEFBF0` → 9 octets de version, **pour l'affichage seulement** : une version égale ou plus ancienne passe.
-- Contrôles du A (`0x9AD1E`) : taille 0x40000 ou 0x40002, version à l'offset 0x200, pas de signature.
-- Exécution (`0x9A9FC`) : fichier chargé en RAM à `0x90000000`, **CRC16 XMODEM sur tout le fichier = 0** (`0x54552`, table `0x15D284`) ; commande `0x27` au processeur A, qui doit répondre `0x28` ; sauvegarde des réglages ; saut au flasheur en RAM.
+**Chain**:
+- Search at the root of the card (`0x9A680`, traversal `0x9B0B0`, case ignored): `B200????.BIN`, otherwise `A200????.BIN`, otherwise `_WT3????.BIN` (WT-3 transmitter). The first one found wins. Started from the Version screen of the Setup menu.
+- Checks on B (`0x9ACAC`): size **exactly 0x3C0000**; word at `0xEFBF4` → 32 bytes compared with the signature of the running firmware ("Q220FirmwareSignature", zero included); pointer `0xEFBF0` → 9 bytes of version, **for display only**: an equal or older version passes.
+- Checks on A (`0x9AD1E`): size 0x40000 or 0x40002, version at offset 0x200, no signature.
+- Execution (`0x9A9FC`): file loaded into RAM at `0x90000000`, **CRC16 XMODEM over the whole file = 0** (`0x54552`, table `0x15D284`); command `0x27` to processor A, which must answer `0x28`; backup of the settings; jump to the flasher in RAM.
 
-**Flasheur** (copié au démarrage de `0x15C72C` vers la RAM `0x9798CFB0`, 0x338 octets) : flash de type AMD, secteurs de 64 Ko (8 Ko dans `0x3F0000`–`0x3FFFFF`), effacement vérifié puis écriture relue, séquence fixe recommencée jusqu'à 3 fois :
-1. efface `0x0E0000`–`0x0EFFFF` (vecteurs, pointeurs de signature et de version), puis `0x050000`–`0x0DFFFF`, `0x120000`–`0x1CFFFF`, `0x200000`–`0x40FFFF` ;
-2. écrit `0x120000`–`0x1CFFFF`, puis `0x200000`–`0x40FFFF`, puis **en dernier** `0x050000`–`0x0EFFFF`.
+**Flasher** (copied at startup from `0x15C72C` to RAM `0x9798CFB0`, 0x338 bytes): AMD-type flash, 64 KB sectors (8 KB in `0x3F0000`–`0x3FFFFF`), erase verified then write read back, fixed sequence restarted up to 3 times:
+1. erases `0x0E0000`–`0x0EFFFF` (vectors, signature and version pointers), then `0x050000`–`0x0DFFFF`, `0x120000`–`0x1CFFFF`, `0x200000`–`0x40FFFF`;
+2. writes `0x120000`–`0x1CFFFF`, then `0x200000`–`0x40FFFF`, then **last** `0x050000`–`0x0EFFFF`.
 
-**Jamais écrits par la mise à jour** : `0x0F0000`–`0x11FFFF` (chargeur de démarrage, hypothèse forte), `0x1D0000`–`0x1FFFFF` (journal des réglages en deux copies à `0x1D0000` et `0x1E0000`, configuration d'usine « Q220 » à `0x1F0000`), au-delà de `0x410000` (second journal, réglages d'usine `SYSTEMFIXADJUST` à `0x430000`). Les octets du fichier dans ces plages comptent dans le CRC mais ne sont pas flashés. Le flasheur sert aussi à chaque sauvegarde de réglages.
+**Never written by the update**: `0x0F0000`–`0x11FFFF` (boot loader, strong hypothesis), `0x1D0000`–`0x1FFFFF` (settings log in two copies at `0x1D0000` and `0x1E0000`, factory configuration "Q220" at `0x1F0000`), beyond `0x410000` (second log, factory settings `SYSTEMFIXADJUST` at `0x430000`). The file's bytes in these ranges count in the CRC but are not flashed. The flasher is also used for each backup of the settings.
 
-**Place libre réellement flashée** : `0x0E3600`–`0x0EFBEF` (≈ 50 Ko), `0x1765EA`–`0x1CFFFF` (≈ 358 Ko), `0x3F72A8`–`0x3F7FFF` (3 Ko) et `0x400000`–`0x40FFFD` (≈ 64 Ko, secteur qui ne porte que le CRC). **À éviter** : `0x3F8000`–`0x3FFFFF`, quatre secteurs de 8 Ko où Nikon n'écrit aucun octet. Ils sont effacés à chaque mise à jour mais jamais programmés, et rien ne prouve qu'ils se programment : la broche WP# de la puce peut verrouiller les deux du haut, et le flasheur échouerait alors après avoir effacé le code principal (relecture d’octobre, [`d200-v1-relecture.md`](d200-v1-relecture.md), constat 1). Octets de Nikon par secteur de 8 Ko, de `0x3F0000` à `0x3FE000` : 8 150, 8 144, 8 140, 4 746, puis 0, 0, 0, 0.
+**Free space really flashed**: `0x0E3600`–`0x0EFBEF` (≈ 50 KB), `0x1765EA`–`0x1CFFFF` (≈ 358 KB), `0x3F72A8`–`0x3F7FFF` (3 KB) and `0x400000`–`0x40FFFD` (≈ 64 KB, a sector that carries only the CRC). **To be avoided**: `0x3F8000`–`0x3FFFFF`, four 8 KB sectors where Nikon writes no byte. They are erased at each update but never programmed, and nothing proves that they can be programmed: the WP# pin of the chip can lock the top two, and the flasher would then fail after having erased the main code (October review, [`d200-v1-relecture.md`](d200-v1-relecture.md), finding 1). Bytes from Nikon per 8 KB sector, from `0x3F0000` to `0x3FE000`: 8,150, 8,144, 8,140, 4,746, then 0, 0, 0, 0.
 
-**Règles pour un B modifié** (contrôlées par `d40/patch.py` : taille, original, CRC, et depuis octobre les points 3 à 5 et les plages réécrites, `controler_d200`) :
-1. Nom `B2000201.BIN` à la racine de la carte, seul fichier `B200….BIN`.
-2. Taille 3 932 160 octets ; CRC16 XMODEM = 0, CRC en gros-boutiste à la fin.
-3. Ne toucher ni `0xEFBF0`–`0xEFFFF` (pointeurs, vecteurs), ni la signature, ni les caractères 4, 6 et 7 de la version (envoyés au processeur A au démarrage, commande `0x10` ; usage côté A non lu).
-4. Ne toucher ni la chaîne de mise à jour (`0x9A680`–`0x9B14A`, `0x54552`, `0x15D284`), ni le flasheur (`0x15C72C`–`0x15CA63`), ni ses tables (`0x1538CC`, `0x1538EC`, section de données `0x15387C`), ni la table des commandes vers A (`0x15E008`), ni les pointeurs de journal (`0x16C760`, `0x16CB18`).
-5. N'écrire que dans un secteur qui porte déjà au moins un octet de Nikon (secteurs de 64 Ko, de 8 Ko en `0x3F0000`–`0x3FFFFF`) : ceux-là sont programmés à chaque mise à jour officielle.
+**Rules for a modified B** (checked by `d40/patch.py`: size, original, CRC, and since October points 3 to 5 and the rewritten ranges, `controler_d200`):
+1. Name `B2000201.BIN` at the root of the card, the only `B200….BIN` file.
+2. Size 3,932,160 bytes; CRC16 XMODEM = 0, big-endian CRC at the end.
+3. Touch neither `0xEFBF0`–`0xEFFFF` (pointers, vectors), nor the signature, nor characters 4, 6 and 7 of the version (sent to processor A at startup, command `0x10`; use on the A side not read).
+4. Touch neither the update chain (`0x9A680`–`0x9B14A`, `0x54552`, `0x15D284`), nor the flasher (`0x15C72C`–`0x15CA63`), nor its tables (`0x1538CC`, `0x1538EC`, data section `0x15387C`), nor the table of commands to A (`0x15E008`), nor the log pointers (`0x16C760`, `0x16CB18`).
+5. Write only in a sector that already carries at least one byte from Nikon (64 KB sectors, 8 KB in `0x3F0000`–`0x3FFFFF`): those are programmed at each official update.
 
-**Le risque** : un B qui casse cette chaîne empêche toute mise à jour suivante, y compris le retour au firmware Nikon ; ne resterait que le chargeur, non lu. Le patch N&B ne touche aucune de ces zones (instructions `0xD7840`–`0xD78A0`, table `0x3B22DD`–`0x3B32DC`).
+**The risk**: a B that breaks this chain prevents any later update, including the return to Nikon's firmware; only the loader, not read, would remain. The B&W patch touches none of these areas (instructions `0xD7840`–`0xD78A0`, table `0x3B22DD`–`0x3B32DC`).
 
-## 7. Avant un flash (sur le go de Thomas seulement)
+## 7. Before a flash (only on Thomas's go)
 
-1. ~~Valider le N&B du simulateur sur un vrai JPEG N&B du D200~~ : fait en octobre (§5).
-2. ~~Rejouer `FUN_000d57e6` et `isp_chargerPuce` patchées dans un émulateur FR~~ : fait en octobre pour le N&B (`d200emu.py verifier`, code 0).
-3. Renommer les entrées du menu : **patch prêt** `d200/patchs/d200-noms.json` (19 patchs, 400 octets, fabriqué par `d200/outils/d200_textes.py renommer d200/patchs/d200-noms-entree.json --repointer --zone 0x176600`) : en français, Moins nette → Chrome, Saturée → Positive (texte plus long, placé en `0x176600`, pointeur de la table changé), Plus saturée → FP4, Portrait → HP5, Noir et blanc → Tri-X, et leurs lignes d'aide ; Normale et Personnalisée inchangées (choix de Thomas en octobre). Autres langues inchangées. Aspect à l'écran : non vu (§9).
-4. Code des préréglages vérifié dans l'émulateur (`d200emu.py verifier`, 11 essais) : fait en octobre.
-5. Flasher `d200/build/v1/B2000201.BIN` seul (le A ne change pas), sur le go de Thomas : procédure et retour arrière au §10.
+1. ~~Validate the simulator's B&W on a real B&W JPEG from the D200~~: done in October (§5).
+2. ~~Replay the patched `FUN_000d57e6` and `isp_chargerPuce` in an FR emulator~~: done in October for B&W (`d200emu.py verifier`, code 0).
+3. Rename the menu entries: **patch ready** `d200/patchs/d200-noms.json` (19 patches, 400 bytes, built by `d200/outils/d200_textes.py renommer d200/patchs/d200-noms-entree.json --repointer --zone 0x176600`): in French, Moins nette → Chrome, Saturée → Positive (longer text, placed at `0x176600`, table pointer changed), Plus saturée → FP4, Portrait → HP5, Noir et blanc → Tri-X, and their help lines; Normale and Personnalisée unchanged (Thomas's choice in October). Other languages unchanged. Appearance on screen: not seen (§9).
+4. Code of the presets verified in the emulator (`d200emu.py verifier`, 11 trials): done in October.
+5. Flash `d200/build/v1/B2000201.BIN` alone (A does not change), on Thomas's go: procedure and going back in §10.
 
-## 8. Ce qui reste incertain
+## 8. What remains uncertain
 
-- Le chargeur `0x0F0000`–`0x11FFFF` : contrôle-t-il la signature avant de démarrer ? Non lu.
-- Ce que le processeur A fait des caractères de version reçus au démarrage.
-- Sens exact des quatre blocs à 16 secteurs et format de la table de saturation.
-- Sens des classes d'éclairage `e40`, du drapeau de l'octet `0xA1` (flash ?), de la mesure de scène `e48` ([`d200-choix-des-tables.md`](d200-choix-des-tables.md) §7).
-- La puce lit-elle le bit 0x400 ou 0x200 comme un signe (cohérent avec le simulateur, non lu dans le matériel).
+- The loader `0x0F0000`–`0x11FFFF`: does it check the signature before starting? Not read.
+- What processor A does with the version characters received at startup.
+- Exact meaning of the four blocks of 16 sectors and format of the saturation table.
+- Meaning of the lighting classes `e40`, of the flag of byte `0xA1` (flash?), of the scene metering `e48` ([`d200-choix-des-tables.md`](d200-choix-des-tables.md) §7).
+- Does the chip read bit 0x400 or 0x200 as a sign (consistent with the simulator, not read in the hardware).
 
-## 9. Textes du menu
+## 9. Menu texts
 
-Lu en octobre 2026 dans le B 2.01 (octets et pseudo-C Ghidra), rien n'est flashé. Outil : [`d200/outils/d200_textes.py`](../outils/d200_textes.py) (`langues`, `chercher`, `lister`, `id`, `optimiser`, `renommer`, `--self-test`). *Vérifié* = lu dans le code ou les octets, à l'adresse donnée ; *hypothèse* = déduit, pas lu. Adresses du processeur (offset dans le fichier = adresse moins `0x50000`).
+Read in October 2026 in B 2.01 (bytes and Ghidra pseudo-C), nothing is flashed. Tool: [`d200/outils/d200_textes.py`](../outils/d200_textes.py) (`langues`, `chercher`, `lister`, `id`, `optimiser`, `renommer`, `--self-test`). *Verified* = read in the code or the bytes, at the address given; *hypothesis* = deduced, not read. Processor addresses (offset in the file = address minus `0x50000`).
 
-### 9.1 En bref
+### 9.1 In short
 
-- Les textes de 13 langues sont dans 13 tables de 2395 pointeurs. L'identifiant de texte est l'indice dans la table, le même dans toutes les langues. Il n'y a **pas de fonction unique de résolution** : le code lit partout `*(u32 *)(0x9799112C + 4 × identifiant)`. Vérifié.
-- Les chaînes d'une langue se suivent **sans trou**, dans l'ordre inverse des identifiants : la chaîne i occupe exactement de son pointeur au pointeur de la chaîne i-1. La place disponible est donc la longueur de la chaîne actuelle, `0xFFFF` compris. Vérifié sur les 13 × 2395 chaînes (`--self-test`).
-- Un nom plus court se termine plus tôt. Un nom plus long **est possible** : on écrit le texte dans une zone libre et on change le pointeur de la table (les 364 chaînes concernées n'ont aucune autre référence dans le binaire). Vérifié (octets) ; effet à l'écran non testé.
-- Les 7 noms d'Optimiser l'image sont les identifiants 214, 251, 252, 253, 217, 221, 254 ; leur aide occupe les identifiants 506 à 522. Autres copies du nom : pictogrammes (bitmaps) et trois familles de chaînes ASCII 8 bits (§9.5).
-- Place en français (caractères, terminateur déduit) : Normale 7, Moins nette 11, Saturée 7, Plus saturée 12, Portrait 8, Personnalisée 13, Noir et blanc 13. Largeur : voir §9.6.
+- The texts of 13 languages are in 13 tables of 2395 pointers. The text identifier is the index in the table, the same in all the languages. There is **no single resolving function**: everywhere the code reads `*(u32 *)(0x9799112C + 4 × identifier)`. Verified.
+- The strings of a language follow one another **without gaps**, in the reverse order of the identifiers: string i occupies exactly from its pointer to the pointer of string i-1. The available space is therefore the length of the current string, `0xFFFF` included. Verified on the 13 × 2395 strings (`--self-test`).
+- A shorter name ends earlier. A longer name **is possible**: the text is written in a free area and the table's pointer is changed (the 364 strings concerned have no other reference in the binary). Verified (bytes); effect on screen not tested.
+- The 7 Optimize image names are identifiers 214, 251, 252, 253, 217, 221, 254; their help occupies identifiers 506 to 522. Other copies of the name: pictograms (bitmaps) and three families of 8-bit ASCII strings (§9.5).
+- Space in French (characters, terminator deducted): Normale 7, Moins nette 11, Saturée 7, Plus saturée 12, Portrait 8, Personnalisée 13, Noir et blanc 13. Width: see §9.6.
 
-### 9.2 Comment le firmware trouve une chaîne
+### 9.2 How the firmware finds a string
 
-| Élément | Où et comment | Statut |
+| Item | Where and how | Status |
 |---|---|---|
-| Tables de langue | 13 tables de 2395 pointeurs 32 bits gros-boutistes (tableau ci-dessous) | vérifié |
-| Identifiant | indice 0 à 2394 ; même texte dans les 13 langues (254 = « Noir et blanc » en français, « Black-and-white » en anglais, etc.) | vérifié |
-| Rangement des chaînes | juste après la table, ordre inverse des identifiants, jointives : la chaîne i va du pointeur i au pointeur i-1 ; la plus haute (id 0) finit au début de la table suivante, à 2 octets près | vérifié |
-| Format d'une chaîne | mots de 16 bits gros-boutistes, fin `0xFFFF` (compté dans la place) | vérifié |
-| Choix de la langue | `FUN_001389E4` (`0x1389E4`) lit les bits 3 à 6 de l'octet `0x9799106A` (0 à 12) et range l'adresse de la table dans le mot RAM `0x9799112C` ; valeur inconnue = anglais | vérifié |
-| Résolution d'un identifiant | pas de fonction : `*(u32 *)(0x9799112C + 4 × id)` est écrit en ligne à chaque appel (plus de 100 endroits), puis le pointeur va au traceur `FUN_00085224` (`0x85224`, trace jusqu'à `0xFFFF`) ou au calcul de largeur `FUN_00085D68` (`0x85D68`) | vérifié |
-| Ligne de menu | `FUN_00143DA4` (`0x143DA4`) : icône = mot +0 de l'entrée, libellé = identifiant au mot +2 ; un identifiant `0xE001` ou plus appelle une fonction de la table `0x17165C` (texte calculé) | vérifié |
-| Titre et sous-titre d'un écran | `FUN_0014321C` (`0x14321C`) : identifiants aux mots 12 et 13 de l'en-tête de menu | vérifié |
-| Copie en RAM des chaînes | aucune : le pointeur de la table ROM est lu à chaque affichage | vérifié (traceur et largeur lisent le pointeur reçu) |
+| Language tables | 13 tables of 2395 big-endian 32-bit pointers (table below) | verified |
+| Identifier | index 0 to 2394; same text in the 13 languages (254 = "Noir et blanc" in French, "Black-and-white" in English, etc.) | verified |
+| Storage of the strings | right after the table, reverse order of the identifiers, contiguous: string i goes from pointer i to pointer i-1; the highest (id 0) ends at the start of the next table, to within 2 bytes | verified |
+| Format of a string | big-endian 16-bit words, end `0xFFFF` (counted in the space) | verified |
+| Choice of the language | `FUN_001389E4` (`0x1389E4`) reads bits 3 to 6 of byte `0x9799106A` (0 to 12) and stores the address of the table in the RAM word `0x9799112C`; unknown value = English | verified |
+| Resolving an identifier | no function: `*(u32 *)(0x9799112C + 4 × id)` is written inline at each call (more than 100 places), then the pointer goes to the text drawer `FUN_00085224` (`0x85224`, draws until `0xFFFF`) or to the width calculation `FUN_00085D68` (`0x85D68`) | verified |
+| Menu line | `FUN_00143DA4` (`0x143DA4`): icon = word +0 of the entry, label = identifier at word +2; an identifier of `0xE001` or more calls a function from table `0x17165C` (computed text) | verified |
+| Title and subtitle of a screen | `FUN_0014321C` (`0x14321C`): identifiers at words 12 and 13 of the menu header | verified |
+| Copy of the strings in RAM | none: the ROM table's pointer is read at each display | verified (drawer and width read the pointer received) |
 
-| Code | Sélecteur | Langue | Table de pointeurs | Chaînes | Statut de la langue |
+| Code | Selector | Language | Pointer table | Strings | Status of the language |
 |---|---|---|---|---|---|
-| de | 0 | allemand | `0x21F3D0`-`0x22193B` | `0x22193C`-`0x233F05` | vérifié (texte) |
-| en | 1 | anglais | `0x233F08`-`0x236473` | `0x236474`-`0x2465FF` | vérifié |
-| es | 2 | espagnol | `0x29A504`-`0x29CA6F` | `0x29CA70`-`0x2AE357` | vérifié |
-| **fr** | **3** | **français** | **`0x246600`-`0x248B6B`** | **`0x248B6C`-`0x25ABD7`** | vérifié (texte) ; sélecteur 3 pour le boîtier de Thomas : déduit |
-| it | 4 | italien | `0x26661C`-`0x268B87` | `0x268B88`-`0x27A503` | vérifié |
-| nl | 5 | néerlandais | `0x286548`-`0x288AB3` | `0x288AB4`-`0x29A503` | vérifié |
-| pt | 6 | portugais | `0x35D894`-`0x35FDFF` | `0x35FE00`-`0x3713F9` | vérifié |
-| ru | 7 | russe | `0x341708`-`0x343C73` | `0x343C74`-`0x35400B` | vérifié (cyrillique lisible) |
-| sv | 8 | suédois | `0x20D188`-`0x20F6F3` | `0x20F6F4`-`0x21F3CF` | vérifié |
-| zh1 | 9 | chinois | `0x35400C`-`0x356577` | `0x356578`-`0x35D893` | hypothèse (langue déduite des « oui/non » à un caractère) |
-| zh2 | 10 | chinois | `0x3713FC`-`0x373967` | `0x373968`-`0x37ACD5` | hypothèse (simplifié ou traditionnel : non distingués) |
-| ja | 11 | japonais | `0x27A504`-`0x27CA6F` | `0x27CA70`-`0x286545` | hypothèse (« oui/non » à 2 et 3 caractères) |
-| ko | 12 | coréen | `0x25ABD8`-`0x25D143` | `0x25D144`-`0x26661B` | hypothèse (« oui/non » à 1 et 3 caractères) |
+| de | 0 | German | `0x21F3D0`-`0x22193B` | `0x22193C`-`0x233F05` | verified (text) |
+| en | 1 | English | `0x233F08`-`0x236473` | `0x236474`-`0x2465FF` | verified |
+| es | 2 | Spanish | `0x29A504`-`0x29CA6F` | `0x29CA70`-`0x2AE357` | verified |
+| **fr** | **3** | **French** | **`0x246600`-`0x248B6B`** | **`0x248B6C`-`0x25ABD7`** | verified (text); selector 3 for Thomas's camera: deduced |
+| it | 4 | Italian | `0x26661C`-`0x268B87` | `0x268B88`-`0x27A503` | verified |
+| nl | 5 | Dutch | `0x286548`-`0x288AB3` | `0x288AB4`-`0x29A503` | verified |
+| pt | 6 | Portuguese | `0x35D894`-`0x35FDFF` | `0x35FE00`-`0x3713F9` | verified |
+| ru | 7 | Russian | `0x341708`-`0x343C73` | `0x343C74`-`0x35400B` | verified (Cyrillic readable) |
+| sv | 8 | Swedish | `0x20D188`-`0x20F6F3` | `0x20F6F4`-`0x21F3CF` | verified |
+| zh1 | 9 | Chinese | `0x35400C`-`0x356577` | `0x356578`-`0x35D893` | hypothesis (language deduced from the one-character "yes/no") |
+| zh2 | 10 | Chinese | `0x3713FC`-`0x373967` | `0x373968`-`0x37ACD5` | hypothesis (simplified or traditional: not distinguished) |
+| ja | 11 | Japanese | `0x27A504`-`0x27CA6F` | `0x27CA70`-`0x286545` | hypothesis ("yes/no" of 2 and 3 characters) |
+| ko | 12 | Korean | `0x25ABD8`-`0x25D143` | `0x25D144`-`0x26661B` | hypothesis ("yes/no" of 1 and 3 characters) |
 
-La cellule du pointeur de l'identifiant i dans la langue L est `base(L) + 4 × i` (français : `0x246600 + 4 × i`).
+The pointer cell of identifier i in language L is `base(L) + 4 × i` (French: `0x246600 + 4 × i`).
 
-### 9.3 Codage des caractères
+### 9.3 Character encoding
 
-| Caractère | Code 16 bits | Statut |
+| Character | 16-bit code | Status |
 |---|---|---|
-| Espace, ponctuation, lettres ASCII | `0x200` + code ASCII (`0x220` espace à `0x27E`) ; police proportionnelle des menus | vérifié |
-| Chiffres 0 à 9 | `0x230` à `0x239` (« 3872x2592/10,0M », « 2500 K ») | vérifié |
-| Minuscules accentuées | `0x280` à, `0x281` á, `0x282` â, `0x283` ã, `0x284` ä, `0x285` ç, `0x286` è, `0x287` é, `0x288` ê, `0x289` ë, `0x28A` ò, `0x28B` ó, `0x28C` ô, `0x28D` õ, `0x28E` ö, `0x28F` ù, `0x290` ú, `0x291` û, `0x292` ü, `0x293` í, `0x294` å, `0x295` î, `0x296` ì | vérifié (mots lus dans les 8 langues latines) |
-| Autres | `0x297` ï, `0x298` ≈ | hypothèse (forme du glyphe seule) |
-| Majuscules accentuées | `0x201` À, `0x202` Á, `0x203` Â, `0x204` Ã, `0x205` Ä, `0x206` Ç, `0x207` È, `0x208` É, `0x209` Ê, `0x20A` Ë, `0x20C` Ó, `0x20E` Õ, `0x20F` Ö, `0x211` Ú, `0x213` Ü, `0x219` Í, `0x21B` Å, `0x21F` Ñ | vérifié (mots lus) ; `0x20B` Ò, `0x20D` Ô, `0x210` Ù, `0x212` Û : hypothèse (forme) |
-| Divers | `0x214` ß, `0x215` Ø, `0x216` ñ, `0x217` ¡, `0x218` ¿, `0x21A` º | vérifié (« Weißabgleich », « Ø10mm », « Español », « N° version ») |
-| Cyrillique | majuscules `0x2A0` + rang (А à Я, Ё en 6e), minuscules `0x2D0` + rang | vérifié (« Нормальный », « Мягче ») |
-| Police fixe | code inférieur à `0x100` : ASCII brut, avance 11 px (le « : » des lignes d'aide, les titres 0 à 3) ; les accents de cette police ne sont pas relevés | vérifié (traceur) ; accents : non lu |
-| Pictogrammes | `0xF001` à `0xFEFF` : table `0x2AE598` (lignes, colonnes, tuile) ; `0xFF0D` à `0xFF41` : autre traceur (`FUN_00087508`) | vérifié (appels) ; sens des `0xFFxx` : hypothèse |
-| Chinois, japonais, coréen | codes `0x0300` à `0x0F7F` : tuiles de polices à part (avance 21 px) | vérifié (codes), caractères non décodés |
+| Space, punctuation, ASCII letters | `0x200` + ASCII code (`0x220` space to `0x27E`); proportional menu font | verified |
+| Digits 0 to 9 | `0x230` to `0x239` ("3872x2592/10,0M", "2500 K") | verified |
+| Accented lowercase letters | `0x280` à, `0x281` á, `0x282` â, `0x283` ã, `0x284` ä, `0x285` ç, `0x286` è, `0x287` é, `0x288` ê, `0x289` ë, `0x28A` ò, `0x28B` ó, `0x28C` ô, `0x28D` õ, `0x28E` ö, `0x28F` ù, `0x290` ú, `0x291` û, `0x292` ü, `0x293` í, `0x294` å, `0x295` î, `0x296` ì | verified (words read in the 8 Latin languages) |
+| Others | `0x297` ï, `0x298` ≈ | hypothesis (shape of the glyph only) |
+| Accented uppercase letters | `0x201` À, `0x202` Á, `0x203` Â, `0x204` Ã, `0x205` Ä, `0x206` Ç, `0x207` È, `0x208` É, `0x209` Ê, `0x20A` Ë, `0x20C` Ó, `0x20E` Õ, `0x20F` Ö, `0x211` Ú, `0x213` Ü, `0x219` Í, `0x21B` Å, `0x21F` Ñ | verified (words read); `0x20B` Ò, `0x20D` Ô, `0x210` Ù, `0x212` Û: hypothesis (shape) |
+| Miscellaneous | `0x214` ß, `0x215` Ø, `0x216` ñ, `0x217` ¡, `0x218` ¿, `0x21A` º | verified ("Weißabgleich", "Ø10mm", "Español", "N° version") |
+| Cyrillic | uppercase `0x2A0` + rank (А to Я, Ё in 6th place), lowercase `0x2D0` + rank | verified ("Нормальный", "Мягче") |
+| Fixed font | code below `0x100`: raw ASCII, advance 11 px (the ":" of the help lines, titles 0 to 3); the accents of this font are not recorded | verified (drawer); accents: not read |
+| Pictograms | `0xF001` to `0xFEFF`: table `0x2AE598` (rows, columns, tile); `0xFF0D` to `0xFF41`: another drawer (`FUN_00087508`) | verified (calls); meaning of the `0xFFxx`: hypothesis |
+| Chinese, Japanese, Korean | codes `0x0300` to `0x0F7F`: tiles of separate fonts (advance 21 px) | verified (codes), characters not decoded |
 
-Police des menus : glyphe de 40 × 40 points du tampon (20 unités d'écran, écran de 320 × 240 unités) à `0x3219F8 + 200 × (code & 0xFF)`, 5 octets par ligne, bit de poids fort à gauche ; avance de chaque glyphe dans la table de 256 mots `0x2AE398` (par exemple espace 5, `i` 7, `e` 11, `m` 17, `W` 19). Vérifié (lecture de `FUN_00085224`, `FUN_00085D68` et rendu des glyphes).
+Menu font: glyph of 40 × 40 buffer dots (20 screen units, screen of 320 × 240 units) at `0x3219F8 + 200 × (code & 0xFF)`, 5 bytes per row, most significant bit on the left; advance of each glyph in the table of 256 words `0x2AE398` (for example space 5, `i` 7, `e` 11, `m` 17, `W` 19). Verified (reading of `FUN_00085224`, `FUN_00085D68` and rendering of the glyphs).
 
-### 9.4 Optimiser l'image : les 7 entrées
+### 9.4 Optimize image: the 7 entries
 
-**Structure** (vérifié) : le menu de choix est copié en RAM en `0x9798A428` ; ses 7 entrées de 20 octets sont en ROM à `0x159BE0 + 0x14 × k` (RAM `0x9798A464`, décalage ROM vers RAM `0x97830884`). Champs d'une entrée : +0 icône, +2 libellé, +4 = 1, +8 texte de l'astuce à droite de la ligne en surbrillance (9 = « OK », 8 = flèche seule pour Personnalisée, `0xD` = vide), +A attributs (3), +C premier identifiant de l'aide (`0x1FA`), +E nombre de lignes d'aide (21 ; 0 pour le noir et blanc), +0x10 action (`0x13CBBC` pour les 7). L'action range le rang de l'entrée (0 Normal, 1 Softer, 2 Vivid, 3 More vivid, 4 Portrait, 5 Custom, 6 N&B) dans les bits 1 à 4 de l'octet `0x97991159 + 0x5A × banque de menu P/vue` ; `FUN_0013CB90` le relit pour placer la surbrillance.
+**Structure** (verified): the choice menu is copied to RAM at `0x9798A428`; its 7 entries of 20 bytes are in ROM at `0x159BE0 + 0x14 × k` (RAM `0x9798A464`, ROM to RAM offset `0x97830884`). Fields of an entry: +0 icon, +2 label, +4 = 1, +8 text of the hint to the right of the highlighted line (9 = "OK", 8 = arrow alone for Custom, `0xD` = empty), +A attributes (3), +C first help identifier (`0x1FA`), +E number of help lines (21; 0 for black and white), +0x10 action (`0x13CBBC` for the 7). The action stores the rank of the entry (0 Normal, 1 Softer, 2 Vivid, 3 More vivid, 4 Portrait, 5 Custom, 6 B&W) in bits 1 to 4 of byte `0x97991159 + 0x5A × shooting menu bank`; `FUN_0013CB90` reads it back to place the highlight.
 
-**Libellés en français** (la table est celle du boîtier de Thomas) :
+**Labels in French** (the table is that of Thomas's camera):
 
-| Entrée (anglais) | Entrée de menu | Id | Cellule du pointeur | Chaîne | Octets | Caractères max | Largeur | Texte | Statut |
+| Entry (English) | Menu entry | Id | Pointer cell | String | Bytes | Max characters | Width | Text | Status |
 |---|---|---|---|---|---|---|---|---|---|
-| Normal | `0x159BE0` | 214 (`0xD6`) | `0x246958` | `0x259598` | 16 | 7 | 77 px | Normale | vérifié |
-| Softer | `0x159BF4` | 251 (`0xFB`) | `0x2469EC` | `0x259292` | 24 | 11 | 112 px | Moins nette | vérifié |
-| Vivid | `0x159C08` | 252 (`0xFC`) | `0x2469F0` | `0x259282` | 16 | 7 | 70 px | Saturée | vérifié |
-| More vivid | `0x159C1C` | 253 (`0xFD`) | `0x2469F4` | `0x259268` | 26 | 12 | 111 px | Plus saturée | vérifié |
-| Portrait | `0x159C30` | 217 (`0xD9`) | `0x246964` | `0x25955A` | 18 | 8 | 70 px | Portrait | vérifié |
-| Custom | `0x159C44` | 221 (`0xDD`) | `0x246974` | `0x2594F2` | 28 | 13 | 127 px | Personnalisée | vérifié |
-| Black-and-white | `0x159C58` | 254 (`0xFE`) | `0x2469F8` | `0x25924C` | 28 | 13 | 117 px | Noir et blanc | vérifié |
+| Normal | `0x159BE0` | 214 (`0xD6`) | `0x246958` | `0x259598` | 16 | 7 | 77 px | Normale | verified |
+| Softer | `0x159BF4` | 251 (`0xFB`) | `0x2469EC` | `0x259292` | 24 | 11 | 112 px | Moins nette | verified |
+| Vivid | `0x159C08` | 252 (`0xFC`) | `0x2469F0` | `0x259282` | 16 | 7 | 70 px | Saturée | verified |
+| More vivid | `0x159C1C` | 253 (`0xFD`) | `0x2469F4` | `0x259268` | 26 | 12 | 111 px | Plus saturée | verified |
+| Portrait | `0x159C30` | 217 (`0xD9`) | `0x246964` | `0x25955A` | 18 | 8 | 70 px | Portrait | verified |
+| Custom | `0x159C44` | 221 (`0xDD`) | `0x246974` | `0x2594F2` | 28 | 13 | 127 px | Personnalisée | verified |
+| Black-and-white | `0x159C58` | 254 (`0xFE`) | `0x2469F8` | `0x25924C` | 28 | 13 | 117 px | Noir et blanc | verified |
 
-**Libellés dans les 13 langues** : adresse de la chaîne et, entre parenthèses, le nombre de caractères que la place permet (terminateur déjà retiré). Commande : `d200_textes.py optimiser --langue toutes`. Vérifié.
+**Labels in the 13 languages**: address of the string and, in parentheses, the number of characters the space allows (terminator already deducted). Command: `d200_textes.py optimiser --langue toutes`. Verified.
 
-| Langue | Normal | Softer | Vivid | More vivid | Portrait | Custom | Black-and-white |
+| Language | Normal | Softer | Vivid | More vivid | Portrait | Custom | Black-and-white |
 |---|---|---|---|---|---|---|---|
 | de | `0x232912` (6) Normal | `0x23261E` (7) Weicher | `0x23260C` (8) Brillant | `0x2325FA` (8) Intensiv | `0x2328DC` (7) Porträt | `0x232888` (17) Benutzerdefiniert | `0x2325E2` (11) Schwarzweiß |
 | en | `0x245256` (6) | `0x244FE6` (6) | `0x244FDA` (5) | `0x244FC4` (10) | `0x245226` (8) | `0x2451EC` (6) | `0x244FA4` (15) |
@@ -240,9 +240,9 @@ Police des menus : glyphe de 40 × 40 points du tampon (20 unités d'écran, éc
 | ja | `0x2859A2` (2) | `0x285834` (4) | `0x28582A` (4) | `0x28581C` (6) | `0x285980` (6) | `0x28594A` (6) | `0x285816` (2) |
 | ko | `0x265B26` (2) | `0x2659E2` (4) | `0x2659D8` (4) | `0x2659C8` (7) | `0x265B0C` (2) | `0x265AE0` (6) | `0x2659C2` (2) |
 
-**Lignes d'aide** (touche d'aide du menu ; mêmes identifiants dans toutes les langues, adresses par `optimiser --langue toutes`). Le nom est au début de la première ligne de chaque paragraphe, suivi du « : » de la police fixe. Le noir et blanc n'a pas d'aide (nombre de lignes 0). Les 21 lignes `0x1FA` à `0x20E` forment une seule page ; les identifiants 523 à 526 sont vides. Les adresses ci-dessous sont celles du français. Vérifié (texte et adresses) ; le rôle « une page de 21 lignes affichée pour tout le menu » vient des champs +C et +E des entrées, la fonction qui dessine l'aide n'est pas lue : hypothèse.
+**Help lines** (the menu's help button; same identifiers in all the languages, addresses through `optimiser --langue toutes`). The name is at the start of the first line of each paragraph, followed by the ":" of the fixed font. Black and white has no help (number of lines 0). The 21 lines `0x1FA` to `0x20E` form a single page; identifiers 523 to 526 are empty. The addresses below are those of the French. Verified (text and addresses); the role "one page of 21 lines displayed for the whole menu" comes from fields +C and +E of the entries, the function that draws the help has not been read: hypothesis.
 
-| Id | Cellule | Chaîne | Octets | Car. max | Largeur | Texte français | Entrée |
+| Id | Cell | String | Bytes | Max char. | Width | French text | Entry |
 |---|---|---|---|---|---|---|---|
 | 506 | `0x246DE8` | `0x257E3A` | 46 | 22 | 223 px | Normale`:` convient pour | Normal |
 | 507 | `0x246DEC` | `0x257E0C` | 46 | 22 | 192 px | des sujets très variés | Normal |
@@ -262,147 +262,147 @@ Police des menus : glyphe de 40 × 40 points du tampon (20 unités d'écran, éc
 | 521 | `0x246E24` | `0x257B82` | 46 | 22 | 213 px | Personnalisée`:` réglage | Custom |
 | 522 | `0x246E28` | `0x257B50` | 50 | 24 | 224 px | personnalisé des teintes | Custom |
 
-Le « : » est le caractère `0x3A` de la police fixe (notation `` `: `` dans l'outil), pas le `0x23A` de la police proportionnelle.
+The ":" is the character `0x3A` of the fixed font (notation `` `: `` in the tool), not the `0x23A` of the proportional font.
 
-**Autres copies du même mot ou de la même chaîne** (ce qu'il ne faut pas confondre, ni oublier) :
+**Other copies of the same word or of the same string** (what must be neither confused nor forgotten):
 
-| Id | Rôle | Français | Anglais | Statut |
+| Id | Role | French | English | Status |
 |---|---|---|---|---|
-| 221 | libellé de l'entrée Personnalisée (`0x159C44`) **et** sous-titre de l'écran Personnalisée (en-tête de menu `0x156850`, mots `00D5 00DD` : titre « Optimisation image », sous-titre « Personnalisée ») : une seule chaîne pour les deux | `0x2594F2` | `0x2451EC` | vérifié |
-| 236 | libellé « Personnalisée » de la Correction des tons (entrée `0x156760`) : autre option, autre identifiant | `0x259394` | `0x2450DC` | vérifié |
-| 540 | ligne d'aide de la Correction des tons (« L'option "Personnalisée"... ») | `0x257988` | `0x2438D2` | vérifié (texte), rôle : hypothèse |
-| 248 | « Noir et blanc » du menu Monochrome (`0x156544` : Noir et blanc, Sépia, Cyanotype) ; aucun pointeur du binaire ne vise ce menu (structure RAM `0x97986D8C`) : il n'est pas atteignable | `0x2592B8` | `0x245014` | vérifié (entrée) ; inatteignable : hypothèse forte |
-| 213 | titre « Optimisation image » (écran de choix et en-tête des sous-menus) : pas un des 7 | `0x2595A8` | `0x245264` | vérifié |
-| 225, 233, 243 | « Normale » de la netteté, des tons et de la saturation | | | vérifié : à ne pas renommer |
-| 215, 216, 218, 219, 220 | Plus saturée, High Key, Couleurs chaudes, Artistique, Naturelle : libellés d'une autre génération de menus ; aucune entrée de menu ne les référence (balayage des entrées) | | | vérifié |
+| 221 | label of the Custom entry (`0x159C44`) **and** subtitle of the Custom screen (menu header `0x156850`, words `00D5 00DD`: title "Optimisation image", subtitle "Personnalisée"): a single string for both | `0x2594F2` | `0x2451EC` | verified |
+| 236 | label "Personnalisée" of Tone compensation (entry `0x156760`): another option, another identifier | `0x259394` | `0x2450DC` | verified |
+| 540 | help line of Tone compensation ("L'option "Personnalisée"...") | `0x257988` | `0x2438D2` | verified (text), role: hypothesis |
+| 248 | "Noir et blanc" of the Monochrome menu (`0x156544`: Black-and-white, Sepia, Cyanotype); no pointer in the binary points to this menu (RAM structure `0x97986D8C`): it is not reachable | `0x2592B8` | `0x245014` | verified (entry); unreachable: strong hypothesis |
+| 213 | title "Optimisation image" (choice screen and header of the submenus): not one of the 7 | `0x2595A8` | `0x245264` | verified |
+| 225, 233, 243 | "Normale" of sharpening, tone and saturation | | | verified: not to be renamed |
+| 215, 216, 218, 219, 220 | Plus saturée, High Key, Couleurs chaudes, Artistique, Naturelle: labels from another generation of menus; no menu entry references them (scan of the entries) | | | verified |
 
-### 9.5 Abréviations, pictogrammes et chaînes ASCII
+### 9.5 Abbreviations, pictograms and ASCII strings
 
-| Où le nom ou son abréviation s'affiche | Quoi | Statut |
+| Where the name or its abbreviation is displayed | What | Status |
 |---|---|---|
-| Écrans de contrôle (haut, arrière) | LCD à segments : aucun texte d'Optimiser l'image. Le viseur n'a que l'indicateur N&B (manuel p. 6) | vérifié (manuel) |
-| Menu Prise de vue (liste de premier niveau) | la ligne « Optimisation image » **prend l'icône du choix courant** (entrée 4 du tableau RAM `0x9798A7E4` rempli par `FUN_0013ADE0` d'après l'icône de l'entrée choisie) ; aucun texte | vérifié |
-| Liste d'Optimiser l'image | colonne d'icônes à gauche des libellés (x = 44) | vérifié |
-| Page 2 des données de visualisation | ligne « DEVELOPMENT : » = chaîne ASCII de la **famille B** ci-dessous, **en anglais quelle que soit la langue** | vérifié (code) |
-| Fichiers JPEG et NEF | étiquette Nikon « ImageOptimization » (étiquette `0x00A9`), **familles A et C** ci-dessous | écriture et lecture vérifiées (tables d'étiquettes `0x16E374` et `0x16B694`) ; nom de l'étiquette : hypothèse |
+| Control panels (top, rear) | segment LCDs: no Optimize image text. The viewfinder has only the B&W indicator (manual p. 6) | verified (manual) |
+| Shooting menu (first-level list) | the line "Optimisation image" **takes the icon of the current choice** (entry 4 of the RAM table `0x9798A7E4` filled by `FUN_0013ADE0` from the icon of the entry chosen); no text | verified |
+| Optimize image list | column of icons to the left of the labels (x = 44) | verified |
+| Page 2 of the playback data | line "DEVELOPMENT :" = ASCII string of **family B** below, **in English whatever the language** | verified (code) |
+| JPEG and NEF files | Nikon tag "ImageOptimization" (tag `0x00A9`), **families A and C** below | writing and reading verified (tag tables `0x16E374` and `0x16B694`); name of the tag: hypothesis |
 
-**Pictogrammes** (bitmaps, pas du texte ; communs à toutes les langues). Chacun est formé de 2 tuiles de 40 × 40 points (200 octets) : l'appareil à gauche, les lettres à droite. Vérifié (rendu des tuiles) ; lettres lues sur le rendu.
+**Pictograms** (bitmaps, not text; shared by all the languages). Each is made of 2 tiles of 40 × 40 dots (200 bytes): the camera on the left, the letters on the right. Verified (rendering of the tiles); letters read on the rendering.
 
-| Entrée | Code | Entrée de la table `0x2AE598` | Police | Tuile des lettres | Lettres |
+| Entry | Code | Entry of table `0x2AE598` | Font | Tile of the letters | Letters |
 |---|---|---|---|---|---|
 | Normal | `0xF040` | `0x2AE694` | 5 | `0x3043A8` | N |
 | Softer | `0xF15F` | `0x2AEB10` | 9 | `0x2ED7E8` | SO |
 | Vivid | `0xF041` | `0x2AE698` | 5 | `0x304538` | VI |
-| More vivid | `0xF160` | `0x2AEB14` | 9 | `0x2ED978` | VI+ (hypothèse sur le plus) |
+| More vivid | `0xF160` | `0x2AEB14` | 9 | `0x2ED978` | VI+ (hypothesis on the plus sign) |
 | Portrait | `0xF043` | `0x2AE6A0` | 5 | `0x304858` | PO |
-| Custom | `0xF047` | `0x2AE6B0` | 5 | `0x304E98` | pictogramme, pas de lettres |
+| Custom | `0xF047` | `0x2AE6B0` | 5 | `0x304E98` | pictogram, no letters |
 | Black-and-white | `0xF048` | `0x2AE6B4` | 5 | `0x305028` | BW |
 
-**Chaînes ASCII 8 bits** (anglais seulement, indépendantes de la langue) :
+**8-bit ASCII strings** (English only, independent of the language):
 
-| Famille | Adresses | Créneau | Rôle | Statut |
+| Family | Addresses | Room | Role | Status |
 |---|---|---|---|---|
-| **B**, affichage | table de 7 pointeurs `0x16BC90` (indice = rang 0 à 6) : NORMAL `0x16BD34`, SOFT `0x16BD2C`, VIVID `0x16BD24`, MORE VIVID `0x16BD18`, PORTRAIT `0x16BD0C`, CUSTOM `0x16BD04`, BLACK AND WHITE `0x16BCF4` | 8, 8, 8, 12, 12, 8, 16 octets (NUL compris) ; copiée dans un tampon de 16 octets, 15 colonnes visibles | `FUN_0006F0F2` (`0x6F0F2`) copie la chaîne dans le bloc RAM `0x9798E348 + 0x1B4` ; `FUN_00121E90` (`0x121E90`) l'affiche à droite de « DEVELOPMENT : ». Le bloc est refait à l'affichage de chaque image d'après le rang lu dans le fichier : toutes les images prennent le nouveau nom, anciennes comprises | vérifié (code) ; « refait pour toutes les images » : hypothèse |
-| **A**, lecture des fichiers | VIVID `0x16AF84`, MORE VIVID `0x16AF74`, PORTRAIT `0x16AF64`, SOFT `0x16AF54`, CUSTOM `0x16AF44`, BLACK AND WHITE `0x16AF34` (pas de 16 octets ; NORMAL = cas par défaut) | 16 octets | `FUN_0006651E` (`0x6651E`, étiquette `0x00A9` dans la table de lecture `0x16B630`) compare la chaîne lue dans le fichier à ces constantes et en tire le rang | vérifié (code) ; **à ne pas modifier** |
-| **C**, écriture dans les fichiers | NORMAL `0x16D18C` (défaut) et `0x16D1FC`, BLACK AND WHITE `0x16D19C`, CUSTOM `0x16D1AC`, PORTRAIT `0x16D1BC`, MORE VIVID `0x16D1CC`, VIVID `0x16D1DC`, SOFT `0x16D1EC` | 16 octets (compte `0x10` de l'étiquette) | `FUN_0007EF28` (`0x7EF28`, table d'écriture `0x16E374`) écrit la chaîne du rang dans le fichier | vérifié (code) ; **à ne pas modifier** : le boîtier relit ses fichiers avec la famille A |
+| **B**, display | table of 7 pointers `0x16BC90` (index = rank 0 to 6): NORMAL `0x16BD34`, SOFT `0x16BD2C`, VIVID `0x16BD24`, MORE VIVID `0x16BD18`, PORTRAIT `0x16BD0C`, CUSTOM `0x16BD04`, BLACK AND WHITE `0x16BCF4` | 8, 8, 8, 12, 12, 8, 16 bytes (NUL included); copied into a 16-byte buffer, 15 visible columns | `FUN_0006F0F2` (`0x6F0F2`) copies the string into the RAM block `0x9798E348 + 0x1B4`; `FUN_00121E90` (`0x121E90`) displays it to the right of "DEVELOPMENT :". The block is rebuilt when each image is displayed, from the rank read in the file: all the images take the new name, old ones included | verified (code); "rebuilt for all the images": hypothesis |
+| **A**, reading of the files | VIVID `0x16AF84`, MORE VIVID `0x16AF74`, PORTRAIT `0x16AF64`, SOFT `0x16AF54`, CUSTOM `0x16AF44`, BLACK AND WHITE `0x16AF34` (step of 16 bytes; NORMAL = default case) | 16 bytes | `FUN_0006651E` (`0x6651E`, tag `0x00A9` in the read table `0x16B630`) compares the string read in the file with these constants and derives the rank from it | verified (code); **not to be modified** |
+| **C**, writing to the files | NORMAL `0x16D18C` (default) and `0x16D1FC`, BLACK AND WHITE `0x16D19C`, CUSTOM `0x16D1AC`, PORTRAIT `0x16D1BC`, MORE VIVID `0x16D1CC`, VIVID `0x16D1DC`, SOFT `0x16D1EC` | 16 bytes (count `0x10` of the tag) | `FUN_0007EF28` (`0x7EF28`, write table `0x16E374`) writes the string of the rank to the file | verified (code); **not to be modified**: the camera reads its files back with family A |
 
-Conséquence : pour que la page de données affiche « TRI-X », on ne change que la famille B ; les familles A et C sont un format de fichier (Capture NX, Lightroom et exiftool lisent la chaîne écrite).
+Consequence: for the data page to display "TRI-X", only family B is changed; families A and C are a file format (Capture NX, Lightroom and exiftool read the string written).
 
-### 9.6 Règles pour renommer sans risque
+### 9.6 Rules for renaming without risk
 
-1. **Nom plus court ou égal** : écrire les codes puis `0xFFFF`, et remplir le reste de la place avec `0xFFFF` (l'outil le fait). Caractères permis = octets / 2 - 1. Les octets restants ne sont jamais lus.
-2. **Nom plus long** : écrire la chaîne (même codage, `0xFFFF` final, adresse paire) dans une zone libre du §6 (`0x0E3600`-`0x0EFBEF`, `0x1765EA`-`0x1CFFFF`, `0x3F72A8`-`0x3F7FFF` ; octets d'origine `0xFF` ; **jamais** `0xEFBF0`-`0xEFFFF` ni les secteurs vierges `0x3F8000`-`0x3FFFFF`, §6 point 5), puis remplacer par la nouvelle adresse le pointeur de 4 octets de la table de la langue (cellule `base + 4 × id`). Possible parce que le pointeur est relu à chaque affichage et que les 364 chaînes concernées (28 identifiants × 13 langues) n'ont aucune autre référence dans le binaire (recherche de leurs adresses sur 4 octets). La table et les zones libres sont dans les plages réécrites par la mise à jour (`0x200000`-`0x40FFFF`). L'outil place les textes à partir de `0x3F7300` (option `--zone`).
-3. **Un identifiant = un endroit** : « Normale », « Portrait » existent sous d'autres identifiants dans d'autres menus (`chercher` les liste tous) ; ne renommer que ceux du §9.4.
-4. **Nom dans l'aide** : le nom est répété au début de la ligne d'aide (§9.4) ; le renommer aussi, sinon le menu dit « Tri-X » et l'aide « Moins nette ». Le « : » doit rester le caractère de la police fixe. Une ligne d'aide peut atteindre 265 px (maximum d'usine en anglais), le français d'usine va jusqu'à 228 px.
-5. **Personnalisée** (id 221) sert aussi de sous-titre de l'écran Personnalisée : une seule chaîne à changer ; ne pas toucher l'id 236 (option de la Correction des tons).
-6. **Langues** : changer au moins le français (table `0x246600`) ; les autres langues gardent les anciens noms.
-7. **Largeur** : le libellé est tracé en x = 88 dans la barre de sélection (x de 42 à 309), avec l'astuce « OK » (46 px) alignée à droite de la ligne en surbrillance. Affichables en usine dans cette liste : « Black-and-white » 154 px (ligne à astuce « OK ») et « Benutzerdefiniert » 163 px (ligne Personnalisée, astuce de 20 px). Limite calculée : 309 - 2 - 46 - 88 = 173 px avec « OK ». Vérifié (formules lues) ; limite non essayée à l'écran. Largeurs des noms voulus : Tri-X 47 px, HP5 35, FP4 31, Chrome 70, Positive 73, Hasselblad 99 : tous passent. Une lettre fait en moyenne 10 à 11 px, soit 15 à 16 lettres de large.
-8. **Caractères** : uniquement ceux du §9.3 ; l'outil refuse un caractère sans code (`<xxxx>` pour un code brut).
-9. **Famille B** (page de données) : 15 caractères au plus, majuscules par habitude, et le créneau d'origine de 8 octets accepte 7 caractères (« TRI-X », « CHROME » passent) ; au-delà, repointer la table `0x16BC90` (non géré par l'outil).
-10. Rien n'est vérifiable avant un flash en dehors de la lecture des octets : le patch produit est contrôlé (octets d'origine, CRC) mais jamais essayé sur le boîtier.
+1. **Shorter or equal name**: write the codes then `0xFFFF`, and fill the rest of the space with `0xFFFF` (the tool does it). Characters allowed = bytes / 2 - 1. The remaining bytes are never read.
+2. **Longer name**: write the string (same encoding, final `0xFFFF`, even address) in a free area of §6 (`0x0E3600`-`0x0EFBEF`, `0x1765EA`-`0x1CFFFF`, `0x3F72A8`-`0x3F7FFF`; original bytes `0xFF`; **never** `0xEFBF0`-`0xEFFFF` nor the blank sectors `0x3F8000`-`0x3FFFFF`, §6 point 5), then replace the 4-byte pointer of the language's table (cell `base + 4 × id`) with the new address. Possible because the pointer is reread at each display and because the 364 strings concerned (28 identifiers × 13 languages) have no other reference in the binary (search for their addresses on 4 bytes). The table and the free areas are in the ranges rewritten by the update (`0x200000`-`0x40FFFF`). The tool places the texts from `0x3F7300` (option `--zone`).
+3. **One identifier = one place**: "Normale", "Portrait" exist under other identifiers in other menus (`chercher` lists them all); rename only those of §9.4.
+4. **Name in the help**: the name is repeated at the start of the help line (§9.4); rename it too, otherwise the menu says "Tri-X" and the help "Moins nette". The ":" must remain the character of the fixed font. A help line can reach 265 px (factory maximum in English), the factory French goes up to 228 px.
+5. **Personnalisée** (id 221) also serves as the subtitle of the Custom screen: a single string to change; do not touch id 236 (option of Tone compensation).
+6. **Languages**: change at least the French (table `0x246600`); the other languages keep the old names.
+7. **Width**: the label is drawn at x = 88 in the selection bar (x from 42 to 309), with the hint "OK" (46 px) aligned to the right of the highlighted line. Displayable from the factory in this list: "Black-and-white" 154 px (line with the hint "OK") and "Benutzerdefiniert" 163 px (Custom line, hint of 20 px). Calculated limit: 309 - 2 - 46 - 88 = 173 px with "OK". Verified (formulas read); limit not tried on screen. Widths of the intended names: Tri-X 47 px, HP5 35, FP4 31, Chrome 70, Positive 73, Hasselblad 99: all fit. A letter is on average 10 to 11 px, that is, 15 to 16 letters across.
+8. **Characters**: only those of §9.3; the tool refuses a character without a code (`<xxxx>` for a raw code).
+9. **Family B** (data page): 15 characters at most, uppercase by habit, and the original 8-byte room accepts 7 characters ("TRI-X", "CHROME" fit); beyond that, repoint table `0x16BC90` (not handled by the tool).
+10. Nothing can be verified before a flash apart from reading the bytes: the patch produced is checked (original bytes, CRC) but never tried on the camera.
 
-Place offerte par le français, pour mémoire : Normale 7, Saturée 7 (« Chrome » passe, « Positive » et « Hasselblad » demandent `--repointer`), Portrait 8 (« Positive » passe), Moins nette 11 et Plus saturée 12 (« Hasselblad » passe), Personnalisée 13 et Noir et blanc 13.
+Space offered by the French, for the record: Normale 7, Saturée 7 ("Chrome" fits, "Positive" and "Hasselblad" require `--repointer`), Portrait 8 ("Positive" fits), Moins nette 11 and Plus saturée 12 ("Hasselblad" fits), Personnalisée 13 and Noir et blanc 13.
 
-### 9.7 Outil
+### 9.7 Tool
 
 ```
 python3 d200/outils/d200_textes.py langues
-python3 d200/outils/d200_textes.py chercher "Noir et blanc"          # 0x25924C (fr:254) et 0x2592B8 (fr:248)
-python3 d200/outils/d200_textes.py lister 0x25924C 2                  # décode 2 chaînes consécutives
-python3 d200/outils/d200_textes.py id fr 254                          # par identifiant
-python3 d200/outils/d200_textes.py optimiser --langue toutes          # les 7 entrées et leur aide
-python3 d200/outils/d200_textes.py renommer noms.json --sortie d200/patchs/d200-noms.json [--repointer] [--avec d200/patchs/d200-nb-trix.json]
-python3 d40/patch.py d200/patchs/d200-noms.json --sortie <dossier>        # fabrique le B (jamais flashé sans le go de Thomas)
+python3 d200/outils/d200_textes.py chercher "Noir et blanc"          # 0x25924C (fr:254) and 0x2592B8 (fr:248)
+python3 d200/outils/d200_textes.py lister 0x25924C 2                  # decodes 2 consecutive strings
+python3 d200/outils/d200_textes.py id fr 254                          # by identifier
+python3 d200/outils/d200_textes.py optimiser --langue toutes          # the 7 entries and their help
+python3 d200/outils/d200_textes.py renommer names.json --sortie d200/patchs/d200-noms.json [--repointer] [--avec d200/patchs/d200-nb-trix.json]
+python3 d40/patch.py d200/patchs/d200-noms.json --sortie <folder>         # builds the B (never flashed without Thomas's go)
 python3 d200/outils/d200_textes.py --self-test
 ```
 
-`noms.json` : `{"fr:254": "Tri-X", "0x259292": "Chrome", "0x16BD34": "CHROME"}` (clé = adresse d'une chaîne, ou `langue:id`, ou créneau ASCII de la famille B). Un nom qui ne tient pas est refusé, sauf `--repointer`. `--avec` ajoute les patchs d'un fichier existant (par exemple le N&B Tri-X) et refuse un chevauchement. Contrôles : le self-test relit « Noir et blanc » en `0x25924C`, vérifie les 13 tables, l'aller-retour de codage sur les langues latines et le russe, applique un patch court, un patch repointé et un créneau ASCII par `d40/patch.py` (CRC à zéro).
+`names.json`: `{"fr:254": "Tri-X", "0x259292": "Chrome", "0x16BD34": "CHROME"}` (key = address of a string, or `langue:id`, or ASCII slot of family B). A name that does not fit is refused, unless `--repointer`. `--avec` adds the patches of an existing file (for example the Tri-X B&W) and refuses an overlap. Checks: the self-test reads "Noir et blanc" at `0x25924C`, verifies the 13 tables, the encoding round trip on the Latin languages and Russian, applies a short patch, a repointed patch and an ASCII slot through `d40/patch.py` (CRC at zero).
 
-### 9.8 Ce qui reste incertain
+### 9.8 What remains uncertain
 
-- Rendu à l'écran des noms les plus longs (limite de 173 px calculée, pas vue) et des lignes d'aide modifiées.
-- Fonction qui dessine la page d'aide (21 lignes, hypothèse), et effet exact d'un identifiant d'aide vide (`0xD`).
-- Que la page 2 des données refasse sa chaîne depuis le rang pour les anciennes images (famille B) : lu dans `FUN_0006F0F2`, mais la source du rang (relecture du fichier) n'est pas suivie jusqu'au bout.
-- Sélecteur de langue réel du boîtier de Thomas (3 attendu) ; langue exacte des tables chinoises, japonaise, coréenne.
-- Accents de la police fixe, glyphes `0x297` et `0x298`, majuscules `0x20B`, `0x20D`, `0x210`, `0x212`.
-- Un contrôle d'intégrité des textes par le chargeur (non lu, comme pour le reste du chargeur, §8).
+- On-screen rendering of the longest names (limit of 173 px calculated, not seen) and of the modified help lines.
+- Function that draws the help page (21 lines, hypothesis), and exact effect of an empty help identifier (`0xD`).
+- That page 2 of the data rebuilds its string from the rank for old images (family B): read in `FUN_0006F0F2`, but the source of the rank (rereading of the file) is not followed to the end.
+- Real language selector of Thomas's camera (3 expected); exact language of the Chinese, Japanese and Korean tables.
+- Accents of the fixed font, glyphs `0x297` and `0x298`, uppercase `0x20B`, `0x20D`, `0x210`, `0x212`.
+- An integrity check of the texts by the loader (not read, as for the rest of the loader, §8).
 
-## 10. Firmware V1 du D200 (octobre 2026)
+## 10. D200 firmware V1 (October 2026)
 
-**Flashé en octobre 2026** sur le go de Thomas (EXIF des premières vues : Ver.2.01) ; premières vues dans `d200/images/2026-10-test-v1/`.
+**Flashed in October 2026** on Thomas's go (EXIF of the first shots: Ver.2.01); first shots in `d200/images/2026-10-test-v1/`.
 
 | | |
 |---|---|
-| Fichier | `d200/build/v1/B2000201.BIN`, 3 932 160 octets, CRC `47a1`, sha256 `bb052a6017e3ac922164f55e0c36e03bc647d8f2eb5d5df06ffa5f7b3b151d53`. Remplacé par la V2 (§11) pour tout nouveau flash ; tout autre sha256 est périmé (`402f00f5…` : bloc des préréglages en `0x3FA000`, déplacé ; `389a955b…` : combiné d'essai du cache) |
-| Recette | `d200/patchs/d200-v1.json` (37 patchs, 22 592 octets changés) = `d200-nb-trix.json` + `d200-noms.json` + `d200-preglages.json` ; refaire : `python3 d40/patch.py d200/patchs/d200-v1.json --sortie d200/build/v1` |
-| Place | code et données des préréglages en `0x177000`–`0x17BA00`, dans le secteur `0x170000` que Nikon programme (24 444 octets à lui). En octobre, la relecture a fait sortir le bloc de `0x3FA000`–`0x3FEA00` (secteurs jamais programmés, §6 point 5). Différence avec `402f…` : le bloc déplacé à l'identique, sauf 9 adresses internes relogées, les constantes des deux crochets et le CRC |
-| Retour au firmware Nikon | `d200/build/origine/B2000201.BIN`, sha256 `b7cee24dd2034645337cca500109d2ce987bee4ba8bfb521c3285c623f3407d1` (le 2.01 de Nikon, même nom, version égale acceptée, §6) |
+| File | `d200/build/v1/B2000201.BIN`, 3,932,160 bytes, CRC `47a1`, sha256 `bb052a6017e3ac922164f55e0c36e03bc647d8f2eb5d5df06ffa5f7b3b151d53`. Replaced by V2 (§11) for any new flash; any other sha256 is outdated (`402f00f5…`: presets block at `0x3FA000`, moved; `389a955b…`: trial combination from the cache) |
+| Recipe | `d200/patchs/d200-v1.json` (37 patches, 22,592 bytes changed) = `d200-nb-trix.json` + `d200-noms.json` + `d200-preglages.json`; to rebuild: `python3 d40/patch.py d200/patchs/d200-v1.json --sortie d200/build/v1` |
+| Space | code and data of the presets at `0x177000`–`0x17BA00`, in sector `0x170000` that Nikon programs (24,444 bytes of its own). In October, the review moved the block out of `0x3FA000`–`0x3FEA00` (sectors never programmed, §6 point 5). Difference with `402f…`: the block moved identically, except 9 relocated internal addresses, the constants of the two hooks and the CRC |
+| Return to Nikon's firmware | `d200/build/origine/B2000201.BIN`, sha256 `b7cee24dd2034645337cca500109d2ce987bee4ba8bfb521c3285c623f3407d1` (Nikon's 2.01, same name, equal version accepted, §6) |
 
-**Ce que fait chaque entrée d'Optimiser l'image** (choix de Thomas en octobre : Normal et Personnalisé gardés, Hasselblad laissé de côté) :
+**What each Optimize image entry does** (Thomas's choice in October: Normal and Custom kept, Hasselblad left aside):
 
-| Entrée (menu) | Nom affiché | Rendu | Mécanisme | Vérifié |
+| Entry (menu) | Name displayed | Rendering | Mechanism | Verified |
 |---|---|---|---|---|
-| 0 Normal | Normale | Nikon | inchangé | émulateur (identique au firmware d'origine) |
-| 1 Moins net | Chrome | Classic Chrome mesuré (X-T4) | crochets ([`d200-preglages.md`](d200-preglages.md)) : matrice ajustée pour le D200, YCbCr BT.601, secteurs neutres, courbe avec épaule ; netteté Moyenne +, saturation Normale | émulateur |
-| 2 Saturé | Positive | Positive Film mesuré (Ricoh GR III) | idem | émulateur |
-| 3 Très saturé | FP4 | Ilford FP4 Plus | crochets : trois lignes de matrice = pondération du film, courbe film + tirage | émulateur |
-| 4 Portrait | HP5 | Ilford HP5 Plus | idem | émulateur |
-| 5 Personnalisé | Personnalisée | Nikon (réglages à la main, courbe perso par USB) | inchangé | émulateur |
-| 6 Noir et blanc | Tri-X | Kodak Tri-X | données (§5), sans crochet | émulateur |
+| 0 Normal | Normale | Nikon | unchanged | emulator (identical to the original firmware) |
+| 1 Softer | Chrome | measured Classic Chrome (X-T4) | hooks ([`d200-preglages.md`](d200-preglages.md)): matrix fitted for the D200, YCbCr BT.601, neutral sectors, curve with shoulder; sharpening Medium high, saturation Normal | emulator |
+| 2 Vivid | Positive | measured Positive Film (Ricoh GR III) | same | emulator |
+| 3 More vivid | FP4 | Ilford FP4 Plus | hooks: three matrix rows = the film's weighting, film curve + print | emulator |
+| 4 Portrait | HP5 | Ilford HP5 Plus | same | emulator |
+| 5 Custom | Personnalisée | Nikon (settings by hand, custom curve over USB) | unchanged | emulator |
+| 6 Black-and-white | Tri-X | Kodak Tri-X | data (§5), without a hook | emulator |
 
-**Écarts attendus** (ΔE2000 médian) : recette contre le vrai rendu (photos tenues à part) Chrome 0,67, Positive 0,97 ; matrice du D200 contre le modèle du rendu, 424 réflectances : Chrome 1,27, Positive 0,72 ; sur les deux scènes de séance : Chrome 0,5 à 0,7, Positive 0,2 à 0,3. Aperçu simulé, colonnes titrées : figure ; menu dessiné avec la police du firmware : figure.
+**Expected differences** (median ΔE2000): recipe against the real rendering (held-out photos) Chrome 0.67, Positive 0.97; D200 matrix against the rendering's model, 424 reflectances: Chrome 1.27, Positive 0.72; on the two session scenes: Chrome 0.5 to 0.7, Positive 0.2 to 0.3. Simulated preview, titled columns: figure; menu drawn with the firmware's font: figure.
 
-**Contrôles passés** (refaits après le déplacement) : `python3 d200/emulateur/d200emu.py verifier` code 0, sur un combiné de même sha256 que le fichier à flasher (11 essais : N&B d'origine 403 contrôles, Tri-X 1 738, couleur 157 × 2, préréglages sur le firmware combiné 1 781, trois contre-épreuves qui échouent comme attendu, deux gardes) ; `d40/emulateur/d40emu.py verifier` code 0 ; `d40/patch.py` (original, CRC, plages réécrites, zones interdites, aucun secteur vierge : les 8 secteurs touchés portent déjà des octets de Nikon) ; self-tests de `d200_nb`, `d200_rendus`, `d200_preglages`, `d200_textes`, `d200_seance`.
+**Checks passed** (redone after the move): `python3 d200/emulateur/d200emu.py verifier` code 0, on a combination with the same sha256 as the file to flash (11 trials: original B&W 403 checks, Tri-X 1,738, color 157 × 2, presets on the combined firmware 1,781, three counter-tests that fail as expected, two guards); `d40/emulateur/d40emu.py verifier` code 0; `d40/patch.py` (original, CRC, rewritten ranges, forbidden areas, no blank sector: the 8 sectors touched already carry bytes from Nikon); self-tests of `d200_nb`, `d200_rendus`, `d200_preglages`, `d200_textes`, `d200_seance`.
 
-**Flasher** (Thomas, au boîtier) :
-1. Configuration › Version du firmware : lire **A 2.01 et B 2.01**. Toute autre version : ne pas flasher (le fichier est construit sur le B 2.01).
-2. Batterie EN-EL3e pleine, ou adaptateur secteur (pas d'interruption pendant l'écriture : c'est le seul vrai risque de brique).
-3. Préparer d'abord une **carte de retour** : une seconde carte, formatée dans le D200, avec seulement `d200/build/origine/B2000201.BIN` (sha256 `b7ce…07d1`) à la racine.
-4. Carte de flash formatée dans le D200 ; copier `d200/build/v1/B2000201.BIN` à sa racine, seul fichier `B200….BIN` ; contrôler le sha256 `bb052a60…151d53` sur la carte.
-5. Configuration › Version du firmware › mise à jour › Oui ; ne rien toucher jusqu'au message de fin ; éteindre, rallumer.
-6. Contrôle : Optimiser l'image affiche Normale, Chrome, Positive, FP4, HP5, Personnalisée, Tri-X.
-7. Premières vues : une par entrée, en lumière du jour, NEF + JPEG ; les comparer au simulateur (`d200_rendus.py planche`) ; puis Chrome en lumière artificielle.
+**Flashing** (Thomas, at the camera):
+1. Setup › Firmware version: read **A 2.01 and B 2.01**. Any other version: do not flash (the file is built on B 2.01).
+2. EN-EL3e battery full, or AC adapter (no interruption during writing: it is the only real risk of bricking).
+3. First prepare a **return card**: a second card, formatted in the D200, with only `d200/build/origine/B2000201.BIN` (sha256 `b7ce…07d1`) at the root.
+4. Flashing card formatted in the D200; copy `d200/build/v1/B2000201.BIN` to its root, the only `B200….BIN` file; check the sha256 `bb052a60…151d53` on the card.
+5. Setup › Firmware version › update › Yes; touch nothing until the final message; switch off, switch on again.
+6. Check: Optimize image displays Normale, Chrome, Positive, FP4, HP5, Personnalisée, Tri-X.
+7. First shots: one per entry, in daylight, NEF + JPEG; compare them with the simulator (`d200_rendus.py planche`); then Chrome in artificial light.
 
-**Retour arrière** : même procédure avec la carte de retour (`d200/build/origine/B2000201.BIN`). Les crochets ne s'exécutent qu'à la prise de vue et les textes ne servent qu'aux menus : même si un rendu posait problème, le menu Configuration reste joignable pour reflasher (hypothèse forte : le démarrage n'appelle aucune des fonctions détournées).
+**Going back**: same procedure with the return card (`d200/build/origine/B2000201.BIN`). The hooks run only when a picture is taken and the texts are used only by the menus: even if a rendering caused a problem, the Setup menu stays reachable for reflashing (strong hypothesis: startup calls none of the diverted functions).
 
-**Limites connues** :
-- Étage à 16 secteurs laissé neutre : il ne se lit pas comme celui du D40 (§3 de [`d200-preglages.md`](d200-preglages.md), §7) ; Chrome y perd un peu de fidélité.
-- En ombre et en fluo de classe 3, la correction d'éclairage de Nikon n'est appliquée qu'en partie pour Chrome et Positive (bornes des registres).
-- Métadonnées du NEF : elles gardent le nom Nikon de l'entrée (« Moins net », etc.) et la netteté imposée ; Capture NX ne connaît pas Chrome.
-- Lecture du bit de signe des registres par la puce, coût du crochet en temps réel (183 000 instructions de plus par photo, horloge inconnue) : non mesurés sur le boîtier.
+**Known limits**:
+- 16-sector stage left neutral: it is not read like the D40's (§3 of [`d200-preglages.md`](d200-preglages.md), §7); Chrome loses a little fidelity there.
+- In shade and in class 3 fluorescent, Nikon's lighting correction is applied only in part for Chrome and Positive (register bounds).
+- NEF metadata: it keeps Nikon's name of the entry ("Softer", etc.) and the imposed sharpening; Capture NX does not know Chrome.
+- Reading of the registers' sign bit by the chip, cost of the hook in real time (183,000 more instructions per photo, unknown clock): not measured on the camera.
 
-## 11. Firmware V2 du D200 (octobre 2026)
+## 11. D200 firmware V2 (October 2026)
 
 | | |
 |---|---|
-| Fichier | `d200/build/v2/B2000201.BIN`, 3 932 160 octets, CRC `7a86`, sha256 `428473ff8f915932327add759fd68dcec6c4c5ae2e0ce7b0c6530403e4aedbce`. **Seul fichier à flasher** |
-| Recette | `d200/patchs/d200-v2.json` (37 patchs, 22 688 octets changés) ; refaire : `python3 -B d40/patch.py d200/patchs/d200-v2.json --sortie d200/build/v2` |
-| Contenu | la V1, avec d'autres données dans les quatre emplacements et la courbe Tri-X : Chrome et Positive « typés » (matrice et étage à 16 secteurs ajustés sur les paires d'origine, (Cb, Cr) × 0,8 et × 1,2), Tri-X, HP5 et FP4 avec un tirage par film. Choix de Thomas : [`d200-preglages.md`](d200-preglages.md) §5.4 |
-| Delta contre la V1 | 11 603 octets, tous dans les données des emplacements (`0x177400`–`0x17BA00`), la courbe N&B (`0x3B22DD`) et le CRC ; code, crochets, tables, textes identiques |
-| Contrôles | `d200emu.py verifier` code 0 sur un combiné de même sha256 ; scénario `preglages` 1 781 contrôles sans échec ; relecture indépendante GO : [`d200-v2-relecture.md`](d200-v2-relecture.md) |
-| Carte | écrite en octobre, sha256 contrôlé sur la carte, éjectée |
+| File | `d200/build/v2/B2000201.BIN`, 3,932,160 bytes, CRC `7a86`, sha256 `428473ff8f915932327add759fd68dcec6c4c5ae2e0ce7b0c6530403e4aedbce`. **Only file to flash** |
+| Recipe | `d200/patchs/d200-v2.json` (37 patches, 22,688 bytes changed); to rebuild: `python3 -B d40/patch.py d200/patchs/d200-v2.json --sortie d200/build/v2` |
+| Content | V1, with other data in the four slots and the Tri-X curve: Chrome and Positive "typed" (matrix and 16-sector stage fitted on the original pairs, (Cb, Cr) × 0.8 and × 1.2), Tri-X, HP5 and FP4 with one print per film. Thomas's choice: [`d200-preglages.md`](d200-preglages.md) §5.4 |
+| Delta against V1 | 11,603 bytes, all in the data of the slots (`0x177400`–`0x17BA00`), the B&W curve (`0x3B22DD`) and the CRC; code, hooks, tables, texts identical |
+| Checks | `d200emu.py verifier` code 0 on a combination with the same sha256; scenario `preglages` 1,781 checks without a failure; independent review GO: [`d200-v2-relecture.md`](d200-v2-relecture.md) |
+| Card | written in October, sha256 checked on the card, ejected |
 
-**Flasher** : la procédure du §10, avec ce fichier et ce sha256 (contrôler `428473ff…aedbce` sur la carte, pas `bb052a60…`). **Retour arrière** : la V1 (`d200/build/v1/`, relue) ou le firmware de Nikon (`d200/build/origine/`).
+**Flashing**: the procedure of §10, with this file and this sha256 (check `428473ff…aedbce` on the card, not `bb052a60…`). **Going back**: V1 (`d200/build/v1/`, reviewed) or Nikon's firmware (`d200/build/origine/`).
 
-**À voir sur les premières vues** : une par entrée en lumière du jour ; Chrome ou Positive sous fluo de classe 3 (déclinaison réduite à 17,5 %, dominante possible) ; noirs de HP5 vers 37/255 (voulu).
+**To be looked at on the first shots**: one per entry in daylight; Chrome or Positive under class 3 fluorescent (variation reduced to 17.5%, possible cast); HP5 blacks around 37/255 (intended).
 

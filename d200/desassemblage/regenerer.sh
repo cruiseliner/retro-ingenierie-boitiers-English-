@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Régénère l'analyse Ghidra du firmware B du D200 (2.01) à partir du binaire et des scripts, comme
-# d40/desassemblage/regenerer.sh pour le D40.
-#   d200/desassemblage/regenerer.sh <dossier de travail hors du dépôt> [--sans-analyse]
-# Le binaire est pris dans le cache : ~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin
-# (paquet officiel F-D200-V201W.exe ouvert avec unar ; sha256 dans d40/recherche/perspectives-d200-xt4-d750.md §1.1).
-# Produit dans le dossier de travail : projet Ghidra (ghidra-proj/), d200-tout.c (pseudo-C de toutes
-# les fonctions, chacune précédée de « //@@ adresse nom appelants: »), appels-systeme.tsv, regenerer.log.
-# Prérequis : Ghidra (brew), JDK 25+, extension ghidra-fr60 (NOTES-TECHNIQUES.md, « Désassemblage »).
+# Regenerates the Ghidra analysis of the D200's firmware B (2.01) from the binary and the scripts, like
+# d40/desassemblage/regenerer.sh for the D40.
+#   d200/desassemblage/regenerer.sh <working folder outside the repository> [--sans-analyse]
+# The binary is taken from the cache: ~/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B2000201.bin
+# (official package F-D200-V201W.exe opened with unar; sha256 in d40/recherche/perspectives-d200-xt4-d750.md §1.1).
+# Produces in the working folder: Ghidra project (ghidra-proj/), d200-tout.c (pseudo-C of all
+# the functions, each preceded by "//@@ address name appelants:"), appels-systeme.tsv, regenerer.log.
+# Prerequisites: Ghidra (brew), JDK 25+, ghidra-fr60 extension (NOTES-TECHNIQUES.md, "Disassembly").
 set -e
 ICI=${0:A:h}
 TRAVAIL=${1:?dossier de travail}
@@ -14,7 +14,7 @@ BIN=${D200_B:-$HOME/Library/Caches/retro-ingenierie-boitiers/firmware/d200-201/B
 mkdir -p "$TRAVAIL/ghidra-proj"
 G=$(brew --prefix ghidra)/libexec
 export JAVA_HOME=${JAVA_HOME:-/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home}
-# scripts du D200 ici, scripts communs (noyau, export du pseudo-C) dans ceux du D40 ; Ghidra lit les deux dossiers
+# D200 scripts here, shared scripts (kernel, pseudo-C export) in the D40's; Ghidra reads both folders
 SCRIPTS="$ICI/ghidra_scripts;$ICI/../../d40/desassemblage/ghidra_scripts"
 if [[ "$2" == "--sans-analyse" ]]; then
   ENTREE=(-process B2000201.bin -noanalysis)

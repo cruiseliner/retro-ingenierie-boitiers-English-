@@ -1,6 +1,6 @@
-// Prépare le firmware B du D200 (2.01, chargé en 0x50000) : table des interruptions, reset, puis tous
-// les symboles de d200/desassemblage/symboles.tsv (adresse, nom, type, confiance, preuve), comme
-// D40Setup.java. Se lance avant l'analyse (preScript) et peut être relancé après : il est idempotent.
+// Prepares the D200's firmware B (2.01, loaded at 0x50000): interrupt table, reset, then all
+// the symbols of d200/desassemblage/symboles.tsv (address, name, type, confidence, proof), like
+// D40Setup.java. Run it before the analysis (preScript); it can be run again afterwards: it is idempotent.
 // @category D200
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -55,7 +55,7 @@ public class D200Setup extends GhidraScript {
                 if (f != null) {
                     f.setName(nom, SourceType.USER_DEFINED);
                 } else {
-                    printf("D200Setup : fonction impossible à créer à %s (%s)%n", a, nom);
+                    printf("D200Setup: cannot create function at %s (%s)%n", a, nom);
                 }
             } else {
                 createLabel(a, nom, true, SourceType.USER_DEFINED);
@@ -63,6 +63,6 @@ public class D200Setup extends GhidraScript {
             setPlateComment(a, "[" + c[3] + "] " + c[4]);
             n++;
         }
-        println("D200Setup : " + n + " symboles appliqués depuis " + tsv);
+        println("D200Setup : " + n + " symbols applied from " + tsv);
     }
 }

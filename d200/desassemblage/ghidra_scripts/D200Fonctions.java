@@ -1,5 +1,5 @@
-// Désassemble, crée et décompile les fonctions demandées (projet importé sans analyse).
-// Arguments : <sortie> <adresse hex> ...
+// Disassembles, creates and decompiles the functions requested (project imported without analysis).
+// Arguments: <output> <hex address> ...
 // @category D200
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
@@ -22,12 +22,12 @@ public class D200Fonctions extends GhidraScript {
                 disassemble(a);
                 Function f = getFunctionAt(a);
                 if (f == null) f = createFunction(a, null);
-                if (f == null) { out.printf("// %s : pas de fonction%n%n", args[i]); continue; }
+                if (f == null) { out.printf("// %s: no function%n%n", args[i]); continue; }
                 out.printf("// ===== %s @ %s%n", f.getName(), f.getEntryPoint());
                 for (Instruction ins = getInstructionAt(a); ins != null && f.getBody().contains(ins.getAddress()); ins = ins.getNext())
                     out.printf("//   %s  %s%n", ins.getAddress(), ins);
                 DecompileResults res = deco.decompileFunction(f, 120, monitor);
-                out.println(res.decompileCompleted() ? res.getDecompiledFunction().getC() : "// échec : " + res.getErrorMessage());
+                out.println(res.decompileCompleted() ? res.getDecompiledFunction().getC() : "// failure: " + res.getErrorMessage());
                 out.println();
             }
         } finally {
