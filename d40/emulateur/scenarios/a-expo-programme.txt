@@ -1,6 +1,6 @@
-# Processeur A : toute la chaîne d'exposition, expo_programme (0xC3F84), depuis la mesure.
-# Ev (ccc2) = cf68 + 8·e1ee − 8·d0b2 − 4 (objectif plus ouvert que f/2,8 : ccb9 ≥ 7), FUN_000c4064.
-# ISO 200 : e1ee = 36 (0x24). 50 mm f/1,8, mode P, sans flash, objectif à puce (d0e6 = 1).
+# A processor: the whole exposure chain, expo_programme (0xC3F84), from the metering.
+# Ev (ccc2) = cf68 + 8·e1ee − 8·d0b2 − 4 (lens faster than f/2.8: ccb9 ≥ 7), FUN_000c4064.
+# ISO 200: e1ee = 36 (0x24). 50 mm f/1.8, P mode, without flash, CPU lens (d0e6 = 1).
 run 2M
 poke8 0x3C3C0 0
 poke8 0x3C3C1 0
@@ -13,7 +13,7 @@ poke8 0x3D0F3 0x4C
 poke8 0x3D0B2 0
 poke8 0x3D105 0
 poke8 0x3E1EE 0x24
-# 1) sans ISO auto, Ev 12 à ISO 200 : cf68 = 576 − 288 + 4 = 292
+# 1) without Auto ISO, Ev 12 at ISO 200: cf68 = 576 − 288 + 4 = 292
 poke8 0x3D0BC 0
 poke16 0x3CF68 292
 appel 0xC3F84
@@ -24,7 +24,7 @@ peek16s 0x3CCB2
 peek16s 0x3CCB4
 peek 0x3CCBC 1
 peek16s 0x3CCBA
-# 2) sans ISO auto, Ev 6 (cf68 = 4) : ligne → 1/16 f/2 (Tv 192, Av 96)
+# 2) without Auto ISO, Ev 6 (cf68 = 4): line → 1/16 f/2 (Tv 192, Av 96)
 poke16 0x3CF68 4
 appel 0xC3F84
 peek16s 0x3CCC2
@@ -32,9 +32,9 @@ peek16s 0x3CCC0
 peek16s 0x3CCBE
 peek 0x3CCBC 1
 peek16s 0x3CCBA
-# 3) ISO auto actif (d0bc bit 1), réglage 0x3D25B = 0xA0 : actif, ISO maxi indice 2 (0xFA86C : 48 = ISO 800),
-#    vitesse mini indice 0 (0xFA876 : 336 = 1/125). Ev 6 à ISO 200 : il manque 128/48 = 2,7 IL à 1/125 f/1,8 ;
-#    l'ISO doit monter à 800 (ccbc = 48), puis la vitesse redescendre sous 1/125.
+# 3) Auto ISO active (d0bc bit 1), setting 0x3D25B = 0xA0: active, maximum ISO index 2 (0xFA86C: 48 = ISO 800),
+#    minimum shutter speed index 0 (0xFA876: 336 = 1/125). Ev 6 at ISO 200: 128/48 = 2.7 EV are missing at 1/125 f/1.8;
+#    the ISO must rise to 800 (ccbc = 48), then the shutter speed go down below 1/125.
 poke8 0x3D0BC 2
 poke8 0x3D25B 0xA0
 poke8 0x3E1EE 0x24

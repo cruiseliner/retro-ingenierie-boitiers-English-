@@ -6,18 +6,18 @@ import com.nikonhacker.emu.memory.listener.MemoryActivityListener;
 import java.util.*;
 
 /**
- * Registres internes du processeur A (0x0000-0x0FFF), au strict nécessaire pour l'étude.
- * Par défaut tout se comporte comme de la RAM ; chaque accès est compté (adresse, lectures,
- * écritures, premiers PC) pour savoir ce que le A touche.
- * Émulé : minuteries à recharge 0x48/0x50/0x58 (comme le B), DICR 0x44 (interruption 0x3F).
+ * Internal registers of the A processor (0x0000-0x0FFF), the strict minimum for the study.
+ * By default everything behaves like RAM; each access is counted (address, reads,
+ * writes, first PCs) to know what the A touches.
+ * Emulated: reload timers 0x48/0x50/0x58 (like the B), DICR 0x44 (interrupt 0x3F).
  */
 public class AIo implements MemoryActivityListener {
     final AEmu e;
     public boolean logAccess = false;
     public int logPerAddress = 3;
-    /** adresse -> {lectures, écritures} */
+    /** address -> {reads, writes} */
     public final Map<Integer, int[]> counts = new TreeMap<>();
-    /** adresse -> PC des premiers accès */
+    /** address -> PCs of the first accesses */
     public final Map<Integer, Set<Integer>> pcs = new TreeMap<>();
     public final Map<Integer, java.util.function.IntUnaryOperator> overrides = new HashMap<>();
     public final Map<Integer, java.util.function.IntConsumer> onWrite = new HashMap<>();
@@ -29,7 +29,7 @@ public class AIo implements MemoryActivityListener {
 
     AIo(AEmu e) {
         this.e = e;
-        // 0x482 (TBCR) bit 7 : fin de l'attente de stabilisation de l'horloge (boucle 0xC00B4 du reset)
+        // 0x482 (TBCR) bit 7: end of the wait for clock stabilization (loop 0xC00B4 of the reset)
         overrides.put(0x482, v -> v | 0x80);
     }
 
@@ -60,7 +60,7 @@ public class AIo implements MemoryActivityListener {
         if (a == 0x44 && size == 1) return v | 0xFE;
         if (a == 0x60 && size == 1) return (v & ~0x58) | (sioTxEnCours ? 0 : 0x08) | (sioRxPlein ? 0x10 : 0);
         if (a == 0x61 && size == 1 && fakeB != null) { sioRxPlein = false; e.intc.removeRequest(0x1B); return sioRx; }
-        if (size == 4 && a == 0x3FC) return bsrr;          // BSRR : résultat de la dernière recherche
+        if (size == 4 && a == 0x3FC) return bsrr;          // BSRR: result of the last search
         if (size == 4 && (a == 0x3F0 || a == 0x3F4 || a == 0x3F8)) return bsd;
         return null;
     }
@@ -83,7 +83,7 @@ public class AIo implements MemoryActivityListener {
     @Override public void onStore32(byte[] p, int a, int v, DebuggableMemory.AccessSource s) {
         note(true, a, v, 4);
         if (a == 0x3F0 || a == 0x3F4 || a == 0x3F8) { bsd = v; bsrr = bitSearch(a); return; }
-        if (a >= 0x200 && a < 0x228) {           // DMACA/DMACB des 5 canaux
+        if (a >= 0x200 && a < 0x228) {           // DMACA/DMACB of the 5 channels
             final int ch = (a - 0x200) >> 3; final boolean ca = ((a - 0x200) & 4) == 0;
             if (ca && (v & 0x80000000) != 0) dmaEcheance[ch] = e.steps + dmaDelaiParElement * Math.max(1, v & 0xFFFF);
             if (!ca) e.intc.removeRequest(0x2A);
@@ -92,16 +92,16 @@ public class AIo implements MemoryActivityListener {
         writeReg(a, (v >>> 16) & 0xFFFF, 2); writeReg(a + 2, v & 0xFFFF, 2);
     }
 
-    // Module de recherche de bit du FR (écrire 0x3F0 BSD0 premier 0, 0x3F4 BSD1 premier 1, 0x3F8 BSDC changement ;
-    // lire le résultat en 0x3FC BSRR, 32 si rien) :
-    // le répartiteur du noyau (0xFF344) y cherche la plus haute priorité prête.
+    // Bit search module of the FR (write 0x3F0 BSD0 first 0, 0x3F4 BSD1 first 1, 0x3F8 BSDC change;
+    // read the result at 0x3FC BSRR, 32 if nothing):
+    // the kernel's dispatcher (0xFF344) looks there for the highest ready priority.
     int bsd = 0, bsrr = 32;
     public long bitSearches = 0;
     int bitSearch(int a) {
         bitSearches++;
         if (a == 0x3F0) return Integer.numberOfLeadingZeros(~bsd);
         if (a == 0x3F4) return Integer.numberOfLeadingZeros(bsd);
-        int x = bsd < 0 ? ~bsd : bsd;  // 0x3F8 : premier bit différent du bit 31
+        int x = bsd < 0 ? ~bsd : bsd;  // 0x3F8: first bit different from bit 31
         int n = Integer.numberOfLeadingZeros(x);
         return n == 32 ? 32 : n;
     }
@@ -111,22 +111,22 @@ public class AIo implements MemoryActivityListener {
         java.util.function.IntConsumer w = onWrite.get(a);
         if (w != null) w.accept(v);
         if (a == 0x146 && size == 1 && (v & 1) == 0) e.intc.removeRequest(0x2C);
-        // Liaison série 0 (vers le B) : écrire SODR0 fait tourner l'horloge (le A est maître) ; l'octet du B
-        // arrive sioDelai instructions plus tard (RDRF, IRQ 0x1B si RIE = bit 1 de SSR0).
+        // Serial link 0 (to the B): writing SODR0 runs the clock (the A is the master); the byte from the B
+        // arrives sioDelai instructions later (RDRF, IRQ 0x1B if RIE = bit 1 of SSR0).
         if (a == 0x61 && size == 1 && fakeB != null) { sioTx = v & 0xFF; sioTxEnCours = true; sioEcheance = e.steps + sioDelai; }
-        // Interruptions externes 0-7 : EIRR 0x40 (effacer un bit retire la demande), ENIR 0x41, IRQ 0x10 + canal
+        // External interrupts 0-7: EIRR 0x40 (clearing a bit withdraws the request), ENIR 0x41, IRQ 0x10 + channel
         if (a == 0x40 && size == 1) { for (int ch = 0; ch < 8; ch++) if ((v & (1 << ch)) == 0) e.intc.removeRequest(0x10 + ch); }
         if (a == 0x41 && size == 1) {
             final int en = v;
             apres.add(() -> { int p = rawRd8(0x40); for (int ch = 0; ch < 8; ch++) if ((en & p & (1 << ch)) != 0) e.intc.request(0x10 + ch); });
         }
-        // Convertisseur A/N 0x150-0x15B (10 bits) : bit 1 de 0x154 = départ ; fin immédiate (bit 6), résultat
-        // adcValeur en 0x156 ; interruption 0x2B si le bit 7 est mis (hypothèse). La mesure de lumière passe par
-        // ce convertisseur et le DMA (0xDC458) : non émulée, on la remplace par la variable 0x3CF68.
+        // A/D converter 0x150-0x15B (10 bits): bit 1 of 0x154 = start; immediate end (bit 6), result
+        // adcValeur at 0x156; interrupt 0x2B if bit 7 is set (hypothesis). The light metering goes through
+        // this converter and the DMA (0xDC458): not emulated, it is replaced with the variable 0x3CF68.
         if (a == 0x154 && size == 1) {
             if ((v & 2) != 0) {
                 adcConversions++;
-                apres.add(() -> {   // après l'écriture elle-même (le mémoire écrit l'octet après l'écouteur)
+                apres.add(() -> {   // after the write itself (the memory writes the byte after the listener)
                     rawWr8(0x154, (rawRd8(0x154) & ~2) | 0x40);
                     rawWr8(0x156, (adcValeur >> 8) & 3); rawWr8(0x157, adcValeur & 0xFF);
                     if ((rawRd8(0x154) & 0x80) != 0) e.intc.request(0x2B);
@@ -162,18 +162,18 @@ public class AIo implements MemoryActivityListener {
         else e.intc.removeRequest(irq);
     }
 
-    /** Appelé après chaque instruction. */
+    /** Called after each instruction. */
     public java.util.function.Consumer<AEmu> onTick = null;
 
-    // ---- Base de temps « 1 ms » : 0x146 bit 0 drapeau, bit 1 interruption permise ; 0x147 bit 0 marche ;
-    // 0x14A (16 bits) = 999 (rechargement, 1000 comptes) ; interruption 0x2C (gestionnaire 0xC0444, qui efface
-    // le bit 0 de 0x146 et compte en 0x3CC00). Cadence réelle inconnue : instrParCompte instructions par compte.
-    public int instrParCompte = 16;      // hypothèse : 16 000 instructions par période (16 MIPS si 1 ms)
+    // ---- "1 ms" time base: 0x146 bit 0 flag, bit 1 interrupt allowed; 0x147 bit 0 running;
+    // 0x14A (16 bits) = 999 (reload, 1000 counts); interrupt 0x2C (handler 0xC0444, which clears
+    // bit 0 of 0x146 and counts at 0x3CC00). Real rate unknown: instrParCompte instructions per count.
+    public int instrParCompte = 16;      // hypothesis: 16,000 instructions per period (16 MIPS if 1 ms)
     long accBase = 0; int cptBase = 0; public long tics = 0;
     public int adcValeur = 0x200; public long adcConversions = 0;
 
     void tickBase() {
-        if ((e.memory.loadUnsigned8(0x147, null) & 1) == 0) return;   // lecture directe, hors journal
+        if ((e.memory.loadUnsigned8(0x147, null) & 1) == 0) return;   // direct read, outside the log
         if (++accBase < instrParCompte) return;
         accBase = 0;
         if (cptBase > 0) { cptBase--; return; }
@@ -188,12 +188,12 @@ public class AIo implements MemoryActivityListener {
     int rawRd8(int a) { boolean l = logAccess; muet = true; int v = e.memory.loadUnsigned8(a, null); muet = false; return v; }
     void rawWr8(int a, int v) { muet = true; e.memory.store8(a, v, null); muet = false; }
 
-    // ---- Contrôleur DMA (DMACA 0x200+8n, DMACB 0x204+8n, DMASA 0x1000+8n, DMADA 0x1004+8n) ----
-    // Simplifié : dès que DENB (bit 31 de DMACA) est mis, tout le bloc est transféré d'un coup (sans attendre
-    // les demandes du périphérique), DSS = fin normale, interruption 0x2A si EDIE (bit 19 de DMACB).
-    // Utilisé par la lecture des capteurs (convertisseur A/N 0x156 -> RAM, 0xE560C, 0xDC458).
+    // ---- DMA controller (DMACA 0x200+8n, DMACB 0x204+8n, DMASA 0x1000+8n, DMADA 0x1004+8n) ----
+    // Simplified: as soon as DENB (bit 31 of DMACA) is set, the whole block is transferred at once (without waiting
+    // for the requests of the peripheral), DSS = normal end, interrupt 0x2A if EDIE (bit 19 of DMACB).
+    // Used by the reading of the sensors (A/D converter 0x156 -> RAM, 0xE560C, 0xDC458).
     public long dmaBlocs = 0;
-    /** Fin du bloc après dmaDelaiParElement instructions par élément (une conversion A/N : hypothèse). */
+    /** End of the block after dmaDelaiParElement instructions per element (one A/D conversion: hypothesis). */
     public int dmaDelaiParElement = 40;
     final long[] dmaEcheance = {-1, -1, -1, -1, -1};
     void dmaTransfert(int ch) {
@@ -218,13 +218,13 @@ public class AIo implements MemoryActivityListener {
     int sioTx = 0, sioRx = 0; boolean sioRxPlein = false, sioTxEnCours = false; long sioEcheance = -1;
     public int sioDelai = 200;
 
-    /** Front sur l'entrée d'interruption externe ch (EIRR mis, IRQ 0x10 + ch si ENIR le permet). */
+    /** Edge on external interrupt input ch (EIRR set, IRQ 0x10 + ch if ENIR allows it). */
     public void frontExterne(int ch) {
         rawWr8(0x40, rawRd8(0x40) | (1 << ch));
         if ((rawRd8(0x41) & (1 << ch)) != 0) e.intc.request(0x10 + ch);
     }
 
-    /** Effets à appliquer après l'instruction qui a écrit le registre. */
+    /** Effects to be applied after the instruction that wrote the register. */
     final List<Runnable> apres = new ArrayList<>();
 
     void tick() {
@@ -259,7 +259,7 @@ public class AIo implements MemoryActivityListener {
     }
 
     public void dumpCounts(java.io.PrintStream out) {
-        out.println("== registres touchés (adresse lectures écritures, premiers PC) ==");
+        out.println("== registers touched (address reads writes, first PCs) ==");
         for (Map.Entry<Integer, int[]> en : counts.entrySet()) {
             StringBuilder sb = new StringBuilder();
             for (int pc : pcs.get(en.getKey())) sb.append(String.format(" %05X", pc));

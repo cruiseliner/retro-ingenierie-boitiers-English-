@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Figures de la V1 des rendus (recettes/v1/), en 1920 × 1080, légendes en français, PIL seul.
+"""Figures of the V1 of the renderings (recettes/v1/), in 1920 × 1080, captions in English, PIL only.
 
-  figures_v1.py etage <valid-etage.txt>          ΔE par NEF des sondes : étage neutre / étage simulé
-  figures_v1.py sonde <nef> <patch.json>          un NEF de sonde : boîtier, simulé sans étage, simulé avec
-  figures_v1.py roue                              les 16 secteurs sur la roue des teintes (avant / après ajustement)
-  figures_v1.py secteurs                          ce que l'étage fait pour Hasselblad, Chrome, Positive (recettes/v1)
-  figures_v1.py ecarts                            ΔE2000 avant / après l'étage, entraînement et tenu à part
-  figures_v1.py nb <camspec.txt>                  Tri-X et HP5 : courbes et mélanges de canaux
+  figures_v1.py etage <valid-etage.txt>          ΔE per NEF of the probes: neutral stage / simulated stage
+  figures_v1.py sonde <nef> <patch.json>          one NEF of a probe: camera, simulated without the stage, simulated with it
+  figures_v1.py roue                              the 16 sectors on the hue wheel (before / after fitting)
+  figures_v1.py secteurs                          what the stage does for Hasselblad, Chrome, Positive (recettes/v1)
+  figures_v1.py ecarts                            ΔE2000 before / after the stage, training and held out
+  figures_v1.py nb <camspec.txt>                  Tri-X and HP5: curves and channel mixes
   figures_v1.py --self-test
 """
 import argparse
@@ -38,7 +38,7 @@ def titre(d, texte, sous=None):
 
 
 def barres(chemin, groupes, series, titre_, sous, unite='median ΔE2000', vmax=None, legende_pied=None, fmt='{:.1f}'):
-    """groupes : libellés ; series : [(nom, couleur, valeurs)]."""
+    """groupes: labels; series: [(name, color, values)]."""
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
     titre(d, titre_, sous)
@@ -77,16 +77,16 @@ def fig_etage(fichier):
     lignes = [l for l in pathlib.Path(fichier).read_text().splitlines() if 'ΔE2000' in l]
     noms, a, b = [], [], []
     for l in lignes:
-        m = re.match(r'(\S+) (\S+) : ΔE2000 médiane étage neutre ([\d.]+) → étage du patch ([\d.]+)', l)
+        m = re.match(r'(\S+) (\S+?) ?: (?:median ΔE2000 neutral stage|ΔE2000 médiane étage neutre) ([\d.]+) → (?:patch\'s stage|étage du patch) ([\d.]+)', l)
         nom, mode = m.group(1), {'Mode1a': 'Ia', 'Mode2': 'II'}[m.group(2)]
         noms.append(nom.replace('.NEF', '').replace('DSC_', '').replace('_DSC', '') + f'\n{mode}')
         a.append(float(m.group(3))); b.append(float(m.group(4)))
     noms = [n.split('\n')[0] for n in noms]
     barres(V1 / 'etage-validation.png', noms,
-           [('simulateur sans l’étage', (190, 190, 190), a), ('simulateur avec l’étage à 16 secteurs', (40, 110, 200), b)],
-           'L’étage à 16 secteurs ajouté au simulateur',
-           'Écart entre le JPEG du D40 flashé (sondes 1 et 2) et le simulateur, photo par photo : plus bas = plus fidèle',
-           legende_pied='6219–6233 : sonde 1 (Ia) · 6243–6247 : sonde 2 (Ia) · 6248–6251 : sonde 2 (II)')
+           [('simulator without the stage', (190, 190, 190), a), ('simulator with the 16-sector stage', (40, 110, 200), b)],
+           'The 16-sector stage added to the simulator',
+           'Difference between the JPEG of the flashed D40 (probes 1 and 2) and the simulator, photo by photo: lower = more faithful',
+           legende_pied='6219–6233: probe 1 (Ia) · 6243–6247: probe 2 (Ia) · 6248–6251: probe 2 (II)')
 
 
 def fig_sonde(nef, patch):
@@ -98,17 +98,17 @@ def fig_sonde(nef, patch):
     n = sm.MATRICE_DEFAUT[g]
     cam = sm.camera(nef, tourner=False)
     base = sm.rendre(cam, mats[n], cs[7 * g + sm.CRAN[r['tons']]], sm.SATURATION.get(r['saturation'], 1))
-    vues = [('D40 flashé (JPEG du boîtier)', np.asarray(sm.jpeg_boitier(nef).resize((cam.shape[1], cam.shape[0]), Image.BOX), np.float32) / 255),
-            ('Simulateur sans l’étage', base),
-            ('Simulateur avec l’étage', sm.etage(base, jeux[n]))]
+    vues = [('Flashed D40 (camera JPEG)', np.asarray(sm.jpeg_boitier(nef).resize((cam.shape[1], cam.shape[0]), Image.BOX), np.float32) / 255),
+            ('Simulator without the stage', base),
+            ('Simulator with the stage', sm.etage(base, jeux[n]))]
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
-    titre(d, 'Sonde des secteurs : le simulateur reproduit le boîtier',
-          'Une teinte sur deux coupée dans le firmware (secteurs impairs) : la roue sort avec des rayons gris')
+    titre(d, 'Sector probe: the simulator reproduces the camera',
+          'One hue out of two cut in the firmware (odd sectors): the wheel comes out with gray spokes')
     w = (W - 4 * 40) // 3
     for k, (t, a) in enumerate(vues):
         p = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
-        p = p.crop((0, 0, int(p.width * 0.52), p.height))  # la roue seule (le reste de l'écran photographié n'apporte rien)
+        p = p.crop((0, 0, int(p.width * 0.52), p.height))  # the wheel alone (the rest of the photographed screen brings nothing)
         p = p.resize((w, int(w * p.height / p.width)), Image.LANCZOS)
         x = 40 + k * (w + 40)
         im.paste(p, (x, 170))
@@ -119,7 +119,7 @@ def fig_sonde(nef, patch):
 def fig_roue():
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
-    titre(d, 'Les 16 secteurs de teinte du D40', 'Plan Cb/Cr (YCbCr BT.601) : numéro du secteur au centre de sa teinte')
+    titre(d, 'The 16 hue sectors of the D40', 'Cb/Cr plane (YCbCr BT.601): number of the sector at the center of its hue')
     cx, cy, R = 700, 600, 400
     yy, xx = np.mgrid[-R:R, -R:R]
     rr = np.hypot(xx, yy) / R
@@ -139,12 +139,12 @@ def fig_roue():
         f = police(34, True)
         d.text((tx - d.textlength(s, font=f) / 2, ty - 20), s, fill=(20, 20, 20), font=f)
     x = 1250
-    lignes = ['Trait noir : centre d’un secteur (ajusté', 'sur les deux sondes, octobre 2026)',
-              'Trait gris : lecture d’avant (sonde 1 seule)', '',
-              'Secteur 0 = 184° (jaune-vert), et non 163° :', 'la première lecture était décalée d’un cran.', '',
-              'Entre deux traits, le boîtier mélange', 'les réglages des deux secteurs voisins.', '',
-              'Rouge ≈ 104° (secteur 13)', 'Jaune ≈ 166° (secteur 15)', 'Vert ≈ 223–246° (secteurs 2–3)',
-              'Bleu ≈ 346° (secteur 7)', 'Magenta ≈ 44° (secteur 10)']
+    lignes = ['Black line: center of a sector (fitted', 'on the two probes, October 2026)',
+              'Gray line: earlier reading (probe 1 alone)', '',
+              'Sector 0 = 184° (yellow-green), and not 163°:', 'the first reading was off by one step.', '',
+              'Between two lines, the camera mixes', 'the settings of the two neighboring sectors.', '',
+              'Red ≈ 104° (sector 13)', 'Yellow ≈ 166° (sector 15)', 'Green ≈ 223–246° (sectors 2–3)',
+              'Blue ≈ 346° (sector 7)', 'Magenta ≈ 44° (sector 10)']
     for i, l in enumerate(lignes):
         d.text((x, 230 + 44 * i), l, fill=(40, 40, 40), font=police(30))
     im.save(V1 / 'roue-secteurs.png')
@@ -155,7 +155,7 @@ def fond_roue(R, rayon_max=0.22, y=.55):
     rr = np.hypot(xx, yy) / R
     th = np.arctan2(-yy, xx)
     rgb = np.clip(sm.rgb(np.full_like(rr, y), rayon_max * rr * np.cos(th), rayon_max * rr * np.sin(th)), 0, 1)
-    rgb = 0.35 + 0.65 * rgb  # pâli pour que les flèches se lisent
+    rgb = 0.35 + 0.65 * rgb  # paled so that the arrows can be read
     rgb[rr > 1] = 1
     return Image.fromarray((rgb * 255).astype(np.uint8))
 
@@ -164,8 +164,8 @@ def fig_secteurs():
     import json
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
-    titre(d, 'Ce que l’étage à 16 secteurs fait à chaque teinte',
-          'Flèche : où va une couleur moyennement saturée (départ = point, arrivée = pointe), plan Cb/Cr ; longueur des flèches ×3')
+    titre(d, 'What the 16-sector stage does to each hue',
+          'Arrow: where a moderately saturated color goes (start = dot, end = tip), Cb/Cr plane; length of the arrows ×3')
     R, k_rayon = 270, 0.16
     for i, (nom, lib) in enumerate((('hasselblad', 'Hasselblad (HNCS)'), ('chrome', 'Classic Chrome'), ('positive', 'Positive Film'))):
         r = json.loads((V1 / f'{nom}.json').read_text())
@@ -187,7 +187,7 @@ def fig_secteurs():
             if np.hypot(x1 - x0, y1 - y0) > 6:
                 for da in (np.radians(150), -np.radians(150)):
                     d.line((x1, y1, x1 + 12 * np.cos(ang + da), y1 + 12 * np.sin(ang + da)), fill=(20, 20, 20), width=3)
-    d.text((60, H - 60), 'Flèche vers le centre : couleur désaturée ; vers l’extérieur : plus saturée ; de côté : teinte qui tourne.',
+    d.text((60, H - 60), 'Arrow toward the center: desaturated color; outward: more saturated; sideways: rotating hue.',
            fill=(90, 90, 90), font=police(28))
     im.save(V1 / 'secteurs-rendus.png')
 
@@ -201,12 +201,12 @@ def fig_ecarts():
         s['aa'].append(e['avant']['entrainement']['mediane']); s['ap'].append(e['apres']['entrainement']['mediane'])
         s['ta'].append(e['avant']['tenu_a_part']['mediane']); s['tp'].append(e['apres']['tenu_a_part']['mediane'])
     barres(V1 / 'ecarts-rendus.png', groupes,
-           [('sans étage', (200, 200, 200), s['aa']), ('avec étage', (120, 160, 210), s['ap']),
-            ('sans étage, tenues à part', (150, 150, 150), s['ta']), ('avec étage, tenues à part', (30, 90, 180), s['tp'])],
-           'Rendus mesurés : ce que gagne l’étage à 16 secteurs',
-           'Écart médian entre le rendu du boîtier d’origine et sa copie pour le D40 (paires RAW + JPEG de Thomas)', vmax=2.5,
-           legende_pied='« Sans étage » = matrice + courbe. Tenues à part : 1 photo sur 4, jamais vue pendant l’ajustement. '
-                        'ΔE2000 < 1 : à peine visible.', fmt='{:.2f}')
+           [('without stage', (200, 200, 200), s['aa']), ('with stage', (120, 160, 210), s['ap']),
+            ('without stage, held out', (150, 150, 150), s['ta']), ('with stage, held out', (30, 90, 180), s['tp'])],
+           'Measured renderings: what the 16-sector stage gains',
+           'Median difference between the rendering of the original camera and its copy for the D40 (Thomas\'s RAW + JPEG pairs)', vmax=2.5,
+           legende_pied='"Without stage" = matrix + curve. Held out: 1 photo out of 4, never seen during the fitting. '
+                        'ΔE2000 < 1: barely visible.', fmt='{:.2f}')
 
 
 def fig_nb(camspec):
@@ -214,16 +214,16 @@ def fig_nb(camspec):
     import films_nb as fn
     m, cs = sm.tables(sm.firmware())
     c17 = np.asarray(cs[17], float)
-    courbes = [('Nikon IIIa (couleur, référence)', (170, 170, 170), c17),
-               ('Tri-X 400 (preset acheté, livré)', (20, 20, 20), np.asarray(json.loads((V1 / 'tri-x.json').read_text())['courbe'], float)),
-               ('Tri-X 400 (fiche Kodak + tirage grade 2)', (120, 120, 120), fn.courbe('trix', c17)[0].astype(float)),
-               ('HP5 Plus (fiche Ilford + tirage grade 2, livré)', (30, 90, 180), np.asarray(json.loads((V1 / 'hp5.json').read_text())['courbe'], float))]
+    courbes = [('Nikon IIIa (color, reference)', (170, 170, 170), c17),
+               ('Tri-X 400 (purchased preset, delivered)', (20, 20, 20), np.asarray(json.loads((V1 / 'tri-x.json').read_text())['courbe'], float)),
+               ('Tri-X 400 (Kodak datasheet + grade 2 print)', (120, 120, 120), fn.courbe('trix', c17)[0].astype(float)),
+               ('HP5 Plus (Ilford datasheet + grade 2 print, delivered)', (30, 90, 180), np.asarray(json.loads((V1 / 'hp5.json').read_text())['courbe'], float))]
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)
-    titre(d, 'Tri-X et HP5 dans le D40', 'Gauche : courbe de tons (signal du capteur en IL → valeur du JPEG). Droite : part de chaque canal dans le gris.')
+    titre(d, 'Tri-X and HP5 in the D40', 'Left: tone curve (sensor signal in EV → JPEG value). Right: share of each channel in the gray.')
     G, B0, X1, Y0 = 120, 960, 1080, 200
     v_gris = 0.115
-    E1 = float(np.log2(1 / v_gris))  # pleine échelle du capteur
+    E1 = float(np.log2(1 / v_gris))  # full scale of the sensor
     ev = np.linspace(-7, E1, 400)
     sx = lambda e: G + (e + 7) / (E1 + 7) * (X1 - G)
     sy = lambda y: B0 - y / 255 * (B0 - Y0)
@@ -234,21 +234,21 @@ def fig_nb(camspec):
         d.line((sx(e), Y0, sx(e), B0), fill=(240, 240, 240), width=1)
         d.text((sx(e) - 14, B0 + 10), f'{e:+d}' if e else '0', fill=(80, 80, 80), font=police(24))
     d.line((sx(E1), Y0, sx(E1), B0), fill=(200, 120, 120), width=2)
-    d.text((sx(E1) - 210, B0 - 300), 'pleine échelle', fill=(170, 80, 80), font=police(24))
-    d.text((sx(E1) - 210, B0 - 272), 'du capteur', fill=(170, 80, 80), font=police(24))
-    d.text((G + 200, B0 + 44), 'IL par rapport au gris moyen (0 = gris 18 % exposé normalement)', fill=(80, 80, 80), font=police(24))
+    d.text((sx(E1) - 210, B0 - 300), 'full scale', fill=(170, 80, 80), font=police(24))
+    d.text((sx(E1) - 210, B0 - 272), 'of the sensor', fill=(170, 80, 80), font=police(24))
+    d.text((G + 200, B0 + 44), 'EV relative to middle gray (0 = 18% gray normally exposed)', fill=(80, 80, 80), font=police(24))
     for k, (lib, col, c) in enumerate(courbes):
         v = np.clip(v_gris * 2 ** ev, 0, 1)
         y = np.interp(v * 4095, np.arange(4096), c) / 4095 * 255
         d.line([(sx(a), sy(b)) for a, b in zip(ev, y)], fill=col, width=5 if k != 0 else 3)
         d.rectangle((G + 20, Y0 + 10 + 40 * k, G + 54, Y0 + 30 + 40 * k), fill=col)
         d.text((G + 64, Y0 + 4 + 40 * k), lib, fill=(30, 30, 30), font=police(26))
-    # mélanges
+    # mixes
     sens = fn.ms.lire_camspec(camspec)
     tx = json.loads((V1 / 'tri-x.json').read_text())
-    poids = [('Tri-X (preset acheté)', tx['poids_D40_RGB']), ('Tri-X (fiche Kodak)', tx['controle_fiche_kodak']['poids_D40_RGB']),
-             ('HP5 (fiche Ilford)', json.loads((V1 / 'hp5.json').read_text())['poids_D40_RGB']),
-             ('Nikon N&B d’usine (mesuré)', [0.40 / 1.08, 0.61 / 1.08, 0.07 / 1.08])]
+    poids = [('Tri-X (purchased preset)', tx['poids_D40_RGB']), ('Tri-X (Kodak datasheet)', tx['controle_fiche_kodak']['poids_D40_RGB']),
+             ('HP5 (Ilford datasheet)', json.loads((V1 / 'hp5.json').read_text())['poids_D40_RGB']),
+             ('Nikon factory B&W (measured)', [0.40 / 1.08, 0.61 / 1.08, 0.07 / 1.08])]
     x0, y0, bw = 1200, 230, 600
     for k, (lib, w) in enumerate(poids):
         y = y0 + k * 170
@@ -260,7 +260,7 @@ def fig_nb(camspec):
             if ww > 60:
                 d.text((x + 8, y + 58), f'{nm} {c * 100:.0f} %', fill='white', font=police(26, True))
             x += ww
-    d.text((x0, y0 + 4 * 170), 'Part de chaque canal du capteur (balance faite)', fill=(90, 90, 90), font=police(24))
+    d.text((x0, y0 + 4 * 170), 'Share of each sensor channel (balance applied)', fill=(90, 90, 90), font=police(24))
     im.save(V1 / 'noir-et-blanc.png')
 
 
@@ -269,7 +269,7 @@ def self_test():
     r = fond_roue(50)
     assert r.size == (100, 100)
     a = np.asarray(r)
-    assert a[0, 0].tolist() == [255, 255, 255] and a[50, 50].std() < 30  # coin blanc, centre gris
+    assert a[0, 0].tolist() == [255, 255, 255] and a[50, 50].std() < 30  # white corner, gray center
     print('self-test OK')
 
 

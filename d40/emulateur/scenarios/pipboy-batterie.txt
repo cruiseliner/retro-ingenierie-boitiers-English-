@@ -1,7 +1,7 @@
-# Indicateur de batterie sur l'écran d'infos (menu Pip-Boy). Le niveau arrive du processeur A par la
-# commande 0x2D (26 octets, tampon 0x83CE92ED, recopié en 0x83CEE4C1) : octet 19 = 0x83CEE4D4,
-# bits 4-5 = 1 : niveau dans les bits 0-3 (table 0xDF6A8 : 0x81EC, 0x81EB, 0x81EA) ; lu par FUN_000a1302.
-# Le faux A envoie ici ce bloc avec plusieurs niveaux.
+# Battery indicator on the info screen (Pip-Boy menu). The level comes from the A processor through
+# command 0x2D (26 bytes, buffer 0x83CE92ED, copied to 0x83CEE4C1): byte 19 = 0x83CEE4D4,
+# bits 4-5 = 1: level in bits 0-3 (table 0xDF6A8: 0x81EC, 0x81EB, 0x81EA); read by FUN_000a1302.
+# The fake A sends this block here with several levels.
 run 1M
 poke8 0x83CED0FC 0x18
 run 69M

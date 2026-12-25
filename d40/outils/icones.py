@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Pictogrammes des menus du D40 : lire, dessiner, remplacer (patch de données).
+"""Icons of the D40's menus: read, draw, replace (data patch).
 
-Lu dans le code (`icone_dessiner` 0x7C904) : une icône 0x8xxx = liste de tuiles de 4 octets dans
-`tblIcones` (0x157904 ; la fin = le pointeur de l'icône suivante). Tuile : octet 0 = position
-(quartet haut × largeur, quartet bas × hauteur de la planche), octet 1 = couleur (palette 0x1B0000),
-u16 en +2 : bits 8-14 = planche (descripteur de 12 octets à 0x1B01A0 : +0 largeur, +1 hauteur,
-+6 bits par ligne, +8 adresse des données), bits 0-7 = numéro du glyphe. Un glyphe = hauteur ×
-(bits par ligne / 8) octets, 1 bit par point, bit fort à gauche.
+Read in the code (`icone_dessiner` 0x7C904): an icon 0x8xxx = list of 4-byte tiles in
+`tblIcones` (0x157904; the end = the pointer of the next icon). Tile: byte 0 = position
+(high nibble × width, low nibble × height of the sheet), byte 1 = color (palette 0x1B0000),
+u16 at +2: bits 8-14 = sheet (12-byte descriptor at 0x1B01A0: +0 width, +1 height,
++6 bits per row, +8 address of the data), bits 0-7 = glyph number. A glyph = height ×
+(bits per row / 8) bytes, 1 bit per point, high bit on the left.
 
-Les préréglages d'Optimisation images : planche 0x10 (40 × 40), un pinceau (glyphe pair) puis un
-bloc de lettres (glyphe impair) : N = 5, SO = 7, VI = 9, VI+ = 0xB, PO = 0xD, BW = 0x11.
+The presets of Optimize image: sheet 0x10 (40 × 40), a brush (even glyph) then a
+block of letters (odd glyph): N = 5, SO = 7, VI = 9, VI+ = 0xB, PO = 0xD, BW = 0x11.
 
-  icones.py voir <glyphe> [--planche 0x10]          dessin en texte
+  icones.py voir <glyph> [--planche 0x10]          drawing as text
   icones.py patch "5=N,7=HB,9=CC,0xB=PF,0xD=TX,0x11=H5" > patchs/x.json
   icones.py --self-test
 """
@@ -50,13 +50,13 @@ def en_texte(data, pl):
 
 
 def dessiner(texte, pl, haut=4, bas=35):
-    """Lettres blanches sur fond transparent, à la manière des blocs d'origine : capitales de
-    32 points de haut (lignes 4 à 35), centrées, police DIN Condensed Bold, seuil à 50 %."""
+    """White letters on a transparent background, in the manner of the original blocks: capitals
+    32 points high (rows 4 to 35), centered, DIN Condensed Bold font, threshold at 50%."""
     from PIL import Image, ImageDraw, ImageFont
     W, H, r = pl['l'], pl['h'], pl['octets_ligne']
     cible = bas - haut + 1
     taille = 20
-    while True:  # taille de police dont la hauteur de capitale vaut la cible
+    while True:  # font size whose capital height equals the target
         f = ImageFont.truetype(POLICE, taille)
         x0, y0, x1, y1 = f.getbbox('H')
         if y1 - y0 >= cible:
@@ -66,7 +66,7 @@ def dessiner(texte, pl, haut=4, bas=35):
     d = ImageDraw.Draw(im)
     x0, y0, x1, y1 = d.textbbox((0, 0), texte, font=f)
     larg = x1 - x0
-    if larg > W - 2:  # trop large : on resserre horizontalement
+    if larg > W - 2:  # too wide: tightened horizontally
         tmp = Image.new('L', (larg + 4, H), 0)
         ImageDraw.Draw(tmp).text((-x0 + 2, haut - y0), texte, font=f, fill=255)
         im = tmp.resize((W - 2, H), Image.LANCZOS)
@@ -92,8 +92,8 @@ def patch(spec, b):
         a, avant, pl = glyphe(b, int(g, 0))
         apres = dessiner(texte, pl)
         patchs.append({'offset': hex(a - BASE), 'avant': {'hex': avant.hex()}, 'apres': {'hex': apres.hex()}})
-        desc.append(f'glyphe {g} → {texte}')
-    return {'description': 'Pictogrammes des préréglages (planche 0x10, 40 × 40) : ' + ', '.join(desc), 'patchs': patchs}
+        desc.append(f'glyph {g} → {texte}')
+    return {'description': 'Icons of the presets (sheet 0x10, 40 × 40): ' + ', '.join(desc), 'patchs': patchs}
 
 
 def self_test():
@@ -101,7 +101,7 @@ def self_test():
     a, data, pl = glyphe(b, 5)
     assert (pl['l'], pl['h'], pl['octets_ligne']) == (40, 40, 5) and a == 0x20FA00 + 200 * 5
     n = en_texte(data, pl)
-    assert n[4].startswith('..........#####') and n[4].rstrip('.').endswith('####')  # le N d'origine
+    assert n[4].startswith('..........#####') and n[4].rstrip('.').endswith('####')  # the original N
     neuf = dessiner('HB', pl)
     assert len(neuf) == 200 and any(neuf)
     print('self-test OK')

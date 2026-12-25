@@ -6,20 +6,20 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Lanceur de l'émulateur du processeur A (étude de faisabilité).
+ * Launcher of the emulator of the A processor (feasibility study).
  *
  *   ABoot <AD400111.bin> [--script f.txt] [--max N] [--io] [--sys]
- *   ABoot <AD400111.bin> --disasm <adresse> <n>
+ *   ABoot <AD400111.bin> --disasm <address> <n>
  *
- * Codes de sortie : 0 bon, 1 attente non tenue, 2 garde, 3 autre exception.
+ * Exit codes: 0 good, 1 expectation not met, 2 guard, 3 other exception.
  *
- * Scénarios : mêmes commandes que Boot quand elles ont un sens pour le A :
- *   run <n> | jusqua <adr> <max> (exécuter jusqu'au passage du PC en adr)
+ * Scenarios: same commands as Boot when they make sense for the A:
+ *   run <n> | jusqua <adr> <max> (execute until the PC passes through adr)
  *   peek <adr> [n] | peek16s <adr> | poke8|poke16|poke32 <adr> <val> | expect8|expect16 <adr> <val>
  *   watch <adr>... | sys on|off | io on|off | regs | dis <adr> <n> | bilan
- *   appel <adr> [r4..r7]     comme Boot : interruptions masquées, pile à part (0x3FF00), retour vérifié
- *   retour <adr> <val>       la fonction en adr rend aussitôt val dans R4
- *   b <cmd> [octets]         (palier 2) le faux B envoie une commande au A — voir FakeB
+ *   appel <adr> [r4..r7]     like Boot: interrupts masked, separate stack (0x3FF00), return verified
+ *   retour <adr> <val>       the function at adr returns val in R4 at once
+ *   b <cmd> [bytes]          (stage 2) the fake B sends a command to the A; see FakeB
  */
 public class ABoot {
     static long parseN(String s) {
@@ -77,13 +77,13 @@ public class ABoot {
         try {
             for (String cmd : script) {
                 String[] w = cmd.split("\\s+");
-                System.out.printf("> %-40s (à %.3f M instructions)%n", cmd, e.steps / 1e6);
+                System.out.printf("> %-40s (at %.3f M instructions)%n", cmd, e.steps / 1e6);
                 switch (w[0]) {
                     case "run": runFor(e, parseN(w[1])); break;
                     case "jusqua": {
                         int a = adr(w[1]); long m = parseN(w[2]), end = e.steps + m;
                         while (e.steps < end && !(e.cpu.pc == a && !e.inDelaySlot())) e.step();
-                        System.out.printf("  %s %05X à %d instructions%n", e.cpu.pc == a ? "atteint" : "PAS ATTEINT", a, e.steps);
+                        System.out.printf("  %s %05X at %d instructions%n", e.cpu.pc == a ? "atteint" : "NOT REACHED", a, e.steps);
                         if (e.cpu.pc != a) code = 1;
                         break;
                     }
@@ -102,7 +102,7 @@ public class ABoot {
                         boolean b16 = w[0].equals("expect16");
                         int v = b16 ? e.rd16(adr(w[1])) : e.rd8(adr(w[1])), att = adr(w[2]) & (b16 ? 0xFFFF : 0xFF);
                         boolean ok = v == att;
-                        System.out.printf("  %s : %s = %X, attendu %X%n", ok ? "OK" : "ÉCHEC", w[1], v, att);
+                        System.out.printf("  %s: %s = %X, expected %X%n", ok ? "OK" : "FAILED", w[1], v, att);
                         if (!ok) code = 1;
                         break;
                     }
@@ -127,8 +127,8 @@ public class ABoot {
                     case "appel": appel(e, w); break;
                     case "balayage": balayage(e, w); break;
                     case "bilan": bilan(e, false); break;
-                    case "zones": { // blocs de 256 octets non nuls de la RAM du A
-                        StringBuilder sb = new StringBuilder("  RAM non nulle (blocs de 256 o) :");
+                    case "zones": { // blocks of 256 non-zero bytes of the A's RAM
+                        StringBuilder sb = new StringBuilder("  non-zero RAM (blocks of 256 bytes):");
                         boolean io0 = e.io.logAccess; e.io.logAccess = false;
                         int debut = -1;
                         for (int a = AEmu.RAM0; a <= AEmu.RAM1; a += 256) {
@@ -149,9 +149,9 @@ public class ABoot {
                         fakeB.envoyer(c, d);
                         break;
                     }
-                    case "eeprom": { // eeprom ff|zero|valide|<fichier> : image de l'EEPROM et simulation HLE
+                    case "eeprom": { // eeprom ff|zero|valide|<file>: image of the EEPROM and HLE simulation
                         java.util.Arrays.fill(e.eeprom, (byte) (w[1].equals("ff") ? 0xFF : 0));
-                        if (w[1].equals("valide")) { e.eeprom[0] = 1; e.eeprom[0x37F] = (byte) 0xFF; } // somme 0x000-0x37F nulle, ni tout 0 ni tout FF
+                        if (w[1].equals("valide")) { e.eeprom[0] = 1; e.eeprom[0x37F] = (byte) 0xFF; } // sum 0x000-0x37F zero, neither all 0 nor all FF
                         else if (!w[1].equals("ff") && !w[1].equals("zero")) {
                             byte[] f = java.nio.file.Files.readAllBytes(new File(w[1]).toPath());
                             System.arraycopy(f, 0, e.eeprom, 0, Math.min(f.length, e.eeprom.length));
@@ -160,12 +160,12 @@ public class ABoot {
                         break;
                     }
                     case "taches": System.out.print(e.taches()); break;
-                    case "entree": { // entree <adr> <ou> [<et>] : valeur lue = (mémoire & et) | ou (broches d'entrée d'un port)
+                    case "entree": { // entree <adr> <or> [<and>]: value read = (memory & and) | or (input pins of a port)
                         final int a = adr(w[1]), ou = adr(w[2]), et = w.length > 3 ? adr(w[3]) : 0xFF;
                         e.io.overrides.put(a, v -> (v & et) | ou);
                         break;
                     }
-                    case "fakeb": { // fakeb [inverser 0|1] [controle 0|1|2] [delai N]
+                    case "fakeb": { // fakeb [inverser (invert) 0|1] [controle (check) 0|1|2] [delai (delay) N]
                         if (fakeB == null) fakeB = new FakeB(e);
                         for (int k = 1; k + 1 < w.length; k += 2) {
                             if (w[k].equals("inverser")) fakeB.inverser = w[k + 1].equals("1");
@@ -175,24 +175,24 @@ public class ABoot {
                         break;
                     }
                     case "finb": if (fakeB != null) { fakeB.fin(); for (String j : fakeB.journal) System.out.println("  " + j); fakeB.journal.clear(); } break;
-                    default: System.out.println("  commande inconnue : " + cmd); code = 1;
+                    default: System.out.println("  unknown command: " + cmd); code = 1;
                 }
             }
         } catch (D40Emu.Garde g) {
-            System.out.println("ARRÊT, GARDE : " + g.getMessage());
+            System.out.println("STOP, GUARD: " + g.getMessage());
             System.out.println(e.regs());
-            System.out.println("64 derniers PC :" + e.derniersPc());
+            System.out.println("last 64 PCs:" + e.derniersPc());
             code = 2;
         } catch (Throwable t) {
-            System.out.println("ARRÊT sur exception : " + t);
+            System.out.println("STOP on exception: " + t);
             t.printStackTrace(System.out);
             System.out.println(e.regs());
             code = 3;
         }
         long dt = System.currentTimeMillis() - t0;
-        System.out.printf("== bilan : %.3f M instructions en %.1f s (%.1f M/s)%n", e.steps / 1e6, dt / 1000.0, e.steps / 1000.0 / Math.max(1, dt));
+        System.out.printf("== summary: %.3f M instructions in %.1f s (%.1f M/s)%n", e.steps / 1e6, dt / 1000.0, e.steps / 1000.0 / Math.max(1, dt));
         bilan(e, true);
-        System.out.println(code == 0 ? "RÉSULTAT : OK" : "RÉSULTAT : ÉCHEC (code " + code + ")");
+        System.out.println(code == 0 ? "RESULT: OK" : "RESULT: FAILED (code " + code + ")");
         System.exit(code);
     }
 
@@ -203,14 +203,14 @@ public class ABoot {
     static String ouverture(int av48) { return String.format("f/%.1f", Math.pow(2, av48 / 96.0)); }
 
     /**
-     * balayage p|chaine <ev0> <ev1> <pas> : Ev (IL entiers ou décimaux) de ev0 à ev1 ; « p » pose ccc2 et appelle
-     * la fonction de P (0xC60E2) ; « chaine » pose la mesure cf68 (Ev = cf68 + 8·e1ee − correction de
-     * 0xC4064) et appelle expo_programme (0xC3F84), ISO auto compris. Imprime Tv, Av (et l'ISO) calculés.
+     * balayage p|chaine <ev0> <ev1> <step>: Ev (whole or decimal EV) from ev0 to ev1; "p" sets ccc2 and calls
+     * the function of P (0xC60E2); "chaine" sets the measurement cf68 (Ev = cf68 + 8·e1ee − correction of
+     * 0xC4064) and calls expo_programme (0xC3F84), Auto ISO included. Prints the computed Tv, Av (and ISO).
      */
     static void balayage(AEmu e, String[] w) throws EmulationException {
         boolean chaine = w[1].equals("chaine");
         double ev0 = Double.parseDouble(w[2]), ev1 = Double.parseDouble(w[3]), pas = Double.parseDouble(w[4]);
-        System.out.println(chaine ? "    Ev  |  Tv            |  Av        | ISO  | Ev à l'ISO choisi" : "    Ev  |  Tv            |  Av");
+        System.out.println(chaine ? "    Ev  |  Tv            |  Av        | ISO  | Ev at the chosen ISO" : "    Ev  |  Tv            |  Av");
         for (double ev = ev0; ev <= ev1 + 1e-9; ev += pas) {
             int ev48 = (int) Math.round(ev * 48);
             if (chaine) {
@@ -236,28 +236,28 @@ public class ABoot {
     }
 
     static void bilan(AEmu e, boolean complet) {
-        System.out.println("PC : " + e.regs());
-        System.out.println("appels au noyau : " + e.syscallCounts);
-        StringBuilder sb = new StringBuilder("sta_tsk (tâche/code de départ @instruction) :");
+        System.out.println("PC: " + e.regs());
+        System.out.println("kernel calls: " + e.syscallCounts);
+        StringBuilder sb = new StringBuilder("sta_tsk (task/start code @instruction):");
         for (long[] t : e.staTsk) sb.append(String.format(" %d/%X@%d", t[0], t[1] & 0xFFFFFFFFL, t[2]));
         System.out.println(sb);
-        System.out.println("premiers appels bloquants : " + e.premiersBloquants);
-        System.out.printf("débordements des minuteries 0/1/2 : %d %d %d ; tics de la base 1 ms (int 0x2C) : %d ; compteur 0x3CC00 = %d ; conversions A/N : %d ; blocs DMA : %d%n",
+        System.out.println("first blocking calls: " + e.premiersBloquants);
+        System.out.printf("overflows of timers 0/1/2: %d %d %d; ticks of the 1 ms base (int 0x2C): %d; counter 0x3CC00 = %d; A/D conversions: %d; DMA blocks: %d%n",
                 e.io.timerUnderflows[0], e.io.timerUnderflows[1], e.io.timerUnderflows[2], e.io.tics, e.rd16(0x3CC00), e.io.adcConversions, e.io.dmaBlocs);
         System.out.print(e.taches());
         System.out.println(e.marges());
-        System.out.printf("EEPROM : %d lectures, %d écritures ; drapeau d'erreur 0x3CC9B = %02X%n", e.eepromLectures, e.eepromEcritures, e.rd8(0x3CC9B));
+        System.out.printf("EEPROM: %d reads, %d writes; error flag 0x3CC9B = %02X%n", e.eepromLectures, e.eepromEcritures, e.rd8(0x3CC9B));
         if (complet) {
-            System.out.println("PC les plus fréquents (1/64) :");
+            System.out.println("most frequent PCs (1/64):");
             hist.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(10)
                     .forEach(en -> System.out.printf("  %05X %d%n", en.getKey(), en.getValue()));
             e.io.dumpCounts(System.out);
         }
     }
 
-    /** Adresse de retour fictive (jamais exécutée) et pile privée de l'appel : hors des 16 Ko de RAM du A,
-     *  entièrement occupés (piles des 12 tâches jusqu'à 0x3FFAC, table 0xFEB0C) ; l'émulateur accepte
-     *  n'importe quelle adresse de données, le vrai A non : sans effet sur le code testé. */
+    /** Fictitious return address (never executed) and private stack of the call: outside the A's 16 KB of RAM,
+     *  which is entirely occupied (stacks of the 12 tasks up to 0x3FFAC, table 0xFEB0C); the emulator accepts
+     *  any data address, the real A does not: no effect on the code under test. */
     static final int RETOUR_APPEL = 0x50010;
     static final int PILE_APPEL = 0x50000;
 
@@ -278,15 +278,15 @@ public class ABoot {
         while (c.pc != RETOUR_APPEL || e.inDelaySlot()) {
             e.step();
             if (e.r(15) < spMin) spMin = e.r(15);
-            if (++n > 50_000_000L) throw new D40Emu.Garde("appel " + w[1] + " : pas de retour après 50 M instructions");
+            if (++n > 50_000_000L) throw new D40Emu.Garde("call " + w[1] + ": no return after 50 M instructions");
         }
         int r4 = e.r(4), spFin = e.r(15);
         c.setPS(ps, false);
         for (int k = 0; k < regs.length; k++) if (k != 15) c.setReg(k, regs[k]);
         c.setReg(15, sp);
         c.pc = pc;
-        System.out.printf("  retour de %s après %d instructions : R4=%08X, pile %s, profondeur max %d octets%n", w[1], n, r4,
-                spFin == PILE_APPEL ? "rendue" : String.format("DÉCALÉE (%08X)", spFin), PILE_APPEL - spMin);
-        if (spFin != PILE_APPEL) throw new D40Emu.Garde("appel " + w[1] + " : la pile n'est pas rendue");
+        System.out.printf("  return from %s after %d instructions: R4=%08X, stack %s, maximum depth %d bytes%n", w[1], n, r4,
+                spFin == PILE_APPEL ? "rendue" : String.format("SHIFTED (%08X)", spFin), PILE_APPEL - spMin);
+        if (spFin != PILE_APPEL) throw new D40Emu.Garde("call " + w[1] + ": the stack is not restored");
     }
 }

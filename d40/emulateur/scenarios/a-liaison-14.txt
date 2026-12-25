@@ -1,19 +1,19 @@
-# Palier 2, sens A→B : le A envoie la commande 0x14 (13 octets ; quartet haut du 1er octet = mode de la
-# molette côté B, 0x83CE9823). Table du A : variable 0x3D2B7, tampon d'émission 0x3E59D.
+# Stage 2, direction A→B: the A sends command 0x14 (13 bytes; high nibble of the 1st byte = mode of the
+# dial on the B side, 0x83CE9823). Table of the A: variable 0x3D2B7, sending buffer 0x3E59D.
 eeprom valide
 entree 0x09 0x02
 fakeb inverser 1 controle 0
 run 3M
 finb
-poke8 0x3D2B7 0x30        # un octet reconnaissable dans la variable de la commande 0x14
+poke8 0x3D2B7 0x30        # a recognizable byte in the variable of command 0x14
 poke8 0x3D2B8 0x5A
-poke8 0x3D212 0x10        # commande 0x14 (= 20 : octet 2, bit 4) à envoyer au B
+poke8 0x3D212 0x10        # command 0x14 (= 20: byte 2, bit 4) to be sent to the B
 run 3M
 finb
-peek 0x3E308 18           # trame préparée par le A : requête, longueur, 13 octets, contrôle
+peek 0x3E308 18           # frame prepared by the A: request, length, 13 bytes, check
 peek 0x3D210 8
-expect8 0x3D212 0         # plus rien à envoyer : le B a accusé réception (contrôle 0xFF au dernier octet)
-expect8 0x3E308 0x14      # trame : requête 0x14
-expect8 0x3E309 0x0D      # 13 octets
+expect8 0x3D212 0         # nothing left to send: the B has acknowledged (check 0xFF at the last byte)
+expect8 0x3E308 0x14      # frame: request 0x14
+expect8 0x3E309 0x0D      # 13 bytes
 expect8 0x3E30A 0x30
-expect8 0x3E317 0x54      # contrôle : 0x14 + 0x0D + 0x30 + 0x5A + 0x54 = 0xFF
+expect8 0x3E317 0x54      # check: 0x14 + 0x0D + 0x30 + 0x5A + 0x54 = 0xFF

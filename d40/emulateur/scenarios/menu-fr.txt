@@ -1,5 +1,5 @@
-# Menus en français : la langue est le champ bits 3-6 de 0x83CED0FC (FUN_0013ef26 -> langue_choisir) ;
-# codes vus à l'écran dans l'émulateur : 0 allemand, 1 anglais (défaut), 2 espagnol, 3 français, 4 italien. On l'écrit avant que la tâche d'interface ne démarre (~1,8 M).
+# Menus in French: the language is the field in bits 3-6 of 0x83CED0FC (FUN_0013ef26 -> langue_choisir);
+# codes seen on screen in the emulator: 0 German, 1 English (default), 2 Spanish, 3 French, 4 Italian. It is written before the interface task starts (~1.8 M).
 run 1M
 poke8 0x83CED0FC 0x18
 run 69M

@@ -1,5 +1,5 @@
-// Prépare le firmware A du D40 (AD400111.bin, chargé à 0xC0000) : table des 256 vecteurs à
-// 0xFFC00 (TBR par défaut du FR), reset = dernier vecteur. Puis applique symboles-A.tsv.
+// Prepares the D40's A firmware (AD400111.bin, loaded at 0xC0000): table of the 256 vectors at
+// 0xFFC00 (default TBR of the FR), reset = last vector. Then applies symboles-A.tsv.
 // @category D40
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;

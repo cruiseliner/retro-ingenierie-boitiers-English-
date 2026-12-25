@@ -1,51 +1,51 @@
-# Voie de secours : CONFIG › Version du firmware (écran 105) › Version/MAJ (écran 106, « Mise à jour ? »),
-# depuis chacun des 4 onglets sur lesquels le menu peut rouvrir. S'arrête sur la question, sans répondre
-# Oui : rien n'est écrit. À chaque étape : écran attendu (pointeur de menu 0x83CEE49C), mode menus,
-# et sur les écrans 105 et 106 des pixels de l'écran Nikon d'origine (colonne des onglets, titre,
-# barre), les mêmes quel que soit le firmware : l'étape 5 (onglets en bandeau) y rend la main au code
-# Nikon sans rien changer. Y du point (x, y) = 0x83BD6510 + 640 y + x.
-# L'émulateur n'a pas de carte : « retour 0xAB5CC 1 » fait répondre à maj_chercherFichiers qu'un
-# BD40….BIN est sur la carte (sans quoi Version/MAJ n'apparaît pas), et 0x83CE950C = 0xC0
-# (accumulateur plein) laisse passer le contrôle de l'alimentation d'ecran105_action.
-# Navigation commune aux deux firmwares (octobre 2026) : « onglet n » pour changer d'onglet, OK pour
-# entrer, ▼ pour descendre jusqu'à Version du firmware (▲ en haut d'une liste de tête ne boucle plus en bas
-# avec la navigation du bandeau).
+# Rescue route: CONFIG › Version du firmware (firmware version, screen 105) › Version/MAJ (update, screen 106, "Mise à jour ?"),
+# from each of the 4 tabs on which the menu may reopen. Stops on the question, without answering
+# Oui (Yes): nothing is written. At each step: expected screen (menu pointer 0x83CEE49C), menu mode,
+# and on screens 105 and 106 some pixels of the original Nikon screen (column of tabs, title,
+# bar), the same whatever the firmware: step 5 (tabs as a banner) hands over to Nikon's
+# code there without changing anything. Y of point (x, y) = 0x83BD6510 + 640 y + x.
+# The emulator has no card: "retour 0xAB5CC 1" makes maj_chercherFichiers answer that a
+# BD40….BIN is on the card (otherwise Version/MAJ does not appear), and 0x83CE950C = 0xC0
+# (battery full) lets the power check of ecran105_action pass.
+# Navigation common to both firmwares (October 2026): "onglet n" to change tab, OK to
+# go in, ▼ to go down to Version du firmware (▲ at the top of a top-level list no longer wraps to the bottom
+# with the navigation of the banner).
 #   python3 emulateur/d40emu.py scenario secours --firmware build/v1/BD400111.BIN --style tous
 run 1M
-poke8 0x83CED0FC 0x18          # français
+poke8 0x83CED0FC 0x18          # French
 run 69M
-retour 0xAB5CC 1               # maj_chercherFichiers : un fichier de mise à jour est sur la carte
+retour 0xAB5CC 1               # maj_chercherFichiers: an update file is on the card
 press menu 4M 30M
-expect16 0x83CED23A 0x0005     # mode menus
-# réglages à zéro dans l'émulateur = menus « simples », sans Version du firmware :
-# CONFIG › Menus › Complet (la seule option du menu Pip-Boy)
+expect16 0x83CED23A 0x0005     # menu mode
+# settings at zero in the emulator = "simple" menus, without Version du firmware:
+# CONFIG › Menus › Complet (Full) (the only option of the Pip-Boy menu)
 press left 4M 16M
 onglet 0x03
-press ok 4M 20M                # entrer dans la liste (▶ chez Nikon ; OK marche avec les deux navigations)
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
+press ok 4M 20M                # go into the list (▶ on the Nikon; OK works with both navigations)
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
 jusqua8 0x83CE69BB 0x00 up 20
 jusqua8 0x83CE69B9 0x00 up 10
 press right 4M 20M
-expect16 0x83CEE49E 0x733C     # écran Menus
+expect16 0x83CEE49E 0x733C     # Menus screen
 press ok 4M 30M
-expect16 0x83CEE49E 0x69AC     # liste CONFIG, complète
-# ---------- menu rouvert sur PRISE DE VUE
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list, complete
+# ---------- menu reopened on PRISE DE VUE
 press left 4M 16M
 onglet 0x01
-press menu 4M 30M              # sortie du menu
-press menu 4M 30M              # retour : le menu rouvre sur l'onglet mémorisé
+press menu 4M 30M              # exit from the menu
+press menu 4M 30M              # back: the menu reopens on the remembered tab
 expect16 0x83CED23A 0x0005
 expect8 0x83CE3FE8 0x01
 png secours-1-prise-de-vue.png
-press left 4M 16M              # vers CONFIG, dans l'ordre des onglets du firmware
+press left 4M 16M              # to CONFIG, in the order of the firmware's tabs
 onglet 0x03
-press ok 4M 20M                # entrer dans la liste (▶ chez Nikon ; OK marche avec les deux navigations)
+press ok 4M 20M                # go into the list (▶ on the Nikon; OK works with both navigations)
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-jusqua8 0x83CE69BB 0x00 up 20  # en tête de liste
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+jusqua8 0x83CE69BB 0x00 up 20  # at the top of the list
 jusqua8 0x83CE69B9 0x00 up 10
-press down 4M 16M              # ▼ × 13 depuis le haut : Version du firmware (14e entrée sur 16) ; l'écran 105
-press down 4M 16M              # est contrôlé juste après (le couple ligne / défilement dépend du sens)
+press down 4M 16M              # ▼ × 13 from the top: Version du firmware (14th entry of 16); screen 105
+press down 4M 16M              # is checked just after (the row / scroll pair depends on the direction)
 press down 4M 16M
 press down 4M 16M
 press down 4M 16M
@@ -60,44 +60,44 @@ press down 4M 16M
 press right 4M 30M
 expect16 0x83CED23A 0x0005
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x6B2C     # écran 105 : Version du firmware
-expect8 0x83BD9738 0x25    # colonne des onglets de Nikon : case VISU en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83BD926A 0xA4    # titre « Version du firmware » en (90, 18)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Terminé en (100, 380)
+expect16 0x83CEE49E 0x6B2C     # screen 105: Version du firmware (firmware version)
+expect8 0x83BD9738 0x25    # Nikon's column of tabs: VISU box at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83BD926A 0xA4    # title "Version du firmware" at (90, 18)
+expect8 0x83C11B74 0xA4    # selection bar on Terminé (Done) at (100, 380)
 png secours-1-105.png
-press down 4M 16M              # Version/MAJ
-poke8 0x83CE950C 0xC0          # accumulateur plein
+press down 4M 16M              # Version/MAJ (version/update)
+poke8 0x83CE950C 0xC0          # battery full
 press right 4M 30M
 expect16 0x83CED23A 0x0005
-expect16 0x83CEE49E 0x6B6C     # écran 106 : « Mise à jour ? »
-expect16 0x83CE6B78 0x0000     # curseur sur Non
+expect16 0x83CEE49E 0x6B6C     # screen 106: "Mise à jour ?" (Update?)
+expect16 0x83CE6B78 0x0000     # cursor on Non (No)
 expect16 0x83CE6B7A 0x0000
-expect8 0x83BD9738 0x25    # colonne des onglets en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Non en (100, 380)
+expect8 0x83BD9738 0x25    # column of tabs at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83C11B74 0xA4    # selection bar on Non at (100, 380)
 png secours-1-106.png
-press left 4M 20M              # retour sans répondre
-expect16 0x83CEE49E 0x6B2C     # écran 105
+press left 4M 20M              # back without answering
+expect16 0x83CEE49E 0x6B2C     # screen 105
 press left 4M 20M
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-# ---------- menu rouvert sur VISU
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+# ---------- menu reopened on VISU
 press left 4M 16M
 onglet 0x00
-press menu 4M 30M              # sortie du menu
-press menu 4M 30M              # retour : le menu rouvre sur l'onglet mémorisé
+press menu 4M 30M              # exit from the menu
+press menu 4M 30M              # back: the menu reopens on the remembered tab
 expect16 0x83CED23A 0x0005
 expect8 0x83CE3FE8 0x00
 png secours-0-visu.png
-press left 4M 16M              # vers CONFIG, dans l'ordre des onglets du firmware
+press left 4M 16M              # to CONFIG, in the order of the firmware's tabs
 onglet 0x03
-press ok 4M 20M                # entrer dans la liste (▶ chez Nikon ; OK marche avec les deux navigations)
+press ok 4M 20M                # go into the list (▶ on the Nikon; OK works with both navigations)
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-jusqua8 0x83CE69BB 0x00 up 20  # en tête de liste
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+jusqua8 0x83CE69BB 0x00 up 20  # at the top of the list
 jusqua8 0x83CE69B9 0x00 up 10
-press down 4M 16M              # ▼ × 13 depuis le haut : Version du firmware (14e entrée sur 16) ; l'écran 105
-press down 4M 16M              # est contrôlé juste après (le couple ligne / défilement dépend du sens)
+press down 4M 16M              # ▼ × 13 from the top: Version du firmware (14th entry of 16); screen 105
+press down 4M 16M              # is checked just after (the row / scroll pair depends on the direction)
 press down 4M 16M
 press down 4M 16M
 press down 4M 16M
@@ -112,44 +112,44 @@ press down 4M 16M
 press right 4M 30M
 expect16 0x83CED23A 0x0005
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x6B2C     # écran 105 : Version du firmware
-expect8 0x83BD9738 0x25    # colonne des onglets de Nikon : case VISU en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83BD926A 0xA4    # titre « Version du firmware » en (90, 18)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Terminé en (100, 380)
+expect16 0x83CEE49E 0x6B2C     # screen 105: Version du firmware (firmware version)
+expect8 0x83BD9738 0x25    # Nikon's column of tabs: VISU box at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83BD926A 0xA4    # title "Version du firmware" at (90, 18)
+expect8 0x83C11B74 0xA4    # selection bar on Terminé (Done) at (100, 380)
 png secours-0-105.png
-press down 4M 16M              # Version/MAJ
-poke8 0x83CE950C 0xC0          # accumulateur plein
+press down 4M 16M              # Version/MAJ (version/update)
+poke8 0x83CE950C 0xC0          # battery full
 press right 4M 30M
 expect16 0x83CED23A 0x0005
-expect16 0x83CEE49E 0x6B6C     # écran 106 : « Mise à jour ? »
-expect16 0x83CE6B78 0x0000     # curseur sur Non
+expect16 0x83CEE49E 0x6B6C     # screen 106: "Mise à jour ?" (Update?)
+expect16 0x83CE6B78 0x0000     # cursor on Non (No)
 expect16 0x83CE6B7A 0x0000
-expect8 0x83BD9738 0x25    # colonne des onglets en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Non en (100, 380)
+expect8 0x83BD9738 0x25    # column of tabs at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83C11B74 0xA4    # selection bar on Non at (100, 380)
 png secours-0-106.png
-press left 4M 20M              # retour sans répondre
-expect16 0x83CEE49E 0x6B2C     # écran 105
+press left 4M 20M              # back without answering
+expect16 0x83CEE49E 0x6B2C     # screen 105
 press left 4M 20M
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-# ---------- menu rouvert sur PERSO
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+# ---------- menu reopened on PERSO
 press left 4M 16M
 onglet 0x02
-press menu 4M 30M              # sortie du menu
-press menu 4M 30M              # retour : le menu rouvre sur l'onglet mémorisé
+press menu 4M 30M              # exit from the menu
+press menu 4M 30M              # back: the menu reopens on the remembered tab
 expect16 0x83CED23A 0x0005
 expect8 0x83CE3FE8 0x02
 png secours-2-perso.png
-press left 4M 16M              # vers CONFIG, dans l'ordre des onglets du firmware
+press left 4M 16M              # to CONFIG, in the order of the firmware's tabs
 onglet 0x03
-press ok 4M 20M                # entrer dans la liste (▶ chez Nikon ; OK marche avec les deux navigations)
+press ok 4M 20M                # go into the list (▶ on the Nikon; OK works with both navigations)
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-jusqua8 0x83CE69BB 0x00 up 20  # en tête de liste
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+jusqua8 0x83CE69BB 0x00 up 20  # at the top of the list
 jusqua8 0x83CE69B9 0x00 up 10
-press down 4M 16M              # ▼ × 13 depuis le haut : Version du firmware (14e entrée sur 16) ; l'écran 105
-press down 4M 16M              # est contrôlé juste après (le couple ligne / défilement dépend du sens)
+press down 4M 16M              # ▼ × 13 from the top: Version du firmware (14th entry of 16); screen 105
+press down 4M 16M              # is checked just after (the row / scroll pair depends on the direction)
 press down 4M 16M
 press down 4M 16M
 press down 4M 16M
@@ -164,44 +164,44 @@ press down 4M 16M
 press right 4M 30M
 expect16 0x83CED23A 0x0005
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x6B2C     # écran 105 : Version du firmware
-expect8 0x83BD9738 0x25    # colonne des onglets de Nikon : case VISU en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83BD926A 0xA4    # titre « Version du firmware » en (90, 18)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Terminé en (100, 380)
+expect16 0x83CEE49E 0x6B2C     # screen 105: Version du firmware (firmware version)
+expect8 0x83BD9738 0x25    # Nikon's column of tabs: VISU box at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83BD926A 0xA4    # title "Version du firmware" at (90, 18)
+expect8 0x83C11B74 0xA4    # selection bar on Terminé (Done) at (100, 380)
 png secours-2-105.png
-press down 4M 16M              # Version/MAJ
-poke8 0x83CE950C 0xC0          # accumulateur plein
+press down 4M 16M              # Version/MAJ (version/update)
+poke8 0x83CE950C 0xC0          # battery full
 press right 4M 30M
 expect16 0x83CED23A 0x0005
-expect16 0x83CEE49E 0x6B6C     # écran 106 : « Mise à jour ? »
-expect16 0x83CE6B78 0x0000     # curseur sur Non
+expect16 0x83CEE49E 0x6B6C     # screen 106: "Mise à jour ?" (Update?)
+expect16 0x83CE6B78 0x0000     # cursor on Non (No)
 expect16 0x83CE6B7A 0x0000
-expect8 0x83BD9738 0x25    # colonne des onglets en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Non en (100, 380)
+expect8 0x83BD9738 0x25    # column of tabs at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83C11B74 0xA4    # selection bar on Non at (100, 380)
 png secours-2-106.png
-press left 4M 20M              # retour sans répondre
-expect16 0x83CEE49E 0x6B2C     # écran 105
+press left 4M 20M              # back without answering
+expect16 0x83CEE49E 0x6B2C     # screen 105
 press left 4M 20M
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-# ---------- menu rouvert sur CONFIG
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+# ---------- menu reopened on CONFIG
 press left 4M 16M
 onglet 0x03
-press menu 4M 30M              # sortie du menu
-press menu 4M 30M              # retour : le menu rouvre sur l'onglet mémorisé
+press menu 4M 30M              # exit from the menu
+press menu 4M 30M              # back: the menu reopens on the remembered tab
 expect16 0x83CED23A 0x0005
 expect8 0x83CE3FE8 0x03
 png secours-3-config.png
-press left 4M 16M              # vers CONFIG, dans l'ordre des onglets du firmware
+press left 4M 16M              # to CONFIG, in the order of the firmware's tabs
 onglet 0x03
-press ok 4M 20M                # entrer dans la liste (▶ chez Nikon ; OK marche avec les deux navigations)
+press ok 4M 20M                # go into the list (▶ on the Nikon; OK works with both navigations)
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
-jusqua8 0x83CE69BB 0x00 up 20  # en tête de liste
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list
+jusqua8 0x83CE69BB 0x00 up 20  # at the top of the list
 jusqua8 0x83CE69B9 0x00 up 10
-press down 4M 16M              # ▼ × 13 depuis le haut : Version du firmware (14e entrée sur 16) ; l'écran 105
-press down 4M 16M              # est contrôlé juste après (le couple ligne / défilement dépend du sens)
+press down 4M 16M              # ▼ × 13 from the top: Version du firmware (14th entry of 16); screen 105
+press down 4M 16M              # is checked just after (the row / scroll pair depends on the direction)
 press down 4M 16M
 press down 4M 16M
 press down 4M 16M
@@ -216,24 +216,24 @@ press down 4M 16M
 press right 4M 30M
 expect16 0x83CED23A 0x0005
 expect16 0x83CEE49C 0x83CE
-expect16 0x83CEE49E 0x6B2C     # écran 105 : Version du firmware
-expect8 0x83BD9738 0x25    # colonne des onglets de Nikon : case VISU en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83BD926A 0xA4    # titre « Version du firmware » en (90, 18)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Terminé en (100, 380)
+expect16 0x83CEE49E 0x6B2C     # screen 105: Version du firmware (firmware version)
+expect8 0x83BD9738 0x25    # Nikon's column of tabs: VISU box at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83BD926A 0xA4    # title "Version du firmware" at (90, 18)
+expect8 0x83C11B74 0xA4    # selection bar on Terminé (Done) at (100, 380)
 png secours-3-105.png
-press down 4M 16M              # Version/MAJ
-poke8 0x83CE950C 0xC0          # accumulateur plein
+press down 4M 16M              # Version/MAJ (version/update)
+poke8 0x83CE950C 0xC0          # battery full
 press right 4M 30M
 expect16 0x83CED23A 0x0005
-expect16 0x83CEE49E 0x6B6C     # écran 106 : « Mise à jour ? »
-expect16 0x83CE6B78 0x0000     # curseur sur Non
+expect16 0x83CEE49E 0x6B6C     # screen 106: "Mise à jour ?" (Update?)
+expect16 0x83CE6B78 0x0000     # cursor on Non (No)
 expect16 0x83CE6B7A 0x0000
-expect8 0x83BD9738 0x25    # colonne des onglets en (40, 20)
-expect8 0x83BF595E 0x4D    # filet vertical de la colonne en (78, 200)
-expect8 0x83C11B74 0xA4    # barre de sélection sur Non en (100, 380)
+expect8 0x83BD9738 0x25    # column of tabs at (40, 20)
+expect8 0x83BF595E 0x4D    # vertical rule of the column at (78, 200)
+expect8 0x83C11B74 0xA4    # selection bar on Non at (100, 380)
 png secours-3-106.png
-press left 4M 20M              # retour sans répondre
-expect16 0x83CEE49E 0x6B2C     # écran 105
+press left 4M 20M              # back without answering
+expect16 0x83CEE49E 0x6B2C     # screen 105
 press left 4M 20M
-expect16 0x83CEE49E 0x69AC     # liste CONFIG
+expect16 0x83CEE49E 0x69AC     # CONFIG (setup) list

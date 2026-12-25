@@ -1,5 +1,5 @@
-# Même chemin, avec 0x83CE950C forcé à 0xC0 (accumulateur plein) juste avant 106 : contrôle que seul le
-# niveau de batterie fourni par le A bloque l'écran 106.
+# Same path, with 0x83CE950C forced to 0xC0 (battery full) just before 106: checks that only the
+# battery level supplied by the A blocks screen 106.
 run 1M
 poke8 0x83CED0FC 0x18
 run 69M

@@ -1,68 +1,68 @@
-# Programme envoyé au processeur A (étape 9 du Pip-Boy, outils/pipboy.py ; côté A : outils/programmes_a.py).
-# Le faux A enregistre ce qu'il reçoit sur le fil et renvoie cet écho en 0x06, comme le vrai.
-# Contrôles : choisir un Programme envoie la commande 5 ; la copie envoyée porte bit 7 (ISO auto) et 8 + Programme
-# dans le quartet bas ; l'octet ISO auto du B (0x83CE974F) n'est pas touché ; l'écho 0x06 retouché est remis à
-# la valeur du B (pas de renvois en boucle) ; Standard renvoie l'octet de l'utilisateur.
+# Programme sent to the A processor (step 9 of the Pip-Boy, outils/pipboy.py; A side: outils/programmes_a.py).
+# The fake A records what it receives on the wire and sends this echo back as 0x06, like the real one.
+# Checks: choosing a Programme sends command 5; the copy sent carries bit 7 (Auto ISO) and 8 + Programme
+# in the low nibble; the Auto ISO byte of the B (0x83CE974F) is not touched; the retouched echo 0x06 is set back to
+# the value of the B (no endless resending); Standard sends the user's byte again.
 #   python3 emulateur/d40emu.py scenario programme-a --firmware build/V5/2-ensuite-processeur-B/BD400111.BIN --style tous
 run 1M
-poke8 0x83CED0FC 0x18          # français
+poke8 0x83CED0FC 0x18          # French
 run 69M
-expect8 0x83CED24E 0x00        # Programme : Standard au départ
-expect8 0x83CE974F 0x00        # ISO auto : arrêt, vitesse mini indice 0
+expect8 0x83CED24E 0x00        # Programme: Standard at the start
+expect8 0x83CE974F 0x00        # Auto ISO: off, minimum shutter speed index 0
 press menu 4M 30M
 press down 4M 16M              # Programme
-press right 4M 20M             # liste des Programmes, curseur sur Standard
+press right 4M 20M             # list of the Programmes, cursor on Standard
 raza
-press down 4M 16M              # Sujet rapide
-press ok 4M 40M                # prog_choix, puis commande 5 en file
+press down 4M 16M              # Sujet rapide (fast subject)
+press ok 4M 40M                # prog_choix, then command 5 queued
 run 20M
-expect8 0x83CED24E 0x01        # Programme rangé : Sujet rapide
-expectcomptea 0x05 1 2         # la commande 5 est partie (une fois, deux au plus)
-expecta 0x05 2 0x89            # copie envoyée : ISO auto (bit 7) + 8 + 1
-expect8 0x83CE974F 0x00        # réglage ISO auto du menu inchangé
-expect8 0x83CE975D 0x00        # écho 0x06 remis à la valeur du B
-# ISO auto en marche par le menu, Programme toujours actif : un seul envoi (l'écho est remis, la comparaison
-# de FUN_00132c3e passe du premier coup)
+expect8 0x83CED24E 0x01        # Programme stored: Sujet rapide
+expectcomptea 0x05 1 2         # command 5 has gone out (once, twice at most)
+expecta 0x05 2 0x89            # copy sent: Auto ISO (bit 7) + 8 + 1
+expect8 0x83CE974F 0x00        # Auto ISO setting of the menu unchanged
+expect8 0x83CE975D 0x00        # echo 0x06 set back to the value of the B
+# Auto ISO turned on through the menu, Programme still active: a single sending (the echo is set back, the comparison
+# of FUN_00132c3e passes the first time)
 press down 4M 16M              # ISO auto
 press right 4M 20M
-press right 4M 20M             # Marche
+press right 4M 20M             # Marche (on/off)
 press down 4M 16M              # ON
 raza
-press ok 4M 40M                # iso_choix : octet ISO auto, envoi par FUN_00132c3e
+press ok 4M 40M                # iso_choix: Auto ISO byte, sending by FUN_00132c3e
 run 20M
-expect8 0x83CE974F 0x80        # ISO auto en marche dans le B
+expect8 0x83CE974F 0x80        # Auto ISO on in the B
 expectcomptea 0x05 1 2
-expecta 0x05 2 0x89            # le A reçoit toujours Sujet rapide (bit 7 déjà là)
-expect8 0x83CE975D 0x80        # écho remis à la valeur du B
-press left 4M 16M              # retour à la liste PRISE DE VUE
+expecta 0x05 2 0x89            # the A still receives Sujet rapide (bit 7 already there)
+expect8 0x83CE975D 0x80        # echo set back to the value of the B
+press left 4M 16M              # back to the PRISE DE VUE (shooting) list
 press up 4M 16M                # Programme
-press right 4M 20M             # curseur sur Sujet rapide
+press right 4M 20M             # cursor on Sujet rapide
 press up 4M 16M                # Standard
 raza
 press ok 4M 40M
 run 20M
 expect8 0x83CED24E 0x00
 expectcomptea 0x05 1 2
-expecta 0x05 2 0x80            # Standard : l'octet de l'utilisateur, tel quel
+expecta 0x05 2 0x80            # Standard: the user's byte, as it is
 expect8 0x83CE975D 0x80
 png 1-prise-de-vue.png
-# Réinitialiser (PERSO) avec un Programme actif : Programme remis à Standard, et le A reçoit l'octet de
-# l'utilisateur (la fonction de Nikon n'enverrait plus rien, les blocs étant égaux : envoi en file après coup)
-press right 4M 20M             # liste des Programmes, curseur sur Standard
-press down 4M 16M              # Sujet rapide
+# Réinitialiser (Reset, in PERSO) with a Programme active: Programme set back to Standard, and the A receives
+# the user's byte (Nikon's function would send nothing more, the blocks being equal: queued afterwards)
+press right 4M 20M             # list of the Programmes, cursor on Standard
+press down 4M 16M              # Sujet rapide (fast subject)
 press ok 4M 40M
 run 20M
 expecta 0x05 2 0x89
-press left 4M 16M              # bandeau, ou colonne des onglets
-poke32 0x83CEE49C 0x83CE5E6C   # menu PERSO (comme reinitialiser.txt)
-press ok 4M 20M                # entrer : écran Réinitialiser
+press left 4M 16M              # banner, or column of tabs
+poke32 0x83CEE49C 0x83CE5E6C   # PERSO (custom) menu (like reinitialiser.txt)
+press ok 4M 20M                # go in: Réinitialiser screen
 expect16 0x83CEE49E 0x68CC
-press down 4M 16M              # Oui
+press down 4M 16M              # Oui (Yes)
 raza
 press ok 4M 40M
 run 30M
-expect8 0x83CED24E 0x00        # Programme : Standard
-expectcomptea 0x05 1 4         # envois de Nikon (réglages perso) et le nôtre
-expect8 0x83CE974F 0x32        # octet ISO auto d'usine de Nikon : arrêt, ISO maxi indice 3, vitesse mini indice 2
-expecta 0x05 2 0x32            # le A le reçoit tel quel, sans retouche
+expect8 0x83CED24E 0x00        # Programme: Standard
+expectcomptea 0x05 1 4         # Nikon's sendings (custom settings) and ours
+expect8 0x83CE974F 0x32        # Nikon's factory Auto ISO byte: off, maximum ISO index 3, minimum shutter speed index 2
+expecta 0x05 2 0x32            # the A receives it as it is, without retouching
 expect8 0x83CE975D 0x32

@@ -4,13 +4,13 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
 
-/** Capture du tampon d'écran d'interface (YCbCr 4:2:0, 640×480, pointeur en 0x83CE0230). */
+/** Capture of the interface screen buffer (YCbCr 4:2:0, 640×480, pointer at 0x83CE0230). */
 public class Ecran {
     public static final int ADRESSE_BASE = 0x83CE0230;
 
     public static int base(D40Emu e) { return e.rd32(ADRESSE_BASE); }
 
-    /** @return nombre de pixels de luminance non nuls (indicateur « quelque chose a été dessiné »). */
+    /** @return number of non-zero luminance pixels (indicator "something has been drawn"). */
     public static int nonZero(D40Emu e, int y) {
         int n = 0;
         for (int i = 0; i < 640 * 480; i += 7) if (e.memory.loadUnsigned8(y + i, null) != 0) n++;

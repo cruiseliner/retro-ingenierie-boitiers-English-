@@ -3,7 +3,7 @@ package com.nikonhacker.emu;
 import com.nikonhacker.emu.memory.DebuggableMemory;
 import com.nikonhacker.emu.memory.listener.MemoryActivityListener;
 
-/** Commande de scénario « watchw <adresse> <longueur> [max] » : journalise les écritures dans une plage (PC, RP, valeur). */
+/** Scenario command "watchw <address> <length> [max]": logs the writes in a range (PC, RP, value). */
 public class Surveillance implements MemoryActivityListener {
     final D40Emu e; final int a0, a1; int reste;
 
@@ -15,7 +15,7 @@ public class Surveillance implements MemoryActivityListener {
     void note(int a, int v, int size) {
         if (a + size <= a0 || a >= a1 || reste <= 0) return;
         reste--;
-        e.log.printf("  écriture %08X <- %0" + (size * 2) + "X (%d octet%s) PC=%08X RP=%08X (%d)%n", a, v, size, size > 1 ? "s" : "",
+        e.log.printf("  write %08X <- %0" + (size * 2) + "X (%d byte%s) PC=%08X RP=%08X (%d)%n", a, v, size, size > 1 ? "s" : "",
                 e.cpu.pc, e.r(com.nikonhacker.disassembly.fr.FrCPUState.RP), e.steps);
     }
 

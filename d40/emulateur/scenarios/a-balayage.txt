@@ -1,5 +1,5 @@
-# Table Ev -> Tv, Av de la ligne de P (50 mm f/1,8G), puis de la chaîne complète avec ISO auto
-# (maxi 800, vitesse mini 1/125), à comparer au tableau de recherche/programmes-expo-iso-auto.md §2.
+# Table Ev -> Tv, Av of the P line (50 mm f/1.8G), then of the complete chain with Auto ISO
+# (maximum 800, minimum shutter speed 1/125), to be compared with the table of recherche/programmes-expo-iso-auto.md §2.
 run 2M
 poke8 0x3C3C0 0
 poke8 0x3C3C1 0

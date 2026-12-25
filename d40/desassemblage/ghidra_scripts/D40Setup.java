@@ -1,7 +1,7 @@
-// Prépare le firmware B du D40 : table des interruptions, reset, puis tous les symboles de
-// desassemblage/symboles.tsv (adresse, nom, type, confiance, preuve). Chaque symbole reçoit un
-// commentaire « [confiance] preuve ». Se lance avant l'analyse (preScript) et peut être relancé
-// après (postScript) : il est idempotent.
+// Prepares the D40's B firmware: interrupt table, reset, then all the symbols of
+// desassemblage/symboles.tsv (address, name, type, confidence, proof). Each symbol receives a
+// comment "[confidence] proof". Is run before the analysis (preScript) and can be run again
+// afterwards (postScript): it is idempotent.
 // @category D40
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -58,7 +58,7 @@ public class D40Setup extends GhidraScript {
                 if (f != null) {
                     f.setName(nom, SourceType.USER_DEFINED);
                 } else {
-                    printf("D40Setup : fonction impossible à créer à %s (%s)%n", a, nom);
+                    printf("D40Setup: function impossible to create at %s (%s)%n", a, nom);
                 }
             } else {
                 createLabel(a, nom, true, SourceType.USER_DEFINED);
@@ -66,6 +66,6 @@ public class D40Setup extends GhidraScript {
             setPlateComment(a, "[" + c[3] + "] " + c[4]);
             n++;
         }
-        println("D40Setup : " + n + " symboles appliqués depuis " + tsv);
+        println("D40Setup : " + n + " symbols applied from " + tsv);
     }
 }

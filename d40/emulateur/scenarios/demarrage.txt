@@ -1,5 +1,5 @@
-# Démarrage jusqu'à l'écran d'infos de prise de vue (palier 1 et 2).
-# Le noyau démarre les tâches dès ~1,2 M instructions ; l'écran d'infos est dessiné vers 63 M.
+# Startup up to the shooting info screen (stages 1 and 2).
+# The kernel starts the tasks from ~1.2 M instructions; the info screen is drawn at about 63 M.
 run 70M
-expect8 0x83CE9919 0x40      # mode d'interface observé une fois l'écran d'infos affiché (0x41 posé par FUN_0004c456, bit 0 retiré ensuite)
-png demarrage.png            # le fond de l'écran d'infos (JPEG décodé par le matériel) n'est pas émulé
+expect8 0x83CE9919 0x40      # interface mode observed once the info screen is displayed (0x41 set by FUN_0004c456, bit 0 then removed)
+png demarrage.png            # the background of the info screen (JPEG decoded by the hardware) is not emulated

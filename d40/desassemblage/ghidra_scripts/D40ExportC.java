@@ -1,6 +1,6 @@
-// Décompile toutes les fonctions du programme dans un seul fichier C, pour pouvoir y chercher
-// (grep) constantes, adresses et motifs. Chaque fonction est précédée de son adresse et de
-// ses appelants. Argument : <fichier de sortie>
+// Decompiles all the functions of the program into a single C file, so that constants,
+// addresses and patterns can be searched in it (grep). Each function is preceded by its address and
+// its callers. Argument: <output file>
 // @category D40
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
@@ -32,13 +32,13 @@ public class D40ExportC extends GhidraScript {
                     out.println(res.getDecompiledFunction().getC());
                     ok++;
                 } else {
-                    out.println("// échec : " + res.getErrorMessage());
+                    out.println("// failed: " + res.getErrorMessage());
                     ko++;
                 }
             }
         } finally {
             deco.dispose();
         }
-        println(String.format("D40ExportC : %d fonctions décompilées, %d échecs", ok, ko));
+        println(String.format("D40ExportC: %d functions decompiled, %d failures", ok, ko));
     }
 }

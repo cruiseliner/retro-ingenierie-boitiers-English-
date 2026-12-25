@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Chaînes des menus et messages du firmware B du D40 (v1.11).
+"""Strings of the menus and messages of the D40's B firmware (v1.11).
 
-Structure (vérifiée sur le binaire) : table des langues à 0x15C7A4, 15 langues × 3 pointeurs
-vers des tables de pointeurs de chaînes :
-  A  messages (266 entrées) : 1er octet = nombre de lignes, « \\n » entre les lignes ;
-  B  aides des modes et réglages (141 entrées), même format ;
-  C  titres des aides des modes scène (31 entrées), même format ;
-  D  libellés des menus (le reste, jusqu'à la première valeur hors du bloc de texte ; la table
-     D commence 31 pointeurs après C, langue_choisir la range à part en 0x83CE3FEC) :
-     chaînes mises bout à bout sans terminateur ni octet de nombre de lignes.
-Identifiant de texte utilisé par le code (16 bits, FUN_0007c1a0) : bits 13-15 = table
-(0x0000 D, 0x2000 C, 0x4000 B, 0x6000 A), bits 0-12 = numéro. Ex. 0x0022 = « Optimize image ».
-La longueur d'une chaîne = distance à la chaîne suivante dans l'ordre des adresses.
-Accents : 2 octets, 0x81 puis un code (0x81 0x21 = é, 0x81 0x0F = É) ; la table ACCENTS
-est complétée au fil des relevés, un octet inconnu s'affiche « {81xx} ».
+Structure (verified on the binary): language table at 0x15C7A4, 15 languages × 3 pointers
+to tables of string pointers:
+  A  messages (266 entries): 1st byte = number of lines, "\\n" between the lines;
+  B  help texts of the modes and settings (141 entries), same format;
+  C  titles of the help texts of the scene modes (31 entries), same format;
+  D  labels of the menus (the rest, up to the first value outside the text block; table
+     D starts 31 pointers after C, langue_choisir stores it separately at 0x83CE3FEC):
+     strings placed end to end without a terminator or a line count byte.
+Text identifier used by the code (16 bits, FUN_0007c1a0): bits 13-15 = table
+(0x0000 D, 0x2000 C, 0x4000 B, 0x6000 A), bits 0-12 = number. E.g. 0x0022 = "Optimize image".
+The length of a string = distance to the next string in the order of the addresses.
+Accents: 2 bytes, 0x81 then a code (0x81 0x21 = é, 0x81 0x0F = É); the ACCENTS table
+is completed as readings come in, an unknown byte is displayed as "{81xx}".
 
   chaines.py langues
   chaines.py liste [--langue 1] [--table D]
@@ -31,7 +31,7 @@ BASE = 0x40000
 TABLE_LANGUES = 0x15C7A4
 NB_LANGUES = 15
 TAILLE_A, TAILLE_B, TAILLE_C = 266, 141, 31
-ACCENTS = {0x0A: 'Ã', 0x0D: 'Ç', 0x0F: 'É', 0x12: 'Ó', 0x15: '×', 0x19: 'à', 0x20: 'è', 0x21: 'é'}  # relevés par le contexte (FR, ES, PT)
+ACCENTS = {0x0A: 'Ã', 0x0D: 'Ç', 0x0F: 'É', 0x12: 'Ó', 0x15: '×', 0x19: 'à', 0x20: 'è', 0x21: 'é'}  # noted from the context (FR, ES, PT)
 
 
 class Firmware:
@@ -49,8 +49,8 @@ class Firmware:
         ta = [self.mot(a + 4 * i) for i in range(TAILLE_A)]
         tb = [self.mot(b + 4 * i) for i in range(TAILLE_B)]
         bas, haut = min(ta + tb), max(ta)
-        # bloc de texte de la langue : des libellés (C, D) aux messages (A) ; D s'arrête au premier
-        # pointeur hors de ce bloc
+        # text block of the language: from the labels (C, D) to the messages (A); D stops at the first
+        # pointer outside this block
         tc, i = [], 0
         while True:
             p = self.mot(c + 4 * i)
@@ -61,9 +61,9 @@ class Firmware:
         return {'A': ta, 'B': tb, 'C': tc[:TAILLE_C], 'D': tc[TAILLE_C:]}
 
     def chaines(self, langue):
-        """{(table, id): (adresse, octets)}. Règle du firmware (accesseurs vers 0x7C50E) :
-        la chaîne id va de table[id] à table[id + 1]. Exceptions : la dernière entrée d'une
-        table et C30, bornées par la chaîne suivante en mémoire."""
+        """{(table, id): (address, bytes)}. Rule of the firmware (accessors to 0x7C50E):
+        string id goes from table[id] to table[id + 1]. Exceptions: the last entry of a
+        table and C30, bounded by the next string in memory."""
         t = self.tables(langue)
         debuts = sorted(set(t['A'] + t['B'] + t['C'] + t['D']))
         suivante = {d: f for d, f in zip(debuts, debuts[1:])}

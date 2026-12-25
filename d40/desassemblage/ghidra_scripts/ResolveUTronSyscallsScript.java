@@ -1,4 +1,4 @@
-// Copie du script de ghidra-fr60 (desrdev), corrigée pour Ghidra 12 : checkCanceled() → checkCancelled().
+// Copy of the script from ghidra-fr60 (desrdev), fixed for Ghidra 12: checkCanceled() → checkCancelled().
 /* ###
  * IP: GHIDRA
  *

@@ -1,9 +1,9 @@
 #!/bin/zsh
-# Régénère toute l'analyse Ghidra du firmware B du D40 à partir du binaire et des scripts.
-#   desassemblage/regenerer.sh <dossier de travail hors du dépôt> [--sans-analyse]
-# Produit dans le dossier de travail : projet Ghidra (ghidra-proj/), d40-tout.c (pseudo-C de
-# toutes les fonctions du B), a-tout.c (idem pour le A), appels-systeme.tsv ; dans desassemblage/ : ecrans.tsv, menus.txt, liaison-a.tsv. Prérequis : Ghidra (brew), JDK 25+, extension
-# ghidra-fr60 installée (NOTES-TECHNIQUES.md, « Désassemblage »).
+# Regenerates the whole Ghidra analysis of the D40's B firmware from the binary and the scripts.
+#   desassemblage/regenerer.sh <working folder outside the repository> [--sans-analyse]
+# Produces in the working folder: Ghidra project (ghidra-proj/), d40-tout.c (pseudo-C of
+# all the functions of the B), a-tout.c (same for the A), appels-systeme.tsv; in desassemblage/: ecrans.tsv, menus.txt, liaison-a.tsv. Prerequisites: Ghidra (brew), JDK 25+, extension
+# ghidra-fr60 installed (NOTES-TECHNIQUES.md, "Disassembly").
 set -e
 ICI=${0:A:h}
 TRAVAIL=${1:?dossier de travail}
@@ -25,7 +25,7 @@ nice "$G/support/analyzeHeadless" "$TRAVAIL/ghidra-proj" D40 "${ENTREE[@]}" -scr
   -postScript D40Setup.java \
   -postScript D40Syscalls.java "$TRAVAIL/appels-systeme.tsv" \
   -postScript D40ExportC.java "$TRAVAIL/d40-tout.c" > "$TRAVAIL/regenerer.log" 2>&1
-# Firmware A (processeur d'exposition, chargé à 0xC0000) : petit, toujours réimporté
+# A firmware (exposure processor, loaded at 0xC0000): small, always imported again
 nice "$G/support/analyzeHeadless" "$TRAVAIL/ghidra-proj" D40 -import "$ICI/../firmware/AD400111.bin" -overwrite   -processor "fr60:BE:16:default" -loader BinaryLoader -loader-baseAddr 0xC0000 -scriptPath "$SCRIPTS"   -preScript D40ASetup.java -postScript ResolveUTronSyscallsScript.java -postScript D40ASetup.java   -postScript D40ExportC.java "$TRAVAIL/a-tout.c" >> "$TRAVAIL/regenerer.log" 2>&1
 python3 "$ICI/../outils/menus.py" arbre > "$ICI/menus.txt"
 python3 "$ICI/../outils/liaison_a.py" --pseudo-c "$TRAVAIL/d40-tout.c" > "$ICI/liaison-a.tsv"

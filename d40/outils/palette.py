@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Palette de l'interface du D40 (firmware B, 0x1B0000, 104 entrées « 00 Y Cb Cr »).
+"""Palette of the D40's interface (B firmware, 0x1B0000, 104 entries "00 Y Cb Cr").
 
-Vérifié (CARTE.md §9) : icone_dessiner (0x7C904) y prend la couleur de chaque tuile d'icône,
-l'octet Y va au plan de luminance de l'écran, Cb et Cr aux plans de chrominance ; l'entrée 1
-est le rouge pur en BT.601. Ce script produit un patch qui teinte toute la palette d'une seule
-couleur en gardant la luminance (Y) ; flashé, il montre quelles zones de l'écran en dépendent.
+Verified (CARTE.md §9): icone_dessiner (0x7C904) takes from it the color of each icon tile,
+byte Y goes to the luminance plane of the screen, Cb and Cr to the chrominance planes; entry 1
+is pure red in BT.601. This script produces a patch that tints the whole palette with a single
+color while keeping the luminance (Y); once flashed, it shows which areas of the screen depend on it.
 
-  palette.py liste                       # les 104 entrées en RGB
-  palette.py patch --teinte 1aff80 > patchs/pipboy-palette.json   # vert Pip-Boy
-  palette.py patch --teinte ffb642 > patchs/newvegas-palette.json # ambre
+  palette.py liste                       # the 104 entries in RGB
+  palette.py patch --teinte 1aff80 > patchs/pipboy-palette.json   # Pip-Boy green
+  palette.py patch --teinte ffb642 > patchs/newvegas-palette.json # amber
 """
 import argparse
 import json
@@ -37,7 +37,7 @@ def entrees(data):
 
 
 def teinter(e, teinte):
-    """Garde Y, remplace la chrominance par celle de la teinte, proportionnelle à Y."""
+    """Keeps Y, replaces the chrominance with that of the hue, proportional to Y."""
     ty, tcb, tcr = vers_ycc(*teinte)
     k = e[1] / ty if ty else 0
     cb = max(0, min(255, round(128 + (tcb - 128) * min(k, 1))))
@@ -48,11 +48,11 @@ def teinter(e, teinte):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('action', choices=['liste', 'patch'])
-    ap.add_argument('--teinte', default='1aff80', help='couleur RGB hexadécimale')
+    ap.add_argument('--teinte', default='1aff80', help='hexadecimal RGB color')
     a = ap.parse_args()
     data = FIRMWARE.read_bytes()
     es = entrees(data)
-    assert all(e[0] == 0 for e in es), 'le bloc ne commence plus par des entrées 00 Y Cb Cr'
+    assert all(e[0] == 0 for e in es), 'the block no longer starts with entries 00 Y Cb Cr'
     if a.action == 'liste':
         for i, e in enumerate(es):
             print(i, '%02x %02x %02x %02x' % e, '#%02x%02x%02x' % vers_rgb(*e[1:]))
@@ -60,7 +60,7 @@ def main():
     teinte = tuple(int(a.teinte[k:k + 2], 16) for k in (0, 2, 4))
     avant = bytes(b for e in es for b in e)
     apres = bytes(b for e in es for b in teinter(e, teinte))
-    print(json.dumps({'description': f'Palette de l\'interface (0x1B0000) teintée #{a.teinte}, luminance gardée',
+    print(json.dumps({'description': f'Palette of the interface (0x1B0000) tinted #{a.teinte}, luminance kept',
                       'patchs': [{'offset': hex(OFFSET), 'avant': {'hex': avant.hex()}, 'apres': {'hex': apres.hex()}}]},
                      ensure_ascii=False, indent=1))
 

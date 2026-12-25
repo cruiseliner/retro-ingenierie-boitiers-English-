@@ -1,5 +1,5 @@
-# À jouer avec --firmware-a sur un AD400111.BIN fabriqué par patch.py (patchs-a/a-sujet-rapide.json) :
-# même état que a-ligne-p, la ligne « Sujet rapide » doit être celle du fichier, sans aucun poke en flash.
+# To be played with --firmware-a on an AD400111.BIN built by patch.py (patchs-a/a-sujet-rapide.json):
+# same state as a-ligne-p, the "Sujet rapide" (fast subject) line must be the one in the file, without any poke in flash.
 run 2M
 poke8 0x3C3C0 0
 poke8 0x3C3C1 0

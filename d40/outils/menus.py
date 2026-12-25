@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Arbre des menus du firmware B du D40 (v1.11), lu dans les données copiées en RAM.
+"""Tree of the menus of the D40's B firmware (v1.11), read in the data copied to RAM.
 
-Structure (vérifiée sur le binaire et dans le code, voir CARTE.md §5 bis) :
-  menu = en-tête de 32 octets suivi de ses entrées de 16 octets, en ROM 0x1544C4–0x15D528
-  (en RAM à ROM + 0x83B8BAEC, c'est l'adresse RAM qu'on trouve dans les pointeurs).
-  En-tête : +0 titre, +2 sous-titre (identifiants de texte), +4 attributs, +6 ?, +8 nombre
-    d'entrées sélectionnables, +A nombre d'entrées stockées, +12 numéro d'écran (indice dans
-    tblEcrans 0x156644), +14 menu parent, +18 positions à l'écran (liste de u32 x<<16|y),
-    +1C entrées (= en-tête + 0x20).
-  Entrée : +0 icône, +2 libellé, +4 aide (identifiants de texte), +6 ?, +8 ?, +A numéro
-    d'entrée (suit l'ordre des entrées), +C sous-menu (0 = aucun).
-  tblEcrans[n] (12 octets) : +0 attributs, +4 fonction d'entrée (affichage), +8 fonction d'action.
-Identifiant de texte (16 bits) : bits 13-15 = table, bits 0-12 = numéro (FUN_0007c1a0) :
-  0x0000 libellés D, 0x2000 titres C, 0x4000 aides B, 0x6000 messages A.
+Structure (verified on the binary and in the code, see CARTE.md §5 bis):
+  menu = 32-byte header followed by its 16-byte entries, in ROM 0x1544C4–0x15D528
+  (in RAM at ROM + 0x83B8BAEC, it is the RAM address that is found in the pointers).
+  Header: +0 title, +2 subtitle (text identifiers), +4 attributes, +6 ?, +8 number
+    of selectable entries, +A number of stored entries, +12 screen number (index in
+    tblEcrans 0x156644), +14 parent menu, +18 positions on screen (list of u32 x<<16|y),
+    +1C entries (= header + 0x20).
+  Entry: +0 icon, +2 label, +4 help (text identifiers), +6 ?, +8 ?, +A entry
+    number (follows the order of the entries), +C submenu (0 = none).
+  tblEcrans[n] (12 bytes): +0 attributes, +4 entry function (display), +8 action function.
+Text identifier (16 bits): bits 13-15 = table, bits 0-12 = number (FUN_0007c1a0):
+  0x0000 labels D, 0x2000 titles C, 0x4000 help texts B, 0x6000 messages A.
 
   menus.py arbre [--langue 1]
   menus.py tsv > menus.tsv
@@ -93,9 +93,9 @@ class Menus:
         vus.add(m['adresse'])
         e = self.ecran(m['ecran'])
         titre = self.titre(m)
-        lignes.append(f"{'  ' * prof}[{m['adresse']:#08x} écran {m['ecran']} entrée {e['entree']:#x} action {e['action']:#x}] {titre}")
+        lignes.append(f"{'  ' * prof}[{m['adresse']:#08x} screen {m['ecran']} entry {e['entree']:#x} action {e['action']:#x}] {titre}")
         for i, x in enumerate(m['entrees']):
-            lignes.append(f"{'  ' * (prof + 1)}{i}. {self.libelle(x['libelle'])}  (id {x['libelle']:#06x}, icône {x['icone']:#06x}, n° {x['numero']:#x})")
+            lignes.append(f"{'  ' * (prof + 1)}{i}. {self.libelle(x['libelle'])}  (id {x['libelle']:#06x}, icon {x['icone']:#06x}, no. {x['numero']:#x})")
             if x['sous_menu'] in self.menus:
                 lignes += self.arbre(self.menus[x['sous_menu']], prof + 2, vus)
         return lignes

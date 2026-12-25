@@ -1,5 +1,5 @@
-# Menus et touches (palier 3) : MENU, entrer dans « Optimiser l'image », choisir « Plus doux », valider,
-# puis revenir à « Normal ». Les écrans sont ceux du firmware (langue : anglais, réglage par défaut du faux A).
+# Menus and buttons (stage 3): MENU, go into "Optimize image", choose "Softer", confirm,
+# then go back to "Normal". The screens are those of the firmware (language: English, default setting of the fake A).
 run 70M
 press menu 4M 30M
 png 1-menu-prise-de-vue.png
@@ -7,12 +7,12 @@ press right 4M 16M
 png 2-optimiser-image.png
 press down 4M 16M
 press ok 4M 40M
-expect8 0x83CE957F 0x10      # quartet haut = 1 : Plus doux (CARTE §5 bis)
+expect8 0x83CE957F 0x10      # high nibble = 1: Softer (CARTE §5 bis)
 png 3-retour-plus-doux.png
 press right 4M 16M
 press up 4M 16M
 press ok 4M 40M
-expect8 0x83CE957F 0x00      # retour à Normal
+expect8 0x83CE957F 0x00      # back to Normal
 png 4-retour-normal.png
 press left 4M 16M
 press down 4M 16M

@@ -1,4 +1,4 @@
-# Le A seul, B « présent » (PDR9 bit 1 = 1) et prêt (PDR0 bit 4 = 0) : la liaison s'ouvre-t-elle ?
+# The A alone, B "present" (PDR9 bit 1 = 1) and ready (PDR0 bit 4 = 0): does the link open?
 eeprom valide
 entree 0x09 0x02
 entree 0x00 0x00 0xEF

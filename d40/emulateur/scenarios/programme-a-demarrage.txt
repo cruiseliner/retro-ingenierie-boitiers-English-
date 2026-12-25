@@ -1,38 +1,38 @@
-# Programme et redémarrage (étape 9 du Pip-Boy, outils/pipboy.py ; côté A : outils/programmes_a.py).
-# Démarrage par la branche de FUN_0004044c où la broche 0x50000105 bit 1 est à 1 (hypothèse : celle du boîtier ;
-# sans « entree », l'émulateur prend l'autre et le B n'envoie rien au A) : le B relit ses réglages perso en flash
-# (0x83CED254 → 0x83CE974D, PC 0x40596) et les renvoie au A (commandes 1, 7 et 5).
-# Le faux A a gardé, comme le vrai (RAM du A alimentée boîtier éteint, hypothèse), le bloc 0x05 reçu avant
-# l'extinction, Programme actif, et le renvoie en 0x06 dès son démarrage, avant que le B ait relu le sien.
-# Contrôles : l'octet ISO auto de l'utilisateur sort intact du démarrage ; le A reçoit le Programme gardé.
-# Puis la molette (commande 0x14 du A, mode dans le quartet haut du 1er octet : 0 P, 2 A, 3 M, 8 et plus scènes) :
-# le Programme ne part qu'en P, le A reçoit l'octet de l'utilisateur dans les autres modes.
+# Programme and restart (step 9 of the Pip-Boy, outils/pipboy.py; A side: outils/programmes_a.py).
+# Startup through the branch of FUN_0004044c where pin 0x50000105 bit 1 is at 1 (hypothesis: that of the camera;
+# without "entree", the emulator takes the other one and the B sends nothing to the A): the B reads back its custom settings in flash
+# (0x83CED254 → 0x83CE974D, PC 0x40596) and sends them again to the A (commands 1, 7 and 5).
+# The fake A has kept, like the real one (RAM of the A powered with the camera off, hypothesis), the block 0x05 received before
+# the power-off, Programme active, and sends it back as 0x06 right at its startup, before the B has read back its own.
+# Checks: the user's Auto ISO byte comes out of the startup intact; the A receives the Programme that was kept.
+# Then the dial (command 0x14 of the A, mode in the high nibble of the 1st byte: 0 P, 2 A, 3 M, 8 and up scenes):
+# the Programme is sent only in P, the A receives the user's byte in the other modes.
 #   python3 emulateur/d40emu.py scenario programme-a-demarrage --firmware build/V5/2-ensuite-processeur-B/BD400111.BIN
-# Sur le B de Nikon, doit échouer (le A reçoit 0x23, sans Programme).
+# On Nikon's B, must fail (the A receives 0x23, without Programme).
 entree 0x50000105 0x02
-etata 0x05 00 00 B9 00 26 00 04 00 00 00 00 F0 22 00   # le A a gardé Sujet rapide (bit 7, ISO maxi 3, 8 + 1)
+etata 0x05 00 00 B9 00 26 00 04 00 00 00 00 F0 22 00   # the A has kept Sujet rapide (fast subject) (bit 7, maximum ISO 3, 8 + 1)
 run 1M
-poke8 0x83CED0FC 0x18          # français
-poke8 0x83CED24E 0x01          # Programme gardé en flash (bloc 10, relu par reglages_lire avant 1M) : Sujet rapide
-poke8 0x83CED256 0x23          # octet ISO auto gardé en flash (bloc 3) : arrêt, ISO maxi indice 2, vitesse mini indice 3
-# (arrêt : le bit 7 suit aussi 0x83CED100 bit 2, que le B recopie dans 0x83CE974F à la réception de 0x08, 0xA9D88)
+poke8 0x83CED0FC 0x18          # French
+poke8 0x83CED24E 0x01          # Programme kept in flash (block 10, read back by reglages_lire before 1M): Sujet rapide
+poke8 0x83CED256 0x23          # Auto ISO byte kept in flash (block 3): off, maximum ISO index 2, minimum shutter speed index 3
+# (off: bit 7 also follows 0x83CED100 bit 2, which the B copies into 0x83CE974F on receiving 0x08, 0xA9D88)
 raza
 run 69M
-expect8 0x83CED24E 0x01        # Programme toujours Sujet rapide
-expect8 0x83CE974F 0x23        # réglage de l'utilisateur, relu en flash : ni l'écho du A ni notre retouche
-expectcomptea 0x05 1 3         # l'envoi du démarrage (et, après l'écho précoce du A, le renvoi de Nikon)
-expecta 0x05 2 0xA9            # le A reçoit Sujet rapide avec l'ISO maxi de l'utilisateur (0x80 | 0x20 | 8 + 1)
-expect8 0x83CE975D 0x23        # écho 0x06 remis à la valeur du B
+expect8 0x83CED24E 0x01        # Programme still Sujet rapide
+expect8 0x83CE974F 0x23        # the user's setting, read back from flash: neither the echo of the A nor our retouching
+expectcomptea 0x05 1 3         # the sending at startup (and, after the early echo of the A, Nikon's resending)
+expecta 0x05 2 0xA9            # the A receives Sujet rapide with the user's maximum ISO (0x80 | 0x20 | 8 + 1)
+expect8 0x83CE975D 0x23        # echo 0x06 set back to the value of the B
 png 1-demarrage.png
-# molette sur A : le B envoie 5 (mode dans le 1er octet), sans Programme
+# dial on A: the B sends 5 (mode in the 1st byte), without Programme
 raza
 a 14 20 00 00 00 00 00 00 00 00 00 00 00 00
 run 20M
 expectcomptea 0x05 1 2
-expecta 0x05 0 0x02            # mode A
-expecta 0x05 2 0x23            # octet de l'utilisateur, tel quel : ISO auto arrêté, comme chez Nikon
+expecta 0x05 0 0x02            # A mode
+expecta 0x05 2 0x23            # the user's byte, as it is: Auto ISO off, as on the Nikon
 expect8 0x83CE974F 0x23
-# molette sur M, puis sur une scène (Portrait de nuit) : toujours l'octet de l'utilisateur
+# dial on M, then on a scene (Night portrait): still the user's byte
 raza
 a 14 30 00 00 00 00 00 00 00 00 00 00 00 00
 run 20M
@@ -42,7 +42,7 @@ a 14 80 00 00 00 00 00 00 00 00 00 00 00 00
 run 20M
 expectcomptea 0x05 1 2
 expecta 0x05 2 0x23
-# retour sur P : le Programme repart
+# back to P: the Programme is sent again
 raza
 a 14 00 00 00 00 00 00 00 00 00 00 00 00 00
 run 20M

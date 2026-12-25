@@ -3,42 +3,42 @@ package com.nikonhacker.emu;
 import java.util.*;
 
 /**
- * Faux processeur B, branché sur la liaison du vrai A émulé (étude, palier 2).
+ * Fake B processor, connected to the link of the emulated real A (study, stage 2).
  *
- * Côté A (lu dans le code, octobre 2026) : liaison série 0 du A (0x60 SSR0, 0x61 SIDR0/SODR0, 0x62 SCR0,
- * 0x63 SMR0 = 0xB2 : synchrone, horloge interne émise, donc le A est maître de l'horloge ; 0xDA868),
- * U-timer 0x64 = 0x0F. Tâche 8 du A (0xD9F90) : un échange par octet ; le A écrit SODR0 (0xDA8A8) quand le
- * B a signalé qu'il est prêt (front sur l'interruption externe 4 du A, IRQ 0x14, gestionnaire 0xD9F34 au
- * repos, 0xDA4C8 pendant l'échange, à condition que PDR0 bit 4 = 0) ; à la réception (IRQ 0x1B,
- * gestionnaire 0xDA544) il prend 0xFF − octet. Table des 48 commandes côté A : 0xFB528 (12 octets :
- * longueur A→B, longueur B→A, ?, ?, variable, tampon).
+ * A side (read in the code, October 2026): serial link 0 of the A (0x60 SSR0, 0x61 SIDR0/SODR0, 0x62 SCR0,
+ * 0x63 SMR0 = 0xB2: synchronous, internal clock output, so the A is the clock master; 0xDA868),
+ * U-timer 0x64 = 0x0F. Task 8 of the A (0xD9F90): one exchange per byte; the A writes SODR0 (0xDA8A8) when the
+ * B has signaled that it is ready (edge on the A's external interrupt 4, IRQ 0x14, handler 0xD9F34 at
+ * rest, 0xDA4C8 during the exchange, provided that PDR0 bit 4 = 0); on reception (IRQ 0x1B,
+ * handler 0xDA544) it takes 0xFF − byte. Table of the 48 commands on the A side: 0xFB528 (12 bytes:
+ * length A→B, length B→A, ?, ?, variable, buffer).
  *
- * Le faux B suit le format vu côté B (FakeA) : [commande][longueur][données…][contrôle], puis des zéros tant
- * que le A fait tourner l'horloge. Inversion sur le fil : réglable (inverser = true : le B émet ~octet).
+ * The fake B follows the format seen on the B side (FakeA): [command][length][data…][check], then zeros as long
+ * as the A runs the clock. Inversion on the wire: adjustable (inverser = true: the B emits ~byte).
  */
 public class FakeB {
     final AEmu e;
     public boolean log = true;
     public boolean inverser = true;
-    /** Contrôle : 0 = 0xFF − (cmd + n + Σ données), 1 = 0xFF − (n + Σ données), 2 = 0xFF − Σ données. */
+    /** Check: 0 = 0xFF − (cmd + n + Σ data), 1 = 0xFF − (n + Σ data), 2 = 0xFF − Σ data. */
     public int modeControle = 0;
     public final Deque<int[]> file = new ArrayDeque<>();
     public final List<String> journal = new ArrayList<>();
     int[] cur = null; int pos = 0, totalAB = 0;
-    /** Octets émis par le A pendant l'échange en cours (le dernier bloc A→B complet est dans dernierBloc). */
+    /** Bytes emitted by the A during the exchange in progress (the last complete A→B block is in dernierBloc). */
     public final List<Integer> recuA = new ArrayList<>();
     public final Map<Integer, int[]> blocsRecus = new TreeMap<>();
-    long pret = -1;               // échéance du prochain front « B prêt »
-    public int delaiPret = 300;   // instructions entre la réception d'un octet et le front suivant (hypothèse)
+    long pret = -1;               // due time of the next "B ready" edge
+    public int delaiPret = 300;   // instructions between the reception of a byte and the next edge (hypothesis)
     public long octets = 0;
     final StringBuilder recuDuA = new StringBuilder(), envoyeAuA = new StringBuilder();
 
-    /** Ligne du B vers le A, lue en PDR0 bit 4 et reliée à l'interruption externe 4 du A (front descendant,
-     *  ELVR = 11) : 1 au repos, 0 pendant un échange ; chaque front descendant = « le B est prêt ». */
+    /** Line from the B to the A, read at PDR0 bit 4 and connected to the A's external interrupt 4 (falling edge,
+     *  ELVR = 11): 1 at rest, 0 during an exchange; each falling edge = "the B is ready". */
     public int ligne = 1;
     long dernierOctet = -1;
-    public int finSilence = 20000;   // instructions sans octet : échange terminé, la ligne remonte
-    public boolean repondreAuA = true; // répondre à la ligne de requête du A (PDR E bit 3) par une commande 0
+    public int finSilence = 20000;   // instructions without a byte: exchange finished, the line goes back up
+    public boolean repondreAuA = true; // answer the A's request line (PDR E bit 3) with a command 0
 
     FakeB(AEmu e) {
         this.e = e; e.io.fakeB = this;
@@ -57,14 +57,14 @@ public class FakeB {
         file.add(t);
     }
 
-    /** Le A a fait tourner l'horloge pour un octet : il émet a, on rend l'octet du B (tel que sur le fil). */
+    /** The A has run the clock for one byte: it emits a, the B's byte is returned (as on the wire). */
     int octet(int a) {
         octets++;
         int b = 0;
         if (cur != null && pos < cur.length) b = cur[pos];
-        // Sens A→B (le B n'a rien envoyé : commande 0) : le A émet requête, n, n octets, contrôle ; le B rend
-        // des zéros puis, au dernier octet (position n + 4), son contrôle (somme de ses octets = 0xFF), comme
-        // le A le fait dans l'autre sens (vu sur la commande 0x05).
+        // Direction A→B (the B has sent nothing: command 0): the A emits request, n, n bytes, check; the B returns
+        // zeros then, at the last byte (position n + 4), its check (sum of its bytes = 0xFF), as
+        // the A does in the other direction (seen on command 0x05).
         if (cur != null && cur.length == 1 && pos == 1) totalAB = a + 5;
         if (cur != null && cur.length == 1 && totalAB > 0 && pos == totalAB - 1) b = 0xFF;
         if (pos == 0) recuA.clear();
@@ -73,7 +73,7 @@ public class FakeB {
         dernierOctet = e.steps;
         recuDuA.append(String.format(" %02X", a));
         envoyeAuA.append(String.format(" %02X", b));
-        if (log) e.log.printf("  liaison : octet %d, A émet %02X, B émet %02X (instruction %d)%n", pos - 1, a, b, e.steps);
+        if (log) e.log.printf("  link: byte %d, A emits %02X, B emits %02X (instruction %d)%n", pos - 1, a, b, e.steps);
         pret = e.steps + delaiPret;
         return inverser ? (~b) & 0xFF : b;
     }
@@ -84,15 +84,15 @@ public class FakeB {
             if (!file.isEmpty() || requeteA) {
                 cur = file.isEmpty() ? new int[]{0} : file.poll(); pos = 0; totalAB = 0;
                 recuDuA.setLength(0); envoyeAuA.setLength(0);
-                if (log) e.log.printf("  liaison : le B ouvre un échange, commande %02X%s (instruction %d)%n", cur[0],
-                        requeteA ? " (ligne de requête du A levée)" : "", e.steps);
+                if (log) e.log.printf("  link: the B opens an exchange, command %02X%s (instruction %d)%n", cur[0],
+                        requeteA ? " (request line of the A raised)" : "", e.steps);
                 dernierOctet = e.steps;
                 pretB();
             }
         }
         if (pret >= 0 && e.steps >= pret) {
             pret = -1;
-            pretB();   // mémorisé dans EIRR même si le A ne l'a pas encore permis (ENIR)
+            pretB();   // remembered in EIRR even if the A has not allowed it yet (ENIR)
         }
         if (cur != null && pret < 0 && e.steps - dernierOctet > finSilence) {
             ligne = 1;
@@ -107,13 +107,13 @@ public class FakeB {
             for (int k = 0; k < n && k + 2 < recuA.size(); k++) d[k] = recuA.get(k + 2);
             for (int k = 0; k < Math.min(recuA.size(), n + 3); k++) s += recuA.get(k);
             blocsRecus.put(recuA.get(0), d);
-            if (log) e.log.printf("  liaison : bloc A→B %02X de %d octets, somme de contrôle %s%n", recuA.get(0), n, (s & 0xFF) == 0xFF ? "bonne" : "FAUSSE");
+            if (log) e.log.printf("  link: block A→B %02X of %d bytes, checksum %s%n", recuA.get(0), n, (s & 0xFF) == 0xFF ? "bonne" : "FAUSSE");
         }
         totalAB = 0;
         if (cur != null) {
-            String j = String.format("échange %02X : B ->%s | A ->%s", cur[0], envoyeAuA, recuDuA);
+            String j = String.format("exchange %02X: B ->%s | A ->%s", cur[0], envoyeAuA, recuDuA);
             journal.add(j);
-            if (log) e.log.println("  liaison : fin, " + j + String.format(" (instruction %d)", e.steps));
+            if (log) e.log.println("  link: end, " + j + String.format(" (instruction %d)", e.steps));
         }
         cur = null;
     }

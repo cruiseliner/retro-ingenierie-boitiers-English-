@@ -1,24 +1,24 @@
-# Écran d'infos Graphique, après la photo du boîtier (octobre 2026, étape 8 et palette de l'étape 1) :
-# chiffres allumés en vert et fantômes sombres (contrôlés dans pipboy.txt), mode Régler (touche info)
-# et sa liste de choix sur fond noir, case choisie en vert. Y du point (x, y) = 0x83BD6510 + 640 y + x.
+# Graphic info screen, after the photo of the camera (October 2026, step 8 and palette of step 1):
+# lit digits in green and dark ghosts (checked in pipboy.txt), Régler (set) mode (info button)
+# and its list of choices on a black background, chosen cell in green. Y of point (x, y) = 0x83BD6510 + 640 y + x.
 #   python3 emulateur/d40emu.py scenario ecran-infos --firmware build/v1/BD400111.BIN --style tous
 run 1M
-poke8 0x83CED0FC 0x18          # français
+poke8 0x83CED0FC 0x18          # French
 run 69M
 png 1-infos.png
-expect8 0x83BF5FEA 0xA4        # chiffre allumé de l'ouverture, point (474, 202)
-expect8 0x83BF8802 0x25        # fantôme de l'ouverture, point (498, 218)
-press info 4M 30M              # mode Régler, sur Qualité
+expect8 0x83BF5FEA 0xA4        # lit digit of the aperture, point (474, 202)
+expect8 0x83BF8802 0x25        # ghost of the aperture, point (498, 218)
+press info 4M 30M              # Régler (set) mode, on Quality
 png 2-regler.png
-expect8 0x83BD7F3C 0x10        # fond de l'écran, point (300, 10) : noir (Nikon : gris clair 0x97)
-expect8 0x83BF5A3C 0x10        # panneau assombri, point (300, 200) : noir (Nikon : gris 0x98)
-expect8 0x83BD9936 0xA4        # case choisie (RAW), point (550, 20) : vert (Nikon : jaune 0x86)
-expect8 0x83C1CF74 0xA4        # barre du bas, point (100, 452) : vert
+expect8 0x83BD7F3C 0x10        # background of the screen, point (300, 10): black (Nikon: light gray 0x97)
+expect8 0x83BF5A3C 0x10        # darkened panel, point (300, 200): black (Nikon: gray 0x98)
+expect8 0x83BD9936 0xA4        # chosen cell (RAW), point (550, 20): green (Nikon: yellow 0x86)
+expect8 0x83C1CF74 0xA4        # bottom bar, point (100, 452): green
 press down 4M 20M
-press down 4M 20M              # Balance des blancs
+press down 4M 20M              # White balance
 png 3-regler-bas.png
-press ok 4M 30M                # liste des choix
+press ok 4M 30M                # list of choices
 png 4-choix.png
-expect8 0x83BD9940 0x10        # fond de la colonne, point (560, 20) : noir (Nikon : gris clair 0xAC)
-expect8 0x83BE475A 0xA4        # case choisie (AUTO), point (330, 90) : vert
-expect8 0x83BF5B54 0x72        # colonne pendant le choix, point (580, 200) : vert doux (Nikon : gris 0x8C)
+expect8 0x83BD9940 0x10        # background of the column, point (560, 20): black (Nikon: light gray 0xAC)
+expect8 0x83BE475A 0xA4        # chosen cell (AUTO), point (330, 90): green
+expect8 0x83BF5B54 0x72        # column during the choice, point (580, 200): soft green (Nikon: gray 0x8C)

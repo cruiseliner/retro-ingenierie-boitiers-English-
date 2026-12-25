@@ -9,12 +9,12 @@ import java.io.*;
 import java.util.*;
 
 /**
- * Émulateur du processeur A du Nikon D40 (firmware AD400111, exposition), sans interface.
- * Même cœur FR que D40Emu (nikon-firmware-tools) ; carte mémoire du A :
- *  - 0x00000-0x00FFF : registres internes du microcontrôleur (AIo) ;
- *  - 0x3C000-0x3FFFF : RAM interne (16 Ko, variables, piles) ;
- *  - 0xC0000-0xFFFFF : flash interne (le fichier AD400111.bin, vecteurs à 0xFFC00, reset 0xC0042).
- * Étude de faisabilité (octobre 2026), copie de travail : rien ici n'est dans le dépôt.
+ * Emulator of the Nikon D40's A processor (AD400111 firmware, exposure), without an interface.
+ * Same FR core as D40Emu (nikon-firmware-tools); memory map of the A:
+ *  - 0x00000-0x00FFF: internal registers of the microcontroller (AIo);
+ *  - 0x3C000-0x3FFFF: internal RAM (16 KB, variables, stacks);
+ *  - 0xC0000-0xFFFFF: internal flash (the AD400111.bin file, vectors at 0xFFC00, reset 0xC0042).
+ * Feasibility study (October 2026), working copy: nothing here is in the repository.
  */
 public class AEmu {
     public static final int BASE = 0xC0000, FIN_ROM = 0x100000;
@@ -27,14 +27,14 @@ public class AEmu {
     public final FrEmulator emu;
     public final AIo io;
     public long steps = 0;
-    public interface HookA { /** @return true pour sauter l'instruction (le crochet a déplacé le PC) */ boolean run(AEmu e); }
+    public interface HookA { /** @return true to skip the instruction (the hook has moved the PC) */ boolean run(AEmu e); }
     public final Map<Integer, HookA> hooks = new HashMap<>();
     public final PrintStream log;
     public boolean traceSyscalls = false;
     public final Map<String, Integer> syscallCounts = new TreeMap<>();
-    /** sta_tsk vus : {n° de tâche, code de départ, instruction, PC}. */
+    /** sta_tsk seen: {task number, start code, instruction, PC}. */
     public final List<long[]> staTsk = new ArrayList<>();
-    /** Premier passage dans chaque appel bloquant (wai_flg, slp_tsk…) : nom -> instruction. */
+    /** First pass through each blocking call (wai_flg, slp_tsk…): name -> instruction. */
     public final Map<String, Long> premiersBloquants = new LinkedHashMap<>();
     public java.util.function.Consumer<AEmu> onSyscall = null;
     public boolean gardes = true;
@@ -43,7 +43,7 @@ public class AEmu {
     public AEmu(File firmware, PrintStream log) throws IOException {
         this.log = log;
         memory.loadFile(firmware, BASE, false);
-        int reset = memory.load32(0xFFFFC, null);   // vecteur 0 (TBR par défaut 0xFFC00)
+        int reset = memory.load32(0xFFFFC, null);   // vector 0 (default TBR 0xFFC00)
         cpu = new FrCPUState(reset);
         MasterClock clock = new MasterClock();
         platform = new Platform(clock);
@@ -57,10 +57,10 @@ public class AEmu {
         io = new AIo(this);
         memory.addActivityListener(io);
         memory.addActivityListener(new GardeFlash());
-        // Piles des 12 tâches : mot 5 de la table 0xFEB0C = emplacement du contexte initial (0x50 octets dépilés
-        // au premier lancement), donc haut réel = mot 5 + 0x50 (vu : R15 = mot 5 + 0x50 à l'entrée de chaque
-        // tâche ; la tâche 12 finit en 0x3FFFC, fin de la RAM). Hypothèse : piles contiguës, la tâche n
-        // descend jusqu'au haut de la tâche n − 1, la tâche 1 jusqu'à celui de la tâche de repos (0x3F2CC).
+        // Stacks of the 12 tasks: word 5 of table 0xFEB0C = location of the initial context (0x50 bytes popped
+        // at the first launch), hence real top = word 5 + 0x50 (seen: R15 = word 5 + 0x50 at the entry of each
+        // task; task 12 ends at 0x3FFFC, end of the RAM). Hypothesis: contiguous stacks, task n
+        // goes down to the top of task n − 1, task 1 down to that of the idle task (0x3F2CC).
         for (int n = 1; n <= 12; n++) {
             pileHaut[n] = rd32(0xFEB10 + 28 * (n - 1) + 20) + 0x50;
             pileBas[n] = n == 1 ? 0x3F2CC : pileHaut[n - 1];
@@ -68,32 +68,32 @@ public class AEmu {
         }
     }
 
-    // ---- Gardes propres au A (en plus des trois de D40Emu) ----
-    /** Garde 4 : pile de chaque tâche (16 Ko de RAM, piles de 176 à 368 octets). */
+    // ---- Guards specific to the A (in addition to the three of D40Emu) ----
+    /** Guard 4: stack of each task (16 KB of RAM, stacks of 176 to 368 bytes). */
     public final int[] pileHaut = new int[13], pileBas = new int[13], pileMin = new int[13], pileMax = new int[13], pileMaxPc = new int[13];
     public boolean gardePile = true;
     int tacheDeTcb(int t) { for (int n = 1; n <= 12; n++) if (tcb(n) == t) return n; return 0; }
     void verifierPile() {
-        if (cpu.getS() != 1) return;                     // pile système (interruptions) : non suivie
-        if (cpu.pc >= 0xFEB00 && cpu.pc < 0xFFC00) return; // noyau (changement de tâche en cours)
+        if (cpu.getS() != 1) return;                     // system stack (interrupts): not followed
+        if (cpu.pc >= 0xFEB00 && cpu.pc < 0xFFC00) return; // kernel (task switch in progress)
         int n = tacheDeTcb(rd32(0x3EB60));
         if (n == 0) return;
         int sp = r(15);
         if (sp < pileMin[n] && sp >= pileBas[n] - 0x400) pileMin[n] = sp;
         if (sp > pileMax[n] && sp < RAM1) { pileMax[n] = sp; pileMaxPc[n] = cpu.pc; }
         if (gardePile && sp < pileBas[n] && sp >= RAM0)
-            throw new D40Emu.Garde(String.format("débordement de pile, tâche %d : R15 = %05X sous le bas %05X (haut %05X) à %05X",
+            throw new D40Emu.Garde(String.format("stack overflow, task %d: R15 = %05X below the bottom %05X (top %05X) at %05X",
                     n, sp, pileBas[n], pileHaut[n], cpu.pc));
     }
     public String marges() {
-        StringBuilder sb = new StringBuilder("  pile des tâches (utilisé / taille, octets) :");
+        StringBuilder sb = new StringBuilder("  stack of the tasks (used / size, bytes):");
         for (int n = 1; n <= 12; n++)
             if (pileMax[n] != 0) sb.append(String.format(" t%d %d/%d%s", n, pileHaut[n] - pileMin[n], pileHaut[n] - pileBas[n],
-                    pileMax[n] > pileHaut[n] ? String.format(" (R15 jusqu'à %05X, au-dessus du haut, à %05X)", pileMax[n], pileMaxPc[n]) : ""));
+                    pileMax[n] > pileHaut[n] ? String.format(" (R15 up to %05X, above the top, at %05X)", pileMax[n], pileMaxPc[n]) : ""));
         return sb.toString();
     }
 
-    /** Garde 5 : le code n'écrit jamais dans sa flash (0xC0000-0xFFFFF) ; les « poke » des scénarios, si. */
+    /** Guard 5: the code never writes into its flash (0xC0000-0xFFFFF); the "poke" commands of the scenarios do. */
     class GardeFlash implements com.nikonhacker.emu.memory.listener.MemoryActivityListener {
         public boolean matches(int a) { return a >= BASE && a < FIN_ROM; }
         public boolean isReadOnly() { return false; }
@@ -103,16 +103,16 @@ public class AEmu {
         public void onLoadInstruction8(byte[] p, int a, byte v, DebuggableMemory.AccessSource s) {}
         public void onLoadInstruction16(byte[] p, int a, int v, DebuggableMemory.AccessSource s) {}
         public void onLoadInstruction32(byte[] p, int a, int v, DebuggableMemory.AccessSource s) {}
-        void w(int a) { if (gardes) throw new D40Emu.Garde(String.format("écriture dans la flash du A en %05X depuis %05X", a, cpu.pc)); }
+        void w(int a) { if (gardes) throw new D40Emu.Garde(String.format("write into the A's flash at %05X from %05X", a, cpu.pc)); }
         public void onStore8(byte[] p, int a, byte v, DebuggableMemory.AccessSource s) { w(a); }
         public void onStore16(byte[] p, int a, int v, DebuggableMemory.AccessSource s) { w(a); }
         public void onStore32(byte[] p, int a, int v, DebuggableMemory.AccessSource s) { w(a); }
     }
 
-    // ---- EEPROM série du A, simulée au niveau des fonctions de la tâche 5 (HLE) ----
-    // La tâche 5 (0xD452C) reçoit par rcv_msg {adresse EEPROM (bit 15 = lecture), adresse RAM, longueur} en
-    // 0x3D4F8/FA/FC, puis lit (0xD4894) ou écrit (0xD461E) par la liaison synchrone 0xB8-0xBF et le DMA, non
-    // émulés : on remplace ces deux fonctions par une copie depuis/vers cette image (32 Ko, adresses sur 15 bits).
+    // ---- Serial EEPROM of the A, simulated at the level of the functions of task 5 (HLE) ----
+    // Task 5 (0xD452C) receives through rcv_msg {EEPROM address (bit 15 = read), RAM address, length} at
+    // 0x3D4F8/FA/FC, then reads (0xD4894) or writes (0xD461E) over the synchronous link 0xB8-0xBF and the DMA, not
+    // emulated: these two functions are replaced with a copy from/to this image (32 KB, 15-bit addresses).
     public final byte[] eeprom = new byte[0x8000];
     public long eepromLectures = 0, eepromEcritures = 0;
     public void eepromHle() {
@@ -125,7 +125,7 @@ public class AEmu {
             if (lecture) wr8(ram + k, eeprom[(ad + k) & 0x7FFF]); else eeprom[(ad + k) & 0x7FFF] = (byte) rd8(ram + k);
         }
         if (lecture) eepromLectures++; else eepromEcritures++;
-        log.printf("  EEPROM %s : %d octets, EEPROM %04X %s RAM %05X (instruction %d)%n", lecture ? "lecture" : "écriture", n, ad,
+        log.printf("  EEPROM %s: %d bytes, EEPROM %04X %s RAM %05X (instruction %d)%n", lecture ? "read" : "write", n, ad,
                 lecture ? "->" : "<-", ram, steps);
     }
 
@@ -133,13 +133,13 @@ public class AEmu {
 
     final com.nikonhacker.disassembly.fr.FrStatement probe = new com.nikonhacker.disassembly.fr.FrStatement();
 
-    /** Les trois gardes de D40Emu.verifier(), avec la carte mémoire du A. */
+    /** The three guards of D40Emu.verifier(), with the memory map of the A. */
     void verifier() {
         int pc = cpu.pc;
         int op = memory.loadUnsigned16(pc, null);
         com.nikonhacker.disassembly.fr.FrInstruction ins = com.nikonhacker.disassembly.fr.FrInstructionSet.instructionMap[op];
         if (ins == null || ins == com.nikonhacker.disassembly.fr.FrInstructionSet.defaultInstruction || op == 0xFFFF)
-            throw new D40Emu.Garde(String.format("instruction non définie %04X à %08X", op, pc));
+            throw new D40Emu.Garde(String.format("undefined instruction %04X at %08X", op, pc));
         if (inDelaySlot()) {
             probe.reset();
             probe.getNextStatement(memory, pc);
@@ -149,15 +149,15 @@ public class AEmu {
             boolean flux = ins.getFlowType() != com.nikonhacker.disassembly.Instruction.FlowType.NONE
                     || ins.getDelaySlotType() != com.nikonhacker.disassembly.Instruction.DelaySlotType.NONE;
             if (multi || flux)
-                throw new D40Emu.Garde(String.format("instruction interdite dans un créneau de délai à %08X : %04X (%s)", pc, op, ins.getName()));
+                throw new D40Emu.Garde(String.format("forbidden instruction in a delay slot at %08X: %04X (%s)", pc, op, ins.getName()));
         }
-        boolean rom = pc >= BASE && pc < 0xFFC00;           // la table des vecteurs n'est pas du code
+        boolean rom = pc >= BASE && pc < 0xFFC00;           // the vector table is not code
         boolean ram = pc >= RAM0 && pc < RAM1;
-        if (!rom && !ram) throw new D40Emu.Garde(String.format("exécution hors de la flash et de la RAM du A à %08X", pc));
-        if (ram && horsRomSignale.add(pc & ~0xFF)) log.printf("note : exécution en RAM à %08X%n", pc);
+        if (!rom && !ram) throw new D40Emu.Garde(String.format("execution outside the A's flash and RAM at %08X", pc));
+        if (ram && horsRomSignale.add(pc & ~0xFF)) log.printf("note: execution in RAM at %08X%n", pc);
     }
 
-    /** Les 64 derniers PC exécutés (pour comprendre un arrêt). */
+    /** The last 64 PCs executed (to understand a stop). */
     public final int[] derniers = new int[64];
     public String derniersPc() {
         StringBuilder sb = new StringBuilder();
@@ -187,9 +187,9 @@ public class AEmu {
     static final Set<String> BLOQUANTS = new HashSet<>(Arrays.asList("wai_flg", "twai_flg", "slp_tsk", "tslp_tsk",
             "wai_sem", "twai_sem", "rcv_msg", "trcv_msg", "dly_Tsk", "get_blf", "tget_blf"));
 
-    /** Dernier appel au noyau de chaque tâche (bloc de contrôle courant en 0x3EB60). */
+    /** Last kernel call of each task (current control block at 0x3EB60). */
     public final Map<Integer, String> dernierAppel = new TreeMap<>();
-    /** Tâche n -> bloc de contrôle (table statique 0xFEB0C : 12 tâches de 28 octets). */
+    /** Task n -> control block (static table 0xFEB0C: 12 tasks of 28 bytes). */
     public int tcb(int n) { return rd32(0xFEB10 + 28 * (n - 1)); }
     public String taches() {
         StringBuilder sb = new StringBuilder();
@@ -197,8 +197,8 @@ public class AEmu {
         for (int n = 1; n <= 12; n++) {
             int t = tcb(n), entree = rd32(0xFEB10 + 28 * (n - 1) + 16), prio = rd16(0xFEB10 + 28 * (n - 1) + 6);
             String d = dernierAppel.get(t);
-            sb.append(String.format("  tâche %2d entrée %05X prio %d TCB %05X état+8=%08X %s%s%n", n, entree, prio, t, rd32(t + 8),
-                    d == null ? "(aucun appel au noyau)" : "dernier appel " + d, t == cur ? "  <- courante" : ""));
+            sb.append(String.format("  task %2d entry %05X prio %d TCB %05X state+8=%08X %s%s%n", n, entree, prio, t, rd32(t + 8),
+                    d == null ? "(no kernel call)" : "last call " + d, t == cur ? "  <- current" : ""));
         }
         return sb.toString();
     }

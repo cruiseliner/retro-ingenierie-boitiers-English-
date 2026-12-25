@@ -1,6 +1,6 @@
-// Liste les appels système µITRON résolus par ResolveUTronSyscallsScript : pour chaque appel
-// (cre_tsk, sta_tsk, wai_flg…), le nombre de sites d'appel et les fonctions appelantes.
-// Argument : <fichier de sortie TSV> (appel, site, fonction appelante)
+// Lists the µITRON system calls resolved by ResolveUTronSyscallsScript: for each call
+// (cre_tsk, sta_tsk, wai_flg…), the number of call sites and the calling functions.
+// Argument: <TSV output file> (call, site, calling function)
 // @category D40
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.AddressSpace;
@@ -15,12 +15,12 @@ public class D40Syscalls extends GhidraScript {
     protected void run() throws Exception {
         AddressSpace sys = currentProgram.getAddressFactory().getAddressSpace("syscall");
         if (sys == null) {
-            println("D40Syscalls : pas d'espace syscall, lancer ResolveUTronSyscallsScript d'abord");
+            println("D40Syscalls: no syscall space, run ResolveUTronSyscallsScript first");
             return;
         }
         int n = 0;
         try (PrintWriter out = new PrintWriter(getScriptArgs()[0], "UTF-8")) {
-            out.println("appel\tsite\tfonction");
+            out.println("call\tsite\tfunction");
             for (Function f : currentProgram.getFunctionManager().getFunctions(true)) {
                 if (f.getEntryPoint().getAddressSpace() != sys) {
                     continue;
@@ -32,6 +32,6 @@ public class D40Syscalls extends GhidraScript {
                 }
             }
         }
-        println("D40Syscalls : " + n + " sites d'appel");
+        println("D40Syscalls : " + n + " call sites");
     }
 }

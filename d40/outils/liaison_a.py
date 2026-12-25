@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Commandes de la liaison série entre le firmware B et le processeur A (D40, B v1.11).
+"""Commands of the serial link between the B firmware and the A processor (D40, B v1.11).
 
-Table tblCommandesA à 0xE482C (vérifié) : 48 commandes de 16 octets {tampon RAM, longueur,
-sens, fonction de fin}. Sens : 1 = le B envoie le tampon au A, 0 = le B reçoit dans le tampon,
-2 = longueur variable (commandes 0x00, 0x0F, 0x20, 0x21). La tâche 14 envoie le numéro de la
-commande sur la liaison série 0 (SDIR0), puis les données ; la fonction de fin est appelée après.
-Les appelants viennent du pseudo-C (desassemblage/regenerer.sh) s'il est donné.
+Table tblCommandesA at 0xE482C (verified): 48 commands of 16 bytes {RAM buffer, length,
+direction, end function}. Direction: 1 = the B sends the buffer to the A, 0 = the B receives into the buffer,
+2 = variable length (commands 0x00, 0x0F, 0x20, 0x21). Task 14 sends the number of the
+command over serial link 0 (SDIR0), then the data; the end function is called afterwards.
+The callers come from the pseudo-C (desassemblage/regenerer.sh) if it is given.
 
   liaison_a.py [--pseudo-c d40-tout.c]
   liaison_a.py --self-test
@@ -32,7 +32,7 @@ def commandes(fw):
 
 
 def appelants(chemin):
-    """{numéro de commande: {fonctions qui l'envoient}} d'après les appels à 0xA9A50."""
+    """{command number: {functions that send it}} from the calls to 0xA9A50."""
     d, cur = collections.defaultdict(set), None
     for l in open(chemin, encoding='utf-8', errors='replace'):
         m = re.match(r'//@@ [0-9a-f]+ (\S+)', l)

@@ -1,4 +1,4 @@
-# Essai : sauter l'étalonnage des capteurs de la tâche 10 (0xE4D50) pour voir la suite du démarrage.
+# Trial: skip the sensor calibration of task 10 (0xE4D50) to see the rest of the startup.
 eeprom valide
 entree 0x09 0x02
 fakeb inverser 1 controle 0

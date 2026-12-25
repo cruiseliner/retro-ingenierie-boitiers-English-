@@ -1,9 +1,9 @@
-// Crée et nomme les fonctions des écrans de menu : tblEcrans (0x156644, 170 enregistrements de
-// 12 octets {u16 attributs, u16, fonction d'entrée, fonction d'action}) est indexée par le numéro
-// d'écran (+0x12 de l'en-tête d'un menu). Ghidra ne trouve pas seul ces fonctions (pointées
-// seulement depuis la table). Les titres viennent de desassemblage/ecrans.tsv (outils/menus.py ecrans).
-// Nom : ecranNNN_entree / ecranNNN_action pour un seul écran, menu_entree_XXXXXX / menu_action_XXXXXX
-// pour une fonction partagée ; le commentaire liste les écrans. Ne renomme pas un symbole posé à la main.
+// Creates and names the functions of the menu screens: tblEcrans (0x156644, 170 records of
+// 12 bytes {u16 attributes, u16, entry function, action function}) is indexed by the screen
+// number (+0x12 of a menu header). Ghidra does not find these functions by itself (pointed to
+// only from the table). The titles come from desassemblage/ecrans.tsv (outils/menus.py ecrans).
+// Name: ecranNNN_entree / ecranNNN_action for a single screen, menu_entree_XXXXXX / menu_action_XXXXXX
+// for a shared function; the comment lists the screens. Does not rename a symbol set by hand.
 // @category D40
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;
@@ -36,7 +36,7 @@ public class D40Menus extends GhidraScript {
                 }
             }
         }
-        // fonction -> liste des écrans, pour l'entrée (0) et l'action (1)
+        // function -> list of the screens, for the entry (0) and the action (1)
         List<Map<Long, List<Integer>>> usages = List.of(new TreeMap<>(), new TreeMap<>());
         createLabel(toAddr(TBL_ECRANS), "tblEcrans", true, SourceType.USER_DEFINED);
         for (int n = 0; n < NB_ECRANS; n++) {
@@ -64,7 +64,7 @@ public class D40Menus extends GhidraScript {
                 } else if (fn.getName().startsWith("FUN_")) {
                     fn.setName(nom, SourceType.USER_DEFINED);
                 }
-                StringBuilder c = new StringBuilder("[vérifié] fonction d'" + role[k] + " des écrans de menu (tblEcrans) :");
+                StringBuilder c = new StringBuilder("[verified] function of type " + role[k] + " of the menu screens (tblEcrans):");
                 for (int n : ecrans) {
                     c.append(String.format(" %d %s ;", n, titres.getOrDefault(n, "")));
                 }
@@ -72,6 +72,6 @@ public class D40Menus extends GhidraScript {
                 nb++;
             }
         }
-        println("D40Menus : " + nb + " fonctions d'écran nommées");
+        println("D40Menus : " + nb + " screen functions named");
     }
 }

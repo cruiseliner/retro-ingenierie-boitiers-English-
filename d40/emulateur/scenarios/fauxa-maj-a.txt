@@ -1,17 +1,17 @@
-# Mise à jour du A jouée de bout en bout (étude d’octobre 2026, recherche/etude-a/mise-a-jour-et-recuperation.md) :
-# le faux A suit le protocole du vrai (0x0D, blocs de 128 octets par 0x0F, compte rendu 0x0E).
+# Update of the A played from end to end (study of October 2026, recherche/etude-a/mise-a-jour-et-recuperation.md):
+# the fake A follows the protocol of the real one (0x0D, blocks of 128 bytes through 0x0F, report 0x0E).
 #   D40_FAUXA_MAJ=1 D40_FAUXA_FICHIER=firmware/AD400111.bin python3 emulateur/d40emu.py scenario fauxa-maj-a
 run 1M
 poke8 0x83CED0FC 0x18
 run 69M
-# --- état que majA_ouvrir (0xABC6E) aurait laissé pour un AD40….BIN de 0x40002 octets
+# --- state that majA_ouvrir (0xABC6E) would have left for an AD40….BIN of 0x40002 bytes
 charger firmware/AD400111.bin 0x81000000
-poke32 0x83CEE980 2              # type de mise à jour : A
-poke32 0x83CEE97C 0x40002        # taille du fichier
-poke8 0x83CEE984 0x01            # 6 premiers octets du fichier (version affichée)
+poke32 0x83CEE980 2              # type of update: A
+poke32 0x83CEE97C 0x40002        # size of the file
+poke8 0x83CEE984 0x01            # first 6 bytes of the file (version displayed)
 poke8 0x83CEE985 0x11
-retour 0xAB646 1                 # carte présente, pas d'obstacle (FUN_000ab646)
-retour 0xAB97C 1                 # maj_lireFichier : « lu » (le fichier est déjà en 0x81000000)
+retour 0xAB646 1                 # card present, no obstacle (FUN_000ab646)
+retour 0xAB97C 1                 # maj_lireFichier: "read" (the file is already at 0x81000000)
 watch 0x1416DC 0xAB88E 0xABA80 0xAB934 0xAB93A 0xABB2A 0xABB3A 0xABB68 0xABB78 0xABB1E 0xAA1EC
 retour 0xAB5CC 1
 press menu 4M 30M
@@ -51,15 +51,15 @@ press right 4M 30M
 expect16 0x83CEE49E 0x6B6C
 png 03-ecran106.png
 peek 0x83CE6B78 4
-press down 4M 16M                # Non -> Oui
+press down 4M 16M                # Non (No) -> Oui (Yes)
 peek 0x83CE6B78 4
 png 04-oui.png
 press ok 4M 20M
 png 05-maj-debut.png
 run 300M
 png 06-maj.png
-peek 0x83CE9508 4                # tampon de 0x0E reçu du A / 0x0D envoyé
-peek 0x83CEE759 1                # mode transfert
+peek 0x83CE9508 4                # buffer of 0x0E received from the A / 0x0D sent
+peek 0x83CEE759 1                # transfer mode
 run 600M
 png 07-maj-fin.png
 peek 0x83CE9508 4

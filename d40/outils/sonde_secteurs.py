@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Mesure de la sonde des secteurs de teinte (patchs/sonde-secteurs-ia.json) sur des NEF du D40.
+"""Measurement of the hue sector probe (patchs/sonde-secteurs-ia.json) on NEFs from the D40.
 
-Pour chaque NEF, le JPEG du boîtier (dans le NEF) est comparé au rendu attendu du firmware
-d'origine (outils/simulateur.py) : rapport de chroma et décalage de teinte, en fonction de l'angle
-de teinte dans le plan Cb/Cr. Les NEF en IIIa (non patché) servent de témoin pour corriger le biais
-du simulateur. Puis ajustement du modèle : 16 nœuds (un sur deux coupé), interpolation linéaire
-entre nœuds, angle calculé sur (Cb, k·Cr) après rotation a, nœud 0 à phi.
+For each NEF, the camera JPEG (in the NEF) is compared with the expected rendering of the original
+firmware (outils/simulateur.py): chroma ratio and hue shift, as a function of the hue
+angle in the Cb/Cr plane. The NEFs in IIIa (not patched) serve as a reference to correct the bias
+of the simulator. Then fitting of the model: 16 nodes (one out of two cut), linear interpolation
+between nodes, angle computed on (Cb, k·Cr) after rotation a, node 0 at phi.
 
   python3 -P outils/sonde_secteurs.py sondes/sonde-1/*/*.NEF [--figure recettes/mesures/sonde-secteurs-resultat.png]
 """
@@ -69,7 +69,7 @@ def main():
             continue
         mode, th, ra, dt = mesure(nef, mats, cs)
         m[mode].append((th, ra, dt))
-        print(f'{pathlib.Path(nef).name} {mode} : {len(th)} blocs, chroma ×{np.median(ra):.2f}, rotation {np.median(dt):+.1f}°')
+        print(f'{pathlib.Path(nef).name} {mode}: {len(th)} blocks, chroma ×{np.median(ra):.2f}, rotation {np.median(dt):+.1f}°')
     cat = lambda L, i: np.concatenate([x[i] for x in L])
     tI, rI, tC, rC = cat(m['Mode1a'], 0), cat(m['Mode1a'], 1), cat(m['Mode3a'], 0), cat(m['Mode3a'], 1)
     b = np.arange(0, 361, 2)
@@ -80,14 +80,14 @@ def main():
     norm = rI / np.interp(tI, c, ctrl, period=360)
     cout = lambda p: np.median(np.abs(modele(p, tI) - norm))
     best = min((minimize(cout, [k, phi, r0], method='Nelder-Mead') for k in (.7, 1, 1.4) for phi in range(0, 45, 5) for r0 in (0, 30, 60)), key=lambda r: r.fun)
-    print(f'modèle : k = {best.x[0]:.2f}, phi = {best.x[1]:.1f}°, a = {best.x[2]:.1f}° ; écart médian {best.fun:.3f}')
-    print('nœuds (angle Cb/Cr) :', ' '.join(f'{v:.0f}' for v in noeuds(best.x)))
+    print(f'model: k = {best.x[0]:.2f}, phi = {best.x[1]:.1f}°, a = {best.x[2]:.1f}°; median difference {best.fun:.3f}')
+    print('nodes (Cb/Cr angle):', ' '.join(f'{v:.0f}' for v in noeuds(best.x)))
     if a.figure:
         figure(a.figure, c, med(tI, norm), best.x)
 
 
 def figure(chemin, c, prof, p):
-    """Courbe mesurée (points) et modèle (trait rouge), bande des teintes en bas ; PIL seul."""
+    """Measured curve (points) and model (red line), band of hues at the bottom; PIL only."""
     from PIL import Image, ImageDraw, ImageFont
     W, H, G, D, Hh, B = 1320, 520, 70, 20, 50, 90
     sx = lambda x: G + x / 360 * (W - G - D)
@@ -112,8 +112,8 @@ def figure(chemin, c, prof, p):
             d.ellipse((sx(x) - 3, sy(y) - 3, sx(x) + 3, sy(y) + 3), fill='black')
     for x in range(0, 361, 45):
         d.text((sx(x) - 10, sy(-.1) + 24), f'{x}°', fill='black', font=f)
-    d.text((G, 12), 'Sonde des secteurs du D40, mode Ia : chroma gardée selon la teinte (angle dans le plan Cb/Cr)', fill='black', font=f)
-    d.text((G, H - 34), 'points : JPEG du boîtier / rendu attendu, corrigé par le témoin IIIa    rouge : modèle à 16 nœuds, un sur deux coupé, interpolation linéaire    traits gris : nœuds', fill=(80, 80, 80), font=f)
+    d.text((G, 12), 'Sector probe of the D40, mode Ia: chroma kept according to the hue (angle in the Cb/Cr plane)', fill='black', font=f)
+    d.text((G, H - 34), 'points: camera JPEG / expected rendering, corrected by the IIIa reference    red: model with 16 nodes, one out of two cut, linear interpolation    gray lines: nodes', fill=(80, 80, 80), font=f)
     im.save(chemin)
 
 if __name__ == '__main__':

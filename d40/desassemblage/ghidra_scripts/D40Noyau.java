@@ -1,6 +1,6 @@
-// Nomme les fonctions du noyau REALOS : le gestionnaire de INT #0x40 (0xC1586) saute à
-// 0xC157E + table[R12] (demi-mots signés, R12 = numéro d'appel négatif). Chaque cible
-// devient une fonction « krn_<appel> » (noms : data/fr60_utron_syscall_numbers de ghidra-fr60).
+// Names the functions of the REALOS kernel: the handler of INT #0x40 (0xC1586) jumps to
+// 0xC157E + table[R12] (signed halfwords, R12 = negative call number). Each target
+// becomes a function "krn_<call>" (names: data/fr60_utron_syscall_numbers of ghidra-fr60).
 // @category D40
 import generic.jar.ResourceFile;
 import ghidra.app.script.GhidraScript;
@@ -46,10 +46,10 @@ public class D40Noyau extends GhidraScript {
             }
             n++;
         }
-        println("D40Noyau : " + n + " appels du noyau nommés");
+        println("D40Noyau : " + n + " kernel calls named");
 
-        // Tâches : table de configuration 0xEA868 {u16 nombre, u16 taille} puis, par tâche,
-        // +6 priorité (u16), +16 adresse d'entrée, +20 haut de pile.
+        // Tasks: configuration table 0xEA868 {u16 number, u16 size} then, per task,
+        // +6 priority (u16), +16 entry address, +20 top of stack.
         Address cfg = toAddr(CFG_TACHES);
         int nb = getShort(cfg) & 0xFFFF, taille = getShort(cfg.add(2)) & 0xFFFF;
         for (int i = 0; i < nb; i++) {
@@ -66,7 +66,7 @@ public class D40Noyau extends GhidraScript {
                 fn.setName(nom, SourceType.USER_DEFINED);
             }
         }
-        println("D40Noyau : " + nb + " tâches nommées");
+        println("D40Noyau : " + nb + " tasks named");
     }
 
     private static final long CFG_TACHES = 0xEA868L;
