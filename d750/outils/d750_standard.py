@@ -37,8 +37,8 @@ def _pt(cx, cy):
 CC = [_pt(x, y) for y in (86, 178, 269, 358) for x in (78, 171, 264, 357, 449, 541)]
 SG = {f'{"ABCDEFGHIJKLMN"[j]}{i + 1}': _pt(x, y) for i, y in enumerate(np.linspace(64, 389, 10))
       for j, x in enumerate(np.linspace(839, 1300, 14))}
-SECTEURS = [('rouge', 0, 45), ('orange, peau', 45, 75), ('jaune', 75, 105), ('vert-jaune', 105, 135), ('vert', 135, 165),
-            ('cyan-vert', 165, 200), ('cyan', 200, 235), ('bleu', 235, 290), ('violet', 290, 330), ('magenta', 330, 360)]
+SECTEURS = [('red', 0, 45), ('orange, skin', 45, 75), ('yellow', 75, 105), ('yellow-green', 105, 135), ('green', 135, 165),
+            ('cyan-green', 165, 200), ('cyan', 200, 235), ('blue', 235, 290), ('violet', 290, 330), ('magenta', 330, 360)]
 
 
 def _lab(code):

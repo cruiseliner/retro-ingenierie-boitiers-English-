@@ -1,2 +1,2 @@
-MODE ÉCRITURE
-Pas de réponse complète du boîtier dans les 60 s : relancer d'abord sans --ecrire pour voir l'état de l'emplacement.
+WRITE MODE
+No complete answer from the camera within 60 s: first run again without --ecrire to see the state of the slot.

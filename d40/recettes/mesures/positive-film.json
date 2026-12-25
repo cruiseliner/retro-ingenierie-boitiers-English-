@@ -1,5 +1,5 @@
 {
- "source": "40 paires RAW+JPEG (<dossier de travail>/paires/ech-Positive_Film), JPEG sRGB, 113531 blocs ; D40 : camspec (Jiang et al. 2013)",
+ "source": "40 RAW+JPEG pairs (<workdir>/paires/ech-Positive_Film), JPEG sRGB, 113531 blocks; D40: camspec (Jiang et al. 2013)",
  "ajustement_dE2000": {
   "mediane": 0.97,
   "moyenne": 1.17,

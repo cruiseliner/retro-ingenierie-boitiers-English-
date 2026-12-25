@@ -1,4 +1,4 @@
-SIMULATION : rien ne sera écrit (ajouter --ecrire pour écrire)
-Modèle : D750 | firmware : V1.15
-C-7 avant : « TRI-X », 610 octets (sauvé dans avant_207_0.bin)
-C-7 est occupé : refus (ajouter --remplacer pour l'écraser, l'ancien contenu est sauvé).
+SIMULATION: nothing will be written (add --ecrire to write)
+Model: D750 | firmware: V1.15
+C-7 before: "TRI-X", 610 bytes (saved in avant_207_0.bin)
+C-7 is occupied: refused (add --remplacer to overwrite it, the old content is saved).

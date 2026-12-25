@@ -4,7 +4,7 @@
  "base": "MONOCHROME",
  "filtre": "NONE",
  "kelvin": 10000,
- "modele": "recherche/donnees-films/d750-seances/modele.json, version de la livraison d’octobre (coins du 28 mm corrigés), celui de la livraison chargée",
+ "modele": "recherche/donnees-films/d750-seances/modele.json, version of the October delivery (28 mm corners corrected), that of the delivery loaded",
  "gains_wb_10000K_sur_5600K": {
   "lus_dans_le_NEF_du_test_v1": [
    1.3075,
@@ -62,7 +62,7 @@
  },
  "autres_filtres": [
   [
-   "JAUNE",
+   "YELLOW",
    {
     "scene": {
      "mediane": 0.82,
@@ -80,7 +80,7 @@
    1.618
   ],
   [
-   "VERT",
+   "GREEN",
    {
     "scene": {
      "mediane": 0.67,

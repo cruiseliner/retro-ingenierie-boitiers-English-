@@ -1,8 +1,8 @@
-MODE ÉCRITURE
-Modèle : D750 | firmware : V1.15
-C-2 avant : « CLASSIC CHROME V1 », 610 octets (sauvé dans avant_202_0.bin)
-Bloc à envoyer : « CLASSIC CHROME », base 1, 610 octets, avec courbe perso
-SetPictCtrlData 0x90CD (202, 0) : 0x2001 OK
-Relecture (courant) : identique à l'envoi
-Relecture (défaut) : identique à l'envoi
-Terminé. À choisir dans le menu Régler le Picture Control (ou relancer avec --activer).
+WRITE MODE
+Model: D750 | firmware: V1.15
+C-2 before: "CLASSIC CHROME V1", 610 bytes (saved in avant_202_0.bin)
+Block to send: "CLASSIC CHROME", base 1, 610 bytes, with custom curve
+SetPictCtrlData 0x90CD (202, 0): 0x2001 OK
+Read-back (current): identical to what was sent
+Read-back (default): identical to what was sent
+Done. To be selected in the Set Picture Control menu (or run again with --activer).

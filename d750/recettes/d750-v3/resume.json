@@ -21,7 +21,7 @@
  ],
  "scenes": {
   "guitares": {
-   "note": "pièce aux guitares (séance d’octobre) : 28 mm, f/1,8, 1/160 s, ISO 1800",
+   "note": "guitar room (October session): 28 mm, f/1.8, 1/160 s, ISO 1800",
    "blocs": 14686,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 1.7315248012004456,
@@ -42,7 +42,7 @@
    "part_chroma_40_et_plus": 0.001
   },
   "portrait": {
-   "note": "portrait (séance d’octobre) : 28 mm, f/1,8, 1/160 s, ISO 200",
+   "note": "portrait (October session): 28 mm, f/1.8, 1/160 s, ISO 200",
    "blocs": 18592,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 1.2058782955017973,
@@ -63,7 +63,7 @@
    "part_chroma_40_et_plus": 0.0
   },
   "bibliotheque-soir": {
-   "note": "bibliothèque (séance d’octobre) : 28 mm, f/5,6, 1/10 s, ISO 200",
+   "note": "library (October session): 28 mm, f/5.6, 1/10 s, ISO 200",
    "blocs": 5568,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 0.7928654570222057,
@@ -84,7 +84,7 @@
    "part_chroma_40_et_plus": 0.143
   },
   "pedalier": {
-   "note": "pédalier (test v1 = lot 3) : 135 mm sans CPU, f/4, 1/10 s, ISO 200",
+   "note": "crankset (v1 test = batch 3): 135 mm without a CPU, f/4, 1/10 s, ISO 200",
    "blocs": 5212,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 0.9408824097453884,
@@ -105,7 +105,7 @@
    "part_chroma_40_et_plus": 0.112
   },
   "bibliotheque-jour": {
-   "note": "bibliothèque (test v2 d’octobre) : 28 mm, f/5,6, 1/20 s, ISO 200",
+   "note": "library (October v2 test): 28 mm, f/5.6, 1/20 s, ISO 200",
    "blocs": 7148,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 1.205971411196611,
@@ -126,7 +126,7 @@
    "part_chroma_40_et_plus": 0.002
   },
   "exterieur": {
-   "note": "rue, briques, ciel (octobre) : 28 mm, f/8, 1/250 s, ISO 200, WB Auto",
+   "note": "street, bricks, sky (October): 28 mm, f/8, 1/250 s, ISO 200, WB Auto",
    "blocs": 7763,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 0.9239598691586032,
@@ -147,7 +147,7 @@
    "part_chroma_40_et_plus": 0.0
   },
   "fenetre": {
-   "note": "ciel, arbres, façade (octobre) : 50 mm, f/5,6, 1/1000 s, ISO 200, vertical, battant ouvert seulement",
+   "note": "sky, trees, facade (October): 50 mm, f/5.6, 1/1000 s, ISO 200, vertical, open casement only",
    "blocs": 4741,
    "nx_tel_quel_contre_jpeg": {
     "mediane": 0.9265343127899268,
@@ -411,7 +411,7 @@
      1.2
     ],
     "en_butee": [
-     "teinte : -3 (limite du boîtier -3 à +3)"
+     "teinte: -3 (camera limit -3 to +3)"
     ],
     "sur_toutes_les_scenes": {
      "guitares": {
@@ -514,10 +514,10 @@
    "sha256_bloc": "14552d6403",
    "commandes": [
     "# C-2 : CLASSIC CHROME",
-    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/classic-chrome-v3.json /tmp/d750-C-2.bin   # relit le bloc (doit afficher 610 octets)",
-    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/classic-chrome-v3.bin C-2                    # simulation : rien n’est écrit",
+    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/classic-chrome-v3.json /tmp/d750-C-2.bin   # reads the block back (must display 610 bytes)",
+    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/classic-chrome-v3.bin C-2                    # simulation: nothing is written",
     "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/classic-chrome-v3.bin C-2 --ecrire --remplacer",
-    "# retour en arrière : swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.19/apres_202_0.bin C-2 --ecrire --remplacer"
+    "# going back: swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.19/apres_202_0.bin C-2 --ecrire --remplacer"
    ]
   },
   "classic-neg": {
@@ -863,10 +863,10 @@
    "sha256_bloc": "11d2c735fe",
    "commandes": [
     "# C-3 : CLASSIC NEG",
-    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/classic-neg-v3.json /tmp/d750-C-3.bin   # relit le bloc (doit afficher 610 octets)",
-    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/classic-neg-v3.bin C-3                    # simulation : rien n’est écrit",
+    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/classic-neg-v3.json /tmp/d750-C-3.bin   # reads the block back (must display 610 bytes)",
+    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/classic-neg-v3.bin C-3                    # simulation: nothing is written",
     "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/classic-neg-v3.bin C-3 --ecrire --remplacer",
-    "# retour en arrière : swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.16/apres_203_0.bin C-3 --ecrire --remplacer"
+    "# going back: swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.16/apres_203_0.bin C-3 --ecrire --remplacer"
    ]
   },
   "positive": {
@@ -1111,7 +1111,7 @@
      3.3
     ],
     "en_butee": [
-     "teinte : -3 (limite du boîtier -3 à +3)"
+     "teinte: -3 (camera limit -3 to +3)"
     ],
     "sur_toutes_les_scenes": {
      "guitares": {
@@ -1214,10 +1214,10 @@
    "sha256_bloc": "5bf9b2702f",
    "commandes": [
     "# C-4 : POSITIVE",
-    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/positive-v3.json /tmp/d750-C-4.bin   # relit le bloc (doit afficher 610 octets)",
-    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/positive-v3.bin C-4                    # simulation : rien n’est écrit",
+    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/positive-v3.json /tmp/d750-C-4.bin   # reads the block back (must display 610 bytes)",
+    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/positive-v3.bin C-4                    # simulation: nothing is written",
     "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/positive-v3.bin C-4 --ecrire --remplacer",
-    "# retour en arrière : swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.16/apres_204_0.bin C-4 --ecrire --remplacer"
+    "# going back: swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.16/apres_204_0.bin C-4 --ecrire --remplacer"
    ]
   },
   "hasselblad": {
@@ -1462,7 +1462,7 @@
      3.6
     ],
     "en_butee": [
-     "teinte : -3 (limite du boîtier -3 à +3)"
+     "teinte: -3 (camera limit -3 to +3)"
     ],
     "sur_toutes_les_scenes": {
      "guitares": {
@@ -1902,10 +1902,10 @@
    "sha256_bloc": "104a75929b",
    "commandes": [
     "# C-5 : PORTRA 400",
-    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/portra-400-v3.json /tmp/d750-C-5.bin   # relit le bloc (doit afficher 610 octets)",
-    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/portra-400-v3.bin C-5                    # simulation : rien n’est écrit",
+    "python3 outils/picture_control.py bloc recettes/d750-v3/usb/portra-400-v3.json /tmp/d750-C-5.bin   # reads the block back (must display 610 bytes)",
+    "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/portra-400-v3.bin C-5                    # simulation: nothing is written",
     "swift outils/d750_ecrire.swift ecrire recettes/d750-v3/usb/portra-400-v3.bin C-5 --ecrire --remplacer",
-    "# retour en arrière : swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.17/apres_205_0.bin C-5 --ecrire --remplacer"
+    "# going back: swift outils/d750_ecrire.swift ecrire sondes/d750/usb/ecriture-2026-10.17/apres_205_0.bin C-5 --ecrire --remplacer"
    ]
   },
   "hp5": {
@@ -2575,5 +2575,5 @@
  },
  "rendus_recettes": 756,
  "rendus_total": 763,
- "procedure": "validation croisée en 3 plis (PLIS) ; un pas de Gauss-Newton par pli et sur toutes les scènes, jacobien partagé ; pas de criblage de base ni de filtre ; règle écrite avant les mesures, voir `regle`"
+ "procedure": "cross-validation in 3 folds (PLIS); one Gauss-Newton step per fold and on all the scenes, shared Jacobian; no screening of base or filter; rule written before the measurements, see `regle`"
 }

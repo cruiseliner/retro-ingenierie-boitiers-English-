@@ -243,7 +243,7 @@
     "p90": 4.12
    }
   },
-  "cible": "mélange et courbe du preset Tri-X",
+  "cible": "mix and curve of the Tri-X preset",
   "octets": 610
  },
  {
@@ -269,7 +269,7 @@
     "p90": 14.29
    }
   },
-  "cible": "mélange de la fiche Ilford, tonalité de ses scans HP5",
+  "cible": "mix from the Ilford datasheet, tonality of Thomas's HP5 scans",
   "octets": 610
  },
  {
@@ -295,7 +295,7 @@
     "p90": 17.17
    }
   },
-  "cible": "mélange et courbe de la fiche Ilford (Ilfotec HC)",
+  "cible": "mix and curve from the Ilford datasheet (Ilfotec HC)",
   "octets": 610
  }
 ]

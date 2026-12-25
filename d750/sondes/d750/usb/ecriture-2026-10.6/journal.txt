@@ -1,4 +1,4 @@
-SIMULATION : rien ne sera écrit (ajouter --ecrire pour écrire)
-Modèle : D750 | firmware : V1.15
-C-1 avant : « Kodachrome », 32 octets (sauvé dans avant_201_0.bin)
-C-1 est occupé : refus (ajouter --remplacer pour l'écraser, l'ancien contenu est sauvé).
+SIMULATION: nothing will be written (add --ecrire to write)
+Model: D750 | firmware: V1.15
+C-1 before: "Kodachrome", 32 bytes (saved in avant_201_0.bin)
+C-1 is occupied: refused (add --remplacer to overwrite it, the old content is saved).

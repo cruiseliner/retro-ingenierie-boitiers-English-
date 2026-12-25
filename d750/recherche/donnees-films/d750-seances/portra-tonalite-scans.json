@@ -1,5 +1,5 @@
 {
- "_source": "d750_analyse.py scans, octobre 2026 : médiane par image des centiles de L* (5, 25, 50, 75, 95, 99)",
+ "_source": "d750_analyse.py scans, October 2026: median per image of the percentiles of L* (5, 25, 50, 75, 95, 99)",
  "exports_preset_base_20_paires": {
   "images": 20,
   "L_centiles_5_25_50_75_95_99": [
@@ -90,5 +90,5 @@
   89.6,
   94.2
  ],
- "lecture": "Option 2 du Portra : couleurs du preset Portra, clarté ramenée centile par centile sur les scans Portra 400 retouchés de Thomas. Scènes différentes d'un lot à l'autre : tendance, pas mesure."
+ "lecture": "Option 2 for Portra: colors of the Portra preset, lightness brought percentile by percentile to Thomas's retouched Portra 400 scans. Scenes differ from one set to the other: a trend, not a measurement."
 }

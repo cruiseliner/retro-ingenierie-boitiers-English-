@@ -4587,7 +4587,7 @@
     }
    }
   },
-  "lecture": "Exports JPEG de Thomas développés avec le preset Tri-X (16 paires RAW + JPEG, 645D, D750, X2D, GR III), gain d’exposition par image. Courbe livrée : {\"mediane\": 1.03, \"centile_90\": 4.58} ; diagonale du profil ∘ courbe IIIa seule : {\"mediane\": 1.05, \"centile_90\": 4.64} (ombres trop bouchées) ; courbe IIIa sans le preset : {\"mediane\": 1.59, \"centile_90\": 8.54}",
+  "lecture": "Thomas's JPEG exports developed with the Tri-X preset (16 RAW + JPEG pairs, 645D, D750, X2D, GR III), exposure gain per image. Delivered curve: {\"mediane\": 1.03, \"centile_90\": 4.58}; profile diagonal ∘ IIIa curve alone: {\"mediane\": 1.05, \"centile_90\": 4.64} (shadows too blocked); IIIa curve without the preset: {\"mediane\": 1.59, \"centile_90\": 8.54}",
   "epaule_dE2000": {
    "part_hautes_lumieres": 0.237,
    "sans_epaule": {
@@ -4607,7 +4607,7 @@
    1.5,
    8.3
   ],
-  "lecture": "Mêmes RAW passés par la recette : 1,2 % et 8,2 % (médianes), contre 4,7 % et 13,2 % avec la seule composition diagonale ∘ courbe IIIa (corrigé en octobre 2026)."
+  "lecture": "Same RAWs passed through the recipe: 1.2% and 8.2% (medians), against 4.7% and 13.2% with only the composition diagonal ∘ IIIa curve (corrected in October 2026)."
  },
  "poids_D40_RGB": [
   0.4324,
@@ -4621,14 +4621,14 @@
    0.5699
   ],
   "ecart_median_relatif": 0.03,
-  "lecture": "La fiche Kodak (sensibilité par énergie) donne un film bien plus sensible au bleu que le preset acheté."
+  "lecture": "The Kodak datasheet (sensitivity per energy) gives a film much more sensitive to blue than the purchased preset."
  },
  "sources": [
-  "Preset Tri-X acheté (profil Look de Lightroom), un preset que l’auteur aimait beaucoup : on imite son rendu pour un usage très particulier, aucun fichier ni code n’en est redistribué. Rien du contenu brut du profil n’est recopié : seulement le mélange de canaux qui en est déduit (sRGB linéaire [0.28399999999999997, 0.52100000000000002, 0.19400000000000001]) et sa courbe composée avec celle du D40.",
-  "Vérification : exports JPEG de Thomas (catalogue Lightroom, champ Look = le preset Tri-X), outils/films_nb.py paires",
-  "Contrôle : Kodak Professional Tri-X 320 et 400, fiche F-4017 (octobre 2021)"
+  "Purchased Tri-X preset (Lightroom Look profile), a preset the author liked a lot: its rendering is imitated for a very particular use, and none of its files or code is redistributed. None of the raw content of the profile is copied: only the channel mix deduced from it (linear sRGB [0.28399999999999997, 0.52100000000000002, 0.19400000000000001]) and its curve composed with that of the D40.",
+  "Verification: Thomas's JPEG exports (Lightroom catalog, Look field = the Tri-X preset), outils/films_nb.py paires",
+  "Check: Kodak Professional Tri-X 320 and 400, datasheet F-4017 (October 2021)"
  ],
- "notes": "Noir et blanc par la matrice seule (trois lignes identiques) et l’étage à zéro (t1..t4 = 0 : chroma nulle). Courbe : au-dessus de 0,25 (signal linéaire, blanc = 1), diagonale du preset acheté appliquée à la courbe IIIa Normal ; sous 0,12, courbe lue sur les histogrammes des exports (les ombres que Lightroom et Thomas ouvrent) ; raccord entre les deux ; gris rendu 118/255 comme le D40.",
+ "notes": "Black and white by the matrix alone (three identical rows) and the stage at zero (t1..t4 = 0: zero chroma). Curve: above 0.25 (linear signal, white = 1), diagonal of the purchased preset applied to the IIIa Normal curve; below 0.12, curve read on the histograms of the exports (the shadows that Lightroom and Thomas open); join between the two; gray rendered at 118/255 like the D40.",
  "courbe_sans_epaule": [
   32,
   32,
@@ -8731,5 +8731,5 @@
   "sans_epaule": -0.05,
   "avec_epaule": -0.1
  },
- "epaule": "La courbe mesurée a déjà son épaule (250/255 atteint au plus 0,1 IL avant l’épaule générique) : gardée telle quelle, seul le dernier sixième d’IL monte jusqu’au blanc (4095 à la pleine échelle). recettes_v1.epaule ; « courbe_sans_epaule » : la courbe mesurée seule ; seuil_blanc_250_il : entrée, en IL sous la pleine échelle, à partir de laquelle la courbe rend 250/255 ou plus."
+ "epaule": "The measured curve already has its shoulder (250/255 reached at most 0.1 EV before the generic shoulder): kept as is, only the last sixth of an EV climbs to white (4095 at full scale). recettes_v1.epaule; \"courbe_sans_epaule\": the measured curve alone; seuil_blanc_250_il: input, in EV below full scale, from which the curve renders 250/255 or more."
 }

@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Analyse des séances de calibration du D750 (octobre 2026) : modèle du traitement JPEG, choix des bases, recettes v1.
+"""Analysis of the D750 calibration sessions (October 2026): model of the JPEG processing, choice of the bases, v1 recipes.
 
-Données : blocs uniformes de chaque vue, produits par d750_blocs.py à partir des lots de séance
-(lot 1 pièce aux guitares, ISO auto ; lot 2 portrait ; lot 3 pédalier ; lot 4 bibliothèque ; lot 5 complément).
-Chaque JPEG est comparé à son propre NEF. Les écarts sont des ΔE2000 (médiane, 90e centile).
+Data: uniform blocks of each shot, produced by d750_blocs.py from the session batches
+(batch 1 guitar room, auto ISO; batch 2 portrait; batch 3 crankset; batch 4 library; batch 5 complement).
+Each JPEG is compared with its own NEF. The differences are ΔE2000 (median, 90th percentile).
 
-  d750_analyse.py modele <dossier des .npz> <sortie.json>          bases, curseurs, courbe perso, Monochrome, filtres
-  d750_analyse.py bases <dossier> <modele.json> <status_A/> <sortie.json>   meilleure base par profil couleur
-  d750_analyse.py nb <dossier> <modele.json> <sortie.json>                   Tri-X, HP5, FP4 : filtre, WB (Tri-X), courbe
-  d750_analyse.py balance <dossier> <modele.json> <status_A/> <sortie.json> "PROFIL:BASE,..." [--kelvins …] [--vm …]
-      effet d'une WB fixe (kelvins) et du réglage fin vert-magenta
-  d750_analyse.py validation <dossier> <modele.json> <status_A/> <sortie.json>   v0 photographiées, Portra actuel
-  d750_analyse.py cible-paires <paires.npz> <sortie.json> [--wb-libre] [--look <profil.xmp>] [--lisse 0.3] [--grain]   rendu logiciel mesuré
-      (Portra : le preset Portra ; avec --look, la table du profil est appliquée telle quelle, seule sa base est ajustée)
+  d750_analyse.py modele <folder of the .npz> <output.json>        bases, sliders, custom curve, Monochrome, filters
+  d750_analyse.py bases <folder> <modele.json> <status_A/> <output.json>    best base per color profile
+  d750_analyse.py nb <folder> <modele.json> <output.json>                    Tri-X, HP5, FP4: filter, WB (Tri-X), curve
+  d750_analyse.py balance <folder> <modele.json> <status_A/> <output.json> "PROFILE:BASE,..." [--kelvins …] [--vm …]
+      effect of a fixed WB (kelvins) and of green-magenta fine-tuning
+  d750_analyse.py validation <folder> <modele.json> <status_A/> <output.json>    photographed v0, current Portra
+  d750_analyse.py cible-paires <pairs.npz> <output.json> [--wb-libre] [--look <profile.xmp>] [--lisse 0.3] [--grain]   measured software rendering
+      (Portra: the Portra preset; with --look, the profile's table is applied as is, only its base is fitted)
   d750_analyse.py recettes <bases.json> <nb.json> <validation.json> <balance.json> <recettes/d750-v1/>
 
-Conventions :
-- x = RVB capteur, noir soustrait, fraction de la pleine échelle, balance de la vue appliquée (vert = 1) ;
-- rendu d'une base : code = étage_CbCr(T(V(r) · x · Mᵀ)), T même courbe sur R, V, B (d750_modele) ;
-- saturation et teinte : gain et rotation globaux dans le plan CbCr (BT.601) ; courbe perso : table de 257 valeurs
-  appliquée à la luma Y' (BT.601) en sortie de base, Cb et Cr inchangés (mesuré, voir le rapport) ;
-- scène : XYZ = k · M_cam · V(r) · x, M_cam ajustée sur la mire d'Imaging Resource (D750, 164 plages), k tel que le
-  gris de 18 % de cette mire soit à Y = 0,18 (calage du posemètre).
+Conventions:
+- x = sensor RGB, black subtracted, fraction of full scale, the shot's white balance applied (green = 1);
+- rendering of a base: code = CbCr_stage(T(V(r) · x · Mᵀ)), T same curve on R, G, B (d750_modele);
+- saturation and hue: global gain and rotation in the CbCr plane (BT.601); custom curve: table of 257 values
+  applied to the luma Y' (BT.601) at the output of the base, Cb and Cr unchanged (measured, see the report);
+- scene: XYZ = k · M_cam · V(r) · x, M_cam fitted on the Imaging Resource chart (D750, 164 patches), k such that the
+  18% gray of that chart is at Y = 0.18 (light meter setting).
 """
 import json
 import pathlib
@@ -35,20 +35,20 @@ sys.path.insert(0, str(ICI))
 import d750_modele as dm  # noqa: E402
 
 RACINE = ICI.parent
-LOTS = {'lot1': {'nom': 'pièce aux guitares', 'vig': 'f18'}, 'lot2': {'nom': 'portrait', 'vig': 'f18'},
-        'lot3': {'nom': 'pédalier', 'vig': None}, 'lot4': {'nom': 'bibliothèque', 'vig': 'f56'},
-        'lot5': {'nom': 'complément (bibliothèque)', 'vig': 'f56'}}
+LOTS = {'lot1': {'nom': 'guitar room', 'vig': 'f18'}, 'lot2': {'nom': 'portrait', 'vig': 'f18'},
+        'lot3': {'nom': 'crankset', 'vig': None}, 'lot4': {'nom': 'library', 'vig': 'f56'},
+        'lot5': {'nom': 'complement (library)', 'vig': 'f56'}}
 BASES = ['STANDARD', 'NEUTRE', 'SATURE', 'MONOCHROME', 'PORTRAIT', 'PAYSAGE', 'UNIFORME']
 COULEUR = [b for b in BASES if b != 'MONOCHROME']
 COURT = {b: b[:8] for b in BASES}
 APPRENTISSAGE = ['lot1', 'lot3', 'lot4']
-# passe critique : au 28 mm, la distorsion radiale ajustée diverge au-delà de 0,7 du demi-diagonale (facteur 1,04 à 0,8,
-# 1,26 au coin) et les blocs y sont mal recalés (écart du modèle 0,9 au centre, 5 au-delà de 0,8 au lot 4) : écartés
-RAYON_MAX_28MM = 0.7   # le lot 2 (peau) reste à part pour le contrôle des bases
+# critical pass: at 28 mm, the fitted radial distortion diverges beyond 0.7 of the half diagonal (factor 1.04 at 0.8,
+# 1.26 at the corner) and the blocks there are badly registered (model difference 0.9 in the center, 5 beyond 0.8 in batch 4): discarded
+RAYON_MAX_28MM = 0.7   # batch 2 (skin) stays apart for checking the bases
 NE = len(dm.ETAGE_NEUTRE)
 
 
-# --- données ------------------------------------------------------------------------------------------------
+# --- data ---------------------------------------------------------------------------------------------------
 _CACHE = {}
 
 
@@ -65,7 +65,7 @@ def charger(dossier, lot):
 
 
 def masque(d, k):
-    """Blocs uniformes et non écrêtés de la vue k (côté JPEG comme côté NEF)."""
+    """Uniform, unclipped blocks of shot k (on the JPEG side as well as on the NEF side)."""
     j, js, r, rs, rm = d['jpg'][k], d['jpg_std'][k], d['raw'][k], d['raw_std'][k], d['raw_max'][k]
     ok = d['dedans'] & (rm < 0.9) & (j.min(1) > 2) & (j.max(1) < 253) & (r.min(1) > 2e-4)
     ok &= js.max(1) < np.maximum(2.5, 0.04 * j.mean(1))
@@ -79,7 +79,7 @@ def vue(dossier, lot, nom, ref=None):
         return None
     k = d['noms'].index(nom)
     m = masque(d, k)
-    if LOTS[lot]['vig']:   # 28 mm, distorsion corrigée par le boîtier : recalage sûr seulement au centre (rapport §1.2)
+    if LOTS[lot]['vig']:   # 28 mm, distortion corrected by the camera: registration reliable only in the center (report §1.2)
         m &= d['rayon'] < RAYON_MAX_28MM
     for rnom in ([ref] if ref else []):
         if rnom in d['noms']:
@@ -97,12 +97,12 @@ def sous_ech(D, n, graine=0):
     return out
 
 
-# --- modèle d'une base ----------------------------------------------------------------------------------------
+# --- model of a base ------------------------------------------------------------------------------------------
 GROUPES_VIG = ['f18', 'f56']
 
 
 def base_rendu(p, x, r=None, vig=None, mono=False):
-    """p = dict(M (6) | w (3, Monochrome), courbe (28), etage (NE), vig {groupe: (a, b)}) → code sRGB (non écrêté)."""
+    """p = dict(M (6) | w (3, Monochrome), courbe (28), etage (NE), vig {group: (a, b)}) → sRGB code (not clipped)."""
     if vig and r is not None:
         x = x * dm.vignetage(p['vig'][vig], r)[:, None]
     if mono:
@@ -147,7 +147,7 @@ def ecart(p, d, mono=False, ops=None):
     return dm.de2000(dm.code_lab(np.clip(code, 0, 1)), dm.code_lab(d['j']))
 
 
-# --- opérateurs du Picture Control -------------------------------------------------------------------------
+# --- Picture Control operators -----------------------------------------------------------------------------
 def op_cbcr(code, gain=1.0, rot_deg=0.0):
     ycc = code @ dm.YCC.T
     t = np.radians(rot_deg)
@@ -156,7 +156,7 @@ def op_cbcr(code, gain=1.0, rot_deg=0.0):
 
 
 def op_courbe_luma(code, lut):
-    """Courbe perso (257 valeurs 0..1) sur la luma Y' (BT.601), Cb et Cr inchangés."""
+    """Custom curve (257 values 0..1) on the luma Y' (BT.601), Cb and Cr unchanged."""
     ycc = np.clip(code, 0, 1) @ dm.YCC.T
     y2 = np.interp(np.clip(ycc[:, 0], 0, 1), np.linspace(0, 1, 257), lut)
     return np.c_[y2, ycc[:, 1:]] @ dm.YCC_INV.T
@@ -174,7 +174,7 @@ def ajuster_op_cbcr(code, j):
 
 
 def lut_libre(code, j, mode='luma', n=16):
-    """Courbe monotone (n nœuds réguliers en code) qui mène `code` à `j` : effet d'un curseur tonal mesuré."""
+    """Monotonic curve (n regular nodes in code) that takes `code` to `j`: effect of a measured tonal slider."""
     xs = np.linspace(0, 1, n)
     cl = dm.code_lab(j)
     op = op_courbe_luma if mode == 'luma' else op_courbe_canaux
@@ -188,7 +188,7 @@ def lut_libre(code, j, mode='luma', n=16):
 
 
 def lut_recette(recette_json):
-    """Table de 257 valeurs (0..1) de la courbe d'une recette USB, ou None."""
+    """Table of 257 values (0..1) of a USB recipe's curve, or None."""
     import picture_control as pc
     f = pathlib.Path(recette_json)
     b = pc.bloc_recette(json.loads(f.read_text(encoding='utf-8')), str(f.parent))
@@ -207,7 +207,7 @@ def modele(dossier, sortie):
         if d is not None:
             out['lots'][lot] = {**LOTS[lot], 'vues': len(d['noms']), 'blocs_grille': int(d['dedans'].sum()),
                                 'geometrie': np.round(d['geometrie'], 5).tolist(), 'recalage': json.loads(str(d['qualite']))}
-    # 1. Standard d'abord : il fixe le vignetage (même objectif, même ouverture pour toutes les bases)
+    # 1. Standard first: it sets the vignetting (same lens, same aperture for all the bases)
     P = {}
     for b in ['STANDARD'] + [b for b in BASES if b != 'STANDARD']:
         mono = b == 'MONOCHROME'
@@ -221,7 +221,7 @@ def modele(dossier, sortie):
                 ev[lot] = {**dm.stats(ecart(p, v, mono)), 'n': len(v['x'])}
         out['bases'][b] = {'parametres': p, 'ecart_modele': ev}
         print(b, json.dumps(ev), flush=True)
-    # 2. saturation et teinte : gain et rotation CbCr appliqués à la sortie modélisée de la base, vue par vue
+    # 2. saturation and hue: CbCr gain and rotation applied to the modeled output of the base, shot by shot
     for b in COULEUR:
         rows = []
         for lot in LOTS:
@@ -238,7 +238,7 @@ def modele(dossier, sortie):
                                  'ecart_sans': dm.stats(e0), 'ecart_avec': dm.stats(e1)})
         out['curseurs'][b] = rows
         print(b, [(r['lot'], r['curseur'], r['cran'], r['gain_cbcr'], r['rotation_deg'], r['ecart_avec']['mediane']) for r in rows], flush=True)
-    # 3. courbe perso : identité et S, appliquées à la sortie de la base, sur la luma ou par canal
+    # 3. custom curve: identity and S, applied to the output of the base, on the luma or per channel
     luts = {'ID': np.linspace(0, 1, 257), 'S': np.array(pc.lut_points(S_POINTS)) / 32767}
     for b in ('STANDARD', 'NEUTRE', 'MONOCHROME', 'PORTRAIT'):
         for lot in LOTS:
@@ -252,8 +252,8 @@ def modele(dossier, sortie):
                 for mode, op in (('luma', op_courbe_luma), ('canaux', op_courbe_canaux)):
                     row[mode] = dm.stats(dm.de2000(dm.code_lab(np.clip(op(code, lut), 0, 1)), dm.code_lab(v['j'])))
                 out['courbe_perso'].append(row)
-                print('courbe', row, flush=True)
-    # 4. contraste : la courbe libre qui explique chaque cran (luma ou canaux)
+                print('curve', row, flush=True)
+    # 4. contrast: the free curve that explains each step (luma or channels)
     for b in ('STANDARD', 'MONOCHROME'):
         for lot in APPRENTISSAGE:
             for c in (-3, 3):
@@ -268,8 +268,8 @@ def modele(dossier, sortie):
                     row[mode] = dm.stats(dm.de2000(dm.code_lab(np.clip(op(code, lut), 0, 1)), dm.code_lab(v['j'])))
                     row[f'lut_{mode}_par_32'] = np.round(lut[::32] * 255, 1).tolist()
                 out['contraste'].append(row)
-                print('contraste', {k: v for k, v in row.items() if 'lut' not in k}, flush=True)
-    # 5. Monochrome : mélange de chaque filtre (poids sur x, le capteur équilibré), courbe commune à la base
+                print('contrast', {k: v for k, v in row.items() if 'lut' not in k}, flush=True)
+    # 5. Monochrome: mix of each filter (weights on x, the balanced sensor), curve common to the base
     for f in ('NONE', 'YELLOW', 'ORANGE', 'RED', 'GREEN'):
         nom = 'BASE MONOCHROME' if f == 'NONE' else f'MONOCHRO {f}'
         D = [v for lot in (['lot4'] if f == 'NONE' else ['lot5']) if (v := vue(dossier, lot, nom))]
@@ -286,40 +286,40 @@ def modele(dossier, sortie):
         e = np.concatenate([ecart({**pm, 'w': w.tolist()}, d, True) for d in D])
         out['filtres'][f] = {'poids_capteur': np.round(w, 4).tolist(), 'somme': round(float(w.sum()), 4), 'ecart': dm.stats(e),
                              'lot': D[0]['lot']}
-        print('filtre', f, out['filtres'][f], flush=True)
+        print('filter', f, out['filtres'][f], flush=True)
     pathlib.Path(sortie).write_text(json.dumps(out, ensure_ascii=False), encoding='utf-8')
     return out
 
 
 
-# --- scène : colorimétrie et échelle d'exposition -----------------------------------------------------------
+# --- scene: colorimetry and exposure scale -----------------------------------------------------------------
 def mire_ir():
-    """Mire d'Imaging Resource (D750, 164 plages) : x (même convention que les blocs), XYZ de référence (D65)."""
+    """Imaging Resource chart (D750, 164 patches): x (same convention as the blocks), reference XYZ (D65)."""
     d = json.loads((RACINE / 'recherche' / 'donnees-films' / 'd750-standard-ir.json').read_text(encoding='utf-8'))
     X, R = np.array(d['XYZ']), np.array(d['raw_equilibre'])
     w = R[18]
-    k = X[18, 1] / (d['blanc_mire_fraction_pleine_echelle'] * w[1] / w.max())   # Y par fraction de la pleine échelle (V)
+    k = X[18, 1] / (d['blanc_mire_fraction_pleine_echelle'] * w[1] / w.max())   # Y per fraction of full scale (G)
     return R / k, X, k, d['noms']
 
 
-COLORIMETRIE = 'poly'   # passe critique : la racine-polynôme bat la 3 × 3 en validation croisée sur la mire (1,20 contre 1,62)
+COLORIMETRIE = 'poly'   # critical pass: the root-polynomial beats the 3 × 3 in cross-validation on the chart (1.20 against 1.62)
 
 
 def traits(x):
-    """Termes de la racine-polynôme d'ordre 2 (Finlayson et al., 2015) : R, V, B, √RV, √VB, √RB (homogène de degré 1 :
-    même rendu à toute exposition)."""
+    """Terms of the root-polynomial of order 2 (Finlayson et al., 2015): R, G, B, √RG, √GB, √RB (homogeneous of degree 1:
+    same rendering at any exposure)."""
     x = np.clip(np.asarray(x, float), 0, None)
     return np.c_[x, np.sqrt(x[:, 0] * x[:, 1]), np.sqrt(x[:, 1] * x[:, 2]), np.sqrt(x[:, 0] * x[:, 2])]
 
 
 def cam_xyz(x, Mc):
-    """x (capteur équilibré) → XYZ, par la matrice 3 × 3 ou la racine-polynôme 3 × 6."""
+    """x (balanced sensor) → XYZ, by the 3 × 3 matrix or the 3 × 6 root-polynomial."""
     return x @ Mc.T if Mc.shape[1] == 3 else traits(x) @ Mc.T
 
 
 def matrice_camera(forme=None):
-    """M_cam : x équilibré → XYZ D65 (Y = fraction · k), ajustée en CIELAB sur la mire, un neutre restant neutre.
-    forme '3x3' (matrice) ou 'poly' (racine-polynôme, 3 × 6, par défaut : COLORIMETRIE)."""
+    """M_cam: balanced x → XYZ D65 (Y = fraction · k), fitted in CIELAB on the chart, a neutral staying neutral.
+    forme '3x3' (matrix) or 'poly' (root-polynomial, 3 × 6, by default: COLORIMETRIE)."""
     xm, X, k, _ = mire_ir()
     lab = dm.xyz_lab(X)
     blanc = dm.M709.sum(1)
@@ -327,7 +327,7 @@ def matrice_camera(forme=None):
 
     def M(q):
         A = q.reshape(3, n - 1)
-        return np.c_[A, blanc - A.sum(1)]   # lignes : un neutre (tous termes égaux) → blanc D65
+        return np.c_[A, blanc - A.sum(1)]   # rows: a neutral (all terms equal) → D65 white
     q0 = np.array([[0.73, 0.16], [0.24, 1.0], [0.03, -0.26]])
     q0 = np.c_[q0, np.zeros((3, n - 3))] if n == 6 else q0
     q0 = np.c_[q0[:, :2], q0[:, 2:]] if n == 3 else np.c_[q0[:, :2], np.zeros((3, 1)), q0[:, 2:4]]
@@ -344,7 +344,7 @@ def scene_xyz(x, Mc, k, vigp=None, r=None, vig=None):
 
 
 def peau(d):
-    """Blocs de peau du lot 2 : boîte du visage (relevée sur la vue 1) et couleur de peau dans le JPEG Standard."""
+    """Skin blocks of batch 2: box of the face (read on shot 1) and skin color in the Standard JPEG."""
     c = d['centres']
     lab = dm.code_lab(d['j'])
     h = np.degrees(np.arctan2(lab[:, 2], lab[:, 1]))
@@ -354,13 +354,13 @@ def peau(d):
 
 
 
-# --- rendu d'une recette ------------------------------------------------------------------------------------
-LOTS_CURSEURS = ('lot1', 'lot3', 'lot4', 'lot5')   # lot 2 : visage peu coloré, gain et rotation mal déterminés
+# --- rendering of a recipe ----------------------------------------------------------------------------------
+LOTS_CURSEURS = ('lot1', 'lot3', 'lot4', 'lot5')   # batch 2: face with little color, gain and rotation poorly determined
 
 
 def tables_curseurs(m):
-    """Par base : gain CbCr par cran de saturation, rotation (degrés) par cran de teinte ; médiane des lots, 0 → neutre,
-    crans non mesurés interpolés (ln du gain, rotation) entre les crans mesurés voisins."""
+    """Per base: CbCr gain per saturation step, rotation (degrees) per hue step; median of the batches, 0 → neutral,
+    unmeasured steps interpolated (ln of the gain, rotation) between the neighboring measured steps."""
     out = {}
     for b, rows in m['curseurs'].items():
         rows = [r for r in rows if r['lot'] in LOTS_CURSEURS]
@@ -384,7 +384,7 @@ def curseur(tab, b, cle, c):
 
 
 def lut_q(q):
-    """Courbe perso : 16 nœuds réguliers (codes), croissante, dans [0, 1] ; 257 valeurs."""
+    """Custom curve: 16 regular nodes (codes), increasing, in [0, 1]; 257 values."""
     y = np.minimum(np.cumsum(np.r_[np.exp(q[0]) - 1e-3, np.exp(q[1:])]), 1)
     return np.interp(np.linspace(0, 1, 257), np.linspace(0, 1, len(q)), y)
 
@@ -401,14 +401,14 @@ def rendu_recette(code_base, gain=1.0, rot=0.0, lut=None):
 
 
 
-# --- jeux d'évaluation ------------------------------------------------------------------------------------
-SECTEURS = [('rouge', 0, 45), ('orange, peau', 45, 75), ('jaune', 75, 105), ('vert-jaune', 105, 135), ('vert', 135, 165),
-            ('cyan-vert', 165, 200), ('cyan', 200, 235), ('bleu', 235, 290), ('violet', 290, 330), ('magenta', 330, 360)]
+# --- evaluation sets --------------------------------------------------------------------------------------
+SECTEURS = [('red', 0, 45), ('orange, skin', 45, 75), ('yellow', 75, 105), ('yellow-green', 105, 135), ('green', 135, 165),
+            ('cyan-green', 165, 200), ('cyan', 200, 235), ('blue', 235, 290), ('violet', 290, 330), ('magenta', 330, 360)]
 JEUX = ('scene', 'peau', 'mire')
 
 
 def jeux(dossier, m, n_scene=2500, graine=0):
-    """x (et rayon, vignetage) des trois jeux : scène (lots 3, 4, 1 : vue BASE STANDARD), peau (lot 2), mire IR."""
+    """x (and radius, vignetting) of the three sets: scene (batches 3, 4, 1: BASE STANDARD shot), skin (batch 2), IR chart."""
     out = {}
     sc = [v for lot in ('lot3', 'lot4', 'lot1') if (v := vue(dossier, lot, 'BASE STANDARD'))]
     sc = sous_ech(sc, n_scene, graine)
@@ -423,7 +423,7 @@ def jeux(dossier, m, n_scene=2500, graine=0):
 
 
 def base_jeu(P, b, J):
-    """Sortie modélisée de la base b pour un jeu (vignetage par groupe)."""
+    """Modeled output of base b for a set (vignetting by group)."""
     mono = b == 'MONOCHROME'
     out = np.zeros((len(J['x']), 3))
     for g in set(J['vig']):
@@ -442,18 +442,18 @@ def xyz_jeu(J, Mc, k, vigp):
     return out
 
 
-EQUILIBRE = 0   # passe critique : 0,5 (poids d'un bloc = blocs de son secteur^−0,5) testé, rejeté (rapport §7) ; 0 = chaque bloc pèse autant
+EQUILIBRE = 0   # critical pass: 0.5 (weight of a block = blocks in its sector^−0.5) tested, rejected (report §7); 0 = every block weighs the same
 
 
 def secteur(L, chroma_min=10):
-    """Indice du secteur de teinte (SECTEURS) de chaque couleur Lab, len(SECTEURS) pour les neutres."""
+    """Index of the hue sector (SECTEURS) of each Lab color, len(SECTEURS) for the neutrals."""
     h = np.degrees(np.arctan2(L[:, 2], L[:, 1])) % 360
     i = np.searchsorted([b for _, _, b in SECTEURS], h, side='right')
     return np.where(np.hypot(L[:, 1], L[:, 2]) > chroma_min, np.minimum(i, len(SECTEURS) - 1), len(SECTEURS))
 
 
 def poids_jeu(L, alpha=None):
-    """Poids par bloc d'un jeu (somme des carrés = 1 : chaque jeu pèse autant), plus fort pour les teintes rares."""
+    """Weight per block of a set (sum of squares = 1: every set weighs the same), higher for the rare hues."""
     alpha = EQUILIBRE if alpha is None else alpha
     s = secteur(L)
     n = np.bincount(s, minlength=len(SECTEURS) + 1)[s].astype(float)
@@ -462,9 +462,9 @@ def poids_jeu(L, alpha=None):
 
 
 def optimiser(codes, cibles, gain0=1.0, rot0=0.0, fixer=False, lut0=None, n=16):
-    """Saturation (gain), teinte (rotation) et courbe perso (luma) qui rapprochent les sorties de base `codes` (liste par
-    jeu) des cibles Lab ; chaque jeu pèse autant, et dans un jeu les teintes rares pèsent plus (EQUILIBRE).
-    fixer=True : gain et rotation imposés (crans entiers)."""
+    """Saturation (gain), hue (rotation) and custom curve (luma) that bring the base outputs `codes` (list per
+    set) closer to the Lab targets; every set weighs the same, and within a set the rare hues weigh more (EQUILIBRE).
+    fixer=True: gain and rotation imposed (integer steps)."""
     poids = [poids_jeu(L)[:, None] for L in cibles]
     q0 = q_lut(np.linspace(0, 1, 257) if lut0 is None else lut0, n)
 
@@ -537,11 +537,11 @@ def bases(dossier, chemin_modele, status_a, sortie, profils=None):
 
 
 
-# --- noir et blanc -----------------------------------------------------------------------------------------
+# --- black and white ---------------------------------------------------------------------------------------
 def gains_kelvin(K, Mc, ref=5600):
-    """Gains (R, V, B) que la WB réglée à K applique en plus de celle à `ref`, sur x : c(ref) / c(K), c = RVB capteur
-    équilibré de l'illuminant (lumière du jour CIE au-dessus de 4 000 K, corps noir en dessous). Calcul, à vérifier sur
-    les coefficients notés dans un NEF pris à K (WB_RBLevels)."""
+    """Gains (R, G, B) that the WB set at K applies on top of that at `ref`, on x: c(ref) / c(K), c = balanced sensor
+    RGB of the illuminant (CIE daylight above 4,000 K, blackbody below). Computation, to be verified on
+    the coefficients recorded in a NEF taken at K (WB_RBLevels)."""
     import colour
 
     def xyz(T):
@@ -555,19 +555,19 @@ def gains_kelvin(K, Mc, ref=5600):
 
 
 def lut_trix_actuel(m):
-    """« TRI-X » actuel de Thomas : Monochrome, filtre orange, contraste +3 (courbe du cran mesurée, luma)."""
+    """Thomas's current "TRI-X": Monochrome, orange filter, contrast +3 (measured curve of the step, luma)."""
     rows = [r for r in m['contraste'] if r['base'] == 'MONOCHROME' and r['cran'] == 3]
     t = np.median([r['lut_luma_par_32'] for r in rows], 0) / 255
-    return np.interp(np.linspace(0, 1, 257), np.arange(0, 257, 32) / 256, t)   # table relevée tous les 32 crans
+    return np.interp(np.linspace(0, 1, 257), np.arange(0, 257, 32) / 256, t)   # table read every 32 steps
 
 
-CENTILES = {   # perspectives-d200-xt4-d750.md §3.3 (L*, médiane par image) : JPEG « TRI-X » actuel → scans retouchés
+CENTILES = {   # perspectives-d200-xt4-d750.md §3.3 (L*, median per image): current "TRI-X" JPEG → retouched scans
     'jpeg_trix_actuel': [2, 11, 37, 64, 80, 90], 'hp5_scans': [8, 32, 60, 79, 90, 94], 'trix_scans': [5, 23, 50, 72, 89, 96]}
 
 
 def courbe_hp5_scans(m, k):
-    """Cible tonale HP5 « à la Thomas » : la tonalité du TRI-X actuel (Monochrome + contraste +3, sans D-Lighting)
-    ramenée centile par centile sur ses scans HP5 retouchés. Renvoie Y scène → code."""
+    """HP5 tonal target "Thomas's way": the tonality of the current TRI-X (Monochrome + contrast +3, without D-Lighting)
+    brought percentile by percentile to Thomas's retouched HP5 scans. Returns scene Y → code."""
     pm = m['bases']['MONOCHROME']['parametres']
     w = np.array(m['filtres']['ORANGE']['poids_capteur'])
     lut = lut_trix_actuel(m)
@@ -592,9 +592,9 @@ def noir_et_blanc(dossier, chemin_modele, sortie):
     xyz = {j: xyz_jeu(J[j], Mc, k, P['STANDARD']['vig']) for j in JEUX}
     pm = P['MONOCHROME']
     cibles = {
-        'TRI-X': (dc.cible_nb('preset_trix', dc.courbe_trix_preset()), 'mélange et courbe du preset Tri-X'),
-        'HP5': (dc.cible_nb('hp5_fiche', courbe_hp5_scans(m, k)), 'mélange de la fiche Ilford, tonalité de ses scans HP5'),
-        'FP4': (dc.cible_nb('fp4_fiche', dc.courbe_film('fp4')), 'mélange et courbe de la fiche Ilford (Ilfotec HC)'),
+        'TRI-X': (dc.cible_nb('preset_trix', dc.courbe_trix_preset()), 'mix and curve of the Tri-X preset'),
+        'HP5': (dc.cible_nb('hp5_fiche', courbe_hp5_scans(m, k)), "mix from the Ilford datasheet, tonality of Thomas's HP5 scans"),
+        'FP4': (dc.cible_nb('fp4_fiche', dc.courbe_film('fp4')), 'mix and curve from the Ilford datasheet (Ilfotec HC)'),
     }
     kelvins = [5000, 5600, 6250, 7100, 8000, 9100, 10000]
     out = {'kelvins': kelvins, 'gains_kelvin': {K: gains_kelvin(K, Mc).round(4).tolist() for K in kelvins}, 'profils': {}}
@@ -617,14 +617,14 @@ def noir_et_blanc(dossier, chemin_modele, sortie):
 
 
 
-# --- validation : les v0 et le Portra actuel, photographiés --------------------------------------------------
+# --- validation: the v0 recipes and the current Portra, photographed -----------------------------------------
 V0 = {'CHROME V0': ('chrome', 'CLASSIC CHROME'), 'CLASSIC NEG V0': ('classic-neg', 'CLASSIC NEG'),
       'KODACHROME V0': ('kodachrome', 'KODACHROME'), 'TRI-X DDX V0': ('tri-x', None), 'HP5 DDX V0': ('hp5', None),
       'FP4 DDX V0': ('fp4', None)}
 
 
 def rendu_complet(P, tab, r, v):
-    """Rendu modélisé d'une recette lue (bloc décodé r) sur la vue v."""
+    """Modeled rendering of a recipe as read (decoded block r) on shot v."""
     b = {v: k for k, v in NOM_BASE.items()}.get(r['base'], r['base'].upper().replace('É', 'E'))
     mono = b == 'MONOCHROME'
     p = P[b]
@@ -662,7 +662,7 @@ def validation(dossier, chemin_modele, status_a, sortie):
                 row['base_brute_contre_cible'] = dm.stats(dm.de2000(dm.code_lab(np.clip(base_rendu(P['STANDARD'], v['x'], v['r'], v['vig']), 0, 1)), L))
             out['v0'].append(row)
             print(json.dumps(row), flush=True)
-    # Portra actuel : Portrait, saturation +1, teinte −1, luminosité +1 (non mesurée : courbe libre ajustée)
+    # current Portra: Portrait, saturation +1, hue −1, brightness +1 (not measured: free curve fitted)
     v = vue(dossier, 'lot2', 'PORTRA ACTUEL')
     r = pc.lire_bloc_ptp((pathlib.Path(dossier).parent / 'data' / 'lot2' / 'blocs' / '24.bin').read_bytes()) \
         if (pathlib.Path(dossier).parent / 'data' / 'lot2' / 'blocs' / '24.bin').exists() else \
@@ -686,9 +686,9 @@ KELVINS = (4000, 4500, 5000, 5300, 5600, 6250, 7100, 8000, 10000)
 
 
 def balance(dossier, chemin_modele, status_a, sortie, essais, kelvins=KELVINS, vm=(0.0,)):
-    """Effet d'une WB fixe différente de 5 600 K (la scène, elle, ne change pas) : essais = [(profil, base ou filtre)].
-    vm : décalages vert-magenta, en ln du gain du vert capteur (> 0 : plus de vert, image plus magenta), l'axe G-M du
-    réglage fin (pas d'un cran : à lire dans les WB_RBLevels d'un NEF). Pour les profils N&B, cibles de noir_et_blanc."""
+    """Effect of a fixed WB other than 5,600 K (the scene itself does not change): essais = [(profile, base or filter)].
+    vm: green-magenta shifts, in ln of the gain of the sensor's green (> 0: more green, image more magenta), the G-M axis of
+    fine-tuning (size of a step: to be read in the WB_RBLevels of a NEF). For the B&W profiles, targets from noir_et_blanc."""
     import d750_cibles as dc
     m = json.loads(pathlib.Path(chemin_modele).read_text(encoding='utf-8'))
     P = {b: m['bases'][b]['parametres'] for b in BASES}
@@ -725,23 +725,23 @@ def balance(dossier, chemin_modele, status_a, sortie, essais, kelvins=KELVINS, v
 
 
 
-# --- recettes v1 --------------------------------------------------------------------------------------------
-# netteté et clarté : non mesurées par les séances (blocs uniformes) ; reprises des Picture Control actuels de Thomas
-# quand il en a un (sonde USB d’octobre 2026), sinon accentuation 3 (défaut de Standard) et clarté 0
-# (emplacement, cible, nom dans le boîtier, fichier, netteté et clarté). Thomas veut des noms sans version dans le
-# boîtier (octobre 2026) : la version est dans le nom du fichier et dans resume.json.
+# --- v1 recipes ---------------------------------------------------------------------------------------------
+# sharpening and clarity: not measured by the sessions (uniform blocks); taken from Thomas's current Picture Controls
+# when there is one (October 2026 USB probe), otherwise sharpening 3 (Standard's default) and clarity 0
+# (slot, target, name in the camera, file, sharpening and clarity). Thomas wants names without a version in the
+# camera (October 2026): the version is in the file name and in resume.json.
 EMPLACEMENTS = [
-    ('C-1', 'KODACHROME VIF', 'KODACHROME', 'kodachrome-v2', {'accentuation': 4, 'clarte': 1}),   # rapport §3.5 bis
+    ('C-1', 'KODACHROME VIF', 'KODACHROME', 'kodachrome-v2', {'accentuation': 4, 'clarte': 1}),   # report §3.5 bis
     ('C-2', 'CLASSIC CHROME', 'CLASSIC CHROME', 'classic-chrome-v1', {'accentuation': 3, 'clarte': 0}),
     ('C-3', 'CLASSIC NEG', 'CLASSIC NEG', 'classic-neg-v1', {'accentuation': 3, 'clarte': 0}),
     ('C-4', 'POSITIVE', 'POSITIVE', 'positive-v1', {'accentuation': 3, 'clarte': 0}),
-    ('C-5', 'PORTRA ESPRIT', 'PORTRA 400', 'portra-400-v2', {'accentuation': 4, 'clarte': 0}),   # rapport §3.6 bis
+    ('C-5', 'PORTRA ESPRIT', 'PORTRA 400', 'portra-400-v2', {'accentuation': 4, 'clarte': 0}),   # report §3.6 bis
     ('C-6', 'HASSELBLAD', 'HASSELBLAD', 'hasselblad-v1', {'accentuation': 3, 'clarte': 0}),
     ('C-7', 'TRI-X', 'TRI-X', 'tri-x-v1', {'accentuation': 5, 'clarte': 1}),
     ('C-8', 'HP5', 'HP5+', 'hp5-v1', {'accentuation': 4, 'clarte': -1}),
     ('C-9', 'FP4', 'FP4+', 'fp4-v1', {'accentuation': 4, 'clarte': 0}),
 ]
-VARIANTES = []   # première livraison (octobre 2026) : pas de variante ; ex. ('PORTRA SCANS', 'PORTRA SCANS V1', {...})
+VARIANTES = []   # first delivery (October 2026): no variant; e.g. ('PORTRA SCANS', 'PORTRA SCANS V1', {...})
 NOM_BASE = {'STANDARD': 'Standard', 'NEUTRE': 'Neutral', 'SATURE': 'Vivid', 'MONOCHROME': 'Monochrome', 'PORTRAIT': 'Portrait',
             'PAYSAGE': 'Landscape', 'UNIFORME': 'Flat'}
 
@@ -751,19 +751,19 @@ def lut_entiers(lut):
     return np.maximum.accumulate(v).tolist()
 
 
-# WB conseillée et recette calculée pour elle (balance.json). v1 : Kodachrome Mallett, Neutre à 5 000 K ; v2 : cible
-# spektrafilm +20 %, Standard à 6 250 K (rapport §3.5 bis)
+# recommended WB and recipe computed for it (balance.json). v1: Mallett Kodachrome, Neutral at 5,000 K; v2: spektrafilm
+# target +20%, Standard at 6,250 K (report §3.5 bis)
 WB_CHOIX = {'KODACHROME VIF': ('STANDARD', 6250)}
-# Tri-X (U1) : « vert » et « aucun » à 10 000 K sont à 0,05 de score (1,26 et 1,31), sous la précision du modèle ; on garde « aucun »
+# Tri-X (U1): "green" and "none" at 10,000 K are within 0.05 of score (1.26 and 1.31), below the precision of the model; "none" is kept
 NB_CHOIX = {'TRI-X': ('NONE', 10000)}
 
 
 def recettes(chemin_bases, chemin_nb, chemin_validation, dossier_sortie, choix=None, chemin_balance=None):
-    """Écrit une recette USB par emplacement (format de recettes/d750-v0/usb) et resume.json (écarts prévus).
-    choix : {profil: base} pour imposer une base (sinon la meilleure du classement) ; chemin_balance : recettes
-    calculées pour une autre WB (WB_CHOIX), la recette à 5 600 K est alors écrite en variante."""
+    """Writes one USB recipe per slot (format of recettes/d750-v0/usb) and resume.json (predicted differences).
+    choix: {profile: base} to impose a base (otherwise the best of the ranking); chemin_balance: recipes
+    computed for another WB (WB_CHOIX), the 5,600 K recipe is then written as a variant."""
     import picture_control as pc
-    B = {'profils': {}}   # chemin_bases : un fichier de `bases`, ou plusieurs séparés par des virgules
+    B = {'profils': {}}   # chemin_bases: one `bases` file, or several separated by commas
     for c in str(chemin_bases).split(','):
         B['profils'].update(json.loads(pathlib.Path(c).read_text(encoding='utf-8'))['profils'])
     N = json.loads(pathlib.Path(chemin_nb).read_text(encoding='utf-8'))
@@ -782,7 +782,7 @@ def recettes(chemin_bases, chemin_nb, chemin_validation, dossier_sortie, choix=N
             rec = {'nom': nom, 'base': NOM_BASE[bw], 'reglages': {**fixes, 'saturation': r['saturation'], 'teinte': r['teinte']},
                    'courbe': {'lut': lut_entiers(r['lut_257'])}}
             info.update(base=bw, saturation=r['saturation'], teinte=r['teinte'], kelvin=K, ecarts_prevus=r['ecarts'])
-            if profil in B['profils']:   # variante à 5 600 K, si la cible a aussi été passée à `bases`
+            if profil in B['profils']:   # 5,600 K variant, if the target was also passed to `bases`
                 r5 = B['profils'][profil][0]
                 var = {'nom': f'{nom} 5600K'[:19], 'base': NOM_BASE[r5['base']],
                        'reglages': {**fixes, 'saturation': r5['saturation'], 'teinte': r5['teinte']}, 'courbe': {'lut': lut_entiers(r5['lut_257'])}}
@@ -803,7 +803,7 @@ def recettes(chemin_bases, chemin_nb, chemin_validation, dossier_sortie, choix=N
             rec = {'nom': nom, 'base': 'Monochrome', 'reglages': {**fixes, 'filtre': r['filtre'].lower()},
                    'courbe': {'lut': lut_entiers(r['lut_257'])}}
             info.update(base='MONOCHROME', filtre=r['filtre'], kelvin=r['kelvin'], ecarts_prevus=r['ecarts'], cible=N['profils'][profil]['cible'])
-        else:   # Portra : traduction fidèle du Portra actuel, faute de cible (voir le rapport)
+        else:   # Portra: faithful translation of the current Portra, for lack of a target (see the report)
             pa = V['portra_actuel']['reglages']
             rec = {'nom': nom, 'base': 'Portrait', 'reglages': {**fixes, 'saturation': pa.get('saturation', 1), 'teinte': pa.get('teinte', -1),
                                                                'contraste': pa.get('contraste', 0), 'luminosite': pa.get('luminosite', 1)}}
@@ -814,7 +814,7 @@ def recettes(chemin_bases, chemin_nb, chemin_validation, dossier_sortie, choix=N
         (sortie / 'usb' / f"{fichier}.json").write_text(json.dumps(rec, ensure_ascii=False), encoding='utf-8')
         resume.append(info)
         print(slot, nom, len(b), {k: r2[k] for k in r2 if k not in ('lut', 'courbe_entete')}, flush=True)
-    # variantes à départager au lot de contrôle (Portra : options 1 et 2, rapport §3.6)
+    # variants to be decided between in the control batch (Portra: options 1 and 2, report §3.6)
     for profil, nom, fixes in VARIANTES:
         if profil not in B['profils']:
             continue
@@ -826,14 +826,14 @@ def recettes(chemin_bases, chemin_nb, chemin_validation, dossier_sortie, choix=N
         (sortie / 'usb' / f).write_text(json.dumps(rec, ensure_ascii=False), encoding='utf-8')
         resume.append({'emplacement': 'variante', 'profil': profil, 'nom': nom, 'base': r['base'], 'saturation': r['saturation'],
                        'teinte': r['teinte'], 'ecarts_prevus': r['ecarts'], 'base_brute': r['brut'], 'fichier': f'usb/{f}'})
-        print('variante', nom, r['base'], r['saturation'], r['teinte'], flush=True)
+        print('variant', nom, r['base'], r['saturation'], r['teinte'], flush=True)
     (sortie / 'resume.json').write_text(json.dumps(resume, ensure_ascii=False, indent=1), encoding='utf-8')
     return resume
 
 
 
 def detail_lots(dossier, chemin_modele, chemin_bases, status_a, profil):
-    """Écarts par lot (scène) des recettes optimisées de chaque base pour un profil : la base retenue l'est-elle partout ?"""
+    """Differences per batch (scene) of each base's optimized recipes for a profile: is the retained base the best everywhere?"""
     import d750_cibles as dc
     m = json.loads(pathlib.Path(chemin_modele).read_text(encoding='utf-8'))
     B = json.loads(pathlib.Path(chemin_bases).read_text(encoding='utf-8'))['profils'][profil]
@@ -854,20 +854,20 @@ def detail_lots(dossier, chemin_modele, chemin_bases, status_a, profil):
 
 
 
-# --- cible mesurée sur paires NEF + export (Portra : le preset Portra) ---------------------------------------
+# --- target measured on NEF + export pairs (Portra: the Portra preset) ---------------------------------------
 def cible_paires(chemin_npz, sortie, wb_libre=False, graine=0, par_image=1500, look=None, lisse=0.0, grain=False):
-    """Modèle d'un rendu logiciel à partir de paires NEF du D750 + JPEG exporté :
-    Lab = étage_CbCr(T(K · XYZ_scène · g_image)), K 3 × 3, T courbe croissante (même sur les trois canaux), g_image un
-    gain d'exposition par photo. Avec `look` (profil Look de Lightroom connu, ex. le preset Portra) : seule la base que
-    Lightroom met sous le Look est ajustée (T(K · XYZ) en Adobe RGB gamma 2,2, sans étage), puis la vraie table est
-    appliquée ; la cible tient alors sur toutes les couleurs, même celles absentes des paires. Autres paramètres :
-    gain d'exposition par photo (réglages d'exposition du logiciel), et si wb_libre un gain R et B par photo (WB changée
-    dans le logiciel). Une photo sur quatre est tenue à part (seuls ses gains sont ajustés). Le gain médian est reporté dans
-    K : la luminosité moyenne des exports devient celle de la cible.
-    lisse : pénalité sur les variations de pente de la courbe d'un nœud à l'autre (sans elle, la courbe peut sauter dans
-    les tons où les paires ont peu de blocs, ex. un saut de L* 5 à 44 sur un diaphragme dans les ombres).
-    grain : exports avec du grain (ex. le preset Portra) ; le seuil d'uniformité du JPEG passe de 2,5 à 8 niveaux, sinon presque
-    tous les blocs sous le gris moyen sont rejetés (l'uniformité reste assurée par le critère sur le NEF)."""
+    """Model of a software rendering from pairs of D750 NEF + exported JPEG:
+    Lab = CbCr_stage(T(K · XYZ_scene · g_image)), K 3 × 3, T increasing curve (same on the three channels), g_image an
+    exposure gain per photo. With `look` (known Lightroom Look profile, e.g. the Portra preset): only the base that
+    Lightroom puts under the Look is fitted (T(K · XYZ) in Adobe RGB gamma 2.2, without the stage), then the real table is
+    applied; the target then holds on all colors, even those missing from the pairs. Other parameters:
+    exposure gain per photo (the software's exposure adjustments), and if wb_libre an R and B gain per photo (WB changed
+    in the software). One photo out of four is held out (only its gains are fitted). The median gain is carried over into
+    K: the mean brightness of the exports becomes that of the target.
+    lisse: penalty on the changes of slope of the curve from one node to the next (without it, the curve may jump in
+    the tones where the pairs have few blocks, e.g. a jump from L* 5 to 44 over one stop in the shadows).
+    grain: exports with grain (e.g. the Portra preset); the uniformity threshold of the JPEG goes from 2.5 to 8 levels, otherwise almost
+    all the blocks below mid-gray are rejected (uniformity is still ensured by the criterion on the NEF)."""
     d = dict(np.load(chemin_npz, allow_pickle=True))
     Mc, k, _ = matrice_camera()
     j, js, x, xs, xm, img = d['jpg'], d['jpg_std'], d['raw'], d['raw_std'], d['raw_max'], d['image']
@@ -905,10 +905,10 @@ def cible_paires(chemin_npz, sortie, wb_libre=False, graine=0, par_image=1500, l
 
     q0 = np.r_[K0.ravel(), dm.courbe_init(), np.zeros(NE), np.zeros(nI), np.zeros(nw)]
     res = lambda q, m: (dm.code_lab(np.clip(sortie_(q, X[m], I[m]), 0, 1)) - L[m]).ravel()
-    utiles = dm.NOEUDS * 2.5 < 1   # nœuds sous l'écrêtage de la courbe de départ
+    utiles = dm.NOEUDS * 2.5 < 1   # nodes under the clipping of the starting curve
     pen = lambda q: lisse * np.sqrt(tr.sum()) * np.diff(q[9:9 + 28][utiles])
     q = least_squares(lambda q: np.r_[res(q, tr), pen(q)], q0, loss='soft_l1', f_scale=2, max_nfev=600).x
-    # photos tenues à part : seuls leurs gains (et WB) bougent
+    # held-out photos: only their gains (and WB) move
     libres = np.r_[9 + 28 + NE + np.flatnonzero(np.isin(ids, test))]
     if wb_libre:
         libres = np.r_[libres, [9 + 28 + NE + nI + 2 * i + c for i in np.flatnonzero(np.isin(ids, test)) for c in (0, 1)]]
@@ -917,7 +917,7 @@ def cible_paires(chemin_npz, sortie, wb_libre=False, graine=0, par_image=1500, l
         qq = q.copy()
         qq[libres] = v
         return res(qq, ~tr)
-    if (~tr).any():   # départ au gain médian des photos d'ajustement (sinon images écrêtées, gradient nul)
+    if (~tr).any():   # start at the median gain of the fitting photos (otherwise clipped images, zero gradient)
         g0 = 9 + 28 + NE + np.flatnonzero(np.isin(ids, test))
         q[g0] = np.median(np.delete(q[9 + 28 + NE:9 + 28 + NE + nI], np.flatnonzero(np.isin(ids, test))))
         q[libres] = least_squares(res_test, q[libres], loss='soft_l1', f_scale=2).x
@@ -937,9 +937,9 @@ def cible_paires(chemin_npz, sortie, wb_libre=False, graine=0, par_image=1500, l
 
 
 def scans(dossier, sortie=None, cote=600):
-    """Signature d'un film sur des scans (ex. Portra 400 de Thomas) : centiles de L* et teinte des tons neutres
-    (chroma < 12) par tranche de clarté, médiane par image puis médiane des images. Aucune scène de référence : c'est un
-    contrôle de tendance (ombres froides ou chaudes, hautes lumières, densité), pas une cible couleur par couleur."""
+    """Signature of a film on scans (e.g. Thomas's Portra 400): percentiles of L* and tint of the neutral tones
+    (chroma < 12) per lightness band, median per image then median of the images. No reference scene: this is a
+    trend check (cold or warm shadows, highlights, density), not a color-by-color target."""
     import glob
     from d750_blocs import jpeg_srgb
     fs = sorted(glob.glob(str(pathlib.Path(dossier) / '*.jp*g')) + glob.glob(str(pathlib.Path(dossier) / '*.JP*G')))
@@ -966,10 +966,10 @@ def scans(dossier, sortie=None, cote=600):
 
 
 
-# --- passe critique ------------------------------------------------------------------------------------------
+# --- critical pass -------------------------------------------------------------------------------------------
 def ecarts_par_teinte(Lp, Lt, chroma_min=10):
-    """Écart prévu contre cible par secteur de teinte de la cible : ΔE2000 médian, décalage de teinte (degrés, prévu −
-    cible), rapport de chroma, écart de L*."""
+    """Predicted difference against the target per hue sector of the target: median ΔE2000, hue shift (degrees, predicted −
+    target), chroma ratio, difference in L*."""
     Ct, Cp = np.hypot(*Lt[:, 1:].T), np.hypot(*Lp[:, 1:].T)
     ht = np.degrees(np.arctan2(Lt[:, 2], Lt[:, 1])) % 360
     dh = (np.degrees(np.arctan2(Lp[:, 2], Lp[:, 1])) - ht + 180) % 360 - 180
@@ -982,7 +982,7 @@ def ecarts_par_teinte(Lp, Lt, chroma_min=10):
                         'teinte_deg': round(float(np.median(dh[m])), 1), 'chroma_x': round(float(np.median(Cp[m] / Ct[m])), 2),
                         'dL': round(float(np.median(Lp[m, 0] - Lt[m, 0])), 1)})
     m = Ct <= chroma_min
-    out.append({'secteur': 'neutres', 'n': int(m.sum()), 'dE': round(float(np.median(e[m])), 2),
+    out.append({'secteur': 'neutrals', 'n': int(m.sum()), 'dE': round(float(np.median(e[m])), 2),
                 'da': round(float(np.median(Lp[m, 1] - Lt[m, 1])), 1), 'db': round(float(np.median(Lp[m, 2] - Lt[m, 2])), 1),
                 'dL': round(float(np.median(Lp[m, 0] - Lt[m, 0])), 1)})
     return out
@@ -990,8 +990,8 @@ def ecarts_par_teinte(Lp, Lt, chroma_min=10):
 
 
 def evaluer_recettes(dossier, chemin_modele, status_a, recettes):
-    """Écarts d'une liste de recettes (dicts : profil, base, saturation, teinte, lut_257, kelvin, vert_magenta, filtre)
-    contre leur cible, avec la colorimétrie et les jeux courants : par jeu, et par secteur de teinte (scène + mire)."""
+    """Differences of a list of recipes (dicts: profil, base, saturation, teinte, lut_257, kelvin, vert_magenta, filtre)
+    against their target, with the current colorimetry and sets: per set, and per hue sector (scene + chart)."""
     import d750_cibles as dc
     m = json.loads(pathlib.Path(chemin_modele).read_text(encoding='utf-8'))
     P = {b: m['bases'][b]['parametres'] for b in BASES}

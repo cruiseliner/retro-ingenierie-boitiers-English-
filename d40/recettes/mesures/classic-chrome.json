@@ -1,5 +1,5 @@
 {
- "source": "13 paires RAW+JPEG (<dossier de travail>/paires/ech-Classic_Chrome), JPEG sRGB, 31344 blocs ; D40 : camspec (Jiang et al. 2013)",
+ "source": "13 RAW+JPEG pairs (<workdir>/paires/ech-Classic_Chrome), JPEG sRGB, 31344 blocks; D40: camspec (Jiang et al. 2013)",
  "ajustement_dE2000": {
   "mediane": 0.82,
   "moyenne": 0.94,

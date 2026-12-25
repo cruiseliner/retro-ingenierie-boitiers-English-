@@ -1,5 +1,5 @@
 {
- "_source": "octobre 2026 : « esprit Portra » demandé par Thomas, équilibre entre ses Portra 400 scannées et le preset Portra tel qu'il le règle, plus de poids au film",
+ "_source": "October 2026: \"Portra spirit\" requested by Thomas, balance between Thomas's scanned Portra 400s and the Portra preset as Thomas adjusts it, more weight to the film",
  "poids_film": 0.65,
  "centiles": [
   5,
@@ -77,7 +77,7 @@
   ]
  ],
  "sources": {
-  "src": "22 exports Lightroom du preset Portra à 50 % + réglage auto de Thomas ",
-  "dst": "73 scans Portra 400 retouchés (aperçus Lightroom, portra-cibles.zip)"
+  "src": "22 Lightroom exports of the Portra preset at 50% + Thomas's auto adjustment ",
+  "dst": "73 retouched Portra 400 scans (Lightroom previews, portra-cibles.zip)"
  }
 }

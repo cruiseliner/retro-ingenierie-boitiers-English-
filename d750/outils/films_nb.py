@@ -1,41 +1,41 @@
 #!/usr/bin/env python3
-"""Rendus noir et blanc du D40 (Tri-X 400, HP5 Plus, FP4 Plus) : pondération R, G, B de la matrice (trois lignes
-identiques, donc sortie grise) et courbe de tons, d'après les fiches techniques des films et un tirage standard.
+"""Black and white renderings of the D40 (Tri-X 400, HP5 Plus, FP4 Plus): R, G, B weighting of the matrix (three identical
+rows, hence gray output) and tone curve, from the film datasheets and a standard print.
 
-Sources (relevées en octobre 2026, courbes numérisées à la main ou au pixel sur les graphiques des fiches) :
-- Kodak Professional Tri-X 320 et 400, fiche F-4017 (Kodak Alaris, octobre 2021) : « Spectral Sensitivity
-  Curves », courbe D = 1,0 au-dessus du voile (log sensibilité, sensibilité = 1 / exposition en erg/cm²) ;
-  « Characteristic Curves, Tri-X 400 / 400TX 35 mm », révélateur T-MAX, 6 min à 20 °C (indice de contraste
-  ≈ 0,56, celui que vise la fiche).
+Sources (collected in October 2026, curves digitized by hand or by pixel on the datasheets' graphs):
+- Kodak Professional Tri-X 320 and 400, datasheet F-4017 (Kodak Alaris, October 2021): "Spectral Sensitivity
+  Curves", curve D = 1.0 above fog (log sensitivity, sensitivity = 1 / exposure in erg/cm²);
+  "Characteristic Curves, Tri-X 400 / 400TX 35 mm", T-MAX developer, 6 min at 20 °C (contrast index
+  ≈ 0.56, the one the datasheet aims for).
   https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf
-- Ilford HP5 Plus, fiche technique Ilford (juin 2010) : « Wedge spectrogram to tungsten light (2850 K) »,
-  lu comme une réponse relative linéaire à une source de 2 850 K (on divise par le corps noir à 2 850 K pour
-  revenir à une sensibilité par énergie) ; « Characteristic curves », Ilfotec HC 1+31, 6 min 30 à 20 °C.
-  https://www.ilfordphoto.com/amfile/file/download/file/1903/product/691/ (copie lue : kennethleegallery.com/pdf/HP5Plus.pdf)
-- Ilford FP4 Plus, fiche Ilford d'avril 2004 (graphiques vectoriels, lus dans le PDF par fiches_vectorielles.py,
-  données complètes dans recherche/donnees-films/fp4-plus.json ; la fiche Ilford de novembre 2018 reprend les mêmes
-  graphiques en image) : « Wedge spectrogram to tungsten light (2850K) », même lecture que HP5 ; « Characteristic
-  curve », Ilfotec HC 1+31, 8 min à 20 °C. https://125px.com/docs/film/ilford/FP4+-200404.pdf
-- Sensibilités spectrales du D40 : base camspec (Jiang et al. 2013), voir matrices_spectrales.py.
-- Tirage : papier grade 2, ISO 6846 (étendue d'exposition R 100 à 120 pour le grade 2, ici 1,10 log), Dmin 0,05,
-  Dmax 2,10 (papier RC brillant), courbe logistique en log d'exposition ; noir et blanc du papier ramenés à 0 et
-  255 (comme un scan de tirage). Exposition du tirage : un gris que la courbe IIIa du D40 rend 118/255 garde ce rendu.
+- Ilford HP5 Plus, Ilford technical datasheet (June 2010): "Wedge spectrogram to tungsten light (2850 K)",
+  read as a relative linear response to a 2,850 K source (divided by the 2,850 K blackbody to
+  get back to a sensitivity per energy); "Characteristic curves", Ilfotec HC 1+31, 6 min 30 at 20 °C.
+  https://www.ilfordphoto.com/amfile/file/download/file/1903/product/691/ (copy read: kennethleegallery.com/pdf/HP5Plus.pdf)
+- Ilford FP4 Plus, Ilford datasheet of April 2004 (vector graphs, read in the PDF by fiches_vectorielles.py,
+  full data in recherche/donnees-films/fp4-plus.json; the Ilford datasheet of November 2018 reuses the same
+  graphs as images): "Wedge spectrogram to tungsten light (2850K)", same reading as HP5; "Characteristic
+  curve", Ilfotec HC 1+31, 8 min at 20 °C. https://125px.com/docs/film/ilford/FP4+-200404.pdf
+- Spectral sensitivities of the D40: camspec database (Jiang et al. 2013), see matrices_spectrales.py.
+- Print: grade 2 paper, ISO 6846 (exposure range R 100 to 120 for grade 2, here 1.10 log), Dmin 0.05,
+  Dmax 2.10 (glossy RC paper), logistic curve in log exposure; the paper's black and white brought to 0 and
+  255 (like a scan of a print). Print exposure: a gray that the D40's IIIa curve renders at 118/255 keeps that rendering.
 
-Tri-X, cible du preset acheté (octobre 2026, consigne de Thomas) : profil Look d’un preset Tri-X acheté
-(un preset que l’auteur aimait beaucoup ; rien de son contenu brut n'est recopié dans le projet).
-Le profil est une table RGB 32³ (format dng_big_table du DNG SDK : base 85 maison, zlib, écarts à l'identité en
-uint16), primaires et gamma sRGB, sortie grise. On en tire le mélange de canaux (sRGB linéaire) et sa
-diagonale ; la courbe complète (avec la courbe de base de Lightroom) est ajustée sur les exports JPEG de
-Thomas développés avec ce profil (paires RAW + JPEG, gain par image), comme les rendus couleur.
+Tri-X, target from the purchased preset (October 2026, Thomas's instruction): Look profile of a purchased Tri-X preset
+(a preset the author liked a lot; none of its raw content is copied into the project).
+The profile is a 32³ RGB table (dng_big_table format of the DNG SDK: custom base 85, zlib, differences from identity as
+uint16), sRGB primaries and gamma, gray output. The channel mix (linear sRGB) and its
+diagonal are extracted from it; the complete curve (with Lightroom's base curve) is fitted on Thomas's JPEG
+exports developed with this profile (RAW + JPEG pairs, per-image gain), like the color renderings.
 
-  films_nb.py poids <camspec.txt>          pondérations du D40 pour chaque film (D65)
-  films_nb.py srgb                         mélange de canaux en sRGB linéaire pour chaque film (D65), constantes
-                                           et données lues exactement dans les PDF (« _fiche »)
-  films_nb.py tonale                       courbe film + tirage de chaque film et de chaque développement de la
-                                           Tri-X 400 35 mm publié (T-MAX, D-76), indépendante du boîtier (JSON)
-  films_nb.py look <profil.xmp>            mélange de canaux et diagonale d'un profil Look N&B
-  films_nb.py paires <échantillons> <camspec.txt> <profil.xmp> <liste.tsv RAW<tab>JPEG>   Tri-X du preset acheté : ajustement
-      sur les exports (blocs uniformes pour le mélange et le ΔE, histogrammes des images entières pour les ombres)
+  films_nb.py poids <camspec.txt>          D40 weightings for each film (D65)
+  films_nb.py srgb                         channel mix in linear sRGB for each film (D65), constants
+                                           and data read exactly in the PDFs ("_fiche")
+  films_nb.py tonale                       film + print curve for each film and each published development of
+                                           Tri-X 400 35 mm (T-MAX, D-76), independent of the camera (JSON)
+  films_nb.py look <profile.xmp>           channel mix and diagonal of a B&W Look profile
+  films_nb.py paires <samples> <camspec.txt> <profile.xmp> <list.tsv RAW<tab>JPEG>   Tri-X from the purchased preset: fit
+      on the exports (uniform blocks for the mix and the ΔE, histograms of the whole images for the shadows)
   films_nb.py --self-test
 """
 import argparse
@@ -47,21 +47,21 @@ import numpy as np
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import matrices_spectrales as ms  # noqa: E402
 
-# Tri-X 400 : log10 sensibilité (D = 1,0 au-dessus du voile), F-4017 p. 8
+# Tri-X 400: log10 sensitivity (D = 1.0 above fog), F-4017 p. 8
 TRIX_SPECTRE = {300: 2.50, 350: 2.70, 370: 2.72, 380: 2.72, 390: 2.72, 400: 2.71, 410: 2.70, 420: 2.68, 430: 2.66,
                 440: 2.62, 450: 2.58, 460: 2.53, 470: 2.46, 480: 2.37, 490: 2.29, 500: 2.24, 510: 2.24, 520: 2.28,
                 530: 2.33, 540: 2.37, 550: 2.41, 560: 2.44, 570: 2.46, 580: 2.46, 590: 2.42, 600: 2.38, 610: 2.40,
                 620: 2.42, 630: 2.34, 640: 1.95, 650: 1.15, 660: 0.40, 670: -3.0}
-# HP5 Plus : spectrogramme au tungstène 2 850 K, hauteur relative (fiche Ilford p. 1)
+# HP5 Plus: tungsten 2,850 K spectrogram, relative height (Ilford datasheet p. 1)
 HP5_SPECTROGRAMME = {353: 0.0, 367: 0.27, 385: 0.59, 400: 0.71, 422: 0.78, 450: 0.81, 477: 0.81, 503: 0.78, 523: 0.84,
                      550: 0.94, 573: 0.99, 587: 0.96, 601: 0.92, 619: 0.94, 632: 0.92, 638: 0.69, 645: 0.36, 655: 0.0}
-# FP4 Plus : spectrogramme au tungstène 2 850 K (fiche Ilford 2004 p. 1, zéro de l'axe pris aux graduations 0,5 et 1,0 ;
-# la courbe coupe ce zéro à 367 et 664 nm)
+# FP4 Plus: tungsten 2,850 K spectrogram (2004 Ilford datasheet p. 1, zero of the axis taken from tick marks 0.5 and 1.0;
+# the curve crosses that zero at 367 and 664 nm)
 FP4_SPECTROGRAMME = {367: 0.0, 370: 0.062, 380: 0.194, 390: 0.288, 400: 0.392, 410: 0.44, 420: 0.46, 430: 0.509, 440: 0.578,
                      450: 0.641, 460: 0.67, 470: 0.681, 480: 0.68, 490: 0.671, 500: 0.653, 510: 0.647, 520: 0.694, 530: 0.74,
                      540: 0.747, 550: 0.749, 560: 0.794, 570: 0.845, 580: 0.904, 590: 0.949, 600: 0.972, 605: 0.974,
                      610: 0.969, 620: 0.936, 630: 0.935, 635: 0.875, 640: 0.752, 650: 0.467, 660: 0.135, 664: 0.0}
-# Courbes caractéristiques : (log H, densité). Tri-X : log lux·s absolu ; HP5, FP4 : log relatif (fiche).
+# Characteristic curves: (log H, density). Tri-X: absolute log lux·s; HP5, FP4: relative log (datasheet).
 TRIX_CC = [(-3.45, 0.30), (-3.32, 0.31), (-3.08, 0.33), (-2.96, 0.34), (-2.84, 0.37), (-2.71, 0.40), (-2.59, 0.45),
            (-2.47, 0.50), (-2.35, 0.56), (-2.23, 0.62), (-2.10, 0.69), (-1.98, 0.75), (-1.86, 0.82), (-1.74, 0.89),
            (-1.62, 0.96), (-1.49, 1.03), (-1.37, 1.11), (-1.25, 1.19), (-1.13, 1.26), (-1.01, 1.34), (-0.88, 1.41),
@@ -85,7 +85,7 @@ DONNEES = pathlib.Path(__file__).resolve().parent.parent / 'recherche' / 'donnee
 
 
 def pente_moyenne(cc, d=1.5):
-    """Pente moyenne entre voile + 0,1 et 1,5 log plus loin (définition du G-barre)."""
+    """Mean slope between fog + 0.1 and 1.5 log further on (definition of G-bar)."""
     cc = np.array(cc)
     voile = cc[:, 1].min()
     lv = np.interp(voile + 0.1, cc[:, 1], cc[:, 0])
@@ -93,7 +93,7 @@ def pente_moyenne(cc, d=1.5):
 
 
 def interpoler_pente(cc_a, cc_b, cible):
-    """Courbe entre deux temps de développement publiés (même axe log H), à la pente moyenne visée."""
+    """Curve between two published development times (same log H axis), at the target mean slope."""
     a, b = np.array(cc_a), np.array(cc_b)
     x = a[:, 0]
     yb = np.interp(x, b[:, 0], b[:, 1])
@@ -103,9 +103,9 @@ def interpoler_pente(cc_a, cc_b, cible):
 
 
 def fiches_exactes():
-    """Ajoute les données lues exactement dans les PDF vectoriels (recherche/donnees-films/) : 'trix_fiche' et
-    'hp5_fiche' (mêmes conditions que les constantes ci-dessus), et les variantes de développement de la Tri-X 400
-    35 mm ('trix_tmax_7', 'trix_d76_8', etc.). Renvoie la liste des noms ajoutés."""
+    """Adds the data read exactly in the vector PDFs (recherche/donnees-films/): 'trix_fiche' and
+    'hp5_fiche' (same conditions as the constants above), and the development variants of Tri-X 400
+    35 mm ('trix_tmax_7', 'trix_d76_8', etc.). Returns the list of the names added."""
     import json
     t = json.loads((DONNEES / 'tri-x-f4017-2021.json').read_text(encoding='utf-8'))
     h = json.loads((DONNEES / 'hp5-plus.json').read_text(encoding='utf-8'))
@@ -119,22 +119,22 @@ def fiches_exactes():
                 CC[n], SPECTRES_LOG[n] = pts(c), dict(pts(sp))
                 noms.append(n)
     CC['trix_fiche'], SPECTRES_LOG['trix_fiche'] = CC['trix_tmax_6'], dict(pts(sp))
-    # développement « normal » au sens d'Ilford (pente moyenne ≈ 0,62, fiche des révélateurs liquides de juin 2010) :
-    # Tri-X en DD-X ou en Rodinal à leurs temps conseillés, faute de courbe publiée (hypothèse), interpolé entre
-    # deux temps D-76 puis entre deux temps T-MAX
+    # "normal" development in Ilford's sense (mean slope ≈ 0.62, liquid developers datasheet of June 2010):
+    # Tri-X in DD-X or in Rodinal at their recommended times, for lack of a published curve (hypothesis), interpolated between
+    # two D-76 times then between two T-MAX times
     for nom, (a, b) in (('trix_g062_d76', ('trix_d76_8', 'trix_d76_10')), ('trix_g062_tmax', ('trix_tmax_7', 'trix_tmax_9'))):
         CC[nom], SPECTRES_LOG[nom] = interpoler_pente(CC[a], CC[b], 0.62), dict(pts(sp))
         noms.append(nom)
     CC['hp5_fiche'] = pts(h['courbe_caracteristique']['points'])
     SPECTROGRAMMES['hp5_fiche'] = {l: max(v, 0.0) for l, v in h['spectrogramme']['points']}
     return ['trix_fiche', 'hp5_fiche'] + noms
-# point de vitesse ISO (densité voile + 0,1) et gris moyen environ 1,0 log plus haut (ISO 6, mesure K = 12,5)
+# ISO speed point (density fog + 0.1) and mid-gray about 1.0 log higher (ISO 6, metering K = 12.5)
 PAPIER = {'dmin': 0.05, 'dmax': 2.10, 'R': 1.10}
 LAMBDA = np.arange(400, 721, 10)
 
 
 def sensibilite(film):
-    """Sensibilité spectrale relative par énergie, 400 à 720 nm (pas de 10 nm, comme camspec)."""
+    """Relative spectral sensitivity per energy, 400 to 720 nm (steps of 10 nm, like camspec)."""
     import colour
     if film.startswith('trix'):
         l, v = zip(*sorted(SPECTRES_LOG[film].items()))
@@ -147,15 +147,15 @@ def sensibilite(film):
 
 
 def sens_srgb():
-    """« Sensibilités » d'une caméra qui verrait en sRGB linéaire (CIE 1931 2° → sRGB), 3 × 33 : avec poids(), donne
-    le mélange de canaux en sRGB linéaire qui imite un film."""
+    """"Sensitivities" of a camera that would see in linear sRGB (CIE 1931 2° → sRGB), 3 × 33: with poids(), gives
+    the channel mix in linear sRGB that imitates a film."""
     import colour
     cmf = colour.MSDS_CMFS['CIE 1931 2 Degree Standard Observer'].copy().align(ms.FORME).values
     return ms.XYZ_VERS_SRGB @ cmf.T
 
 
 def reflectances(n=600, graine=0):
-    """ColorChecker (Ohta) + spectres lisses aléatoires (sommes de gaussiennes), pour ajuster des pondérations."""
+    """ColorChecker (Ohta) + random smooth spectra (sums of Gaussians), to fit weightings."""
     import colour
     cc = colour.SDS_COLOURCHECKERS['ColorChecker N Ohta']
     R = [sd.copy().align(ms.FORME).values for sd in cc.values()]
@@ -169,14 +169,14 @@ def reflectances(n=600, graine=0):
 
 
 def poids(film, sens, illuminant='D65'):
-    """Pondération (R, G, B) du RGB caméra équilibré du D40 qui reproduit la réponse du film (blanc = 1, somme 1)."""
+    """Weighting (R, G, B) of the D40's balanced camera RGB that reproduces the film's response (white = 1, sum 1)."""
     import colour
     E = colour.SDS_ILLUMINANTS[illuminant].copy().align(ms.FORME).values
     R = reflectances()
     cam = (R * E) @ sens.T / (E @ sens.T)
     S = sensibilite(film)
     y = (R * E) @ S / (E @ S)
-    # moindres carrés relatifs, pondérations ≥ 0 et somme = 1 (le blanc reste blanc, pas de bruit amplifié)
+    # relative least squares, weightings ≥ 0 and sum = 1 (white stays white, no amplified noise)
     from scipy.optimize import minimize
     f = lambda w: np.mean(((cam @ w - y) / y) ** 2)
     r = minimize(f, np.full(3, 1 / 3), method='SLSQP', bounds=[(0, 1)] * 3,
@@ -187,8 +187,8 @@ def poids(film, sens, illuminant='D65'):
 
 
 def logistique_papier(logE, p=None):
-    """Densité de réflexion du papier (grade 2 par défaut, PAPIER) en fonction du log d'exposition (0 = milieu de la
-    courbe) ; p : autre papier (dmin, dmax, R = étendue d'exposition)."""
+    """Reflection density of the paper (grade 2 by default, PAPIER) as a function of log exposure (0 = middle of the
+    curve); p: another paper (dmin, dmax, R = exposure range)."""
     p = PAPIER if p is None else p
     f0, f1 = 0.04 / (p['dmax'] - p['dmin']), 0.9
     s = p['R'] / (np.log(f1 / (1 - f1)) - np.log(f0 / (1 - f0)))
@@ -196,10 +196,10 @@ def logistique_papier(logE, p=None):
 
 
 def courbe(film, ref, gris_cible=118, papier=None):
-    """Courbe de 4 096 valeurs (échelle des courbes d'usine, 0..4095) : entrée = signal linéaire du D40 après
-    la matrice N&B (blanc capteur = 1). Le gris moyen de la scène est l'entrée où la courbe de référence
-    `ref` (IIIa, cran Normal) rend 118/255 ; il est posé 1,0 log au-dessus du point de vitesse ISO du film.
-    papier : clés de PAPIER à remplacer pour le tirage (R plus petit = grade plus dur ; dmax plus bas = noirs mats)."""
+    """Curve of 4,096 values (scale of the factory curves, 0..4095): input = linear signal of the D40 after
+    the B&W matrix (sensor white = 1). The scene's mid-gray is the input where the reference curve
+    `ref` (IIIa, Normal step) renders 118/255; it is placed 1.0 log above the film's ISO speed point.
+    papier: keys of PAPIER to replace for the print (smaller R = harder grade; lower dmax = matte blacks)."""
     pap = {**PAPIER, **(papier or {})}
     cc = np.array(CC[film])
     voile = cc[:, 1].min()
@@ -209,20 +209,20 @@ def courbe(film, ref, gris_cible=118, papier=None):
     v_gris = np.searchsorted(ref, gris_cible / 255 * 4095) / 4095
     v = np.arange(4096) / 4095
     logH = logH_gris + np.log10(np.maximum(v, 1e-6) / v_gris)
-    # pied : en dessous de la courbe numérisée, densité du voile ; au-dessus, prolongement linéaire de la pente
-    # (FP4 : la fiche montre une épaule, densité tenue au-delà)
+    # foot: below the digitized curve, fog density; above, linear extension of the slope
+    # (FP4: the datasheet shows a shoulder, density held beyond it)
     pente = 0.0 if film == 'fp4' else (cc[-1, 1] - cc[-4, 1]) / (cc[-1, 0] - cc[-4, 0])
     D = np.where(logH > cc[-1, 0], cc[-1, 1] + pente * (logH - cc[-1, 0]), np.interp(logH, cc[:, 0], cc[:, 1]))
     D_gris = np.interp(logH_gris, cc[:, 0], cc[:, 1])
 
     def tirage(decal):
-        Dp = logistique_papier(decal - D, pap)  # plus le négatif est dense, moins le papier est exposé
+        Dp = logistique_papier(decal - D, pap)  # the denser the negative, the less the paper is exposed
         Rp = 10 ** -Dp
-        r_blanc, r_noir = 10 ** -pap['dmin'], 10 ** -PAPIER['dmax']  # blanc du papier ; noir de référence : grade 2
+        r_blanc, r_noir = 10 ** -pap['dmin'], 10 ** -PAPIER['dmax']  # paper white; reference black: grade 2
         lin = np.clip((Rp - r_noir) / (r_blanc - r_noir), 0, 1)
         return np.where(lin <= 0.0031308, 12.92 * lin, 1.055 * np.clip(lin, 0, None) ** (1 / 2.4) - 0.055)
 
-    # exposition du tirage : le gris de la scène sort à gris_cible
+    # print exposure: the scene's gray comes out at gris_cible
     from scipy.optimize import brentq
     k = int(round(v_gris * 4095))
     decal = brentq(lambda d: tirage(d)[k] * 255 - gris_cible, D_gris - 2, D_gris + 3)
@@ -232,9 +232,9 @@ def courbe(film, ref, gris_cible=118, papier=None):
 
 
 def cible_tonale(film, gris_cible=118):
-    """Courbe film + tirage indépendante du boîtier : entrée = scène en sRGB linéaire (gris de 18 % → gris_cible/255),
-    sortie sRGB codée. Renvoie la table par IL autour du gris, la table de 257 valeurs (entrée sRGB codée, si le
-    boîtier rendait la scène en sRGB pur avant la courbe : hypothèse), et les repères de la courbe du négatif."""
+    """Film + print curve independent of the camera: input = scene in linear sRGB (18% gray → gris_cible/255),
+    output encoded sRGB. Returns the table per EV around gray, the table of 257 values (encoded sRGB input, if the
+    camera rendered the scene in pure sRGB before the curve: hypothesis), and the markers of the negative's curve."""
     v = np.arange(4096) / 4095
     ref = np.round(oetf(v) * 4095)
     c, info = courbe(film, ref, gris_cible)
@@ -253,12 +253,12 @@ def cible_tonale(film, gris_cible=118):
             'table_257_entree_srgb_codee': np.interp(eotf(x), v, c).round(4).tolist()}
 
 
-# --- Profils Look de Lightroom (lecture seule, usage interne) -----------------------------------------------
+# --- Lightroom Look profiles (read-only, internal use) ----------------------------------------------------
 B85 = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?`'|()[]{}@%$#"
 
 
 def lire_look(xmp):
-    """Table RGB d'un profil Look (.xmp) : dict(lut (n, n, n, 3) dans 0..1, primaires, gamma, div)."""
+    """RGB table of a Look profile (.xmp): dict(lut (n, n, n, 3) in 0..1, primaires, gamma, div)."""
     import html
     import re
     import struct
@@ -291,12 +291,12 @@ def oetf(v):
 
 
 def melange_look(xmp):
-    """Mélange de canaux d'un profil N&B : sortie ≈ diag(Σ w_c · entrée_c) en sRGB linéaire ; renvoie
-    (w sRGB linéaire, diagonale (entrée codée → sortie codée), écart médian relatif)."""
+    """Channel mix of a B&W profile: output ≈ diag(Σ w_c · input_c) in linear sRGB; returns
+    (linear sRGB w, diagonal (encoded input → encoded output), median relative difference)."""
     t = lire_look(xmp)
-    assert t['primaires'] == 0 and t['gamma'] == 1, 'profil attendu en sRGB'
+    assert t['primaires'] == 0 and t['gamma'] == 1, 'profile expected in sRGB'
     L = t['lut']
-    assert np.ptp(L, -1).max() < 1e-3, 'profil attendu en noir et blanc (sortie grise)'
+    assert np.ptp(L, -1).max() < 1e-3, 'profile expected in black and white (gray output)'
     L = L[..., 0]
     n = t['div']
     x = np.arange(n) / (n - 1)
@@ -312,10 +312,10 @@ def melange_look(xmp):
 
 
 def histogrammes(liste, fs, I, X, J, w_xyz, ref):
-    """Courbe de tons lue sur les images entières (appariement des quantiles RAW → export), car les blocs
-    uniformes manquent dans les ombres (bruit) : c'est là que la courbe se joue pour les noirs.
-    Le RAW est mis à l'exposition de l'export par un gain calé sur les blocs avec la courbe `ref`.
-    Renvoie (x, y) regroupés par classes de log x, et les % de pixels < 2 % et < 10 % de chaque export."""
+    """Tone curve read on the whole images (matching of the RAW → export quantiles), because uniform
+    blocks are lacking in the shadows (noise): that is where the curve matters for the blacks.
+    The RAW is brought to the export's exposure by a gain set on the blocks with the curve `ref`.
+    Returns (x, y) grouped by classes of log x, and the % of pixels < 2% and < 10% of each export."""
     import os
     import rawpy
     from PIL import Image, ImageOps
@@ -353,8 +353,8 @@ def histogrammes(liste, fs, I, X, J, w_xyz, ref):
 
 
 def paires_preset(dossier, camspec, xmp, liste, par_image=1500):
-    """Tri-X du preset acheté : mélange tiré du profil, courbe ajustée sur les exports de Thomas (gain par image).
-    Renvoie aussi l'ajustement avec un mélange libre, pour contrôle. 1 image sur 4 tenue à part."""
+    """Tri-X from the purchased preset: mix extracted from the profile, curve fitted on Thomas's exports (per-image gain).
+    Also returns the fit with a free mix, as a check. 1 image out of 4 held out."""
     import colour
     import rendus
     from scipy.optimize import least_squares, minimize_scalar
@@ -399,25 +399,25 @@ def paires_preset(dossier, camspec, xmp, liste, par_image=1500):
 
     q_look = ajuste(False)
     q_libre = ajuste(True)
-    # gain médian = 1 (luminosité moyenne de ses exports) reporté dans la courbe
+    # median gain = 1 (mean brightness of Thomas's exports) carried over into the curve
     med = np.median(q_look[rendus.NK:])
     pc = q_look[:rendus.NK]
     v = np.linspace(0, 1, 4096)
     T = rendus.courbe(pc, v * np.exp(med))
-    # pondérations D40 : w_xyz · M_D40 (caméra équilibrée → XYZ D65, sensibilités camspec)
+    # D40 weightings: w_xyz · M_D40 (balanced camera → XYZ D65, camspec sensitivities)
     sens = ms.lire_camspec(camspec)
     rgb, xyz, _ = ms.donnees(sens, 'D65')
     M = ms.ajuster(rgb, xyz)
     w_d40 = w_xyz_look @ M
     w_libre_srgb = q_libre[:3] @ np.linalg.inv(colour.RGB_COLOURSPACES['sRGB'].matrix_XYZ_to_RGB)
-    # courbe livrée : diagonale du profil appliquée à la courbe IIIa Normal du D40 (n° 17), notée sur toutes les paires
+    # delivered curve: diagonal of the profile applied to the D40's IIIa Normal curve (no. 17), scored on all the pairs
     import simulateur as sm
     c17 = np.asarray(sm.tables(sm.firmware())[1][17], float) / 4095
     v = np.linspace(0, 1, 4096)
     comp = np.interp(c17, xd, diag)
-    # ombres : la composition (diagonale ∘ courbe IIIa) bouche les ombres plus que les exports (Lightroom et les
-    # réglages de Thomas les ouvrent) ; sous 0,18 on prend la courbe lue sur les histogrammes, au-dessus la
-    # composition (les deux s'accordent à ±4/255 entre 0,18 et 0,5), raccord progressif en log de 0,12 à 0,25
+    # shadows: the composition (diagonal ∘ IIIa curve) blocks the shadows more than the exports (Lightroom and
+    # Thomas's adjustments open them); below 0.18 the curve read on the histograms is taken, above it the
+    # composition (the two agree within ±4/255 between 0.18 and 0.5), gradual join in log from 0.12 to 0.25
     xh, yh, noirs = histogrammes(liste, fs, I, X, J, w_xyz_look, comp)
     lx = np.log(np.maximum(v, 1e-6))
     hist = np.interp(lx, np.log(xh), yh)
@@ -435,7 +435,7 @@ def paires_preset(dossier, camspec, xmp, liste, par_image=1500):
             es.append(e(lg))
         e = np.concatenate(es)
         return {'mediane': round(float(np.median(e)), 2), 'centile_90': round(float(np.percentile(e, 90)), 2)}
-    return {'source': f'{len(fs)} paires RAW + export JPEG ({dossier}), {len(X)} blocs ; 1 image sur 4 tenue à part',
+    return {'source': f'{len(fs)} RAW + JPEG export pairs ({dossier}), {len(X)} blocks; 1 image out of 4 held out',
             'melange_srgb_lineaire_profil': w_srgb.round(4).tolist(), 'ecart_median_relatif_profil': round(e_look, 3),
             'melange_srgb_lineaire_libre': (w_libre_srgb / w_libre_srgb.sum()).round(4).tolist(),
             'poids_D40': (w_d40 / w_d40.sum()).round(4).tolist(),
@@ -449,8 +449,8 @@ def paires_preset(dossier, camspec, xmp, liste, par_image=1500):
 
 
 def noter_courbes_paires(dossier, xmp, courbes, seuil=2 ** -1.5, par_image=1500):
-    """ΔE2000 sur les paires du preset acheté (blocs) de courbes N&B au format D40 (4 096 valeurs 0..4095) ; gain par image
-    ajusté avec la première courbe puis gardé. « Hautes lumières » : entrée de la courbe au-dessus de `seuil`."""
+    """ΔE2000 on the pairs of the purchased preset (blocks) of B&W curves in D40 format (4,096 values 0..4095); per-image gain
+    fitted with the first curve then kept. "Highlights": input of the curve above `seuil`."""
     import colour
     import rendus
     from scipy.optimize import minimize_scalar
@@ -479,8 +479,8 @@ def noter_courbes_paires(dossier, xmp, courbes, seuil=2 ** -1.5, par_image=1500)
 
 
 def courbe_d40(T, ref, gris_cible=118):
-    """Courbe T (entrée linéaire, blanc = 1, sortie 0..1 codée) au format des courbes d'usine, étirée en entrée
-    pour qu'un gris que la courbe de référence rend 118/255 garde ce rendu (même exposition que le D40)."""
+    """Curve T (linear input, white = 1, output 0..1 encoded) in the format of the factory curves, stretched at the input
+    so that a gray the reference curve renders at 118/255 keeps that rendering (same exposure as the D40)."""
     T = np.asarray(T, float) * 4095
     ref = np.asarray(ref, float)
     v = np.arange(4096) / 4095
@@ -508,8 +508,8 @@ def main():
         return self_test()
     if a.action == 'look':
         w, (x, d), e = melange_look(a.args[0])
-        print('mélange sRGB linéaire', w.round(4), f'écart médian relatif {e:.3f}')
-        print('diagonale (8 bits)', [(round(u * 255), round(o * 255)) for u, o in zip(x[::3], d[::3])])
+        print('linear sRGB mix', w.round(4), f'median relative difference {e:.3f}')
+        print('diagonal (8 bits)', [(round(u * 255), round(o * 255)) for u, o in zip(x[::3], d[::3])])
         return
     if a.action == 'paires':
         import json
@@ -522,12 +522,12 @@ def main():
     if a.action == 'srgb':
         for f in ['trix', 'hp5', 'fp4'] + fiches_exactes()[:2]:
             w, e = poids(f, sens_srgb())
-            print(f, 'mélange sRGB linéaire (R, G, B) :', w.round(4), f'écart médian relatif {e:.3f}')
+            print(f, 'linear sRGB mix (R, G, B):', w.round(4), f'median relative difference {e:.3f}')
         return
     sens = ms.lire_camspec(a.args[0])
     for f in ('trix', 'hp5', 'fp4'):
         w, e = poids(f, sens)
-        print(f, 'pondérations D40 (R, G, B) :', w.round(4), f'écart médian relatif {e:.3f}')
+        print(f, 'D40 weightings (R, G, B):', w.round(4), f'median relative difference {e:.3f}')
 
 
 if __name__ == '__main__':

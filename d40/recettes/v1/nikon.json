@@ -1,5 +1,5 @@
 {
- "nom": "Nikon (IIIa d’usine)",
+ "nom": "Nikon (factory IIIa)",
  "matrices": [
   [
    812,
@@ -4565,10 +4565,10 @@
   ]
  ],
  "delta_e": {
-  "simulateur_vs_jpeg_boitier": "ΔE2000 médian 0,9 à 2,8 sur 12 NEF en IIIa (README, Simulateur)"
+  "simulateur_vs_jpeg_boitier": "Median ΔE2000 0.9 to 2.8 on 12 NEFs in IIIa (README, Simulator)"
  },
  "sources": [
-  "Firmware D40 B 1.11 : matrices IIIa n° 12 à 17 (0x332888), courbe n° 17 (IIIa, tons Normal), jeux de secteurs 12 à 17 (0x331E0E, neutres en usine)"
+  "D40 firmware B 1.11: IIIa matrices no. 12 to 17 (0x332888), curve no. 17 (IIIa, Normal tone), sector sets 12 to 17 (0x331E0E, neutral from the factory)"
  ],
- "notes": "Tables d’usine du mode IIIa, inchangées."
+ "notes": "Factory tables of mode IIIa, unchanged."
 }

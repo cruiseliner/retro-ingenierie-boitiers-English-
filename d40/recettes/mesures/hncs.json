@@ -1,5 +1,5 @@
 {
- "source": "132 paires RAW+JPEG (<dossier de travail>/hncs/ech-apercus), JPEG Display P3, 122150 blocs ; D40 : camspec (Jiang et al. 2013)",
+ "source": "132 RAW+JPEG pairs (<workdir>/hncs/ech-apercus), JPEG Display P3, 122150 blocks; D40: camspec (Jiang et al. 2013)",
  "ajustement_dE2000": {
   "mediane": 1.97,
   "moyenne": 2.33,

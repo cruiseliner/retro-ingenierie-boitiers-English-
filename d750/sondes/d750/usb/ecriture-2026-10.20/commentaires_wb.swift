@@ -1,18 +1,18 @@
-// Écrire un Picture Control perso dans le D750 par USB (SetPictCtrlData 0x90CD), ou en effacer un (DelCstPicCtrl 0x90CE).
-// Par défaut c'est une SIMULATION : l'outil lit l'emplacement, contrôle le bloc, dit ce qu'il enverrait, et n'écrit rien.
-// Ajouter --ecrire pour écrire vraiment.
-//   swift outils/d750_ecrire.swift ecrire <bloc.bin> <C-1 … C-9> [--ecrire] [--remplacer] [--activer]
+// Write a custom Picture Control to the D750 over USB (SetPictCtrlData 0x90CD), or erase one (DelCstPicCtrl 0x90CE).
+// By default this is a SIMULATION: the tool reads the slot, checks the block, says what it would send, and writes nothing.
+// Add --ecrire to really write.
+//   swift outils/d750_ecrire.swift ecrire <block.bin> <C-1 … C-9> [--ecrire] [--remplacer] [--activer]
 //   swift outils/d750_ecrire.swift effacer <C-1 … C-9> [--ecrire]
-// bloc.bin : python3 outils/picture_control.py bloc <recette.json> <bloc.bin>   (32 octets, ou 610 avec la courbe perso)
-// Format, commandes et preuves : recherche/d750-picture-control-usb.md (§4 et §6).
-// Garde-fous : emplacements perso C-1 à C-9 seulement, jamais les Picture Control d'usine ; un emplacement occupé est refusé
-// sans --remplacer (0x90CD avec ModifiedFlag 0 l'écraserait sans prévenir) ; refus si le boîtier n'est pas un D750 ;
-// l'ancien contenu est sauvé avant d'écrire ; après, relecture (réglage courant et défaut) comparée à l'envoi.
-// --activer : choisit ensuite ce Picture Control (SetDevicePropValue 0xD200), une écriture de plus.
-// Rien d'autre n'est écrit : ni firmware, ni autre réglage. Journal : sondes/d750/usb/ecriture-<date>/.
-// Phase de données sortante : la charge utile seule, sans l'entête PTP de 12 octets (usage d'ImageCaptureCore dans les
-// projets publics, par exemple Obscura) ; si macOS la cadrait autrement, l'octet 0 lu par le boîtier ne serait plus une base
-// valide et il refuserait le bloc (0x201D), sans rien écrire.
+// block.bin: python3 outils/picture_control.py bloc <recipe.json> <block.bin>   (32 bytes, or 610 with the custom curve)
+// Format, commands and evidence: recherche/d750-picture-control-usb.md (§4 and §6).
+// Safeguards: custom slots C-1 to C-9 only, never the factory Picture Controls; an occupied slot is refused
+// without --remplacer (0x90CD with ModifiedFlag 0 would overwrite it without warning); refused if the camera is not a D750;
+// the old content is saved before writing; afterwards, read-back (current setting and default) compared with what was sent.
+// --activer: then selects this Picture Control (SetDevicePropValue 0xD200), one more write.
+// Nothing else is written: neither firmware nor any other setting. Log: sondes/d750/usb/ecriture-<date>/.
+// Outgoing data phase: the payload alone, without the 12-byte PTP header (as ImageCaptureCore is used in
+// public projects, for example Obscura); if macOS framed it differently, byte 0 read by the camera would no longer be a
+// valid base and it would refuse the block (0x201D), without writing anything.
 import Foundation
 import ImageCaptureCore
 
@@ -22,38 +22,38 @@ let sortie = URL(fileURLWithPath: "\(racine)/ecriture-\(horodatage)")
 let arguments = Array(CommandLine.arguments.dropFirst().filter { !$0.hasPrefix("--") })
 let options = Set(CommandLine.arguments.filter { $0.hasPrefix("--") })
 let pourDeVrai = options.contains("--ecrire")
-let reponses: [UInt16: String] = [0x2001: "OK", 0x2002: "erreur générale", 0x2006: "paramètres non pris en charge",
-                                  0x2007: "transfert incomplet", 0x200F: "accès refusé (U1/U2 ou réglage verrouillé ?)",
-                                  0x2019: "boîtier occupé (prise de vue en cours ?)", 0x201D: "paramètre ou bloc refusé"]
+let reponses: [UInt16: String] = [0x2001: "OK", 0x2002: "general error", 0x2006: "parameters not supported",
+                                  0x2007: "incomplete transfer", 0x200F: "access denied (U1/U2 or locked setting?)",
+                                  0x2019: "camera busy (shooting in progress?)", 0x201D: "parameter or block refused"]
 
 func usage() -> Never {
     print("""
-    swift outils/d750_ecrire.swift ecrire <bloc.bin> <C-1 … C-9> [--ecrire] [--remplacer] [--activer]
+    swift outils/d750_ecrire.swift ecrire <block.bin> <C-1 … C-9> [--ecrire] [--remplacer] [--activer]
     swift outils/d750_ecrire.swift effacer <C-1 … C-9> [--ecrire]
-    Sans --ecrire : simulation, rien n'est écrit.
+    Without --ecrire: simulation, nothing is written.
     """)
     exit(2)
 }
 func numero(_ s: String) -> UInt32 {
     let n = Int(s.uppercased().replacingOccurrences(of: "C-", with: "").replacingOccurrences(of: "C", with: "")) ?? 0
-    guard (1...9).contains(n) else { print("Emplacement « \(s) » : C-1 à C-9 seulement."); exit(2) }
+    guard (1...9).contains(n) else { print("Slot \"\(s)\": C-1 to C-9 only."); exit(2) }
     return UInt32(200 + n)
 }
-// contrôle de forme du bloc ; les plages de valeurs sont vérifiées par picture_control.py puis par le boîtier
+// check of the block's form; the value ranges are verified by picture_control.py then by the camera
 func controle(_ b: Data) -> String? {
     let o = { (i: Int) in b[b.startIndex + i] }
-    guard b.count == 32 || b.count == 610 else { return "\(b.count) octets : 32 ou 610 attendus" }
-    guard (1...7).contains(o(0)) else { return "octet 0 (base) = \(o(0)) : 1 à 7 attendu" }
-    guard o(1) == (o(0) == 4 ? 1 : 0) else { return "octet 1 (monochrome) incohérent avec la base" }
-    guard o(2) == 1 else { return "octet 2 = \(o(2)) : 1 (perso) obligatoire pour C-1 à C-9" }
-    guard (3..<23).allSatisfy({ o($0) == 0 || (0x20..<0x7F).contains(o($0)) }), o(22) == 0, o(3) != 0 else { return "nom (octets 3 à 22) invalide" }
-    guard o(0) == 4 || o(23) == 0 else { return "octet 23 : accentuation rapide interdite sur un Picture Control perso" }
-    guard o(31) == (b.count == 610 ? 1 : 0) else { return "octet 31 (courbe) incohérent avec la longueur" }
-    guard b.count == 32 || (o(32) == 0x49 && o(33) == 0x30) else { return "courbe : entête « I0 » attendu (octets 32 et 33)" }
+    guard b.count == 32 || b.count == 610 else { return "\(b.count) bytes: 32 or 610 expected" }
+    guard (1...7).contains(o(0)) else { return "byte 0 (base) = \(o(0)): 1 to 7 expected" }
+    guard o(1) == (o(0) == 4 ? 1 : 0) else { return "byte 1 (monochrome) inconsistent with the base" }
+    guard o(2) == 1 else { return "byte 2 = \(o(2)): 1 (custom) mandatory for C-1 to C-9" }
+    guard (3..<23).allSatisfy({ o($0) == 0 || (0x20..<0x7F).contains(o($0)) }), o(22) == 0, o(3) != 0 else { return "name (bytes 3 to 22) invalid" }
+    guard o(0) == 4 || o(23) == 0 else { return "byte 23: quick adjust not allowed on a custom Picture Control" }
+    guard o(31) == (b.count == 610 ? 1 : 0) else { return "byte 31 (curve) inconsistent with the length" }
+    guard b.count == 32 || (o(32) == 0x49 && o(33) == 0x30) else { return "curve: \"I0\" header expected (bytes 32 and 33)" }
     return nil
 }
 func nomDe(_ v: Data) -> String { v.count >= 23 ? String(decoding: v.subdata(in: (v.startIndex + 3)..<(v.startIndex + 23)).prefix { $0 != 0 }, as: UTF8.self) : "" }
-func genre(_ v: Data) -> Int { v.count >= 3 ? Int(v[v.startIndex + 2]) : -1 }   // 0 usine, 1 perso, 2 vide
+func genre(_ v: Data) -> Int { v.count >= 3 ? Int(v[v.startIndex + 2]) : -1 }   // 0 factory, 1 custom, 2 empty
 func ecarts(_ a: Data, _ b: Data) -> [Int] {
     guard a.count == b.count else { return [-1] }
     let courbe = a.count == 610
@@ -109,7 +109,7 @@ final class Ecriture: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate 
         transaction += 1
         b.requestSendPTPCommand(commande(code, transaction: transaction, parametres: params), outData: donnees) { d, r, e in
             DispatchQueue.main.async {
-                if let e { self.note("  0x\(String(code, radix: 16)) : erreur \(e.localizedDescription)"); fin(Data(), 0) }
+                if let e { self.note("  0x\(String(code, radix: 16)): error \(e.localizedDescription)"); fin(Data(), 0) }
                 else { fin(sansEntete(d), codeReponse(r)) }
             }
         }
@@ -121,32 +121,32 @@ final class Ecriture: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate 
         navigateur.start()
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
-        guard boitier == nil, let b = device as? ICCameraDevice, (b.name ?? "").contains("D750") else { return }   // le D40 peut être branché en même temps
-        print("Boîtier trouvé : \(b.name ?? "?")")
+        guard boitier == nil, let b = device as? ICCameraDevice, (b.name ?? "").contains("D750") else { return }   // the D40 may be connected at the same time
+        print("Camera found: \(b.name ?? "?")")
         boitier = b; b.delegate = self; b.requestOpenSession()
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didRemove device: ICDevice, moreGoing: Bool) {}
 
     func device(_ device: ICDevice, didOpenSessionWithError error: Error?) {
-        if let error { print("Session refusée : \(error.localizedDescription)"); fini = true; return }
+        if let error { print("Session refused: \(error.localizedDescription)"); fini = true; return }
         try? FileManager.default.createDirectory(at: sortie, withIntermediateDirectories: true)
         envoyer(0x1001, []) { p, _ in
             var l = Lecteur(p)
             _ = l.u16(); _ = l.u32(); _ = l.u16(); _ = l.chaine(); _ = l.u16()
             _ = l.tableau16(); _ = l.tableau16(); _ = l.tableau16(); _ = l.tableau16(); _ = l.tableau16()
             _ = l.chaine(); let modele = l.chaine()
-            guard modele.contains("D750") else { self.arreter("Ce n'est pas un D750 : arrêt."); return }
+            guard modele.contains("D750") else { self.arreter("This is not a D750: stopping."); return }
             self.suite(0)
         }
     }
     func suite(_ i: Int) {
-        guard i < commentaires.count else { arreter("Terminé."); return }
+        guard i < commentaires.count else { arreter("Done."); return }
         let (code, t) = commentaires[i]
         envoyer(0x1015, [UInt32(code)]) { avant, _ in
             self.garde(avant, "avant_\(String(code, radix: 16)).bin")
             self.envoyer(0x1016, [UInt32(code)], donnees: chainePTP(t)) { _, rc in
                 self.envoyer(0x1015, [UInt32(code)]) { apres, _ in
-                    self.note("0x\(String(code, radix: 16, uppercase: true)) : « \(lireChaine(avant)) » → \(texte(rc)) → relu « \(lireChaine(apres)) »")
+                    self.note("0x\(String(code, radix: 16, uppercase: true)): \"\(lireChaine(avant))\" → \(texte(rc)) → read back \"\(lireChaine(apres))\"")
                     self.suite(i + 1)
                 }
             }
@@ -155,7 +155,7 @@ final class Ecriture: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate 
     func arreter(_ message: String) {
         note(message)
         try? journal.joined(separator: "\n").write(to: sortie.appendingPathComponent("journal.txt"), atomically: true, encoding: .utf8)
-        print("Journal et copies dans \(sortie.path)")
+        print("Log and copies in \(sortie.path)")
         boitier?.requestCloseSession(); fini = true
     }
     func device(_ device: ICDevice, didCloseSessionWithError error: Error?) {}
@@ -177,5 +177,5 @@ travail.demarrer()
 let limite = Date().addingTimeInterval(60)
 let limiteRecherche = Date().addingTimeInterval(20)
 while !travail.fini && Date() < limite && (travail.boitier != nil || Date() < limiteRecherche) { RunLoop.main.run(until: Date().addingTimeInterval(0.2)) }
-if travail.boitier == nil { print("Aucun boîtier trouvé : allumé, câble USB branché ? Fermer Photos et Transfert d'images s'ils s'ouvrent.") }
-else if !travail.fini { travail.arreter("Pas de réponse complète du boîtier dans les 60 s : relancer d'abord sans --ecrire pour voir l'état de l'emplacement.") }
+if travail.boitier == nil { print("No camera found: switched on, USB cable connected? Close Photos and Image Capture if they open.") }
+else if !travail.fini { travail.arreter("No complete answer from the camera within 60 s: first run again without --ecrire to see the state of the slot.") }

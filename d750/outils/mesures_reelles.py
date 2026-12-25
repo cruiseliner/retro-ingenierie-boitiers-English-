@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
-"""Écarts réels des looks (ΔE2000, JPEG du boîtier contre la cible) : test v1 du D750 et test du D40, octobre 2026.
-Rapport : recherche/resultats-mesures.md. Méthode et cibles de recherche/d750-analyse-seances.md ; rien n'est écrit
-dans un boîtier.
+"""Real differences of the looks (ΔE2000, camera JPEG against the target): D750 v1 test and D40 test, October 2026.
+Report: recherche/resultats-mesures.md. Method and targets from recherche/d750-analyse-seances.md; nothing is written
+to a camera.
 
-Trois comparaisons par vue, sur les blocs uniformes :
-- mesuré   : JPEG du boîtier contre la cible, la scène étant prise dans le NEF de la même vue ;
-- modèle   : rendu prévu (modèle du D750 ou simulateur du D40) contre le JPEG, ce que le modèle sait prédire ;
-- prévu    : rendu prévu contre la cible, sur la même scène.
+Three comparisons per shot, on the uniform blocks:
+- measured : camera JPEG against the target, the scene being taken from the NEF of the same shot;
+- model    : predicted rendering (D750 model or D40 simulator) against the JPEG, what the model can predict;
+- predicted: predicted rendering against the target, on the same scene.
 
-D750 (images/d750/2026-10-test-v1/, pédalier, 135 mm sans correction, lumière artificielle) : blocs comme
-d750_blocs.extraire, points communs par OpenCV (SIFT + RANSAC) si scikit-image manque ; la scène est ramenée à la
-balance 5 600 K lue dans le NEF (convention des cibles : la WB réglée ne change pas la scène). Les vues BASE STANDARD
-des lots 1 à 4 refont les jeux d'évaluation du §5.1 (géométrie reprise de modele.json).
-D40 (images/d40/2026-10-test-v1/, V3, mêmes tables de rendu que la V5) : simulateur.camera (balance du boîtier),
-blocs de 6 × 6 en demi-résolution ; scène = M_D40_vers_XYZ des mesures camspec, échelle : gris rendu 118/255 par la
-courbe IIIa Normal = Y 0,18. Cibles : celles du D750 (d750_cibles) ; HP5 : fiche Ilford et tirage (cible de la V1 du
-D40) ; Classic Chrome : aussi le modèle des JPEG du X-T4 (cible de conception du D40).
+D750 (images/d750/2026-10-test-v1/, crankset, 135 mm without correction, artificial light): blocks as in
+d750_blocs.extraire, common points by OpenCV (SIFT + RANSAC) if scikit-image is missing; the scene is brought back to the
+5,600 K balance read in the NEF (convention of the targets: the WB set does not change the scene). The BASE STANDARD shots
+of batches 1 to 4 rebuild the evaluation sets of §5.1 (geometry taken from modele.json).
+D40 (images/d40/2026-10-test-v1/, V3, same rendering tables as V5): simulateur.camera (camera white balance),
+6 × 6 blocks at half resolution; scene = M_D40_vers_XYZ from the camspec measurements, scale: gray rendered at 118/255 by the
+IIIa Normal curve = Y 0.18. Targets: those of the D750 (d750_cibles); HP5: Ilford datasheet and print (target of the D40's
+V1); Classic Chrome: also the model of the X-T4's JPEGs (design target of the D40).
 
-  mesures_reelles.py d750 <travail/> <status_A/>       blocs, mesures, prévisions refaites, Tri-X v2 → <travail>/*.json
-  mesures_reelles.py d40 <travail/>                    → <travail>/d40.json
-  mesures_reelles.py planches <travail/> <status_A/>   recherche/figures/video-avant-apres-*.jpg (vidéo seulement)
-  mesures_reelles.py publier <travail/>                résumés sans les blocs → recherche/donnees-films/mesures-reelles/
-  mesures_reelles.py lot2 <travail/> <status_A/> [<dossier du lot> [--zone x0,y0,x1,y1]]   lot de contrôle n° 2 (octobre 2026 par défaut, ou une
-                                                       série --bibliotheque) → <travail>/<nom du dossier>.json
-  mesures_reelles.py isolees <travail/> <status_A/> <dossier>   vues isolées (rangees/NN-NOM, main levée, WB Auto) → <travail>/<nom>.json
-  mesures_reelles.py nb_v2 <travail/> <blocs/> <status_A/> [<nom du lot>]   HP5+ et FP4+ : une courbe refaite avec ce lot aide-t-elle ?
+  mesures_reelles.py d750 <workdir/> <status_A/>       blocks, measurements, predictions redone, Tri-X v2 → <workdir>/*.json
+  mesures_reelles.py d40 <workdir/>                    → <workdir>/d40.json
+  mesures_reelles.py planches <workdir/> <status_A/>   recherche/figures/video-avant-apres-*.jpg (video only)
+  mesures_reelles.py publier <workdir/>                summaries without the blocks → recherche/donnees-films/mesures-reelles/
+  mesures_reelles.py lot2 <workdir/> <status_A/> [<batch folder> [--zone x0,y0,x1,y1]]   control batch no. 2 (October 2026 by default, or a
+                                                       --bibliotheque series) → <workdir>/<folder name>.json
+  mesures_reelles.py isolees <workdir/> <status_A/> <folder>   isolated shots (rangees/NN-NAME, handheld, WB Auto) → <workdir>/<name>.json
+  mesures_reelles.py nb_v2 <workdir/> <blocks/> <status_A/> [<batch name>]   HP5+ and FP4+: does a curve rebuilt with this batch help?
 
-Lot n° 2 (images/d750/2026-10-test-v2/, bibliothèque de jour, 28 mm f/5,6) : blocs du centre seulement (rayon < 0,7 :
-le boîtier corrige la distorsion du JPEG, le recalage n'est sûr qu'au centre), vignetage f/5,6 du modèle appliqué à la
-scène comme au rendu prévu. Recette de chaque vue = bloc réellement envoyé (blocs/NN.bin). Cibles des recettes chargées
-(KODACHROME VIF : D750_SPEKTRAFILM ; PORTRA ESPRIT : D750_LOOKS).
+Batch no. 2 (images/d750/2026-10-test-v2/, library in daylight, 28 mm f/5.6): center blocks only (radius < 0.7:
+the camera corrects the distortion of the JPEG, the registration is reliable only in the center), f/5.6 vignetting of the model applied to
+the scene as well as to the predicted rendering. Recipe of each shot = block actually sent (blocs/NN.bin). Targets of the loaded recipes
+(KODACHROME VIF: D750_SPEKTRAFILM; PORTRA ESPRIT: D750_LOOKS).
 
-D750_LOOKS (le preset Portra) : par défaut images/d750/portra-cibles/preset/.
+D750_LOOKS (the Portra preset): by default images/d750/portra-cibles/preset/.
 """
 import json
 import os
@@ -53,7 +53,7 @@ TEST = RACINE / 'images' / 'd750' / '2026-10-test-v1'
 D40 = RACINE / 'images' / 'd40' / '2026-10-test-v1'
 MODELE = RACINE / 'recherche' / 'donnees-films' / 'd750-seances' / 'modele.json'
 FIG = RACINE / 'recherche' / 'figures'
-# vue du test → (cible, recette v1, bloc envoyé, WB réglée)
+# test shot → (target, v1 recipe, block sent, WB set)
 VUES = {
     'CLASSIC CHROME V1': ('CLASSIC CHROME', 'classic-chrome-v1', 'a-5600K/blocs/01.bin', 5600),
     'CLASSIC NEG V1': ('CLASSIC NEG', 'classic-neg-v1', 'a-5600K/blocs/02.bin', 5600),
@@ -65,12 +65,12 @@ VUES = {
     'PORTRA 400 V1': ('PORTRA', 'portra-400-v1', 'a-5600K/blocs/08.bin', 5600),
     'POSITIVE V1': ('POSITIVE', 'positive-v1', 'a-5600K/blocs/09.bin', 5600),
     'TRI-X V1': ('TRI-X', 'tri-x-v1', 'c-10000K/blocs/10.bin', 10000),
-    'KODACHROME V1 A 5600K': ('KODACHROME', 'kodachrome-v1', 'b-5000K/blocs/07.bin', 5600),   # prise par erreur à 5 600 K
+    'KODACHROME V1 A 5600K': ('KODACHROME', 'kodachrome-v1', 'b-5000K/blocs/07.bin', 5600),   # taken by mistake at 5,600 K
 }
 LOTS = {'lot1': 'scene-interieur', 'lot2': 'portrait', 'lot3': 'pedalier', 'lot4': 'bibliotheque'}
 
 
-# --- géométrie sans scikit-image ----------------------------------------------------------------------------
+# --- geometry without scikit-image --------------------------------------------------------------------------
 def _proj(cj, nrm):
     def proj(p, q):
         u = (q - cj) / nrm
@@ -82,7 +82,7 @@ def _proj(cj, nrm):
 
 
 def geometrie_cv(nef, jpg, distorsion=None):
-    """Même modèle que d750_blocs.geometrie (similitude + distorsion radiale), points communs par OpenCV."""
+    """Same model as d750_blocs.geometrie (similarity + radial distortion), common points by OpenCV."""
     import cv2
     from scipy.optimize import least_squares
     g_r = db._gris(nef.mean(2) / max(np.percentile(nef.mean(2), 99.5), 1e-6))
@@ -105,7 +105,7 @@ def geometrie_cv(nef, jpg, distorsion=None):
 
 
 def _lier(dossier, vues):
-    """Dossier de lot pour d750_blocs.extraire : plan.json + rangees/NN-NOM.{NEF,JPG} en liens (rien n'est copié)."""
+    """Batch folder for d750_blocs.extraire: plan.json + rangees/NN-NAME.{NEF,JPG} as links (nothing is copied)."""
     (dossier / 'rangees').mkdir(parents=True, exist_ok=True)
     for n, (nom, src) in enumerate(vues, 1):
         for e in ('NEF', 'JPG'):
@@ -128,7 +128,7 @@ def extraire(travail):
         (travail / 'blocs').mkdir(parents=True, exist_ok=True)
         db.extraire(str(travail / 'lot_test'), str(travail / 'blocs' / 'test.npz'))
     m = json.loads(MODELE.read_text())
-    for lot, dos in LOTS.items():   # vues BASE STANDARD des jeux d'évaluation, géométrie d'origine
+    for lot, dos in LOTS.items():   # BASE STANDARD shots of the evaluation sets, original geometry
         if (travail / 'blocs' / f'{lot}.npz').exists():
             continue
         p = np.array(m['lots'][lot]['geometrie'])
@@ -156,10 +156,10 @@ def d750(travail, status_a):
     m, P, tab, Mc, k, st, C = contexte(status_a)
     d = dict(np.load(travail / 'blocs' / 'test.npz', allow_pickle=True))
     noms = [str(n) for n in d['noms']]
-    commun = np.logical_and.reduce([da.masque(d, i) for i in range(len(noms))])   # mêmes blocs pour toutes les vues
+    commun = np.logical_and.reduce([da.masque(d, i) for i in range(len(noms))])   # same blocks for all the shots
     ref = d['wb'][noms.index('CLASSIC CHROME V1')]
     lab_cc = dm.code_lab(d['jpg'][0][commun] / 255)
-    sature = np.hypot(lab_cc[:, 1], lab_cc[:, 2]) >= 40   # objets très colorés (vert du pédalier surtout)
+    sature = np.hypot(lab_cc[:, 1], lab_cc[:, 2]) >= 40   # very colorful objects (mostly the green of the crankset)
     out = {'colorimetrie_mire': st, 'blocs_communs': int(commun.sum()), 'part_blocs_chroma_40_et_plus': round(float(sature.mean()), 3), 'vues': []}
     for i, n in enumerate(noms):
         prof, fr, fb, K = VUES[n]
@@ -181,13 +181,13 @@ def d750(travail, status_a):
                                      'chroma_x': round(float(np.median(cb[cp > 10] / cp[cp > 10])), 3) if (cp > 10).any() else None},
                'secteurs_mesure': da.ecarts_par_teinte(Lj, L)}
         out['vues'].append(row)
-        print(n, row['mesure'], 'modèle', row['modele_contre_jpeg'], 'prévu', row['prevu'], flush=True)
+        print(n, row['mesure'], 'model', row['modele_contre_jpeg'], 'predicted', row['prevu'], flush=True)
     (travail / 'd750.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
     prevision(travail, status_a, {K: d['wb'][noms.index(v)] / ref for v, K in (('KODACHROME V1', 5000), ('TRI-X V1', 10000))})
 
 
 def prevision(travail, status_a, gains_nef):
-    """Écarts prévus du §5.1 refaits ici, puis avec les gains de WB lus dans les NEF (5 000 et 10 000 K), puis Tri-X v2."""
+    """Predicted differences of §5.1 redone here, then with the WB gains read in the NEFs (5,000 and 10,000 K), then Tri-X v2."""
     R = json.loads((RACINE / 'recettes' / 'd750-v1' / 'resume.json').read_text())
 
     def rec(nom, profil, base, fichier, kelvin=5600, filtre=None):
@@ -262,7 +262,7 @@ def d40(travail):
     E = {}
     for nef in sorted(D40.glob('*.NEF')):
         e = ex.get(nef.stem)
-        if not e or e[14] not in LOOKS40 or e[2] == 'Not Defined':   # mode Auto : rendu Nikon
+        if not e or e[14] not in LOOKS40 or e[2] == 'Not Defined':   # Auto mode: Nikon rendering
             continue
         prof, recette = LOOKS40[e[14]]
         jm, s, cm = blocs_d40(nef, recette)
@@ -270,7 +270,7 @@ def d40(travail):
         Lj, Ls = dm.code_lab(jm), dm.code_lab(s)
         row = {'nef': nef.stem, 'preglage': e[14], 'profil': prof, 'flash': e[8].startswith('Fired'), 'iso': e[5], 'blocs': len(jm),
                'simulateur_contre_jpeg': dm.stats(dm.de2000(Ls, Lj)), 'jpeg_moins_simulateur_dL': round(float(np.median(Lj[:, 0] - Ls[:, 0])), 2)}
-        if prof == 'HP5':   # mode N&B : le boîtier applique un gain vert de 1,082 (WB notée « … 1.082 1.082 ») que LibRaw retire
+        if prof == 'HP5':   # B&W mode: the camera applies a green gain of 1.082 (WB noted "… 1.082 1.082") that LibRaw removes
             jm2, s2, _ = blocs_d40(nef, recette, gain=1.082)
             row['simulateur_contre_jpeg_gain_1082'] = dm.stats(dm.de2000(dm.code_lab(s2), dm.code_lab(jm2)))
         for c in [prof] + (['CLASSIC CHROME (X-T4)'] if prof == 'CLASSIC CHROME' else []):
@@ -287,7 +287,7 @@ def d40(travail):
     (travail / 'd40.json').write_text(json.dumps(out, ensure_ascii=False, indent=1))
 
 
-# --- planches pour la vidéo -----------------------------------------------------------------------------------
+# --- sheets for the video -------------------------------------------------------------------------------------
 def _reduire(a, f):
     h, w = a.shape[0] // f * f, a.shape[1] // f * f
     return a[:h, :w].reshape(h // f, f, w // f, f, 3).mean((1, 3))
@@ -301,7 +301,7 @@ def _planche(cible, jpeg, titre, sous, ecart, sortie):
     d.text((60, 30), titre, fill=(240, 240, 240), font=fg.police(46, True))
     d.text((60, 92), sous, fill=(170, 170, 170), font=fg.police(26))
     W, H = 880, 800
-    for i, (a, t) in enumerate(((cible, 'Cible : le rendu visé'), (jpeg, 'JPEG sorti du boîtier'))):
+    for i, (a, t) in enumerate(((cible, 'Target: the rendering aimed for'), (jpeg, 'JPEG out of the camera'))):
         p = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
         p.thumbnail((W, H - 60), Image.LANCZOS)
         im.paste(p, (60 + i * (W + 40) + (W - p.width) // 2, 150))
@@ -314,24 +314,24 @@ def _planche(cible, jpeg, titre, sous, ecart, sortie):
 def planches(travail, status_a):
     from PIL import Image
     import simulateur as sm
-    virg = lambda v: f'{v:.1f}'.replace('.', ',')
+    virg = lambda v: f'{v:.1f}'
     m, P, tab, Mc, k, st, C = contexte(status_a)
     R = {r['vue']: r for r in json.loads((travail / 'd750.json').read_text())['vues']}
     T = TEST / 'rangees'
     _, wref, _ = db.nef_demi(str(T / '01-CLASSIC_CHROME_V1.NEF'))
-    for vue, f, nom, wb in [('KODACHROME V1', '07-KODACHROME_V1', 'Kodachrome', 'WB 5 000 K'), ('CLASSIC CHROME V1', '01-CLASSIC_CHROME_V1', 'Classic Chrome', ''),
+    for vue, f, nom, wb in [('KODACHROME V1', '07-KODACHROME_V1', 'Kodachrome', 'WB 5,000 K'), ('CLASSIC CHROME V1', '01-CLASSIC_CHROME_V1', 'Classic Chrome', ''),
                             ('CLASSIC NEG V1', '02-CLASSIC_NEG_V1', 'Classic Neg', ''), ('POSITIVE V1', '09-POSITIVE_V1', 'Positive', ''),
                             ('PORTRA 400 V1', '08-PORTRA_400_V1', 'Portra 400', ''), ('HASSELBLAD V1', '04-HASSELBLAD_V1', 'Hasselblad', ''),
-                            ('TRI-X V1', '10-TRI-X_V1', 'Tri-X', 'WB 10 000 K'), ('HP5 V1', '05-HP5_V1', 'HP5+', ''), ('FP4 V1', '03-FP4_V1', 'FP4+', '')]:
+                            ('TRI-X V1', '10-TRI-X_V1', 'Tri-X', 'WB 10,000 K'), ('HP5 V1', '05-HP5_V1', 'HP5+', ''), ('FP4 V1', '03-FP4_V1', 'FP4+', '')]:
         prof = VUES[vue][0]
         nef, _, _ = db.nef_demi(str(T / f'{f}.NEF'))
-        x = _reduire(nef[4:2012, 4:3012] * wref, 3)   # JPEG (6016 × 4016) → NEF demi-résolution : décalage de 4, échelle 1/2 (géométrie mesurée)
+        x = _reduire(nef[4:2012, 4:3012] * wref, 3)   # JPEG (6016 × 4016) → half-resolution NEF: shift of 4, scale 1/2 (measured geometry)
         cible = dm.lab_code(C[prof](k * da.cam_xyz(x.reshape(-1, 3), Mc))).reshape(x.shape)
         j = _reduire(db.jpeg(str(T / f'{f}.JPG'))[:4014, :6012] / 255, 6)
         r = R[vue]['mesure']
         _planche(cible, j[:cible.shape[0], :cible.shape[1]], f'{nom} · Nikon D750',
-                 f'Picture Control calculé, chargé par USB · test d’octobre 2026, lumière artificielle · {wb or "WB 5 600 K"}',
-                 f'Écart mesuré : ΔE2000 médian {virg(r["mediane"])} (90 % des zones sous {virg(r["p90"])})',
+                 f'Computed Picture Control, loaded over USB · October 2026 test, artificial light · {wb or "WB 5,600 K"}',
+                 f'Measured difference: median ΔE2000 {virg(r["mediane"])} (90% of the areas under {virg(r["p90"])})',
                  FIG / f'video-avant-apres-d750-{prof.lower().replace(" ", "-")}.jpg')
     M, ech, C40 = contexte_d40()
     R40 = {r['nef']: r for r in json.loads((travail / 'd40.json').read_text())['vues']}
@@ -345,15 +345,15 @@ def planches(travail, status_a):
         j = np.asarray(jp.convert('RGB').resize((cam.shape[1], cam.shape[0]), Image.BOX), np.float32) / 255
         r = R40[nef][cle]['mesure']
         _planche(np.rot90(cible, rot), np.rot90(j, rot), f'{nom} · Nikon D40',
-                 f'Firmware modifié (rendus de la V1, identiques en V5), préréglage {note} · {nef}, octobre 2026',
-                 f'Écart mesuré : ΔE2000 médian {virg(r["mediane"])} (90 % des zones sous {virg(r["p90"])})',
+                 f'Modified firmware (V1 renderings, identical in V5), preset {note} · {nef}, October 2026',
+                 f'Measured difference: median ΔE2000 {virg(r["mediane"])} (90% of the areas under {virg(r["p90"])})',
                  FIG / f"video-avant-apres-d40-{cle.split(' (')[0].lower().replace(' ', '-')}.jpg")
 
 
 def optique(nef):
-    """(groupe de vignetage, rayon max des blocs) d'après l'objectif noté dans le NEF : 28 mm (distorsion corrigée par le
-    boîtier, recalage sûr au centre, vignetage mesuré à f/1,8 et f/5,6) ; autre objectif (135 mm manuel des lots 3 et du
-    test v1) : ni vignetage ni limite de rayon, comme pour le pédalier."""
+    """(vignetting group, maximum radius of the blocks) from the lens recorded in the NEF: 28 mm (distortion corrected by the
+    camera, registration reliable in the center, vignetting measured at f/1.8 and f/5.6); another lens (manual 135 mm of batch 3 and of the
+    v1 test): neither vignetting nor radius limit, as for the crankset."""
     import subprocess
     d = json.loads(subprocess.run(['exiftool', '-j', '-n', '-FocalLength', '-FNumber', str(nef)], capture_output=True, text=True).stdout)[0]
     if abs(d.get('FocalLength', 0) - 28) < 1:
@@ -368,7 +368,7 @@ CIBLE_LOT2 = {'CLASSIC CHROME': 'CLASSIC CHROME', 'CLASSIC NEG': 'CLASSIC NEG', 
 
 
 def lot2(travail, status_a, dossier=LOT2, zone=None):
-    """zone : (x0, y0, x1, y1) en fractions du JPEG tel qu'enregistré (sans rotation) ; seuls les blocs dedans comptent."""
+    """zone: (x0, y0, x1, y1) in fractions of the JPEG as recorded (without rotation); only the blocks inside count."""
     import picture_control as pc
     import d750_cibles as dc
     try:
@@ -383,7 +383,7 @@ def lot2(travail, status_a, dossier=LOT2, zone=None):
             vues.append((v['nom'], dossier / str(K) / 'rangees' / f"{v['numero']:02d}-{v['nom'].replace(' ', '_')}"))
             blocs[v['nom']] = (pc.lire_bloc_ptp((dossier / str(K) / v['bloc']).read_bytes()), K)
     base = vues.pop(next(i for i, v in enumerate(vues) if v[0] == 'BASE STANDARD'))
-    vues.insert(0, base)   # extraire recale sur la première vue
+    vues.insert(0, base)   # extraire registers on the first shot
     _lier(travail / nom, vues)
     npz = travail / 'blocs' / f'{nom}.npz'
     if not npz.exists():
@@ -393,8 +393,8 @@ def lot2(travail, status_a, dossier=LOT2, zone=None):
     C.update({c: f for c, f in dc.toutes(str(status_a)).items() if c not in C})
     d = dict(np.load(npz, allow_pickle=True))
     noms = [str(n) for n in d['noms']]
-    # mêmes blocs pour tous les looks : uniformes et non écrêtés dans BASE STANDARD et chaque look (pas dans les vues de WB
-    # ni de crans, dont l'écrêtage ne concerne pas les looks), au centre
+    # same blocks for all the looks: uniform and not clipped in BASE STANDARD and each look (not in the WB
+    # or step shots, whose clipping does not concern the looks), in the center
     commun = np.logical_and.reduce([da.masque(d, i) for i, n in enumerate(noms) if n in CIBLE_LOT2 or n == 'BASE STANDARD'])
     gv, rmax = optique(vues[0][1].with_suffix('.NEF'))
     commun &= d['rayon'] < rmax
@@ -423,7 +423,7 @@ def lot2(travail, status_a, dossier=LOT2, zone=None):
                    'modele_contre_jpeg': dm.stats(dm.de2000(Lp, Lj)), 'prevu': dm.stats(dm.de2000(Lp, L)),
                    'secteurs_mesure': da.ecarts_par_teinte(Lj, L)}
             out['looks'].append(row)
-            print(n, 'mesuré', row['mesure'], 'modèle', row['modele_contre_jpeg'], 'prévu', row['prevu'], flush=True)
+            print(n, 'measured', row['mesure'], 'model', row['modele_contre_jpeg'], 'predicted', row['prevu'], flush=True)
         elif n.startswith('STANDARD '):
             code = da.base_rendu(P['STANDARD'], x, r_, gv)
             g, t = da.ajuster_op_cbcr(code, j)
@@ -435,18 +435,18 @@ def lot2(travail, status_a, dossier=LOT2, zone=None):
                                                                                                          da.curseur(tab, 'STANDARD', 'TEI', r['teinte']), None), 0, 1)),
                                                                    dm.code_lab(j)))}
             out['crans'].append(row)
-            print(n, row['mesure'], 'modèle', round(row['modele'], 3), flush=True)
+            print(n, row['mesure'], 'model', round(row['modele'], 3), flush=True)
     for w in out['wb']:
-        print('WB', w['vue'], w['kelvin'], 'NEF', w['gains_nef_sur_5600'], 'calcul', w['gains_calcules'])
+        print('WB', w['vue'], w['kelvin'], 'NEF', w['gains_nef_sur_5600'], 'computed', w['gains_calcules'])
     (travail / f'{nom}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o)))
 
 
 
 def isolees(travail, status_a, dossier):
-    """Vues prises une à une (main levée, exposition et WB du boîtier) : chaque JPEG recalé sur son propre NEF, blocs du
-    centre. Recette = le Picture Control chargé du même nom (dernier bloc écrit, d750_historique). Deux cibles : scène
-    ramenée à 5 600 K (convention des recettes : la WB réglée fait partie du rendu) et scène à la WB du boîtier (le
-    Picture Control seul, sans l'écart de WB)."""
+    """Shots taken one at a time (handheld, exposure and WB from the camera): each JPEG registered on its own NEF, center
+    blocks. Recipe = the loaded Picture Control of the same name (last block written, d750_historique). Two targets: scene
+    brought back to 5,600 K (convention of the recipes: the WB set is part of the rendering) and scene at the camera's WB (the
+    Picture Control alone, without the WB difference)."""
     import picture_control as pc
     import d750_cibles as dc
     import d750_historique as dh
@@ -460,7 +460,7 @@ def isolees(travail, status_a, dossier):
         charges[e['apres']['nom'].upper()] = pc.lire_bloc_ptp((RACINE / e['apres']['fichier']).read_bytes())
     m, P, tab, Mc, k, st, C = contexte(status_a)
     C.update({c: f for c, f in dc.toutes(str(status_a)).items() if c not in C})
-    ref = np.array([2.01953125, 1.0, 1.2734375])   # WB 5 600 K du D750 (WB_RBLevels des NEF des lots, R V B)
+    ref = np.array([2.01953125, 1.0, 1.2734375])   # 5,600 K WB of the D750 (WB_RBLevels of the batches' NEFs, R G B)
     out = {'dossier': str(dossier.relative_to(RACINE)) if RACINE in dossier.parents else str(dossier), 'vues': []}
     for f in sorted((dossier / 'rangees').glob('*.NEF')):
         nom = f.stem.split('-', 1)[1].replace('_', ' ')
@@ -486,14 +486,14 @@ def isolees(travail, status_a, dossier):
                'mesure_5600K': dm.stats(dm.de2000(Lj, L56)), 'mesure_wb_boitier': dm.stats(dm.de2000(Lj, Lwb)),
                'modele_contre_jpeg': dm.stats(dm.de2000(Lp, Lj)), 'prevu_wb_boitier': dm.stats(dm.de2000(Lp, Lwb))}
         out['vues'].append(row)
-        print(f.stem, 'blocs', row['blocs'], '5600K', row['mesure_5600K'], 'WB boîtier', row['mesure_wb_boitier'], 'modèle', row['modele_contre_jpeg'], flush=True)
+        print(f.stem, 'blocks', row['blocs'], '5600K', row['mesure_5600K'], 'camera WB', row['mesure_wb_boitier'], 'model', row['modele_contre_jpeg'], flush=True)
     (travail / f'{dossier.name}.json').write_text(json.dumps(out, ensure_ascii=False, indent=1, default=lambda o: o.tolist() if hasattr(o, 'tolist') else str(o)))
 
 
 def nb_v2(travail, blocs, status_a, lot='lot2'):
-    """HP5+ et FP4+ : au lot n° 2, écart de 5,2 et 5,4, tout en clarté. Une courbe refaite aide-t-elle ? Mêmes jeux que la livraison (scène des lots 1, 3, 4 ; peau ; mire) plus un quatrième, la scène du lot n° 2 (vue
-    BASE STANDARD, blocs du centre) ; chaque jeu pèse autant. Filtre essayé parmi les cinq, WB 5 600 K, courbe refaite.
-    Recette écrite dans recettes/d750-v2/usb/ seulement si le score gagne plus de 0,2. Résultat d’octobre 2026 : non (rapport)."""
+    """HP5+ and FP4+: in batch no. 2, difference of 5.2 and 5.4, all in lightness. Does a rebuilt curve help? Same sets as the delivery (scene of batches 1, 3, 4; skin; chart) plus a fourth, the scene of batch no. 2 (BASE
+    STANDARD shot, center blocks); each set weighs the same. Filter tried among the five, WB 5,600 K, curve rebuilt.
+    Recipe written to recettes/d750-v2/usb/ only if the score gains more than 0.2. Result in October 2026: no (report)."""
     m, P, tab, Mc, k, st, C = contexte(status_a)
     J = da.jeux(str(blocs), m)
     d = dict(np.load(travail / 'blocs' / f'{lot}.npz', allow_pickle=True))
@@ -520,7 +520,7 @@ def nb_v2(travail, blocs, status_a, lot='lot2'):
             essais.append({'filtre': filt, 'ecarts': n, 'score': round(score(n), 3), 'lut': lut})
             print(prof, filt, round(score(n), 3), {j: n[j]['mediane'] for j in jeux}, flush=True)
         e = min(essais, key=lambda e: e['score'])
-        if e['score'] < score(n1) - 0.2:   # une v2 seulement si elle gagne nettement (sinon : précision du modèle)
+        if e['score'] < score(n1) - 0.2:   # a v2 only if it gains clearly (otherwise: precision of the model)
             r2 = {**r1, 'reglages': {**r1['reglages'], 'filtre': e['filtre'].lower()}, 'courbe': {'lut': da.lut_entiers(e['lut'])}}
             (RACINE / 'recettes' / 'd750-v2' / 'usb' / f'{nom}.json').write_text(json.dumps(r2, ensure_ascii=False))
         out[prof] = {'v1': {'filtre': r1['reglages']['filtre'], 'ecarts': n1, 'score': round(score(n1), 3)},
@@ -531,7 +531,7 @@ def nb_v2(travail, blocs, status_a, lot='lot2'):
 
 
 def publier(travail):
-    """Résumés (sans blocs ni courbes) dans recherche/donnees-films/mesures-reelles/ : ce que cite le rapport."""
+    """Summaries (without blocks or curves) in recherche/donnees-films/mesures-reelles/: what the report cites."""
     dst = RACINE / 'recherche' / 'donnees-films' / 'mesures-reelles'
     dst.mkdir(parents=True, exist_ok=True)
     for f in ('d750.json', 'd40.json', 'lot2.json'):

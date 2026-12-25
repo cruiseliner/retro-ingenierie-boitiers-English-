@@ -8730,5 +8730,5 @@
   "sans_epaule": -0.07,
   "avec_epaule": -0.09
  },
- "epaule": "La courbe mesurée a déjà son épaule (250/255 atteint au plus 0,1 IL avant l’épaule générique) : gardée telle quelle, seul le dernier sixième d’IL monte jusqu’au blanc (4095 à la pleine échelle). recettes_v1.epaule ; « courbe_sans_epaule » : la courbe mesurée seule ; seuil_blanc_250_il : entrée, en IL sous la pleine échelle, à partir de laquelle la courbe rend 250/255 ou plus."
+ "epaule": "The measured curve already has its shoulder (250/255 reached at most 0.1 EV before the generic shoulder): kept as is, only the last sixth of an EV climbs to white (4095 at full scale). recettes_v1.epaule; \"courbe_sans_epaule\": the measured curve alone; seuil_blanc_250_il: input, in EV below full scale, from which the curve renders 250/255 or more."
 }

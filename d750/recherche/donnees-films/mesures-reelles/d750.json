@@ -45,7 +45,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 3336,
      "dE": 1.26,
      "teinte_deg": -0.3,
@@ -53,7 +53,7 @@
      "dL": -1.0
     },
     {
-     "secteur": "jaune",
+     "secteur": "yellow",
      "n": 18,
      "dE": 3.91,
      "teinte_deg": -5.6,
@@ -61,7 +61,7 @@
      "dL": 0.0
     },
     {
-     "secteur": "vert-jaune",
+     "secteur": "yellow-green",
      "n": 233,
      "dE": 3.32,
      "teinte_deg": -3.0,
@@ -69,7 +69,7 @@
      "dL": 3.0
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 350,
      "dE": 4.02,
      "teinte_deg": -5.4,
@@ -85,7 +85,7 @@
      "dL": -1.3
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 1239,
      "dE": 1.59,
      "da": 0.7,
@@ -133,7 +133,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "rouge",
+     "secteur": "red",
      "n": 95,
      "dE": 5.13,
      "teinte_deg": -1.2,
@@ -141,7 +141,7 @@
      "dL": -2.6
     },
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 3847,
      "dE": 1.79,
      "teinte_deg": 2.1,
@@ -149,7 +149,7 @@
      "dL": -1.3
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 583,
      "dE": 10.89,
      "teinte_deg": -17.6,
@@ -157,7 +157,7 @@
      "dL": 6.6
     },
     {
-     "secteur": "bleu",
+     "secteur": "blue",
      "n": 31,
      "dE": 4.51,
      "teinte_deg": 6.2,
@@ -165,7 +165,7 @@
      "dL": -4.3
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 655,
      "dE": 4.83,
      "da": -2.9,
@@ -213,7 +213,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 5212,
      "dE": 2.46,
      "da": 0.0,
@@ -261,7 +261,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 3670,
      "dE": 2.39,
      "teinte_deg": -5.9,
@@ -269,7 +269,7 @@
      "dL": -1.2
     },
     {
-     "secteur": "jaune",
+     "secteur": "yellow",
      "n": 246,
      "dE": 2.66,
      "teinte_deg": -7.6,
@@ -277,7 +277,7 @@
      "dL": -0.9
     },
     {
-     "secteur": "vert-jaune",
+     "secteur": "yellow-green",
      "n": 151,
      "dE": 4.74,
      "teinte_deg": -6.7,
@@ -285,7 +285,7 @@
      "dL": 2.5
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 432,
      "dE": 4.97,
      "teinte_deg": -6.8,
@@ -301,7 +301,7 @@
      "dL": 1.0
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 674,
      "dE": 3.2,
      "da": -0.4,
@@ -349,7 +349,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 5212,
      "dE": 2.75,
      "da": 0.0,
@@ -397,7 +397,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 39,
      "dE": 2.9,
      "teinte_deg": 0.1,
@@ -405,7 +405,7 @@
      "dL": -0.9
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 583,
      "dE": 6.96,
      "teinte_deg": -14.0,
@@ -413,7 +413,7 @@
      "dL": 4.1
     },
     {
-     "secteur": "bleu",
+     "secteur": "blue",
      "n": 31,
      "dE": 4.83,
      "teinte_deg": -6.2,
@@ -421,7 +421,7 @@
      "dL": 0.6
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 4557,
      "dE": 4.45,
      "da": 1.9,
@@ -469,7 +469,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 38,
      "dE": 2.62,
      "teinte_deg": 1.2,
@@ -477,7 +477,7 @@
      "dL": -0.1
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 583,
      "dE": 5.92,
      "teinte_deg": -12.6,
@@ -485,7 +485,7 @@
      "dL": 3.3
     },
     {
-     "secteur": "bleu",
+     "secteur": "blue",
      "n": 32,
      "dE": 3.22,
      "teinte_deg": 2.1,
@@ -493,7 +493,7 @@
      "dL": 2.0
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 4555,
      "dE": 2.4,
      "da": 1.3,
@@ -541,7 +541,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 2886,
      "dE": 2.34,
      "teinte_deg": -1.2,
@@ -549,7 +549,7 @@
      "dL": -1.0
     },
     {
-     "secteur": "jaune",
+     "secteur": "yellow",
      "n": 449,
      "dE": 2.85,
      "teinte_deg": 5.3,
@@ -557,7 +557,7 @@
      "dL": 0.5
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 583,
      "dE": 13.85,
      "teinte_deg": -11.9,
@@ -565,7 +565,7 @@
      "dL": 13.4
     },
     {
-     "secteur": "bleu",
+     "secteur": "blue",
      "n": 31,
      "dE": 6.34,
      "teinte_deg": 11.4,
@@ -573,7 +573,7 @@
      "dL": 3.7
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 1263,
      "dE": 4.21,
      "da": -0.7,
@@ -621,7 +621,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 3609,
      "dE": 3.23,
      "teinte_deg": -1.7,
@@ -629,7 +629,7 @@
      "dL": -2.7
     },
     {
-     "secteur": "jaune",
+     "secteur": "yellow",
      "n": 19,
      "dE": 6.95,
      "teinte_deg": -9.2,
@@ -637,7 +637,7 @@
      "dL": -0.9
     },
     {
-     "secteur": "vert-jaune",
+     "secteur": "yellow-green",
      "n": 65,
      "dE": 5.25,
      "teinte_deg": -6.3,
@@ -645,7 +645,7 @@
      "dL": -1.7
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 518,
      "dE": 6.33,
      "teinte_deg": -10.2,
@@ -661,7 +661,7 @@
      "dL": -0.7
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 958,
      "dE": 1.79,
      "da": -0.7,
@@ -709,7 +709,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 5212,
      "dE": 1.49,
      "da": 0.0,
@@ -757,7 +757,7 @@
    },
    "secteurs_mesure": [
     {
-     "secteur": "orange, peau",
+     "secteur": "orange, skin",
      "n": 39,
      "dE": 4.61,
      "teinte_deg": 1.4,
@@ -765,7 +765,7 @@
      "dL": 0.7
     },
     {
-     "secteur": "vert",
+     "secteur": "green",
      "n": 583,
      "dE": 8.08,
      "teinte_deg": -17.5,
@@ -773,7 +773,7 @@
      "dL": 3.7
     },
     {
-     "secteur": "bleu",
+     "secteur": "blue",
      "n": 32,
      "dE": 4.92,
      "teinte_deg": -9.2,
@@ -781,7 +781,7 @@
      "dL": 2.3
     },
     {
-     "secteur": "neutres",
+     "secteur": "neutrals",
      "n": 4554,
      "dE": 5.64,
      "da": 2.9,
