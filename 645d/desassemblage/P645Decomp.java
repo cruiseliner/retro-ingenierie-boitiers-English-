@@ -1,6 +1,6 @@
-// Décompile des fonctions du firmware 645D (base 0x10000000, données initialisées copiées en 0x80000000).
-// Arguments : <sortie> <adresse> [<adresse> ...]   (adresse hexadécimale ; peut viser l'intérieur d'une fonction)
-// Le début de fonction est cherché en remontant jusqu'au RET (0x9720) ou RET:D (0x9F20 + créneau) précédent.
+// Decompiles functions of the 645D firmware (base 0x10000000, initialized data copied to 0x80000000).
+// Arguments: <output> <address> [<address> ...]   (hexadecimal address; may point inside a function)
+// The start of the function is found by going back up to the previous RET (0x9720) or RET:D (0x9F20 + slot).
 // @category P645
 import ghidra.app.decompiler.DecompInterface;
 import ghidra.app.decompiler.DecompileResults;
@@ -55,7 +55,7 @@ public class P645Decomp extends GhidraScript {
                 Function f = getFunctionContaining(a);
                 if (f == null) {
                     Address d = debut(a);
-                    // sauter le remplissage éventuel (NOP 0x9fa0)
+                    // skip any padding (NOP 0x9fa0)
                     while ((getShort(d) & 0xffff) == 0x9fa0) d = d.add(2);
                     disassemble(d);
                     f = getFunctionAt(d);
@@ -66,14 +66,14 @@ public class P645Decomp extends GhidraScript {
                     out.printf("// %s : aucune fonction%n%n", args[i]);
                     continue;
                 }
-                out.printf("// ===== %s @ %s (demandé %s ; appelée depuis :", f.getName(), f.getEntryPoint(), args[i]);
+                out.printf("// ===== %s @ %s (requested %s; called from:", f.getName(), f.getEntryPoint(), args[i]);
                 for (Reference r : getReferencesTo(f.getEntryPoint())) {
                     Function ap = getFunctionContaining(r.getFromAddress());
                     out.printf(" %s", ap == null ? r.getFromAddress().toString() : ap.getName());
                 }
                 out.println(")");
                 DecompileResults res = deco.decompileFunction(f, 180, monitor);
-                out.println(res.decompileCompleted() ? res.getDecompiledFunction().getC() : "// échec : " + res.getErrorMessage());
+                out.println(res.decompileCompleted() ? res.getDecompiledFunction().getC() : "// failed: " + res.getErrorMessage());
                 out.println();
             }
         } finally {

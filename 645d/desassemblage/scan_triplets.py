@@ -1,4 +1,4 @@
-# Cherche des tables de triplets (R, V, B) de même somme : poids de filtres Monochrome possibles.
+# Looks for tables of triplets (R, G, B) with the same sum: possible Monochrome filter weights.
 import sys, struct
 b = open(sys.argv[1], 'rb').read()
 res = []

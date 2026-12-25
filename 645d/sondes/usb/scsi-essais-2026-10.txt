@@ -1,6 +1,6 @@
-# Essais MSC d’octobre 2026 (645d_scsi en root). Sortie du lanceur, puis journal de l'outil.
-16:39:26 j'attends le 645D en MSC (menu USB = MSC, boîtier allumé et branché)
-16:39:26 645D en MSC : fenêtre de mot de passe de macOS
+# MSC trials of October 2026 (645d_scsi as root). Output of the launcher, then log of the tool.
+16:39:26 waiting for the 645D in MSC (USB menu = MSC, camera on and connected)
+16:39:26 645D in MSC: macOS password window
 113:371: execution error: *** Terminating app due to uncaught exception 'NSInvalidArgumentException', reason: '*** -[__NSPlaceholderDictionary initWithObjects:forKeys:count:]: attempt to insert nil object from objects[0]'
 *** First throw call stack:
 (
@@ -15,9 +15,9 @@
 	8   dyld                                0x00000001865dfe80 start + 6688
 )
 libc++abi: terminating due to uncaught exception of type NSException
-/bin/sh: line 1: 16140 Abort trap: 6           '<dossier de travail> lire-reglages
+/bin/sh: line 1: 16140 Abort trap: 6           '<working folder> lire-reglages
 chown: 645d/sondes/usb/scsi-*: No such file or directory (134)
-16:39:33 fin, code 1 ; journal : /journal.txt
+16:39:33 end, code 1; log: /journal.txt
 
 [exited with code 1]
 88:401: execution error: *** Terminating app due to uncaught exception 'NSInvalidArgumentException', reason: '*** -[__NSPlaceholderDictionary initWithObjects:forKeys:count:]: attempt to insert nil object from objects[0]'
@@ -33,22 +33,22 @@ chown: 645d/sondes/usb/scsi-*: No such file or directory (134)
 	7   dyld                                0x00000001865dfe80 start + 6688
 )
 libc++abi: terminating due to uncaught exception of type NSException
-/bin/sh: line 1: 18794 Abort trap: 6           '<dossier de travail> lire-reglages
+/bin/sh: line 1: 18794 Abort trap: 6           '<working folder> lire-reglages
 chown: 645d/sondes/usb/scsi-*: No such file or directory (134)
 code 1
-Carte démontée : /Volumes/645D 1 (code 0)
-Carte démontée : /Volumes/645D (code 0)
-Capture faite
+Card unmounted: /Volumes/645D 1 (code 0)
+Card unmounted: /Volumes/645D (code 0)
+Capture done
   |                           | | +-o 645D@08320000  <class IOUSBHostDevice, id 0x10085c01e, registered, matched, active, busy 0 (246 ms), retain 34>
   |                           | |   | {
-  |                           | |   |   "kUSBSerialNumberString" = "<effacé>"
+  |                           | |   |   "kUSBSerialNumberString" = "<erased>"
   |                           | |   |   "bDeviceClass" = 0
   |                           | |   |   "UsbLinkSpeed" = 480000000
   |                           | |   |   "bDeviceSubClass" = 0
   |                           | |   |   "iSerialNumber" = 3
   |                           | |   |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
   |                           | |   |   "iProduct" = 2
-  |                           | |   |   "USB Serial Number" = "<effacé>"
+  |                           | |   |   "USB Serial Number" = "<erased>"
   |                           | |   |   "USB Vendor Name" = "PENTAX"
   |                           | |   |   "USBSpeed" = 3
   |                           | |   |   "IOPowerManagement" = {"PowerOverrideOn"=Yes,"DevicePowerState"=2,"CurrentPowerState"=2,"CapabilityFlags"=32768,"MaxPowerState"=2,"DriverPowerState"=0}
@@ -139,7 +139,7 @@ Capture faite
   |                           | |   | |   |   "locationID" = 137572352
   |                           | |   | |   |   "bDeviceSubClass" = 0
   |                           | |   | |   |   "bcdUSB" = 528
-  |                           | |   | |   |   "kUSBSerialNumberString" = "<effacé>"
+  |                           | |   | |   |   "kUSBSerialNumberString" = "<erased>"
   |                           | |   | |   |   "USB Address" = 55
   |                           | |   | |   |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
   |                           | |   | |   |   "UsbExclusiveOwner" = "AppleUSB20Hub"
@@ -149,7 +149,7 @@ Capture faite
   |                           | |   | |   |   "kUSBCurrentConfiguration" = 1
   |                           | |   | |   |   "Device Speed" = 2
   |                           | |   | |   |   "idVendor" = 1105
-  |                           | |   | |   |   "USB Serial Number" = "<effacé>"
+  |                           | |   | |   |   "USB Serial Number" = "<erased>"
   |                           | |   | |   |   "kUSBAddress" = 55
   |                           | |   | |   | }
   |                           | |   | |   | 
@@ -174,7 +174,7 @@ Capture faite
   |                           | |   | |   | |   |   "locationID" = 137573376
   |                           | |   | |   | |   |   "bDeviceSubClass" = 0
   |                           | |   | |   | |   |   "bcdUSB" = 528
-  |                           | |   | |   | |   |   "kUSBSerialNumberString" = "<effacé>"
+  |                           | |   | |   | |   |   "kUSBSerialNumberString" = "<erased>"
   |                           | |   | |   | |   |   "USB Address" = 56
   |                           | |   | |   | |   |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
   |                           | |   | |   | |   |   "UsbExclusiveOwner" = "AppleUSB20Hub"
@@ -184,7 +184,7 @@ Capture faite
   |                           | |   | |   | |   |   "kUSBCurrentConfiguration" = 1
   |                           | |   | |   | |   |   "Device Speed" = 2
   |                           | |   | |   | |   |   "idVendor" = 1105
-  |                           | |   | |   | |   |   "USB Serial Number" = "<effacé>"
+  |                           | |   | |   | |   |   "USB Serial Number" = "<erased>"
   |                           | |   | |   | |   |   "kUSBAddress" = 56
   |                           | |   | |   | |   | }
   |                           | |   | |   | |   | 
@@ -209,7 +209,7 @@ Capture faite
   |                           | |   | |   | |   | |   |   "locationID" = 137573424
   |                           | |   | |   | |   | |   |   "bDeviceSubClass" = 0
   |                           | |   | |   | |   | |   |   "bcdUSB" = 272
-  |                           | |   | |   | |   | |   |   "kUSBSerialNumberString" = "<effacé>"
+  |                           | |   | |   | |   | |   |   "kUSBSerialNumberString" = "<erased>"
   |                           | |   | |   | |   | |   |   "USB Product Name" = "TUSB3410 Boot Device"
   |                           | |   | |   | |   | |   |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
   |                           | |   | |   | |   | |   |   "USB Address" = 60
@@ -220,7 +220,7 @@ Capture faite
   |                           | |   | |   | |   | |   |   "Device Speed" = 1
   |                           | |   | |   | |   | |   |   "idVendor" = 1105
   |                           | |   | |   | |   | |   |   "kUSBProductString" = "TUSB3410 Boot Device"
-  |                           | |   | |   | |   | |   |   "USB Serial Number" = "<effacé>"
+  |                           | |   | |   | |   | |   |   "USB Serial Number" = "<erased>"
   |                           | |   | |   | |   | |   |   "kUSBAddress" = 60
   |                           | |   | |   | |   | |   |   "kUSBVendorString" = "Texas Instruments"
   |                           | |   | |   | |   | |   | }
@@ -250,7 +250,7 @@ Capture faite
   |                           | |   | |   | |   |     |   "locationID" = 137573408
   |                           | |   | |   | |   |     |   "bDeviceSubClass" = 0
   |                           | |   | |   | |   |     |   "bcdUSB" = 272
-  |                           | |   | |   | |   |     |   "kUSBSerialNumberString" = "<effacé>"
+  |                           | |   | |   | |   |     |   "kUSBSerialNumberString" = "<erased>"
   |                           | |   | |   | |   |     |   "USB Address" = 62
   |                           | |   | |   | |   |     |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
   |                           | |   | |   | |   |     |   "kUSBCurrentConfiguration" = 1
@@ -261,7 +261,7 @@ Capture faite
   |                           | |   | |   | |   |     |   "Device Speed" = 1
   |                           | |   | |   | |   |     |   "idVendor" = 4358
   |                           | |   | |   | |   |     |   "kUSBProductString" = "OBSBOT Remote"
-  |                           | |   | |   | |   |     |   "USB Serial Number" = "<effacé>"
+  |                           | |   | |   | |   |     |   "USB Serial Number" = "<erased>"
   |                           | |   | |   | |   |     |   "kUSBAddress" = 62
   |                           | |   | |   | |   |     |   "kUSBVendorString" = "CY.Ltd"
   |                           | |   | |   | |   |     | }
@@ -309,7 +309,7 @@ Capture faite
   |                           | |   | |   | |   |   "locationID" = 137572608
   |                           | |   | |   | |   |   "bDeviceSubClass" = 0
   |                           | |   | |   | |   |   "bcdUSB" = 512
-  |                           | |   | |   | |   |   "kUSBSerialNumberString" = "<effacé>"
+  |                           | |   | |   | |   |   "kUSBSerialNumberString" = "<erased>"
   |                           | |   | |   | |   |   "USB Address" = 58
   |                           | |   | |   | |   |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
   |                           | |   | |   | |   |   "UsbPowerSinkAllocation" = 300
@@ -321,7 +321,7 @@ Capture faite
   |                           | |   | |   | |   |   "Device Speed" = 1
   |                           | |   | |   | |   |   "idVendor" = 1133
   |                           | |   | |   | |   |   "kUSBProductString" = "G203 LIGHTSYNC Gaming Mouse"
-  |                           | |   | |   | |   |   "USB Serial Number" = "<effacé>"
+  |                           | |   | |   | |   |   "USB Serial Number" = "<erased>"
   |                           | |   | |   | |   |   "kUSBAddress" = 58
   |                           | |   | |   | |   |   "kUSBVendorString" = "Logitech"
   |                           | |   | |   | |   | }
@@ -341,9 +341,9 @@ Capture faite
   |                           | |   | |   | |   | | |   +-o IOHIDEventServiceUserClient  <class IOHIDEventServiceUserClient, id 0x10084c7ca, !registered, !matched, active, busy 0, retain 6>
   |                           | |   | |   | |   | | +-o IOHIDLibUserClient  <class IOHIDLibUserClient, id 0x10084c7b2, !registered, !matched, active, busy 0, retain 6>
   |                           | |   | |   | |   | | +-o IOHIDLibUserClient  <class IOHIDLibUserClient, id 0x
-  après capture essai 1 : interface 4303732771, 0 enfant(s), IOServiceOpen 0xe00002e2
-  après capture essai 6 : interface 4303732771, 0 enfant(s), IOServiceOpen 0xe00002e2
-  après capture essai 11 : interface 4303732771, 0 enfant(s), IOServiceOpen 0xe00002e2
-  après capture essai 16 : interface 4303732771, 0 enfant(s), IOServiceOpen 0xe00002e2
-Voie 2 : reconfiguration 1 sans pilote, puis une interface neuve
+  after capture trial 1: interface 4303732771, 0 child(ren), IOServiceOpen 0xe00002e2
+  after capture trial 6: interface 4303732771, 0 child(ren), IOServiceOpen 0xe00002e2
+  after capture trial 11: interface 4303732771, 0 child(ren), IOServiceOpen 0xe00002e2
+  after capture trial 16: interface 4303732771, 0 child(ren), IOServiceOpen 0xe00002e2
+Route 2: reconfiguration 1 without a driver, then a new interface
 [exited with code 0]

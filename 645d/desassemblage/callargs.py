@@ -1,5 +1,5 @@
-# callargs.py dec.bin target reg : pour chaque LDI:32 #target, cherche la dernière affectation LDI:8 de Rreg
-# dans les 24 octets avant l'appel et dans le créneau de délai après le CALL:D.
+# callargs.py dec.bin target reg: for each LDI:32 #target, looks for the last LDI:8 assignment of Rreg
+# in the 24 bytes before the call and in the delay slot after the CALL:D.
 import sys,struct,re,collections
 b=open(sys.argv[1],'rb').read(); B=0x10000000
 t=int(sys.argv[2],16); reg=int(sys.argv[3])
@@ -11,7 +11,7 @@ while True:
     if i<0: break
     if i%2==0:
         val=None
-        # créneau : CALL:D @R12 = 9F1C puis instruction
+        # slot: CALL:D @R12 = 9F1C then instruction
         if b[i+6:i+8]==b'\x9f\x1c':
             h=(b[i+8]<<8)|b[i+9]
             if (h>>12)==0xC and (h&15)==reg: val=(h>>4)&0xff

@@ -1,5 +1,5 @@
-// Écrit le listing assembleur Ghidra d'une ou plusieurs plages (désassemble ce qui ne l'est pas).
-// Arguments : <sortie> <début>-<fin> ...   (adresses hexadécimales)
+// Writes the Ghidra assembly listing of one or more ranges (disassembles what is not yet disassembled).
+// Arguments: <output> <start>-<end> ...   (hexadecimal addresses)
 // @category D40
 import ghidra.app.script.GhidraScript;
 import ghidra.program.model.address.Address;

@@ -1,4 +1,4 @@
-# Matrices 3x3 (int16 grand-boutiste) dont les trois lignes sont identiques et somment à S : mélanges Monochrome possibles.
+# 3x3 matrices (big-endian int16) whose three rows are identical and sum to S: possible Monochrome mixes.
 import sys, struct
 b = open(sys.argv[1], 'rb').read()
 lim = int(sys.argv[2], 16) if len(sys.argv) > 2 else len(b)

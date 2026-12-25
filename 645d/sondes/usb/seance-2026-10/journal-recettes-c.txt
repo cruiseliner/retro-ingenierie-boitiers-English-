@@ -1,11 +1,11 @@
-Séance 645D 2026-10 +0000
-Batterie 100 %
-Fichiers déjà sur la carte : 4
-Vue 01/01 hp5-monochrome-cyan-contraste-8
-  mode : 0 → 5
-  contraste : 7 → 8
-  D024 : 0 → 7
-  dossier 100PENTX
-  01-hp5-monochrome-cyan-contraste-8-THAM3306.PEF 33789 Ko
-Plan terminé. Remettre l'état de départ : --remettre
-Mode constructeur refermé : 0x2001 OK
+645D session 2026-10 +0000
+Battery 100%
+Files already on the card: 4
+Shot 01/01 hp5-monochrome-cyan-contraste-8
+  mode: 0 → 5
+  contrast: 7 → 8
+  D024: 0 → 7
+  folder 100PENTX
+  01-hp5-monochrome-cyan-contraste-8-THAM3306.PEF 33789 KB
+Plan finished. Put the starting state back: --remettre
+Manufacturer mode closed: 0x2001 OK

@@ -1,5 +1,5 @@
-# Mini-interpréteur FR (sous-ensemble) pour exécuter des fonctions feuilles du firmware 645D.
-# Usage en module : run(b, addr, regs) -> regs ; b = octets du fichier décodé (base 0x10000000).
+# Mini FR interpreter (subset) to execute leaf functions of the 645D firmware.
+# Use as a module: run(b, addr, regs) -> regs; b = bytes of the decoded file (base 0x10000000).
 import struct, sys
 
 BASE = 0x10000000
@@ -103,7 +103,7 @@ def run(b, pc, regs=None, maxsteps=5000, mem=None):
             delayed = hi >= 0xF0
             jump = t if cond(c) else None
             if jump is None and delayed:
-                # le créneau s'exécute quand même ; on continue simplement
+                # the slot is executed anyway; we simply go on
                 pass
         elif op == 0x9FA0:  # NOP
             pass
@@ -125,7 +125,7 @@ def run(b, pc, regs=None, maxsteps=5000, mem=None):
             pc = jump
             continue
         pc = npc
-    raise Unk('trop de pas')
+    raise Unk('too many steps')
 
 
 if __name__ == '__main__':

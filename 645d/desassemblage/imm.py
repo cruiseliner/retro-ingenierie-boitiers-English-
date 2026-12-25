@@ -1,4 +1,4 @@
-# usage: imm.py dec.bin val [val...] : LDI:20 / LDI:32 chargeant exactement ces valeurs
+# usage: imm.py dec.bin val [val...]: LDI:20 / LDI:32 loading exactly these values
 import sys,struct,re
 b=open(sys.argv[1],'rb').read()
 BASE=0x10000000

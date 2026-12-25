@@ -1,12 +1,12 @@
-// Relevé de l'état du Pentax 645D par USB (PTP, mode constructeur), pour la correspondance « réglage au menu ↔ valeur USB ».
-//   swift 645d/outils/645d_etat.swift <étiquette>              un relevé, comparé au précédent (etats/<n>-<étiquette>.json)
-//   swift 645d/outils/645d_etat.swift --suivre [secondes]      relève toutes les 2 s et note chaque changement (Thomas règle au menu)
-// Lecture seule : GetDeviceInfo (0x1001), GetDevicePropValue (0x1015), GetAllConditions (0x900F), et 0x9001 SetPentaxVendorMode
-// (mode de connexion, aucun réglage), ouvert puis refermé à chaque relevé. Rien n'est écrit dans le boîtier.
-// Lus : les réglages Custom Image et voisins (5004, 5014, 5015, D013, D020 à D029, D032), le tableau d'état D003 (109 mots,
-// commande interne [00 08]) et GetAllConditions (le même, plus deux mots). Les réglages standard en lecture seule (5005, 5007…)
-// rendent leur propre code au lieu d'une valeur (sonde d’octobre 2026) : leur état est dans D003.
-// Résultats : 645d/sondes/usb/etats/. Analyse : 645d/recherche/645d-usb-et-reglages.md. D750 et D200 peuvent être branchés : filtre « 645D ».
+// Reading of the state of the Pentax 645D over USB (PTP, manufacturer mode), for the "menu setting ↔ USB value" correspondence.
+//   swift 645d/outils/645d_etat.swift <label>                  one reading, compared with the previous one (etats/<n>-<label>.json)
+//   swift 645d/outils/645d_etat.swift --suivre [seconds]       reads every 2 s and notes each change (Thomas sets things in the menu)
+// Read only: GetDeviceInfo (0x1001), GetDevicePropValue (0x1015), GetAllConditions (0x900F), and 0x9001 SetPentaxVendorMode
+// (connection mode, no setting), opened then closed at each reading. Nothing is written to the camera.
+// Read: the Custom Image settings and their neighbors (5004, 5014, 5015, D013, D020 to D029, D032), the state array D003 (109 words,
+// internal command [00 08]) and GetAllConditions (the same, plus two words). The standard read-only settings (5005, 5007…)
+// return their own code instead of a value (October 2026 probe): their state is in D003.
+// Results: 645d/sondes/usb/etats/. Analysis: 645d/recherche/645d-usb-et-reglages.md. D750 and D200 may be connected: filter "645D".
 import Foundation
 import ImageCaptureCore
 
@@ -14,16 +14,16 @@ let a = Array(CommandLine.arguments.dropFirst())
 let suivre = a.contains("--suivre")
 let duree: Double = { if let i = a.firstIndex(of: "--suivre"), i + 1 < a.count, let s = Double(a[i + 1]) { return s }; return 600 }()
 let etiquette = a.filter { !$0.hasPrefix("--") && Double($0) == nil }.first ?? "releve"
-guard suivre || !a.filter({ !$0.hasPrefix("--") }).isEmpty else { print("swift 645d/outils/645d_etat.swift <étiquette> | --suivre [secondes]"); exit(2) }
+guard suivre || !a.filter({ !$0.hasPrefix("--") }).isEmpty else { print("swift 645d/outils/645d_etat.swift <label> | --suivre [seconds]"); exit(2) }
 let dossier = URL(fileURLWithPath: "645d/sondes/usb/etats")
 let horodatage: String = { let f = DateFormatter(); f.dateFormat = "yyyyMMdd-HHmmss"; return f.string(from: Date()) }()
 let heure: () -> String = { let f = DateFormatter(); f.dateFormat = "HH:mm:ss"; return f.string(from: Date()) }
 
-// code : (nom, octets)
-let reglages: [(UInt16, String, Int)] = [(0x5004, "qualité JPEG", 1), (0x5014, "contraste", 1), (0x5015, "netteté", 1),
-    (0xD013, "entraînement", 4), (0xD020, "mode Custom Image", 1), (0xD021, "saturation", 1), (0xD022, "teinte", 1),
-    (0xD023, "D023", 1), (0xD024, "D024", 1), (0xD025, "D025", 1), (0xD026, "D026 netteté fine ?", 1), (0xD027, "D027", 1),
-    (0xD028, "D028", 1), (0xD029, "espace couleur", 4)]
+// code: (name, bytes)
+let reglages: [(UInt16, String, Int)] = [(0x5004, "JPEG quality", 1), (0x5014, "contrast", 1), (0x5015, "sharpness", 1),
+    (0xD013, "drive mode", 4), (0xD020, "Custom Image mode", 1), (0xD021, "saturation", 1), (0xD022, "hue", 1),
+    (0xD023, "D023", 1), (0xD024, "D024", 1), (0xD025, "D025", 1), (0xD026, "D026 fine sharpness?", 1), (0xD027, "D027", 1),
+    (0xD028, "D028", 1), (0xD029, "color space", 4)]
 
 func commande(_ code: UInt16, transaction: UInt32, parametres: [UInt32] = []) -> Data {
     var d = Data()
@@ -86,13 +86,13 @@ final class Etat: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         var out: [String] = []
         for (code, nom, _) in reglages {
             let k = String(format: "%04X", code)
-            if avant.reglages[k] != apres.reglages[k] { out.append("\(nom) (0x\(k)) : \(avant.reglages[k].map(String.init) ?? "?") → \(apres.reglages[k].map(String.init) ?? "?")") }
+            if avant.reglages[k] != apres.reglages[k] { out.append("\(nom) (0x\(k)): \(avant.reglages[k].map(String.init) ?? "?") → \(apres.reglages[k].map(String.init) ?? "?")") }
         }
         for i in 0..<max(avant.d003.count, apres.d003.count) where (i < avant.d003.count ? avant.d003[i] : nil) != (i < apres.d003.count ? apres.d003[i] : nil) {
             out.append("D003[\(i)] : \(i < avant.d003.count ? String(avant.d003[i]) : "?") → \(i < apres.d003.count ? String(apres.d003[i]) : "?")")
         }
         for i in 0..<max(avant.c900f.count, apres.c900f.count) where (i < avant.c900f.count ? avant.c900f[i] : nil) != (i < apres.c900f.count ? apres.c900f[i] : nil) {
-            if i < apres.d003.count, i < avant.d003.count, avant.d003[i] != apres.d003[i] { continue }   // déjà dit par D003
+            if i < apres.d003.count, i < avant.d003.count, avant.d003[i] != apres.d003[i] { continue }   // already said by D003
             out.append("900F[\(i)] : \(i < avant.c900f.count ? String(avant.c900f[i]) : "?") → \(i < apres.c900f.count ? String(apres.c900f[i]) : "?")")
         }
         return out
@@ -101,33 +101,33 @@ final class Etat: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
     func travail() {
         try? FileManager.default.createDirectory(at: dossier, withIntermediateDirectories: true)
         if !suivre {
-            guard let r = relever() else { note("\(heure()) mode constructeur refusé : arrêt."); return }
+            guard let r = relever() else { note("\(heure()) manufacturer mode refused: stopping."); return }
             let existants = ((try? FileManager.default.contentsOfDirectory(atPath: dossier.path)) ?? []).filter { $0.hasSuffix(".json") }.sorted()
             let n = existants.count + 1
             let nom = String(format: "%03d-", n) + etiquette.replacingOccurrences(of: "/", with: "-") + ".json"
             let enc = JSONEncoder(); enc.outputFormatting = [.sortedKeys]
             if let d = try? enc.encode(r) { try? d.write(to: dossier.appendingPathComponent(nom)) }
-            note("\(r.heure) relevé \(nom) : " + reglages.map { "\(String(format: "%04X", $0.0))=\(r.reglages[String(format: "%04X", $0.0)].map(String.init) ?? "?")" }.joined(separator: " "))
+            note("\(r.heure) reading \(nom): " + reglages.map { "\(String(format: "%04X", $0.0))=\(r.reglages[String(format: "%04X", $0.0)].map(String.init) ?? "?")" }.joined(separator: " "))
             if let precedent = existants.last, let d = try? Data(contentsOf: dossier.appendingPathComponent(precedent)), let p = try? JSONDecoder().decode(Releve.self, from: d) {
                 let diff = differences(p, r)
-                note("  comparé à \(precedent) : " + (diff.isEmpty ? "aucun changement" : ""))
+                note("  compared with \(precedent): " + (diff.isEmpty ? "no change" : ""))
                 diff.forEach { note("    " + $0) }
             }
             return
         }
-        note("\(heure()) suivi pendant \(Int(duree)) s : Thomas règle au menu, chaque changement est noté.")
+        note("\(heure()) tracking for \(Int(duree)) s: Thomas sets things in the menu, each change is noted.")
         var dernier = relever()
-        if let r = dernier { note("\(r.heure) départ : " + reglages.map { "\(String(format: "%04X", $0.0))=\(r.reglages[String(format: "%04X", $0.0)].map(String.init) ?? "?")" }.joined(separator: " ")) }
+        if let r = dernier { note("\(r.heure) start: " + reglages.map { "\(String(format: "%04X", $0.0))=\(r.reglages[String(format: "%04X", $0.0)].map(String.init) ?? "?")" }.joined(separator: " ")) }
         let debut = Date(); var muets = 0
         while Date().timeIntervalSince(debut) < duree {
             Thread.sleep(forTimeInterval: 2)
-            guard let r = relever() else { muets += 1; if muets == 1 { note("\(heure()) pas de réponse (menu ouvert ou veille ?)") }; continue }
-            if muets > 0 { note("\(r.heure) le boîtier répond de nouveau"); muets = 0 }
-            if let p = dernier { let diff = differences(p, r); if !diff.isEmpty { note("\(r.heure) changement :"); diff.forEach { note("    " + $0) } } }
+            guard let r = relever() else { muets += 1; if muets == 1 { note("\(heure()) no answer (menu open or standby?)") }; continue }
+            if muets > 0 { note("\(r.heure) the camera is answering again"); muets = 0 }
+            if let p = dernier { let diff = differences(p, r); if !diff.isEmpty { note("\(r.heure) change:"); diff.forEach { note("    " + $0) } } }
             dernier = r
         }
         if let r = dernier, let d = try? JSONEncoder().encode(r) { try? d.write(to: dossier.appendingPathComponent("suivi-\(horodatage)-fin.json")) }
-        note("\(heure()) fin du suivi.")
+        note("\(heure()) end of tracking.")
     }
 
     func demarrer() {
@@ -141,7 +141,7 @@ final class Etat: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didRemove device: ICDevice, moreGoing: Bool) {}
     func device(_ device: ICDevice, didOpenSessionWithError error: Error?) {
-        if let error { print("Session refusée : \(error.localizedDescription)"); fini = true; return }
+        if let error { print("Session refused: \(error.localizedDescription)"); fini = true; return }
         DispatchQueue.global().async { self.travail(); self.boitier?.requestCloseSession(); self.fini = true }
     }
     func device(_ device: ICDevice, didCloseSessionWithError error: Error?) {}
@@ -162,4 +162,4 @@ let etat = Etat()
 etat.demarrer()
 let limiteRecherche = Date().addingTimeInterval(20)
 while !etat.fini && (etat.boitier != nil || Date() < limiteRecherche) { RunLoop.main.run(until: Date().addingTimeInterval(0.2)) }
-if etat.boitier == nil { print("Aucun 645D trouvé : allumé (appui à mi-course s'il est en veille), câble USB branché, mode PTP ? Fermer Photos et Transfert d'images.") }
+if etat.boitier == nil { print("No 645D found: switched on (half-press if it is in standby), USB cable connected, PTP mode? Close Photos and Image Capture.") }

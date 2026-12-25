@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Mesure du rendu du Pentax 645D (séances par USB, 645d_seance.swift) : le JPEG pleine taille intégré à chaque PEF
-(JpgFromRaw, rendu par le boîtier avec son Custom Image) est comparé à son propre RAW, développé en sRGB linéaire par
-d750/outils/raw_lineaire.swift (décodeur de macOS, sans courbe, balance de la prise de vue). Même démarche que le D750
-(d750/outils/d750_analyse.py) : blocs uniformes, chaque JPEG contre son RAW, donc indépendant de la lumière de la scène.
+"""Measurement of the rendering of the Pentax 645D (sessions over USB, 645d_seance.swift): the full-size JPEG embedded in each PEF
+(JpgFromRaw, rendered by the camera with its Custom Image) is compared with its own RAW, developed in linear sRGB by
+d750/outils/raw_lineaire.swift (macOS decoder, without a curve, white balance of the shot). Same approach as the D750
+(d750/outils/d750_analyse.py): uniform blocks, each JPEG against its RAW, hence independent of the light of the scene.
 
-  645d_mesure.py extraire <dossier> <raw_lineaire>   blocs de chaque vue → <dossier>/blocs/<vue>.npz (vues.tsv ou images/)
-  645d_mesure.py nb <dossier> <sortie.json>          Monochrome : poids R, V, B de chaque filtre, courbe de chaque contraste,
-                                                     rendu le plus proche de la Tri-X et de la HP5 (fiches, données-films)
+  645d_mesure.py extraire <folder> <raw_lineaire>    blocks of each shot → <folder>/blocs/<shot>.npz (vues.tsv or images/)
+  645d_mesure.py nb <folder> <output.json>           Monochrome: R, G, B weights of each filter, curve of each contrast,
+                                                     rendering closest to Tri-X and HP5 (datasheets, donnees-films)
   645d_mesure.py --self-test
 
-Modèle Monochrome : gris JPEG = T(w · x), x = RVB linéaire (sRGB, balance de la vue), w = poids des canaux (somme 1),
-T croissante (régression isotone). w dépend du filtre, T du contraste (mesuré sur le filtre « aucun »).
-Cibles : d750/recherche/donnees-films/hp5-trix-cibles.json (mélange en sRGB linéaire D65, courbe film + tirage par IL,
-gris à 118/255). La comparaison laisse libre le placement du gris (l'exposition, ou High/Low Key au menu) et le donne.
+Monochrome model: JPEG gray = T(w · x), x = linear RGB (sRGB, white balance of the shot), w = channel weights (sum 1),
+T increasing (isotonic regression). w depends on the filter, T on the contrast (measured on the "none" filter).
+Targets: d750/recherche/donnees-films/hp5-trix-cibles.json (mix in linear sRGB D65, film + print curve per EV,
+gray at 118/255). The comparison leaves the placement of gray free (exposure, or High/Low Key in the menu) and gives it.
 """
 import json
 import pathlib
@@ -23,13 +23,13 @@ import numpy as np
 
 RACINE = pathlib.Path(__file__).resolve().parents[2]
 CIBLES = RACINE / "d750/recherche/donnees-films/hp5-trix-cibles.json"
-FILTRES = ["aucun", "vert", "jaune", "orange", "rouge", "magenta", "bleu", "cyan", "infrarouge"]
+FILTRES = ["none", "green", "yellow", "orange", "red", "magenta", "blue", "cyan", "infrared"]
 ECHELLE = 0.125
-BLOC = 8          # pixels du rendu réduit (64 × 64 pixels du capteur)
+BLOC = 8          # pixels of the reduced rendering (64 × 64 sensor pixels)
 
 
 def vues(dossier):
-    """(nom de la vue, chemin du PEF) pour chaque PEF rapatrié par 645d_seance.swift (images/NN-nom-THAMxxxx.PEF)."""
+    """(name of the shot, path of the PEF) for each PEF fetched by 645d_seance.swift (images/NN-name-THAMxxxx.PEF)."""
     return [(p.stem.rsplit("-", 1)[0], p) for p in sorted((pathlib.Path(dossier) / "images").glob("[0-9][0-9]-*.PEF"))]
 
 
@@ -55,7 +55,7 @@ def charger_paire(pef, raw_lineaire, tmp):
 
 
 def decalage(lin, j, rayon=6):
-    """Décalage entier (dy, dx) qui aligne le JPEG sur le RAW (recadrages un peu différents)."""
+    """Integer offset (dy, dx) that aligns the JPEG with the RAW (slightly different crops)."""
     a = np.power(np.clip(lin.mean(2), 0, 1), 1 / 2.2)
     b = j.mean(2) / 255.0
     m = rayon
@@ -97,12 +97,12 @@ def extraire(dossier, raw_lineaire):
         x, y, sx = blocs(lin, j, dy, dx)
         e = exif(pef)
         np.savez_compressed(sortie, x=x, y=y, sx=sx, exif=json.dumps(e), decalage=[dy, dx, c])
-        print(f"{nom}: {len(x)} blocs, décalage {dy},{dx} (corrélation {c:.3f}), {e.get('ImageTone')} filtre {e.get('MonochromeFilterEffect')} "
+        print(f"{nom}: {len(x)} blocks, offset {dy},{dx} (correlation {c:.3f}), {e.get('ImageTone')} filtre {e.get('MonochromeFilterEffect')} "
               f"contraste {e.get('Contrast')} ISO {e.get('ISO')} {e.get('ExposureTime')} s")
 
 
 def pav(y):
-    """Régression isotone croissante (pool adjacent violators), y déjà trié selon l'abscisse."""
+    """Increasing isotonic regression (pool adjacent violators), y already sorted by abscissa."""
     vals, poids, tailles = [], [], []
     for yi in y:
         vals.append(float(yi)); poids.append(1.0); tailles.append(1)
@@ -115,7 +115,7 @@ def pav(y):
 
 
 def ajuster_nb(x, g):
-    """Poids w (somme 1) et courbe T isotone : g ≈ T(x · w). Rend w, (s trié, T(s)), écart RMS en niveaux."""
+    """Weights w (sum 1) and isotonic curve T: g ≈ T(x · w). Returns w, (sorted s, T(s)), RMS difference in levels."""
     from scipy.optimize import minimize
 
     def cout(p):
@@ -143,14 +143,14 @@ def nb(dossier, sortie):
     V = selection(dossier)
     mono = {k: v for k, v in V.items() if str(v["exif"].get("ImageTone")) in ("5", "Monochrome") or "mono" in k}
     if not mono:
-        sys.exit("aucune vue Monochrome dans les blocs")
-    # blocs uniformes et non saturés dans toutes les vues Monochrome (masque commun : même scène, trépied)
+        sys.exit("no Monochrome shot in the blocks")
+    # blocks that are uniform and unsaturated in all the Monochrome shots (common mask: same scene, tripod)
     n = min(len(v["x"]) for v in mono.values())
     masque = np.ones(n, bool)
     for v in mono.values():
         masque &= (v["sx"][:n] < 0.06) & (v["x"][:n].max(1) < 0.9) & (v["x"][:n].min(1) > 0.002)
         masque &= (v["y"][:n].mean(1) > 4) & (v["y"][:n].mean(1) < 250)
-    print(f"{masque.sum()} blocs communs sur {n}")
+    print(f"{masque.sum()} blocks common to {n}")
     cibles = json.loads(CIBLES.read_text())
     films = {"Tri-X": ("trix", cibles["melange_srgb_lineaire_D65"]["trix_fiche_D1.0"]),
              "HP5": ("hp5", cibles["melange_srgb_lineaire_D65"]["hp5_fiche"])}
@@ -166,8 +166,8 @@ def nb(dossier, sortie):
                           "virage_R_moins_B": round(float((y[:, 0] - y[:, 2]).mean()), 2), "ecart_canaux": round(neutre, 2),
                           "exif": {c: e.get(c) for c in ("MonochromeFilterEffect", "MonochromeToning", "Contrast", "ISO", "ExposureTime")}}
         courbes[k] = (s, t)
-        print(f"{k:28s} poids R {w[0]:+.3f} V {w[1]:+.3f} B {w[2]:+.3f}  RMS {rms:5.2f}  R−B {res['vues'][k]['virage_R_moins_B']:+.1f}")
-    # simulation : pour chaque film, rendu film des blocs contre rendu boîtier (filtre f × contraste c), gris libre
+        print(f"{k:28s} weights R {w[0]:+.3f} G {w[1]:+.3f} B {w[2]:+.3f}  RMS {rms:5.2f}  R−B {res['vues'][k]['virage_R_moins_B']:+.1f}")
+    # simulation: for each film, film rendering of the blocks against camera rendering (filter f × contrast c), gray free
     x0 = V[sorted(mono)[0]]["x"][:n][masque]
     res["films"] = {}
     contrastes = {k: c for k, c in ((k, int(k.rsplit("-", 1)[1])) for k in mono if "contraste" in k)}
@@ -183,16 +183,16 @@ def nb(dossier, sortie):
             sc = x0 @ np.array(res["vues"][kf]["poids_rvb"])
             for kc, c in contrastes.items():
                 s, t = courbes[kc]
-                ycam = np.interp(sc, s, t)          # rendu du boîtier : filtre kf, contraste c, exposition de la séance
-                # film exposé au mieux (d = place du gris médian de la scène sur la courbe du film, en IL)
+                ycam = np.interp(sc, s, t)          # camera rendering: filter kf, contrast c, exposure of the session
+                # film exposed at its best (d = place of the scene's median gray on the film curve, in EV)
                 best = min((float(np.sqrt(np.mean((ycam - np.interp(ev_f + d, par_il[:, 0], par_il[:, 1])) ** 2))), float(d))
                            for d in np.arange(-2.0, 2.01, 0.05))
                 meilleurs.append({"filtre": kf, "contraste": c - 4, "rms_niveaux": round(best[0], 2), "gris_film_IL": round(best[1], 2)})
         meilleurs.sort(key=lambda m: m["rms_niveaux"])
         res["films"][nomf] = {"poids_cible": wf, "classement": meilleurs[:8]}
-        print(f"\n{nomf} (cible {wf}) :")
+        print(f"\n{nomf} (target {wf}) :")
         for m in meilleurs[:5]:
-            print(f"  {m['filtre']:28s} contraste {m['contraste']:+d}  écart {m['rms_niveaux']:5.2f} niveaux")
+            print(f"  {m['filtre']:28s} contraste {m['contraste']:+d}  difference {m['rms_niveaux']:5.2f} niveaux")
     pathlib.Path(sortie).write_text(json.dumps(res, indent=1, ensure_ascii=False))
 
 

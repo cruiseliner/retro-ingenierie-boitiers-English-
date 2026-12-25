@@ -1,6 +1,6 @@
 #!/bin/zsh
-# deco.sh <sortie.c> <adresse> ...  : décompile dans le projet Ghidra existant (sans analyse)
-C="${P645_CHANTIER:?dossier de travail hors du dépôt : work/dec.bin et ghidra-proj/ (voir README)}"
+# deco.sh <output.c> <address> ...  : decompiles in the existing Ghidra project (without analysis)
+C="${P645_CHANTIER:?working folder outside the repository: work/dec.bin and ghidra-proj/ (see README)}"
 G=$(brew --prefix ghidra)/libexec
 export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home
 OUT=$1; shift

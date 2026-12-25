@@ -1,46 +1,46 @@
-// Séance de test du Pentax 645D par USB (PTP, mode constructeur) : régler le Custom Image, déclencher, rapatrier PEF et JPEG.
-// Réglage seulement, comme d750_preparer.swift : aucun octet de firmware, état de départ sauvé avant toute écriture et remis à la fin.
-//   swift 645d/outils/645d_seance.swift <dossier> --sauver            relève les 10 réglages des 8 modes Custom Image (avant-reglages.json,
-//                                                                jamais écrasé) ; change le mode le temps du relevé, puis le remet
-//   swift 645d/outils/645d_seance.swift <dossier> --essai             une vue avec les réglages du moment, rapatriée (aucune écriture)
-//   swift 645d/outils/645d_seance.swift <dossier> [--simulation] [--depuis N]   déroule plan.json : chaque vue règle, relit, déclenche, rapatrie
-//   swift 645d/outils/645d_seance.swift <dossier> --remettre          remet avant-reglages.json (chaque mode, puis le mode de départ)
-//   swift 645d/outils/645d_seance.swift <dossier> --rapatrier K       lecture seule : rapatrie les K derniers fichiers de la carte
-// plan.json : {"vues": [{"nom": "mono-d024-0", "reglages": {"D020": 5, "D024": 0}}, …]} ; le mode (D020) s'écrit toujours en premier,
-// chaque réglage s'applique au mode courant (firmware 1.33 : un jeu de 10 paramètres par mode, 645d/recherche/645d-firmware-usb.md §5.1).
-// Codes : 0x9001 SetPentaxVendorMode (0x0D, 0x12E08, 1 puis 0), 0x1015/0x1016 Get/SetDevicePropValue, 0x9011 déclenchement
-// (0 = vue unique, 2 = appui à fond ; gestionnaire 0x10821140 : [10 0C] 0, [10 0D] 0, puis [10 05] avec le 2e paramètre),
-// 0x1007/0x1008/0x1009 pour retrouver et rapatrier les fichiers créés. Écritures permises : la liste `ecrivables`, rien d'autre.
-// Le PEF suffit : il contient le JPEG pleine taille rendu par le boîtier avec le Custom Image (JpgFromRaw, 7264 × 5440).
-// Une vue déclenchée par USB n'est pas écrite sur la carte : le boîtier la garde en mémoire sous un nom provisoire et l'efface
-// à la fermeture de la session. Chaque vue est donc rapatriée avant de fermer sa session (23 vues perdues en octobre sans cela).
-// Sécurité : à la première commande sans réponse, l'outil n'envoie plus rien. En octobre, deux fois, la première écriture après une
-// vue dans la même session a figé l'USB du boîtier (batterie retirée) : chaque vue se fait donc dans une session neuve, ouverte
-// une fois l'état D003 immobile. En Monochrome, filtre par D024, pas D021.
-// Préconditions : trépied ou appui stable, scène fixe, exposition (mode M) et mise au point (MF) fixes, balance des blancs fixe,
-// Photos et Transfert d'images fermés. D750 et D200 peuvent être branchés : filtre « 645D ». Résultats : 645d/recherche/645d-usb-et-reglages.md.
+// Test session of the Pentax 645D over USB (PTP, manufacturer mode): set the Custom Image, release the shutter, fetch PEF and JPEG.
+// Settings only, like d750_preparer.swift: no byte of firmware, starting state saved before any write and put back at the end.
+//   swift 645d/outils/645d_seance.swift <folder> --sauver             reads the 10 settings of the 8 Custom Image modes (avant-reglages.json,
+//                                                                never overwritten); changes the mode during the reading, then puts it back
+//   swift 645d/outils/645d_seance.swift <folder> --essai              one shot with the current settings, fetched (no write)
+//   swift 645d/outils/645d_seance.swift <folder> [--simulation] [--depuis N]   runs plan.json: each shot sets, reads back, releases, fetches
+//   swift 645d/outils/645d_seance.swift <folder> --remettre           puts avant-reglages.json back (each mode, then the starting mode)
+//   swift 645d/outils/645d_seance.swift <folder> --rapatrier K        read only: fetches the last K files of the card
+// plan.json: {"vues": [{"nom": "mono-d024-0", "reglages": {"D020": 5, "D024": 0}}, …]}; the mode (D020) is always written first,
+// each setting applies to the current mode (firmware 1.33: one set of 10 parameters per mode, 645d/recherche/645d-firmware-usb.md §5.1).
+// Codes: 0x9001 SetPentaxVendorMode (0x0D, 0x12E08, 1 then 0), 0x1015/0x1016 Get/SetDevicePropValue, 0x9011 shutter release
+// (0 = single shot, 2 = full press; handler 0x10821140: [10 0C] 0, [10 0D] 0, then [10 05] with the 2nd parameter),
+// 0x1007/0x1008/0x1009 to find and fetch the files created. Writes allowed: the list `ecrivables`, nothing else.
+// The PEF is enough: it contains the full-size JPEG rendered by the camera with the Custom Image (JpgFromRaw, 7264 × 5440).
+// A shot released over USB is not written to the card: the camera keeps it in memory under a provisional name and erases it
+// when the session is closed. Each shot is therefore fetched before closing its session (23 shots lost in October without this).
+// Safety: at the first command without an answer, the tool sends nothing more. In October, twice, the first write after a
+// shot in the same session froze the camera's USB (battery removed): each shot is therefore made in a new session, opened
+// once the state D003 is still. In Monochrome, filter through D024, not D021.
+// Preconditions: tripod or stable support, fixed scene, fixed exposure (mode M) and focus (MF), fixed white balance,
+// Photos and Image Capture closed. D750 and D200 may be connected: filter "645D". Results: 645d/recherche/645d-usb-et-reglages.md.
 import Foundation
 import ImageCaptureCore
 
 let a = Array(CommandLine.arguments.dropFirst())
 let options = CommandLine.arguments
 let arguments = a.indices.filter { !a[$0].hasPrefix("--") && !($0 > 0 && ["--depuis", "--rapatrier"].contains(a[$0 - 1])) }.map { a[$0] }
-guard arguments.count == 1 else { print("swift 645d/outils/645d_seance.swift <dossier> [--sauver|--essai|--remettre|--rapatrier K|--simulation|--depuis N]"); exit(2) }
+guard arguments.count == 1 else { print("swift 645d/outils/645d_seance.swift <folder> [--sauver|--essai|--remettre|--rapatrier K|--simulation|--depuis N]"); exit(2) }
 let dossier = URL(fileURLWithPath: arguments[0])
 let images = dossier.appendingPathComponent("images")
 let simulation = options.contains("--simulation"), sauver = options.contains("--sauver"), essai = options.contains("--essai"), remettre = options.contains("--remettre")
 func valeurOption(_ nom: String) -> Int? { if let i = options.firstIndex(of: nom), i + 1 < options.count { return Int(options[i + 1]) }; return nil }
 let depuis = valeurOption("--depuis") ?? 1, rapatrier = valeurOption("--rapatrier")
 
-// réglages d'un mode Custom Image, lus et remis par --sauver / --remettre (D023 et D028 : écriture toujours refusée par le firmware)
+// settings of a Custom Image mode, read and put back by --sauver / --remettre (D023 and D028: write always refused by the firmware)
 let parMode: [UInt16] = [0xD024, 0xD025, 0xD021, 0xD022, 0x5014, 0x5015, 0xD026, 0xD027, 0xD023, 0xD028]
 let ecrivables: Set<UInt16> = [0xD020, 0xD021, 0xD022, 0xD024, 0xD025, 0xD026, 0xD027, 0x5014, 0x5015, 0xD023, 0xD028]
-let noms: [UInt16: String] = [0xD020: "mode", 0xD021: "saturation", 0xD022: "teinte", 0xD023: "D023", 0xD024: "D024", 0xD025: "D025",
-                              0xD026: "D026", 0xD027: "D027", 0xD028: "D028", 0x5014: "contraste", 0x5015: "netteté"]
-let modes = ["Naturel", "Lumineux", "Portrait", "Paysage", "Vibrant", "Monochrome", "Atténué", "Inversion film"]   // codes USB 0 à 7 (pkTriggerCord), à confirmer par l'EXIF
-let reponses: [UInt16: String] = [0x2001: "OK", 0x2002: "erreur générale", 0x2005: "non pris en charge", 0x2006: "paramètres non pris en charge",
-                                  0x200F: "accès refusé", 0x2017: "mode constructeur fermé", 0x2019: "boîtier occupé", 0x201B: "valeur refusée",
-                                  0x201C: "valeur hors plage", 0x201D: "paramètre refusé", 0xA001: "Pentax : échec du déclenchement"]
+let noms: [UInt16: String] = [0xD020: "mode", 0xD021: "saturation", 0xD022: "hue", 0xD023: "D023", 0xD024: "D024", 0xD025: "D025",
+                              0xD026: "D026", 0xD027: "D027", 0xD028: "D028", 0x5014: "contrast", 0x5015: "sharpness"]
+let modes = ["Natural", "Bright", "Portrait", "Landscape", "Vibrant", "Monochrome", "Muted", "Reversal Film"]   // USB codes 0 to 7 (pkTriggerCord), to be confirmed through the EXIF
+let reponses: [UInt16: String] = [0x2001: "OK", 0x2002: "general error", 0x2005: "not supported", 0x2006: "parameters not supported",
+                                  0x200F: "access denied", 0x2017: "manufacturer mode closed", 0x2019: "camera busy", 0x201B: "value refused",
+                                  0x201C: "value out of range", 0x201D: "parameter refused", 0xA001: "Pentax: shutter release failed"]
 func texte(_ rc: UInt16) -> String { String(format: "0x%04x", rc) + " " + (reponses[rc] ?? "?") }
 
 struct Lecteur {
@@ -84,24 +84,24 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
     var connus = Set<UInt32>()
     var premiereOuverture = true
     let ouverture = DispatchSemaphore(value: 0), fermeture = DispatchSemaphore(value: 0)
-    var bloque = false   // une commande sans réponse : plus rien n'est envoyé (incident d’octobre, boîtier figé)
+    var bloque = false   // a command without an answer: nothing more is sent (October incident, camera frozen)
     let nomJournal = rapatrier != nil ? "journal-rapatriement.txt" : "journal.txt"
     func note(_ s: String) { print(s); journal.append(s); try? journal.joined(separator: "\n").write(to: dossier.appendingPathComponent(nomJournal), atomically: true, encoding: .utf8) }
 
     func envoyer(_ code: UInt16, _ params: [UInt32] = [], donnees: Data? = nil, delai: Double = 30) -> (Data, UInt16) {
         guard let b = boitier, !bloque else { return (Data(), 0) }
-        if code == 0x1016, let p = params.first, !ecrivables.contains(UInt16(p)) { note("  écriture 0x\(String(p, radix: 16)) refusée par l'outil"); return (Data(), 0) }
+        if code == 0x1016, let p = params.first, !ecrivables.contains(UInt16(p)) { note("  write 0x\(String(p, radix: 16)) refused by the tool"); return (Data(), 0) }
         if simulation, [0x1016, 0x9011].contains(code) { return (Data(), 0x2001) }
         for _ in 0..<40 {
             transaction += 1
             let s = DispatchSemaphore(value: 0); var res = (Data(), UInt16(0))
             b.requestSendPTPCommand(commande(code, transaction: transaction, parametres: params), outData: donnees) { d, r, e in
-                if let e { self.note("  0x\(String(code, radix: 16)) : erreur \(e.localizedDescription)") } else { res = (sansEntete(d), codeReponse(r)) }
+                if let e { self.note("  0x\(String(code, radix: 16)): error \(e.localizedDescription)") } else { res = (sansEntete(d), codeReponse(r)) }
                 s.signal()
             }
             if s.wait(timeout: .now() + delai) == .timedOut {
                 bloque = true
-                note("  0x\(String(code, radix: 16)) : pas de réponse en \(Int(delai)) s : ARRÊT, plus aucune commande (éteindre et rallumer le boîtier)")
+                note("  0x\(String(code, radix: 16)): no answer in \(Int(delai)) s: STOP, no further command (switch the camera off and on again)")
                 return res
             }
             if res.1 != 0x2019 { return res }
@@ -114,7 +114,7 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         guard rc == 0x2001, !d.isEmpty else { return nil }
         return (0..<min(4, d.count)).reduce(0) { $0 | Int(d[d.startIndex + $1]) << (8 * $1) }
     }
-    // écrit puis relit ; rend vrai si la valeur relue est la bonne
+    // written then read back; returns true if the value read back is the right one
     func regler(_ code: UInt16, _ v: Int, silencieux: Bool = false) -> Bool {
         let avant = lire(code)
         if avant == v { return true }
@@ -123,9 +123,9 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         if bloque { return false }
         let relu = simulation ? v : lire(code)
         if rc != 0x2001 || relu != v {
-            note("  \(noms[code] ?? "?") (0x\(String(code, radix: 16, uppercase: true))) = \(v) : \(texte(rc)), relu \(relu.map(String.init) ?? "?")"); return false
+            note("  \(noms[code] ?? "?") (0x\(String(code, radix: 16, uppercase: true))) = \(v): \(texte(rc)), read back \(relu.map(String.init) ?? "?")"); return false
         }
-        if !silencieux { note("  \(noms[code] ?? "?") : \(avant.map(String.init) ?? "?") → \(v)") }
+        if !silencieux { note("  \(noms[code] ?? "?"): \(avant.map(String.init) ?? "?") → \(v)") }
         return true
     }
     func handles() -> [UInt32]? {
@@ -137,18 +137,18 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         var l = Lecteur(envoyer(0x1008, [h]).0)
         _ = l.u32(); let format = l.u16(); for _ in 0..<23 { _ = l.u16() }
         let nom = l.chaine()
-        if format == 0x3001 { return "dossier \(nom)" }
+        if format == 0x3001 { return "folder \(nom)" }
         let (data, rc) = envoyer(0x1009, [h], delai: 240)
-        guard rc == 0x2001, !data.isEmpty else { return "\(nom) non rapatrié (\(texte(rc)))" }
+        guard rc == 0x2001, !data.isEmpty else { return "\(nom) not fetched (\(texte(rc)))" }
         try? data.write(to: images.appendingPathComponent(prefixe + nom))
-        return "\(prefixe + nom) \(data.count / 1024) Ko"
+        return "\(prefixe + nom) \(data.count / 1024) KB"
     }
-    // déclenche (vue unique, appui à fond) et rapatrie les fichiers apparus
+    // releases the shutter (single shot, full press) and fetches the files that have appeared
     func declencher(_ prefixe: String) -> Bool {
         let rc = envoyer(0x9011, [0, 2, 0], delai: 60).1
-        guard rc == 0x2001 else { note("  déclenchement : \(texte(rc))"); return false }
+        guard rc == 0x2001 else { note("  shutter release: \(texte(rc))"); return false }
         if simulation { return true }
-        // le PEF et le JPEG n'arrivent pas forcément ensemble (D750) : on attend que la liste ne bouge plus pendant 4 s
+        // the PEF and the JPEG do not necessarily arrive together (D750): we wait until the list has not changed for 4 s
         let debut = Date(); var nouveaux: [UInt32] = []; var change = Date()
         while Date().timeIntervalSince(debut) < 90 {
             Thread.sleep(forTimeInterval: 0.7)
@@ -157,16 +157,16 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
             if n.count != nouveaux.count { nouveaux = n; change = Date() }
             if !nouveaux.isEmpty && Date().timeIntervalSince(change) > 4 { break }
         }
-        if nouveaux.isEmpty { note("  aucun fichier nouveau sur la carte en 90 s"); return false }
-        // une vue prise par USB n'est PAS écrite sur la carte : elle n'existe qu'en mémoire, jusqu'à la fin de la session (octobre)
+        if nouveaux.isEmpty { note("  no new file on the card in 90 s"); return false }
+        // a shot taken over USB is NOT written to the card: it exists only in memory, until the end of the session (October)
         for h in nouveaux { connus.insert(h); note("  " + rapatrierObjet(h, prefixe: prefixe)) }
         return lire(0x5001) != nil
     }
     func releverModes() -> Sauvegarde? {
-        guard let depart = lire(0xD020) else { note("Mode Custom Image illisible : arrêt."); return nil }
+        guard let depart = lire(0xD020) else { note("Custom Image mode unreadable: stopping."); return nil }
         var s = Sauvegarde(heure: "\(Date())", mode: depart, modes: [:])
         for m in 0..<8 {
-            if m != depart && !regler(0xD020, m, silencieux: true) { note("  mode \(m) : impossible à sélectionner"); continue }
+            if m != depart && !regler(0xD020, m, silencieux: true) { note("  mode \(m): impossible to select"); continue }
             var r: [String: Int] = [:]
             for c in parMode { if let v = lire(c) { r[String(format: "%04X", c)] = v } }
             s.modes["\(m)"] = r
@@ -179,12 +179,12 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
 
     func travail() {
         try? FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
-        note("Séance 645D \(Date())" + (simulation ? " (SIMULATION : rien n'est écrit, aucun déclenchement)" : ""))
-        guard envoyer(0x9001, [0x0D, 0x12E08, 1]).1 == 0x2001 else { note("Mode constructeur refusé : arrêt."); return }
-        defer { if !bloque { note("Mode constructeur refermé : \(texte(envoyer(0x9001, [0x0D, 0x12E08, 0]).1))") } }
-        if let b = lire(0x5001) { note("Batterie \(b) %") }
+        note("645D session \(Date())" + (simulation ? " (SIMULATION: nothing is written, no shutter release)" : ""))
+        guard envoyer(0x9001, [0x0D, 0x12E08, 1]).1 == 0x2001 else { note("Manufacturer mode refused: stopping."); return }
+        defer { if !bloque { note("Manufacturer mode closed: \(texte(envoyer(0x9001, [0x0D, 0x12E08, 0]).1))") } }
+        if let b = lire(0x5001) { note("Battery \(b)%") }
         connus = Set(handles() ?? [])
-        note("Fichiers déjà sur la carte : \(connus.count)")
+        note("Files already on the card: \(connus.count)")
 
         if let k = rapatrier {
             for h in connus.sorted().suffix(k) { note("  " + rapatrierObjet(h, prefixe: "rapatrie-")) }
@@ -192,50 +192,50 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
         }
         let fichierAvant = dossier.appendingPathComponent("avant-reglages.json")
         if sauver {
-            if FileManager.default.fileExists(atPath: fichierAvant.path) { note("avant-reglages.json existe déjà : gardé tel quel (état du premier relevé)."); return }
-            note("Relevé des 8 modes :")
+            if FileManager.default.fileExists(atPath: fichierAvant.path) { note("avant-reglages.json already exists: kept as it is (state of the first reading)."); return }
+            note("Reading of the 8 modes:")
             guard let s = releverModes() else { return }
             let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]
             if !simulation, let d = try? enc.encode(s) { try? d.write(to: fichierAvant) }
             return
         }
         if remettre {
-            guard let d = try? Data(contentsOf: fichierAvant), let s = try? JSONDecoder().decode(Sauvegarde.self, from: d) else { note("avant-reglages.json absent : rien à remettre."); return }
+            guard let d = try? Data(contentsOf: fichierAvant), let s = try? JSONDecoder().decode(Sauvegarde.self, from: d) else { note("avant-reglages.json missing: nothing to put back."); return }
             var ok = true
             for m in 0..<8 {
                 guard let r = s.modes["\(m)"] else { continue }
                 if !regler(0xD020, m, silencieux: true) { ok = false; continue }
                 for c in parMode where c != 0xD023 && c != 0xD028 { if let v = r[String(format: "%04X", c)], !regler(c, v) { ok = false } }
-                for c in parMode { if let v = r[String(format: "%04X", c)], lire(c) != v { note("  mode \(m) : \(noms[c]!) relu \(lire(c).map(String.init) ?? "?") au lieu de \(v)"); ok = false } }
+                for c in parMode { if let v = r[String(format: "%04X", c)], lire(c) != v { note("  mode \(m): \(noms[c]!) read back \(lire(c).map(String.init) ?? "?") instead of \(v)"); ok = false } }
             }
             if !regler(0xD020, s.mode, silencieux: true) { ok = false }
-            note(ok ? "Réglages de départ remis (8 modes, mode \(s.mode) \(modes[s.mode]))." : "Remise incomplète : voir plus haut.")
+            note(ok ? "Starting settings put back (8 modes, mode \(s.mode) \(modes[s.mode]))." : "Restore incomplete: see above.")
             return
         }
         if essai {
             let n = ((try? FileManager.default.contentsOfDirectory(atPath: images.path)) ?? []).count / 2 + 1
-            note("Vue d'essai, réglages du moment (mode \(lire(0xD020).map(String.init) ?? "?")) :")
+            note("Trial shot, current settings (mode \(lire(0xD020).map(String.init) ?? "?")):")
             _ = declencher(String(format: "essai%02d-", n))
             return
         }
-        guard FileManager.default.fileExists(atPath: fichierAvant.path) else { note("Lancer d'abord --sauver (état de départ)."); return }
+        guard FileManager.default.fileExists(atPath: fichierAvant.path) else { note("Run --sauver first (starting state)."); return }
         guard let p = try? JSONDecoder().decode(Plan.self, from: Data(contentsOf: dossier.appendingPathComponent("plan.json"))) else { note("plan.json illisible."); return }
         var premiere = true
         for (i, v) in p.vues.enumerated() where i + 1 >= depuis {
-            if !premiere && !nouvelleSession() { note("  arrêt avant la vue \(i + 1) : reprendre avec --depuis \(i + 1)"); return }
+            if !premiere && !nouvelleSession() { note("  stopping before shot \(i + 1): resume with --depuis \(i + 1)"); return }
             premiere = false
-            note(String(format: "Vue %02d/%02d %@", i + 1, p.vues.count, v.nom))
+            note(String(format: "Shot %02d/%02d %@", i + 1, p.vues.count, v.nom))
             var ok = true
             if let m = v.reglages["D020"] { ok = regler(0xD020, m) && ok }
             for (k, val) in v.reglages.sorted(by: { $0.key < $1.key }) where k != "D020" {
                 guard let c = UInt16(k, radix: 16) else { continue }
                 ok = regler(c, val) && ok
             }
-            if !ok { note("  réglage refusé : vue faite quand même (l'EXIF dira ce qui a pris)") }
-            if bloque { note("  arrêt sur blocage : reprendre avec --depuis \(i + 1) après redémarrage du boîtier"); return }
-            if !declencher(String(format: "%02d-%@-", i + 1, v.nom)) { note("  vue manquée : reprendre avec --depuis \(i + 1)"); return }
+            if !ok { note("  setting refused: shot made anyway (the EXIF will tell what was applied)") }
+            if bloque { note("  stopped on a freeze: resume with --depuis \(i + 1) after restarting the camera"); return }
+            if !declencher(String(format: "%02d-%@-", i + 1, v.nom)) { note("  shot missed: resume with --depuis \(i + 1)"); return }
         }
-        note("Plan terminé. Remettre l'état de départ : --remettre")
+        note("Plan finished. Put the starting state back: --remettre")
     }
 
     func demarrer() {
@@ -245,41 +245,41 @@ final class Seance: NSObject, ICDeviceBrowserDelegate, ICCameraDeviceDelegate {
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didAdd device: ICDevice, moreComing: Bool) {
         guard boitier == nil, let b = device as? ICCameraDevice, (b.name ?? "").uppercased().contains("645D"), !(b.transportType ?? "").contains("MassStorage") else { return }
-        print("Boîtier trouvé : \(b.name ?? "?")")
+        print("Camera found: \(b.name ?? "?")")
         boitier = b; b.delegate = self; b.requestOpenSession()
     }
     func deviceBrowser(_ browser: ICDeviceBrowser, didRemove device: ICDevice, moreGoing: Bool) {}
     func device(_ device: ICDevice, didOpenSessionWithError error: Error?) {
-        if !premiereOuverture { if let error { note("  session refusée : \(error.localizedDescription)") } else { ouverture.signal() }; return }
+        if !premiereOuverture { if let error { note("  session refused: \(error.localizedDescription)") } else { ouverture.signal() }; return }
         premiereOuverture = false
-        if let error { print("Session refusée : \(error.localizedDescription)"); fini = true; return }
+        if let error { print("Session refused: \(error.localizedDescription)"); fini = true; return }
         DispatchQueue.global().async { self.travail(); if !self.bloque { self.boitier?.requestCloseSession() }; self.fini = true }
     }
     func device(_ device: ICDevice, didCloseSessionWithError error: Error?) { fermeture.signal() }
-    // Après une vue, la première écriture dans la même session est restée sans réponse (octobre et : batterie
-    // retirée). Ce qui a marché : fermer la session, en rouvrir une, puis écrire. On attend aussi que l'état D003 ne bouge plus.
+    // After a shot, the first write in the same session got no answer (October, twice: battery
+    // removed). What worked: close the session, open another one, then write. We also wait until the state D003 no longer changes.
     func nouvelleSession() -> Bool {
         guard let b = boitier, !bloque else { return false }
         _ = envoyer(0x9001, [0x0D, 0x12E08, 0])
         b.requestCloseSession()
-        if fermeture.wait(timeout: .now() + 15) == .timedOut { note("  fermeture de session sans réponse"); bloque = true; return false }
+        if fermeture.wait(timeout: .now() + 15) == .timedOut { note("  closing the session: no answer"); bloque = true; return false }
         Thread.sleep(forTimeInterval: 5)
         b.requestOpenSession()
-        if ouverture.wait(timeout: .now() + 20) == .timedOut { note("  ouverture de session sans réponse"); bloque = true; return false }
-        guard envoyer(0x9001, [0x0D, 0x12E08, 1]).1 == 0x2001 else { note("  mode constructeur refusé à la réouverture"); return false }
+        if ouverture.wait(timeout: .now() + 20) == .timedOut { note("  opening the session: no answer"); bloque = true; return false }
+        guard envoyer(0x9001, [0x0D, 0x12E08, 1]).1 == 0x2001 else { note("  manufacturer mode refused on reopening"); return false }
         var precedent: [UInt8] = [], stables = 0
         let debut = Date()
         while Date().timeIntervalSince(debut) < 40 {
             let (d, rc) = envoyer(0x1015, [0xD003])
             guard rc == 0x2001 else { return false }
-            // mots 91 à 96 : capteurs (températures, tensions), ils bougent seuls
+            // words 91 to 96: sensors (temperatures, voltages), they change by themselves
             let m = [UInt8](d.prefix(4 + 91 * 4)) + [UInt8](d.dropFirst(4 + 97 * 4))
             stables = m == precedent ? stables + 1 : 0
             precedent = m
             if stables >= 2 { break }
             Thread.sleep(forTimeInterval: 1)
         }
-        if stables < 2 { note("  état encore en mouvement après 40 s : arrêt prudent"); return false }
+        if stables < 2 { note("  state still changing after 40 s: stopping to be safe"); return false }
         connus = Set(handles() ?? Array(connus))
         return true
     }
@@ -300,4 +300,4 @@ let seance = Seance()
 seance.demarrer()
 let limiteRecherche = Date().addingTimeInterval(20)
 while !seance.fini && (seance.boitier != nil || Date() < limiteRecherche) { RunLoop.main.run(until: Date().addingTimeInterval(0.2)) }
-if seance.boitier == nil { print("Aucun 645D trouvé : allumé (appui à mi-course s'il est en veille), câble USB branché, mode PTP ? Fermer Photos et Transfert d'images.") }
+if seance.boitier == nil { print("No 645D found: switched on (half-press if it is in standby), USB cable connected, PTP mode? Close Photos and Image Capture.") }

@@ -1,6 +1,6 @@
 #!/bin/zsh
-# liste.sh <sortie> <debut-fin> ... : listing assembleur
-C="${P645_CHANTIER:?dossier de travail hors du dépôt : work/dec.bin et ghidra-proj/ (voir README)}"
+# liste.sh <output> <start-end> ... : assembly listing
+C="${P645_CHANTIER:?working folder outside the repository: work/dec.bin and ghidra-proj/ (see README)}"
 G=$(brew --prefix ghidra)/libexec
 export JAVA_HOME=/opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home
 OUT=$1; shift

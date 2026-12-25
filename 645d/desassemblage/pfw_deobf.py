@@ -1,4 +1,4 @@
-# SPDX-License-Identifier: GPL-2.0-only (voir COPYING) : algorithme de pfwtool (Tao Wang), réécrit en Python.
+# SPDX-License-Identifier: GPL-2.0-only (see COPYING): algorithm of pfwtool (Tao Wang), rewritten in Python.
 # Reimplementation (Python) of the "deobfuscate" step of pfwtool (twang2218/pentax-firmware-tool, GPL-2.0), read from its index.js.
 # Usage: python3 -I pfw_deobf.py <input.bin> <output.bin> <endian: be|le> <start1> <section2base>
 import sys, struct

@@ -1,5 +1,5 @@
-14:51:27 suivi pendant 8 s : Thomas règle au menu, chaque changement est noté.
-14:51:27 départ : 5004=2 5014=4 5015=4 D013=0 D020=0 D021=4 D022=4 D023=0 D024=4 D025=4 D026=0 D027=0 D028=0 D029=0
-14:51:37 changement :
-    D003[92] : 880 → 879
-14:51:38 fin du suivi.
+14:51:27 tracking for 8 s: Thomas sets things in the menu, each change is noted.
+14:51:27 start: 5004=2 5014=4 5015=4 D013=0 D020=0 D021=4 D022=4 D023=0 D024=4 D025=4 D026=0 D027=0 D028=0 D029=0
+14:51:37 change:
+    D003[92]: 880 → 879
+14:51:38 end of tracking.

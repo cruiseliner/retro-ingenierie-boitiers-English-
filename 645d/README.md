@@ -1,64 +1,64 @@
-# Pentax 645D : looks argentiques par réglage, en USB
+# Pentax 645D: film looks through settings, over USB
 
-**Le firmware du 645D n'est jamais modifié.** Tout passe par des réglages que les menus du boîtier savent déjà prendre (le Custom Image), envoyés par USB. Le firmware 1.33 n'a été que lu, hors du boîtier, pour comprendre ce que l'USB accepte.
+**The 645D's firmware is never modified.** Everything goes through settings that the camera's menus already know how to take (the Custom Image), sent over USB. Firmware 1.33 was only read, outside the camera, to understand what USB accepts.
 
-## Ce qui est dans le boîtier (octobre 2026, vérifié par l'EXIF)
+## What is in the camera (October 2026, verified through the EXIF)
 
-| Où (nom du menu, fixe) | Recette | Réglages au menu |
+| Where (menu name, fixed) | Recipe | Menu settings |
 |---|---|---|
-| Naturel (mode actif) | **Classic Chrome** | teinte −2, le reste à 0 |
-| Lumineux | **Portra 400** (exposer −⅓ à −½ IL) | tout à 0 |
-| Monochrome | **Tri-X 400** | filtre aucun, virage 0, contraste +3, netteté +2 |
-| Molette USER | **HP5 Plus** | Monochrome, filtre cyan, virage 0, contraste +4, netteté +2 |
-| Portrait, Paysage, Vibrant, Atténué, Inversion film | inchangés | |
+| Natural (active mode) | **Classic Chrome** | hue −2, the rest at 0 |
+| Bright | **Portra 400** (expose −⅓ to −½ EV) | everything at 0 |
+| Monochrome | **Tri-X 400** | filter none, toning 0, contrast +3, sharpness +2 |
+| USER dial | **HP5 Plus** | Monochrome, cyan filter, toning 0, contrast +4, sharpness +2 |
+| Portrait, Landscape, Vibrant, Muted, Reversal Film | unchanged | |
 
-Valeurs USB et écarts mesurés : [`recettes/recettes-645d.json`](recettes/recettes-645d.json). Les noms des modes ne se changent pas (ils sont dans le firmware). Les recettes tiennent après un arrêt par l'interrupteur, **pas après un retrait de la batterie** : il faut alors les recharger.
+USB values and measured differences: [`recettes/recettes-645d.json`](recettes/recettes-645d.json). The names of the modes cannot be changed (they are in the firmware). The recipes survive switching off with the power switch, **not removing the battery**: they then have to be loaded again.
 
-Le rendu, sur une même scène au trépied : [`../README.md`](../README.md#ce-que-ça-fait), section « Ce que ça fait ».
+The rendering, on the same scene on a tripod: [`../README.md`](../README.md#what-it-does), section "What it does".
 
-## Ce qu'on a appris
+## What was learned
 
-Détail et niveau de preuve de chaque fait : [`recherche/645d-usb-et-reglages.md`](recherche/645d-usb-et-reglages.md) (mesuré sur le boîtier) et [`recherche/645d-firmware-usb.md`](recherche/645d-firmware-usb.md) (lecture du firmware).
+Details and level of proof of each fact: [`recherche/645d-usb-et-reglages.md`](recherche/645d-usb-et-reglages.md) (measured on the camera) and [`recherche/645d-firmware-usb.md`](recherche/645d-firmware-usb.md) (reading of the firmware).
 
-- **Le 645D se pilote par USB après une poignée de main constructeur** : `0x9001 SetPentaxVendorMode (0x0D, 0x12E08, 1)`. Ensuite le Custom Image entier s'écrit (mode, saturation, teinte, contraste, netteté ; en Monochrome filtre et virage), chaque mode garde ses valeurs, et le boîtier se déclenche (`0x9011 (0, 2, 0)`). Aucun logiciel connu ne le faisait (ni pkTriggerCord ni libgphoto2 ne connaissent le 645D).
-- **Une vue déclenchée par USB n'est pas écrite sur la carte** : elle n'existe que dans la mémoire du boîtier, à rapatrier avant de fermer la session.
-- **Piège** : la première écriture qui suit une vue, dans la même session, fige l'USB du boîtier (batterie à retirer). Une session neuve par vue l'évite (`645d_seance.swift` le fait).
-- **Le PEF embarque un JPEG pleine taille** rendu avec le Custom Image : chaque vue est une paire RAW ↔ rendu, la mesure se fait sans RAW+ ni mire.
-- **Noir et blanc** : le défaut du Monochrome d'origine est sa courbe trop plate (ombres grises, hautes lumières ternes). Contraste +3 à +4 réduit l'écart à Tri-X et HP5 de moitié ou plus. Les 9 filtres sont mesurés (poids R/V/B) : aucun pour Tri-X, cyan pour HP5 ; il manque un « bleu clair » que le boîtier n'a pas.
-- **Couleur** : Classic Chrome à ΔE 1,9 (Naturel teinte −2), Portra à 2,3 (Lumineux à 0), sur une scène peu colorée (peau, ciel, feuillage non vérifiés).
-- **Le préréglage USER garde son propre Custom Image** : c'est le 2e emplacement Monochrome (HP5). Il s'enregistre au menu A4, pas par USB.
-- **Hors d'atteinte du PTP** : balance des blancs et Kelvin, High/Low Key, contraste des hautes lumières et des ombres, exposition. La balance passerait par le mode MSC (commandes SCSI Pentax) : la capture du boîtier marche en root, mais macOS refuse ensuite d'ouvrir son interface de stockage (`0xe00002e2`) ; reste la voie de libusb, non essayée.
+- **The 645D can be controlled over USB after a manufacturer handshake**: `0x9001 SetPentaxVendorMode (0x0D, 0x12E08, 1)`. After that the whole Custom Image can be written (mode, saturation, hue, contrast, sharpness; in Monochrome, filter and toning), each mode keeps its values, and the shutter can be released (`0x9011 (0, 2, 0)`). No known software did this (neither pkTriggerCord nor libgphoto2 knows the 645D).
+- **A shot released over USB is not written to the card**: it exists only in the camera's memory and has to be fetched before closing the session.
+- **Pitfall**: the first write that follows a shot, in the same session, freezes the camera's USB (battery to be removed). A new session per shot avoids it (`645d_seance.swift` does this).
+- **The PEF embeds a full-size JPEG** rendered with the Custom Image: each shot is a RAW ↔ rendering pair, so the measurement needs neither RAW+ nor a color chart.
+- **Black and white**: the fault of the original Monochrome is its curve, which is too flat (gray shadows, dull highlights). Contrast +3 to +4 reduces the difference from Tri-X and HP5 by half or more. The 9 filters are measured (R/G/B weights): none for Tri-X, cyan for HP5; what is missing is a "light blue" that the camera does not have.
+- **Color**: Classic Chrome at ΔE 1.9 (Natural, hue −2), Portra at 2.3 (Bright at 0), on a scene with little color (skin, sky, foliage not verified).
+- **The USER preset keeps its own Custom Image**: it is the 2nd Monochrome slot (HP5). It is saved in menu A4, not over USB.
+- **Out of reach of PTP**: white balance and Kelvin, High/Low Key, highlight and shadow contrast, exposure. White balance would go through MSC mode (Pentax SCSI commands): capturing the camera works as root, but macOS then refuses to open its storage interface (`0xe00002e2`); the libusb route remains, not tried.
 
-## Charger ou annuler les recettes
+## Loading or undoing the recipes
 
-Boîtier allumé, menu R2 « USB Connection » = PTP, branché, Photos et Transfert d'images fermés. Depuis la racine du dépôt, avec un dossier de travail `$T` (le plan y écrit ses vues) :
+Camera on, menu R2 "USB Connection" = PTP, connected, Photos and Image Capture closed. From the root of the repository, with a working folder `$T` (the plan writes its shots there):
 
 ```bash
 swiftc -O 645d/outils/645d_seance.swift -o "$T/645d_seance"
 cp -R 645d/recettes/charger "$T/" && "$T/645d_seance" "$T/charger" --sauver && "$T/645d_seance" "$T/charger"
 ```
 
-- `charger/` : Portra, Classic Chrome, Tri-X, puis Naturel actif (4 vues de contrôle).
-- HP5 en USER : `hp5-pour-user/` (Monochrome HP5 actif), **A4 › Enregistrer mode USER** au menu, puis `retour-trix/`.
-- Annuler : `645d_seance <dossier> --remettre` remet l'état sauvé par `--sauver`.
-- Éteindre ensuite par l'interrupteur.
+- `charger/`: Portra, Classic Chrome, Tri-X, then Natural active (4 check shots).
+- HP5 on USER: `hp5-pour-user/` (Monochrome HP5 active), **A4 › Save USER mode** in the menu, then `retour-trix/`.
+- Undo: `645d_seance <folder> --remettre` puts back the state saved by `--sauver`.
+- Then switch off with the power switch.
 
-## Dossiers
+## Folders
 
-| Dossier | Contenu |
+| Folder | Contents |
 |---|---|
-| [`outils/`](outils/) | `645d_ptp.swift` (sonde en lecture seule), `645d_etat.swift` (relevé et suivi de l'état), `645d_seance.swift` (sauver, plan de vues, remettre, rapatrier), `645d_mesure.py` (poids des filtres, courbes, comparaison aux films), `645d_vues_demo.py` (vues de démonstration tirées des PEF), `645d_scsi.swift` + `645d_scsi.sh` (client SCSI Pentax en MSC, lecture seule, bloqué par macOS) |
-| [`recettes/`](recettes/) | les recettes et les plans qui les chargent |
-| [`desassemblage/`](desassemblage/README.md) | outils de lecture du firmware (déobfuscation, Ghidra FR60, interpréteur FR) |
-| [`recherche/`](recherche/) | les deux rapports |
-| [`sondes/usb/`](sondes/usb/) | lectures USB brutes du boîtier, séances et essais MSC (numéro de série effacé) ; résultats `nb-mesure-2.json`, `couleur-mesure-2.json` |
+| [`outils/`](outils/) | `645d_ptp.swift` (read-only probe), `645d_etat.swift` (reading and tracking of the state), `645d_seance.swift` (save, shot plan, put back, fetch), `645d_mesure.py` (filter weights, curves, comparison with the films), `645d_vues_demo.py` (demonstration shots taken from the PEFs), `645d_scsi.swift` + `645d_scsi.sh` (Pentax SCSI client in MSC, read only, blocked by macOS) |
+| [`recettes/`](recettes/) | the recipes and the plans that load them |
+| [`desassemblage/`](desassemblage/README.md) | tools for reading the firmware (deobfuscation, Ghidra FR60, FR interpreter) |
+| [`recherche/`](recherche/) | the two reports |
+| [`sondes/usb/`](sondes/usb/) | raw USB readings of the camera, sessions and MSC trials (serial number erased); results `nb-mesure-2.json`, `couleur-mesure-2.json` |
 
-Outils partagés avec le D750 : [`../d750/outils/raw_lineaire.swift`](../d750/outils/raw_lineaire.swift) (RAW → RVB linéaire), cibles des films dans [`../d750/recherche/donnees-films/`](../d750/recherche/donnees-films/) et [`../d750/outils/d750_cibles.py`](../d750/outils/d750_cibles.py).
+Tools shared with the D750: [`../d750/outils/raw_lineaire.swift`](../d750/outils/raw_lineaire.swift) (RAW → linear RGB), film targets in [`../d750/recherche/donnees-films/`](../d750/recherche/donnees-films/) and [`../d750/outils/d750_cibles.py`](../d750/outils/d750_cibles.py).
 
-## Pistes
+## Leads
 
-- Une vue de Tri-X à contraste +3 : +3 est chargé, seuls +2 et +4 sont mesurés.
-- Une scène colorée (bibliothèque, visage) pour valider Portra et Classic Chrome sur la peau, le ciel, le feuillage.
-- Mesurer High/Low Key et le contraste des hautes lumières et des ombres (au menu) pour aller plus près des films.
-- MSC : essayer la voie de libusb (API USB d'IOKit, ré-énumération en capture) pour lire puis régler la balance des blancs.
-- Export `MODSET.487` (`DSP_USR_DAT_READ`, lecture seule) : le boîtier écrit ses réglages sur la carte sans rien changer.
+- A Tri-X shot at contrast +3: +3 is loaded, only +2 and +4 are measured.
+- A colorful scene (library, face) to validate Portra and Classic Chrome on skin, sky and foliage.
+- Measure High/Low Key and the highlight and shadow contrast (in the menu) to get closer to the films.
+- MSC: try the libusb route (IOKit's USB API, re-enumeration with capture) to read then set the white balance.
+- `MODSET.487` export (`DSP_USR_DAT_READ`, read only): the camera writes its settings to the card without changing anything.

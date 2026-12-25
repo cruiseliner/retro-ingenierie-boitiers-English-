@@ -1,14 +1,14 @@
-Séance 645D 2026-10 +0000
-Batterie 67 %
-Fichiers déjà sur la carte : 12
-  D025 : 6 → 4
-  contraste : 4 → 5
-  netteté : 4 → 5
-  contraste : 4 → 5
-  netteté : 4 → 5
-  D025 : 6 → 4
-  netteté : 4 → 6
-  contraste : 4 → 1
-  netteté : 4 → 2
-Réglages de départ remis (8 modes, mode 0 Naturel).
-Mode constructeur refermé : 0x2001 OK
+645D session 2026-10 +0000
+Battery 67%
+Files already on the card: 12
+  D025: 6 → 4
+  contrast: 4 → 5
+  sharpness: 4 → 5
+  contrast: 4 → 5
+  sharpness: 4 → 5
+  D025: 6 → 4
+  sharpness: 4 → 6
+  contrast: 4 → 1
+  sharpness: 4 → 2
+Starting settings put back (8 modes, mode 0 Natural).
+Manufacturer mode closed: 0x2001 OK
