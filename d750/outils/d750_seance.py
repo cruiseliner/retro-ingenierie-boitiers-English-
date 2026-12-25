@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Plan d'une séance de calibration du D750 par USB : une vue par Picture Control d'essai, toutes sur la même scène.
+"""Plan of a D750 calibration session over USB: one shot per test Picture Control, all on the same scene.
 
-Chaque vue = un bloc écrit dans l'emplacement d'essai C-9, activé, déclenché, NEF + JPEG rapatriés (d750_seance.swift).
-Le JPEG de chaque vue se compare à son propre NEF : on mesure ce que fait le boîtier, base par base, curseur par curseur.
+Each shot = a block written to the test slot C-9, activated, shutter released, NEF + JPEG fetched (d750_seance.swift).
+Each shot's JPEG is compared with its own NEF: what the camera does is measured, base by base, slider by slider.
 
-  d750_seance.py plan <dossier> [--lot portrait|complement|v1|v1-<K>|v2|v2-<K>|biblio|biblio-<K>]   écrit <dossier>/plan.json et les blocs <dossier>/blocs/*.bin
-                                     (v2 : K = 5600, 6250, 10000, 4000, 5000, 8000 ; voir plan_v2)
-  d750_seance.py ranger <dossier>    range <dossier>/images dans <dossier>/rangees/NN-NOM.{NEF,JPG} d'après le nom du Picture Control
-                                     noté dans chaque fichier (exiftool), et signale les vues sans NEF ou sans JPEG
+  d750_seance.py plan <folder> [--lot portrait|complement|v1|v1-<K>|v2|v2-<K>|biblio|biblio-<K>]   writes <folder>/plan.json and the blocks <folder>/blocs/*.bin
+                                     (v2: K = 5600, 6250, 10000, 4000, 5000, 8000; see plan_v2)
+  d750_seance.py ranger <folder>     sorts <folder>/images into <folder>/rangees/NN-NAME.{NEF,JPG} by the Picture Control name
+                                     recorded in each file (exiftool), and reports the shots without a NEF or a JPEG
   d750_seance.py --self-test
 
-Le plan (une vue par ligne de PLAN) :
-- bases : les sept bases, curseurs à 0, accentuation 0, clarté 0, sans courbe. On n'utilise pas les Picture Control d'usine :
-  leurs réglages courants ont pu être retouchés (le Monochrome de Thomas porte un virage, sonde d’octobre 2026) ;
-- curseurs : saturation et teinte à -3 et +3 sur les six bases couleur, contraste à -3 et +3 sur Standard et Monochrome ;
-- courbe : une courbe identité et une courbe en S, sur Standard, Neutre et Monochrome (la courbe remplace-t-elle celle de la
-  base, s'applique-t-elle par canal ou sur la luminance ?) ;
-- v0 : les six Picture Control de recettes/d750-v0, tels quels.
+The plan (one shot per row of PLAN):
+- bases: the seven bases, sliders at 0, sharpening 0, clarity 0, without a curve. The factory Picture Controls are not used:
+  their current settings may have been retouched (Thomas's Monochrome has a toning, October 2026 probe);
+- sliders: saturation and hue at -3 and +3 on the six color bases, contrast at -3 and +3 on Standard and Monochrome;
+- curve: an identity curve and an S-curve, on Standard, Neutral and Monochrome (does the curve replace that of the
+  base, does it apply per channel or on luminance?);
+- v0: the six Picture Controls of recettes/d750-v0, as they are.
 """
 import json, os, sys
 
@@ -58,7 +58,7 @@ def plan(lot='complet'):
 
 
 def plan_portrait():
-    """Lot court sur un visage (Thomas, octobre 2026) : la peau, que la scène du premier lot n'avait pas. 24 vues."""
+    """Short batch on a face (Thomas, October 2026): skin, which the scene of the first batch did not have. 24 shots."""
     vues = []
     def vue(nom, base, reglages=None, points=None, recette=None, brut=None):
         vues.append(dict(nom=nom, base=base, reglages={**NEUTRE, **(reglages or {})}, points=points, recette=recette, brut=brut))
@@ -70,15 +70,15 @@ def plan_portrait():
     vue('PORTRAIT COURBE ID', 5, points=IDENTITE)
     for f in ('chrome', 'classic-neg', 'kodachrome'):
         vue('V0 ' + f.upper(), None, recette=os.path.join(V0, f + '.json'))
-    # le « Portra 400 » actuel de Thomas (C-3), relu par USB en octobre 2026, renommé pour ne pas se confondre avec lui
+    # Thomas's current "Portra 400" (C-3), read over USB in October 2026, renamed so as not to be confused with it
     sonde = os.path.join(ICI, '..', 'sondes', 'd750', 'usb', '2026-10.5', 'pictctrl_203_0.bin')
     vue('PORTRA ACTUEL', None, brut=sonde)
     return vues
 
 
 def plan_complement():
-    """Ce que le plan complet ne couvre pas (demandé par la session d'analyse, octobre 2026) : filtres Monochrome,
-    crans ±1 de saturation et de teinte sur Standard et Neutre, courbes identité et en S sur Portrait. 14 vues."""
+    """What the full plan does not cover (requested by the analysis session, October 2026): Monochrome filters,
+    ±1 steps of saturation and hue on Standard and Neutral, identity and S-curves on Portrait. 14 shots."""
     vues = []
     def vue(nom, base, reglages=None, points=None):
         vues.append(dict(nom=nom, base=base, reglages={**NEUTRE, **(reglages or {})}, points=points, recette=None))
@@ -93,9 +93,9 @@ def plan_complement():
 
 
 def plan_v1(kelvin=None):
-    """Contrôle des recettes v1 (recherche/d750-analyse-seances.md §6) : chacune telle quelle, plus la variante 5 600 K du
-    Kodachrome. 10 vues. L'outil ne règle pas la WB : `--lot v1-5600`, `v1-5000`, `v1-10000` ne gardent que les vues à
-    prendre avec cette WB (d'après resume.json), une séance par WB ; `--lot v1` les garde toutes."""
+    """Check of the v1 recipes (recherche/d750-analyse-seances.md §6): each one as is, plus the 5,600 K variant of
+    Kodachrome. 10 shots. The tool does not set the WB: `--lot v1-5600`, `v1-5000`, `v1-10000` keep only the shots to
+    be taken with that WB (from resume.json), one session per WB; `--lot v1` keeps them all."""
     d = os.path.join(ICI, '..', 'recettes', 'd750-v1')
     wb = {e['nom']: e.get('kelvin') or 5600 for e in json.load(open(os.path.join(d, 'resume.json'), encoding='utf-8'))}
     vues = []
@@ -108,20 +108,20 @@ def plan_v1(kelvin=None):
 
 
 BLOCS = [os.path.join(ICI, '..', 'recettes', v, 'blocs') for v in ('d750-v1', 'd750-v2')]
-# ce que contiennent C-1 à C-9 : la livraison d’octobre 2026, puis le Tri-X v2 en C-7 en octobre 2026
-# (recettes/d750/HISTORIQUE.md) : blocs relus dans le boîtier après écriture, un fichier C-n-<nom>.bin par emplacement
+# what C-1 to C-9 contain: the October 2026 delivery, then Tri-X v2 in C-7 in October 2026
+# (recettes/d750/HISTORIQUE.md): blocks read back from the camera after writing, one C-n-<name>.bin file per slot
 CHARGES = {int(n.split('-')[1]): os.path.join(b, n) for b in BLOCS
            for n in sorted(os.listdir(b)) if n.startswith('C-') and n.endswith('.bin')}
-WB_CHARGES = {1: 6250, 7: 10000}   # Kodachrome (spektrafilm vif) et Tri-X (U1) ; les autres à 5 600 K
+WB_CHARGES = {1: 6250, 7: 10000}   # Kodachrome (vivid spektrafilm) and Tri-X (U1); the others at 5,600 K
 
 
 def plan_v2(kelvin=None):
-    """Lot de contrôle n° 2 (recherche/resultats-mesures.md), de jour : les neuf Picture Control tels que chargés dans
-    C-1 à C-9 (octets relus après écriture, recopiés dans C-9 sous le même nom), le Tri-X v2 proposé, les crans de Standard
-    que les recettes utilisent sans qu'ils aient été mesurés (saturation +2, teinte ±2), deux demi-crans (le bloc accepte
-    les quarts de point : effet jamais mesuré), et une vue Standard par WB pour relever les gains réels de 4 000, 5 000 et
-    8 000 K (ceux de 5 600, 6 250 et 10 000 K viennent des autres vues). 19 vues, six passages : `--lot v2-<K>` ne garde
-    que les vues d'une WB, `--lot v2` les garde toutes."""
+    """Control batch no. 2 (recherche/resultats-mesures.md), in daylight: the nine Picture Controls as loaded in
+    C-1 to C-9 (bytes read back after writing, copied into C-9 under the same name), the proposed Tri-X v2, the Standard steps
+    the recipes use without them having been measured (saturation +2, hue ±2), two half steps (the block accepts
+    quarter points: effect never measured), and one Standard shot per WB to read the real gains of 4,000, 5,000 and
+    8,000 K (those of 5,600, 6,250 and 10,000 K come from the other shots). 19 shots, six passes: `--lot v2-<K>` keeps
+    only the shots of one WB, `--lot v2` keeps them all."""
     vues = []
     def vue(K, nom, base=None, reglages=None, recette=None, brut=None):
         if kelvin is None or kelvin == K:
@@ -141,9 +141,9 @@ def plan_v2(kelvin=None):
 
 
 def plan_biblio(kelvin=None):
-    """Série courte du lot n° 2 sur la bibliothèque (exemples de la page du blog : jamais le visage ni le pédalier) :
-    BASE STANDARD (l'image de départ), puis les neuf Picture Control tels que dans C-1 à C-9 une fois le Tri-X v2 chargé
-    en C-7, chacun à sa WB. 10 vues, trois passages (5 600, 6 250, 10 000 K) : `--lot biblio-<K>`."""
+    """Short series of batch no. 2 on the library (examples for the blog page: never the face or the crankset):
+    BASE STANDARD (the starting image), then the nine Picture Controls as in C-1 to C-9 once Tri-X v2 is loaded
+    in C-7, each at its own WB. 10 shots, three passes (5,600, 6,250, 10,000 K): `--lot biblio-<K>`."""
     vues = []
     def vue(K, **v):
         if kelvin is None or kelvin == K:
@@ -185,8 +185,8 @@ def ecrire(dossier, lot='complet'):
 
 
 def ranger(dossier):
-    """Le classement à la volée de la séance peut décaler une vue sur la suivante (le NEF arrive après le JPEG) ;
-    le nom du Picture Control écrit dans le fichier, lui, est sûr. Liens physiques : aucune place de plus."""
+    """The session's on-the-fly filing may shift a shot onto the next one (the NEF arrives after the JPEG);
+    the Picture Control name written in the file, on the other hand, is reliable. Hard links: no extra space."""
     import subprocess
     vues = {v['nom']: v['numero'] for v in json.load(open(os.path.join(dossier, 'plan.json'), encoding='utf-8'))['vues']}
     src = os.path.join(dossier, 'images'); dst = os.path.join(dossier, 'rangees'); os.makedirs(dst, exist_ok=True)
@@ -200,9 +200,9 @@ def ranger(dossier):
         if not os.path.exists(cible): os.link(os.path.join(src, r['FileName']), cible)
         trouve.setdefault(vues[nom], set()).add(os.path.splitext(tph)[1].upper())
     manque = [(n, k) for k, n in vues.items() if trouve.get(n) != {'.NEF', '.JPG'}]
-    for f, nom in inconnus: print('hors plan :', f, repr(nom))
-    for n, k in sorted(manque): print(f'vue {n:2d} {k} : {sorted(trouve.get(n, []))}')
-    print(f'{len(vues) - len(manque)} vues complètes sur {len(vues)}')
+    for f, nom in inconnus: print('not in the plan:', f, repr(nom))
+    for n, k in sorted(manque): print(f'shot {n:2d} {k}: {sorted(trouve.get(n, []))}')
+    print(f'{len(vues) - len(manque)} complete shots out of {len(vues)}')
     return manque
 
 
@@ -217,7 +217,7 @@ def self_test():
         r = pc.lire_bloc_ptp(b)
         ok &= len(b) in (32, 610) and r['genre'] == 'custom' and len(r['nom']) <= 19
     ok &= sum(v['octets'] == 610 for v in vues) == 6 + 6
-    print('self-test', 'OK' if ok else 'ÉCHEC', f'({len(vues)} vues)')
+    print('self-test', 'OK' if ok else 'FAILED', f'({len(vues)} shots)')
     return ok
 
 
@@ -226,6 +226,6 @@ if __name__ == '__main__':
     if len(sys.argv) == 3 and sys.argv[1] == 'ranger': sys.exit(1 if ranger(sys.argv[2]) else 0)
     if len(sys.argv) in (3, 5) and sys.argv[1] == 'plan':
         lot = sys.argv[4] if len(sys.argv) == 5 and sys.argv[3] == '--lot' else 'complet'
-        for v in ecrire(sys.argv[2], lot): print(f"{v['numero']:2d} {v['nom']:20s} {v['octets']} octets")
+        for v in ecrire(sys.argv[2], lot): print(f"{v['numero']:2d} {v['nom']:20s} {v['octets']} bytes")
         sys.exit(0)
     print(__doc__); sys.exit(2)

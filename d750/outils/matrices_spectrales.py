@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Matrices couleur du D40 calculées d'après ses sensibilités spectrales mesurées (sans ColorChecker).
+"""Color matrices of the D40 computed from its measured spectral sensitivities (without a ColorChecker).
 
-Source des sensibilités : base camspec, Jiang, Liu, Gu, Süsstrunk, « What is the space of spectral
-sensitivity functions for digital color cameras? », WACV 2013 (EPFL), Zenodo 3245883, CC BY-NC-SA 4.0.
-33 valeurs par canal, 400 à 720 nm par pas de 10 nm. Le fichier n'est pas recopié ici : chemin en argument.
+Source of the sensitivities: camspec database, Jiang, Liu, Gu, Süsstrunk, "What is the space of spectral
+sensitivity functions for digital color cameras?", WACV 2013 (EPFL), Zenodo 3245883, CC BY-NC-SA 4.0.
+33 values per channel, 400 to 720 nm in steps of 10 nm. The file is not copied here: path as an argument.
 
-Méthode : réflectances spectrales de la ColorChecker (colour-science, mesures Ohta) × illuminant →
-RGB caméra (équilibré sur le blanc parfait) et XYZ (CIE 1931 2°, adapté en D65 par Bradford) ;
-matrice 3x3 qui garde le blanc, ajustée au moindre ΔE2000 moyen. Puis on note les 18 matrices du
-firmware (0x332888, échelle 512, caméra → sRGB linéaire) sur le même critère.
+Method: spectral reflectances of the ColorChecker (colour-science, Ohta measurements) × illuminant →
+camera RGB (balanced on perfect white) and XYZ (CIE 1931 2°, adapted to D65 with Bradford);
+3x3 matrix that keeps white, fitted for the lowest mean ΔE2000. Then the 18 matrices of the
+firmware (0x332888, scale 512, camera → linear sRGB) are scored on the same criterion.
 
-  matrices_spectrales.py <camspec.txt>              matrices et ΔE2000 par illuminant
+  matrices_spectrales.py <camspec.txt>              matrices and ΔE2000 per illuminant
   matrices_spectrales.py <camspec.txt> --self-test
 """
 import argparse
@@ -44,13 +44,13 @@ def matrices_firmware():
 
 
 def donnees(sens, illuminant):
-    """RGB caméra équilibré et XYZ D65 (Y blanc = 1) des 24 patchs."""
+    """Balanced camera RGB and XYZ D65 (white Y = 1) of the 24 patches."""
     cmf = colour.MSDS_CMFS['CIE 1931 2 Degree Standard Observer'].copy().align(FORME).values  # 33 × 3
     E = colour.SDS_ILLUMINANTS[illuminant].copy().align(FORME).values
     cc = colour.SDS_COLOURCHECKERS['ColorChecker N Ohta']
     R = np.array([sd.copy().align(FORME).values for sd in cc.values()])  # 24 × 33
     rgb = (R * E) @ sens.T
-    rgb /= E @ sens.T  # blanc parfait = (1, 1, 1) : équivaut à la balance des blancs
+    rgb /= E @ sens.T  # perfect white = (1, 1, 1): equivalent to white balance
     xyz = (R * E) @ cmf / (E @ cmf[:, 1])
     blanc = E @ cmf / (E @ cmf[:, 1])
     xyz = colour.adaptation.chromatic_adaptation_VonKries(xyz, blanc, colour.xy_to_XYZ(D65), 'Bradford')
@@ -62,7 +62,7 @@ def de2000(xyz_a, xyz_b):
 
 
 def ajuster(rgb, xyz):
-    """Matrice caméra → XYZ D65 qui envoie (1,1,1) sur le blanc D65, au moindre ΔE2000 moyen."""
+    """Camera → XYZ D65 matrix that sends (1,1,1) to D65 white, with the lowest mean ΔE2000."""
     w = colour.xy_to_XYZ(D65)
     m0 = np.linalg.lstsq(rgb, xyz, rcond=None)[0].T
 
@@ -78,7 +78,7 @@ def ajuster(rgb, xyz):
 
 
 def noter_srgb(m_srgb, rgb, xyz):
-    """ΔE2000 d'une matrice caméra → sRGB linéaire (convention du firmware)."""
+    """ΔE2000 of a camera → linear sRGB matrix (firmware convention)."""
     return de2000(rgb @ (np.linalg.inv(XYZ_VERS_SRGB) @ m_srgb).T, xyz)
 
 
@@ -89,11 +89,11 @@ def rapport(sens):
         m = ajuster(rgb, xyz)
         ms = XYZ_VERS_SRGB @ m
         e = de2000(rgb @ m.T, xyz)
-        print(f'— illuminant {ill} : matrice caméra → sRGB linéaire (×512, lignes = 512)')
+        print(f'— illuminant {ill}: camera → linear sRGB matrix (×512, rows = 512)')
         print('  ' + ' | '.join(' '.join(f'{v:6.0f}' for v in l) for l in ms * 512))
-        print(f'  ΔE2000 moyen {e.mean():.2f}, max {e.max():.2f} ({noms[int(e.argmax())]})')
+        print(f'  mean ΔE2000 {e.mean():.2f}, max {e.max():.2f} ({noms[int(e.argmax())]})')
         notes = sorted((noter_srgb(f, rgb, xyz).mean(), n) for n, f in enumerate(fw) if n < 6)
-        print('  matrices firmware 0–5 (mode Ia, sRGB) : ' + ', '.join(f'n° {n} {v:.2f}' for v, n in notes))
+        print('  firmware matrices 0–5 (mode Ia, sRGB): ' + ', '.join(f'no. {n} {v:.2f}' for v, n in notes))
     return m
 
 
@@ -101,9 +101,9 @@ def self_test(chemin):
     sens = lire_camspec(chemin)
     assert sens.shape == (3, 33) and sens[1].max() == 1
     fw = matrices_firmware()
-    assert all(abs(f.sum(1) - 1).max() < 0.01 for f in fw), 'lignes ≠ 512'
+    assert all(abs(f.sum(1) - 1).max() < 0.01 for f in fw), 'rows ≠ 512'
     rgb, xyz, _ = donnees(sens, 'D65')
-    assert abs(xyz[18][1] - 0.9).max() < 0.05  # patch blanc ≈ Y 0,9
+    assert abs(xyz[18][1] - 0.9).max() < 0.05  # white patch ≈ Y 0.9
     m = ajuster(rgb, xyz)
     assert de2000(rgb @ m.T, xyz).mean() < 3
     print('self-test OK')

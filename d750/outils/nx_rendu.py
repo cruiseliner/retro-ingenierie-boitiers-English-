@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
-"""Développer un NEF par le moteur de NX Studio, sans interface, et le comparer au JPEG du boîtier.
+"""Develop a NEF with NX Studio's engine, without an interface, and compare it with the camera JPEG.
 
-Méthode reprise de gerard662/nikon-picture-control-matcher (MIT, Copyright (c) 2026 Gerry Needham ; `np3lib.py`,
-fonctions `render` et `nksc`) : le binaire SaveProcess de NX Studio, lancé avec `TCJ <tâche.hyd>`, développe un NEF en
-TIFF 16 bits sRGB en 2 à 3 s. Un Picture Control à essayer passe par un fichier annexe `.nksc` (XMP, Picture Control
-en base64 dans `nine:NineEdits`, filtre `nikon::PictureControl`). Pas une fonction officielle de Nikon : une mise à
-jour de NX Studio peut la casser (installé en novembre 2026, version 1.11.0, cask `nx-studio`).
+Method taken from gerard662/nikon-picture-control-matcher (MIT, Copyright (c) 2026 Gerry Needham; `np3lib.py`,
+functions `render` and `nksc`): NX Studio's SaveProcess binary, launched with `TCJ <task.hyd>`, develops a NEF into a
+16-bit sRGB TIFF in 2 to 3 s. A Picture Control to be tried goes through a `.nksc` sidecar file (XMP, Picture Control
+in base64 in `nine:NineEdits`, filter `nikon::PictureControl`). Not an official Nikon function: an update
+of NX Studio may break it (installed in November 2026, version 1.11.0, cask `nx-studio`).
 
-Constaté en novembre 2026 sur le D750 (recherche/veille-picture-control-2026-11.md §4) : sans fichier annexe,
-SaveProcess reprend les réglages enregistrés dans le NEF, mais pas le contrôle du vignetage du boîtier. La comparaison
-retire donc un gain radial (1 + a r² + b r⁴, ajusté en lumière linéaire sur l'image) avant de mesurer.
+Observed in November 2026 on the D750 (recherche/veille-picture-control-2026-11.md §4): without a sidecar file,
+SaveProcess uses the settings recorded in the NEF, but not the camera's vignette control. The comparison
+therefore removes a radial gain (1 + a r² + b r⁴, fitted in linear light on the image) before measuring.
 
-Vignetage (trouvé en novembre 2026, rd-nikon-2026-11-formats-nx.md §3) : le filtre `nikon::Vignette` du fichier annexe
-prend un paramètre explicite `<integer name="intensity">` ; sans filtre le moteur applique 50. Le réglage qui colle au JPEG du
-D750 dépend de l'ouverture (AF-S 28 mm f/1,8G, contrôle « Normal ») : f/1,8 → 10 (profil radial plat à 1 %), f/5,6 à f/9 → 300
-(coins à ±2 %, creux de 4 % à mi-rayon). Objectif sans CPU, contrôle « Off » : ne rien passer (le défaut est déjà juste).
+Vignetting (found in November 2026, rd-nikon-2026-11-formats-nx.md §3): the `nikon::Vignette` filter of the sidecar file
+takes an explicit parameter `<integer name="intensity">`; without the filter the engine applies 50. The setting that matches the
+D750's JPEG depends on the aperture (AF-S 28 mm f/1.8G, control "Normal"): f/1.8 → 10 (radial profile flat to within 1%), f/5.6 to f/9 → 300
+(corners within ±2%, dip of 4% at mid-radius). Lens without a CPU, control "Off": pass nothing (the default is already right).
 `rendre(..., vignetage=10)`, `--vignetage 10`.
 
-  nx_rendu.py rendre <NEF> <sortie.tif> [--pc <fichier .NP3/.NCP/.NP2>] [--largeur 6016] [--vignetage N]
-  nx_rendu.py comparer <NEF> <JPEG du boîtier> [--pc …] [--vignetage N]   ΔE2000 par blocs de 32 px, vignetage retiré
-  nx_rendu.py lot <dossier rangees/ : NN-NOM.NEF + .JPG> [--pc …] [--vignetage N] [--json sortie.json]   une ligne par vue
-  nx_rendu.py --self-test        génération du .nksc et du .hyd sans NX, puis un rendu de contrôle si NX est installé
+  nx_rendu.py rendre <NEF> <output.tif> [--pc <.NP3/.NCP/.NP2 file>] [--largeur 6016] [--vignetage N]
+  nx_rendu.py comparer <NEF> <camera JPEG> [--pc …] [--vignetage N]   ΔE2000 on 32 px blocks, vignetting removed
+  nx_rendu.py lot <rangees/ folder: NN-NAME.NEF + .JPG> [--pc …] [--vignetage N] [--json output.json]   one line per shot
+  nx_rendu.py --self-test        generation of the .nksc and .hyd without NX, then a control rendering if NX is installed
 """
 import argparse
 import base64
@@ -40,20 +40,20 @@ import cv2  # noqa: E402
 import colour  # noqa: E402
 
 SAVEPROCESS = '/Applications/Nikon Software/NX Studio/NX Studio.app/Contents/MacOS/SaveProcess'
-TRAVAIL = os.environ.get('NX_TRAVAIL', tempfile.gettempdir())   # dossier de travail, hors de tout dossier synchronisé
+TRAVAIL = os.environ.get('NX_TRAVAIL', tempfile.gettempdir())   # working folder, outside any synchronized folder
 
 
-# Réglages du filtre Picture Control de l'annexe, par défaut ceux de gerard662 (NP3, PictureControl=16).
+# Settings of the sidecar's Picture Control filter, by default those of gerard662 (NP3, PictureControl=16).
 PC_DEFAUT = dict(SelectedPictureControl=0, AutoContrast=255, AutoSaturation=255, SelectedPictureControlVersion2=0,
                  SavedPicConProcess=0, PictureControl=16)
-VIGNETAGE_DEFAUT = 50   # valeur appliquée par le moteur quand l'annexe n'a pas de filtre nikon::Vignette (mesuré en novembre 2026)
+VIGNETAGE_DEFAUT = 50   # value applied by the engine when the sidecar has no nikon::Vignette filter (measured in November 2026)
 
 
 def options_pc(pc, options=None):
-    """Réglages du filtre Picture Control pour `pc`. Un NP2 (version « 02xx », celle du D750 : le NEF porte
-    PictureControlVersion 0200) est imposé avec SavedPicConProcess=1 : NX Studio rend alors le NP2 bit à bit comme le NEF qui
-    porte les mêmes réglages (0 de différence sur 8 vues de la séance bibliothèque, novembre 2026) ; avec 0 il s'écarte de 1 à 1,8
-    code. NCP et NP3 gardent PC_DEFAUT (comportement d'avant) : passer `pc_options={'SavedPicConProcess': 1}` pour les essais."""
+    """Settings of the Picture Control filter for `pc`. An NP2 (version "02xx", the D750's: the NEF carries
+    PictureControlVersion 0200) is imposed with SavedPicConProcess=1: NX Studio then renders the NP2 bit for bit like the NEF that
+    carries the same settings (0 difference on 8 shots of the library session, November 2026); with 0 it departs by 1 to 1.8
+    codes. NCP and NP3 keep PC_DEFAUT (previous behavior): pass `pc_options={'SavedPicConProcess': 1}` for tests."""
     o = dict(PC_DEFAUT)
     if pc is not None and pc[:4] == b'NCP\0' and pc[12:14] == b'02':
         o['SavedPicConProcess'] = 1
@@ -62,7 +62,7 @@ def options_pc(pc, options=None):
 
 
 def filtre_pc(pc, options=None):
-    """Filtre `nikon::PictureControl` (XML) qui impose le Picture Control `pc` (octets .NP3, .NCP ou .NP2)."""
+    """`nikon::PictureControl` filter (XML) that imposes the Picture Control `pc` (.NP3, .NCP or .NP2 bytes)."""
     o = options_pc(pc, options)
     s = base64.b64encode(pc).decode()
     lignes = [s[i:i + 60] for i in range(0, len(s), 60)]
@@ -74,15 +74,15 @@ def filtre_pc(pc, options=None):
 
 
 def filtre_vignetage(intensite):
-    """Filtre `nikon::Vignette` : contrôle du vignetage. Le paramètre est explicite (`<integer name=…>`) ; la forme
-    implicite `<intensity>` est lue sans effet. Sans filtre : 50. Le rendu varie de façon monotone (mesuré de −100 à 1000)."""
+    """`nikon::Vignette` filter: vignette control. The parameter is explicit (`<integer name=…>`); the implicit
+    form `<intensity>` is read without effect. Without the filter: 50. The rendering varies monotonically (measured from −100 to 1000)."""
     return ('<filter id="nikon::Vignette"><active>true</active><parameters>'
             f'<integer name="intensity">{int(intensite)}</integer></parameters></filter>')
 
 
 def nksc(pc=None, vignetage=None, pc_options=None):
-    """Fichier annexe NX Studio (texte XMP) qui impose le Picture Control `pc` (octets) et/ou l'intensité du contrôle
-    du vignetage. D'après gerard662 (MIT) pour l'enveloppe et le filtre Picture Control."""
+    """NX Studio sidecar file (XMP text) that imposes the Picture Control `pc` (bytes) and/or the intensity of the vignette
+    control. After gerard662 (MIT) for the envelope and the Picture Control filter."""
     filtres = (filtre_pc(pc, pc_options) if pc is not None else '') + (filtre_vignetage(vignetage) if vignetage is not None else '')
     esc = escape('<userData>' + filtres + '</userData>').replace('\n', '&#xA;')
     return f'''<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?>
@@ -105,7 +105,7 @@ def nksc(pc=None, vignetage=None, pc_options=None):
 
 
 def tache_hyd(nef, sortie, sidecar=None, largeur=6016):
-    """Texte du fichier de tâche `.hyd` donné à `SaveProcess TCJ`."""
+    """Text of the `.hyd` task file given to `SaveProcess TCJ`."""
     lignes = [f'InputFile={os.path.abspath(nef)}', f'OutputFile={os.path.abspath(sortie)}']
     if sidecar:
         lignes.append(f'SidecarFile={sidecar}')
@@ -116,9 +116,9 @@ def tache_hyd(nef, sortie, sidecar=None, largeur=6016):
 
 
 def rendre(nef, sortie=None, pc=None, largeur=6016, vignetage=None, pc_options=None):
-    """Développe `nef` (Picture Control `pc` en octets, ou les réglages du NEF). Renvoie l'image sRGB en flottants 0..1.
-    `vignetage` : intensité du contrôle du vignetage (None = défaut du moteur, 50 ; D750 + 28 mm f/1,8G : 10 à f/1,8, 300 de f/5,6 à f/9).
-    `pc_options` : réglages du filtre Picture Control de l'annexe (PC_DEFAUT), pour les essais."""
+    """Develops `nef` (Picture Control `pc` in bytes, or the NEF's settings). Returns the sRGB image as floats 0..1.
+    `vignetage`: intensity of the vignette control (None = the engine's default, 50; D750 + 28 mm f/1.8G: 10 at f/1.8, 300 from f/5.6 to f/9).
+    `pc_options`: settings of the sidecar's Picture Control filter (PC_DEFAUT), for tests."""
     os.makedirs(TRAVAIL, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=TRAVAIL) as d:
         out = sortie or os.path.join(d, 'o.tif')
@@ -130,7 +130,7 @@ def rendre(nef, sortie=None, pc=None, largeur=6016, vignetage=None, pc_options=N
         open(job, 'w').write(tache_hyd(nef, out, sc, largeur))
         r = subprocess.run([SAVEPROCESS, 'TCJ', job], capture_output=True, text=True, timeout=300)
         if not os.path.exists(out):
-            raise RuntimeError('SaveProcess n’a rien produit : ' + (r.stdout + r.stderr)[-400:])
+            raise RuntimeError('SaveProcess produced nothing: ' + (r.stdout + r.stderr)[-400:])
         return cv2.imread(out, cv2.IMREAD_UNCHANGED)[..., ::-1].astype(np.float32) / 65535
 
 
@@ -155,7 +155,7 @@ def blocs(img, s=32):
 
 
 def comparer(nx, jpeg, s=32):
-    """ΔE2000 par blocs uniformes ; vignetage (gain radial en linéaire) retiré du rendu NX avant mesure."""
+    """ΔE2000 on uniform blocks; vignetting (radial gain in linear) removed from the NX rendering before measuring."""
     A, _, r = blocs(nx, s)
     B, sb, _ = blocs(jpeg, s)
     ok = (sb < 0.02) & (B.max(-1) < 0.97) & (B.min(-1) > 0.02) & (A.max(-1) < 0.97)
@@ -174,8 +174,8 @@ def comparer(nx, jpeg, s=32):
 
 
 def profil_radial(nx_img, jpeg, nb=8):
-    """Rapport rendu NX / JPEG du boîtier (lumière linéaire) par anneaux du centre vers le coin, ramené à 1 au centre.
-    1 partout = même vignetage ; le coin à 0,67 = le rendu NX par défaut sur le D750 (28 mm f/5,6), 1,02 avec vignetage=300 à f/5,6."""
+    """Ratio of NX rendering / camera JPEG (linear light) in rings from the center to the corner, brought to 1 at the center.
+    1 everywhere = same vignetting; corner at 0.67 = the default NX rendering on the D750 (28 mm f/5.6), 1.02 with vignetage=300 at f/5.6."""
     A, B = _lin(nx_img).mean(-1), _lin(jpeg).mean(-1)
     h, w = A.shape
     yy, xx = np.mgrid[0:h, 0:w]
@@ -185,7 +185,7 @@ def profil_radial(nx_img, jpeg, nb=8):
 
 
 def exif(nef):
-    """Objectif, focale, ouverture, ISO, vignetage du boîtier (exiftool)."""
+    """Lens, focal length, aperture, ISO, the camera's vignetting setting (exiftool)."""
     r = subprocess.run(['exiftool', '-json', '-Lens', '-LensID', '-FocalLength', '-FNumber', '-ISO', '-VignetteControl', '-ExposureTime',
                         '-WhiteBalance', nef], capture_output=True, text=True)
     try:
@@ -195,13 +195,13 @@ def exif(nef):
 
 
 def _ligne(nom, res):
-    return (f"{nom:28s} blocs {res['blocs']:5d}  ΔE00 méd {res['med']:.2f}  p90 {res['p90']:.2f}  "
-            f"(sans retrait du vignetage {res['med_brut']:.2f}, centre {res['med_centre_brut']:.2f})  écart RVB {res['ecart_codes']}")
+    return (f"{nom:28s} blocks {res['blocs']:5d}  ΔE00 med {res['med']:.2f}  p90 {res['p90']:.2f}  "
+            f"(without removing vignetting {res['med_brut']:.2f}, center {res['med_centre_brut']:.2f})  RGB difference {res['ecart_codes']}")
 
 
 def lot(dossier, pc=None, largeur=6016, vignetage=None, sortie_json=None, pas=1, imprimer=True):
-    """Une ligne par vue (NN-NOM.NEF + .JPG) ; `pas` > 1 ne prend qu'une vue sur `pas`. Renvoie la liste des résultats
-    (comparer + profil radial + exif) et l'écrit en JSON si `sortie_json`, vue après vue (reprise possible à la main)."""
+    """One line per shot (NN-NAME.NEF + .JPG); `pas` > 1 takes only one shot in `pas`. Returns the list of results
+    (comparer + radial profile + exif) and writes it as JSON if `sortie_json`, shot after shot (can be resumed by hand)."""
     res = []
     for nef in sorted(glob.glob(os.path.join(dossier, '*.NEF')))[::pas]:
         j = nef[:-4] + '.JPG'
@@ -219,14 +219,14 @@ def lot(dossier, pc=None, largeur=6016, vignetage=None, sortie_json=None, pas=1,
 
 
 def self_test():
-    """Sans NX : annexe .nksc et tâche .hyd ; avec NX : un rendu de contrôle (le vignetage 300 doit éclaircir les coins)."""
+    """Without NX: .nksc sidecar and .hyd task; with NX: a control rendering (vignetting 300 must lighten the corners)."""
     import re
     import html
     ok = True
     sc = nksc(b'NCP\0' + bytes(40), vignetage=300)
     nine = html.unescape(re.search(r'<nine:NineEdits>(.*?)</nine:NineEdits>', sc, re.S).group(1))
     ok &= nine.startswith('<userData><filter id="nikon::PictureControl">') and '<integer name="intensity">300</integer>' in nine
-    ok &= nine.count('<filter ') == 2 and '<SavedPicConProcess>0</SavedPicConProcess>' in nine   # octets « NCP\0 » seuls : pas un NP2
+    ok &= nine.count('<filter ') == 2 and '<SavedPicConProcess>0</SavedPicConProcess>' in nine   # bytes "NCP\0" alone: not an NP2
     ok &= '<filter id="nikon::Vignette">' not in nksc(b'abc') and nksc(b'abc') == nksc(b'abc', None)
     np2 = b'NCP\0\0\0\x01\x00\0\0\0\x040200' + bytes(8)
     ok &= options_pc(np2)['SavedPicConProcess'] == 1 and options_pc(np2, {'SavedPicConProcess': 0})['SavedPicConProcess'] == 0
@@ -237,19 +237,19 @@ def self_test():
     g = np.full((64, 64, 3), 0.5, np.float32)
     ok &= profil_radial(g, g) == [1.0] * 8
     ok &= comparer(g, g, 32)['med'] < 1e-6
-    print('self-test (sans NX)', 'OK' if ok else 'ÉCHEC')
+    print('self-test (without NX)', 'OK' if ok else 'FAILED')
     nef = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'd750', 'images', '2026-10-seance-bibliotheque',
                        'rangees', '01-BASE_STANDARD.NEF')
     if not os.path.exists(SAVEPROCESS):
-        print('self-test (NX) : SaveProcess absent, rendu ignoré')
+        print('self-test (NX): SaveProcess missing, rendering skipped')
     elif not os.path.exists(nef):
-        print('self-test (NX) : NEF de contrôle absent, rendu ignoré')
+        print('self-test (NX): control NEF missing, rendering skipped')
     else:
         a, b = rendre(nef, largeur=1500), rendre(nef, largeur=1500, vignetage=300)
         r = lambda im: float(_lin(im[:60, :90]).mean() / _lin(im[im.shape[0] // 2 - 30:im.shape[0] // 2 + 30, im.shape[1] // 2 - 45:im.shape[1] // 2 + 45]).mean())
-        print(f'self-test (NX) rapport coin/centre : défaut {r(a):.3f}, vignetage=300 {r(b):.3f}')
+        print(f'self-test (NX) corner/center ratio: default {r(a):.3f}, vignetage=300 {r(b):.3f}')
         ok &= a.shape == b.shape and r(b) > r(a) + 0.05
-    print('self-test', 'OK' if ok else 'ÉCHEC')
+    print('self-test', 'OK' if ok else 'FAILED')
     return ok
 
 
@@ -263,10 +263,10 @@ def main():
     ap.add_argument('--largeur', type=int, default=6016)
     ap.add_argument('--vignetage', type=int)
     ap.add_argument('--json')
-    ap.add_argument('--pas', type=int, default=1, help='lot : une vue sur N')
+    ap.add_argument('--pas', type=int, default=1, help='lot: one shot in N')
     a = ap.parse_args()
     if not os.path.exists(SAVEPROCESS):
-        sys.exit('SaveProcess introuvable : brew install --cask nx-studio')
+        sys.exit('SaveProcess not found: brew install --cask nx-studio')
     pc = open(a.pc, 'rb').read() if a.pc else None
     if a.commande == 'rendre':
         rendre(a.args[0], a.args[1], pc, a.largeur, a.vignetage)

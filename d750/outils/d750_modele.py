@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Modèle du traitement JPEG du D750, mesuré sur les séances de calibration (blocs de d750_blocs.py).
+"""Model of the D750's JPEG processing, measured on the calibration sessions (blocks from d750_blocs.py).
 
-Entrée du modèle : x = RVB du capteur, noir soustrait, en fraction de la pleine échelle, balance des blancs de la vue
-appliquée (vert = 1). Sortie : code sRGB 0..1 du JPEG. Briques, toutes ajustées par moindres carrés robustes en CIELAB :
-- vignetage corrigé par le boîtier (contrôle du vignetage) : gain radial V(r) = 1 + a r² + b r⁴ sur x ;
-- matrice 3 × 3 M (lignes de somme 1 : un neutre reste neutre) ;
-- courbe T, croissante, la même sur R, V, B (une courbe sur la luminance seule fait nettement moins bien, rapport §2.1) ;
-- étage chroma dans le plan CbCr (BT.601, après la courbe) : gain et rotation qui dépendent de la teinte
-  (série de Fourier d'ordre 2), comme l'étage à secteurs du D40.
+Input of the model: x = sensor RGB, black subtracted, as a fraction of full scale, the shot's white balance
+applied (green = 1). Output: sRGB code 0..1 of the JPEG. Building blocks, all fitted by robust least squares in CIELAB:
+- vignetting corrected by the camera (vignette control): radial gain V(r) = 1 + a r² + b r⁴ on x;
+- 3 × 3 matrix M (rows summing to 1: a neutral stays neutral);
+- curve T, increasing, the same on R, G, B (a curve on luminance alone does clearly less well, report §2.1);
+- chroma stage in the CbCr plane (BT.601, after the curve): gain and rotation that depend on hue
+  (Fourier series of order 2), like the D40's sector stage.
 
-Fonctions utilisées par d750_analyse.py ; aucun accès au boîtier.
+Functions used by d750_analyse.py; no access to the camera.
 """
 import numpy as np
 
-# --- couleur -------------------------------------------------------------------------------------------------
+# --- color ---------------------------------------------------------------------------------------------------
 M709 = np.array([[0.4124564, 0.3575761, 0.1804375], [0.2126729, 0.7151522, 0.0721750], [0.0193339, 0.1191920, 0.9503041]])
 BLANC = M709.sum(1)
 
@@ -43,7 +43,7 @@ def lab_xyz(lab):
 
 
 def code_lab(code):
-    """Code sRGB (0..1) → CIELAB D65."""
+    """sRGB code (0..1) → CIELAB D65."""
     return xyz_lab(eotf(code) @ M709.T)
 
 
@@ -61,17 +61,17 @@ def stats(e):
     return {'mediane': round(float(np.median(e)), 2), 'p90': round(float(np.percentile(e, 90)), 2)}
 
 
-# --- YCbCr (BT.601, sur les codes) ---------------------------------------------------------------------------
+# --- YCbCr (BT.601, on the codes) ---------------------------------------------------------------------------
 YCC = np.array([[0.299, 0.587, 0.114], [-0.168736, -0.331264, 0.5], [0.5, -0.418688, -0.081312]])
 YCC_INV = np.linalg.inv(YCC)
 
 
-# --- courbe croissante --------------------------------------------------------------------------------------
+# --- increasing curve ---------------------------------------------------------------------------------------
 NOEUDS = np.geomspace(2e-4, 2.5, 28)
 
 
 def courbe_valeurs(p):
-    """28 paramètres libres → valeurs croissantes aux nœuds (la première fixée par p[0])."""
+    """28 free parameters → increasing values at the nodes (the first set by p[0])."""
     return np.cumsum(np.exp(p))
 
 
@@ -80,25 +80,25 @@ def courbe(p, x):
     lx = np.log(np.clip(x, 1e-6, None))
     ln = np.log(NOEUDS)
     out = np.interp(lx, ln, y)
-    # sous le premier nœud : droite vers 0 en linéaire
+    # below the first node: straight line towards 0 in linear
     bas = x < NOEUDS[0]
     return np.where(bas, y[0] * np.clip(x, 0, None) / NOEUDS[0], out)
 
 
 def courbe_init(T=None):
-    """Paramètres de départ : la courbe sRGB (ou une fonction T donnée), aux nœuds."""
+    """Starting parameters: the sRGB curve (or a given function T), at the nodes."""
     y = oetf(np.clip(NOEUDS * 2.5, 0, 1)) if T is None else T(NOEUDS)
     y = np.maximum.accumulate(np.maximum(y, 1e-4))
     d = np.diff(np.r_[0, y])
     return np.log(np.maximum(d, 1e-5))
 
 
-# --- étage chroma -------------------------------------------------------------------------------------------
+# --- chroma stage -------------------------------------------------------------------------------------------
 ORDRE = 2
 
 
 def etage(q, code):
-    """q = [gain0, cos1, sin1, cos2, sin2 (gain), rot0, cos1, sin1, cos2, sin2 (rotation, rad)] ; agit sur CbCr."""
+    """q = [gain0, cos1, sin1, cos2, sin2 (gain), rot0, cos1, sin1, cos2, sin2 (rotation, rad)]; acts on CbCr."""
     ycc = code @ YCC.T
     h = np.arctan2(ycc[..., 2], ycc[..., 1])
     base = lambda c: c[0] + sum(c[2 * k - 1] * np.cos(k * h) + c[2 * k] * np.sin(k * h) for k in range(1, ORDRE + 1))
@@ -114,9 +114,9 @@ def etage(q, code):
 ETAGE_NEUTRE = np.zeros(2 * (2 * ORDRE + 1))
 
 
-# --- matrice à lignes de somme 1 --------------------------------------------------------------------------
+# --- matrix with rows summing to 1 ------------------------------------------------------------------------
 def matrice(m6):
-    """6 paramètres hors diagonale → 3 × 3, lignes de somme 1."""
+    """6 off-diagonal parameters → 3 × 3, rows summing to 1."""
     M = np.zeros((3, 3))
     M[0, 1], M[0, 2], M[1, 0], M[1, 2], M[2, 0], M[2, 1] = m6
     M[np.diag_indices(3)] = 1 - M.sum(1)

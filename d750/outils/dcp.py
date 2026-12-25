@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Lit un profil Adobe .dcp (structure TIFF, magie « IIRC ») : nom, matrices,
-courbe de tonalité, tables HueSatMap / LookTable. Lecture seule.
+"""Reads an Adobe .dcp profile (TIFF structure, "IIRC" magic): name, matrices,
+tone curve, HueSatMap / LookTable tables. Read-only.
 
-    python3 outils/dcp.py "<profil.dcp>" [--courbe] [--json]
+    python3 outils/dcp.py "<profile.dcp>" [--courbe] [--json]
 """
 import json
 import struct
@@ -21,7 +21,7 @@ TAILLES = {1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8, 11: 4, 12: 8}
 def lire(chemin):
     d = open(chemin, "rb").read()
     if d[:4] != b"IIRC":
-        raise ValueError("pas un DCP (magie IIRC attendue)")
+        raise ValueError("not a DCP (IIRC magic expected)")
     off = struct.unpack_from("<I", d, 4)[0]
     n = struct.unpack_from("<H", d, off)[0]
     out = {}
@@ -53,13 +53,13 @@ def main():
         return
     for k, v in p.items():
         if isinstance(v, list) and len(v) > 12:
-            print(f"{k}: {len(v)} valeurs")
+            print(f"{k}: {len(v)} values")
         else:
             print(f"{k}: {v}")
     if "--courbe" in sys.argv and "ProfileToneCurve" in p:
         c = p["ProfileToneCurve"]
         pts = list(zip(c[::2], c[1::2]))
-        print("courbe (échantillon) :", [(round(x * 255), round(y * 255)) for x, y in pts[:: max(1, len(pts) // 16)]])
+        print("curve (sample):", [(round(x * 255), round(y * 255)) for x, y in pts[:: max(1, len(pts) // 16)]])
 
 
 if __name__ == "__main__":

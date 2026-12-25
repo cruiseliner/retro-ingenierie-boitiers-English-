@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
-"""Table 3D d'un film simulé par spektrafilm (A. Volpato, github.com/andreavolpato/spektrafilm), pour servir de cible.
+"""3D table of a film simulated by spektrafilm (A. Volpato, github.com/andreavolpato/spektrafilm), to serve as a target.
 
-spektrafilm n'est pas dans le dépôt (code GPLv3, profils CC BY-SA 4.0, tables sous licence propre) : il s'installe à part
-et la table produite reste hors du dépôt, désignée par la variable d'environnement D750_SPEKTRAFILM (dossier).
-Usage personnel ; crédit : « film modeling powered by spektrafilm ».
+spektrafilm is not in the repository (GPLv3 code, CC BY-SA 4.0 profiles, tables under their own license): it is installed
+separately and the table produced stays outside the repository, designated by the environment variable D750_SPEKTRAFILM (folder).
+Personal use; credit: "film modeling powered by spektrafilm".
 
-  python3 d750_spektrafilm.py <film (ex. kodak_kodachrome_64)> <sortie.npz> [--n 33] [--sans-couplers] [--ev 0]
-                              [--papier <profil>] [--surex <IL>]
+  python3 d750_spektrafilm.py <film (e.g. kodak_kodachrome_64)> <output.npz> [--n 33] [--sans-couplers] [--ev 0]
+                              [--papier <profile>] [--surex <EV>]
 
-Entrée de la table : scène XYZ D65 (gris de 18 % = 0,18) → ProPhoto RGB linéaire (Bradford) → log2(v / 0,18) ramené
-de [-12, +4] sur [0, 1]. Sortie : CIELAB D65 du film inversible regardé directement (scan du film, `scan_film`),
-effets spatiaux et aléatoires coupés (`lut_mode`), effets entre couches (DIR) actifs sauf --sans-couplers.
-Rendu ABSOLU : la lumière transmise ou réfléchie rapportée à l'illuminant de visée (D50), le support sans image n'est
-donc pas blanc (L* 83 à 88). La table garde aussi le blanc et le noir du support (`blanc`, `noir` : densités d'image 0
-et maximales, lues par le même scan), pour le rendu RELATIF de `cible(…, relatif_=True)` (octobre 2026 ; le recalage du gris
-à 118/255 qui le suit pour les cibles du X-T4 est fait dans xt4_cibles).
-Négatif (--papier, octobre 2026, pour les cibles du X-T4) : spektrafilm n'inverse pas un négatif (`scan_film` rend le
-négatif orangé tel quel) ; le seul chemin positif est le tirage : agrandisseur (TH-KG3, filtres neutres de la base de
-spektrafilm, gris de 18 % neutre au tirage), papier, puis lecture du tirage sous son illuminant (D50). Le papier
-conseillé par le profil du film est dans `info.target_print` (Ektar : Portra Endura ; Pro 400H : Crystal Archive II).
---surex : négatif surexposé de N IL à la prise de vue PUIS tiré normalement (exposition du tirage compensée, comme au
-labo : `camera.exposure_compensation_ev` et `enlarger.print_exposure_compensation`). Le mode table de spektrafilm forçant
-ces deux réglages à zéro, ses coupures (effets spatiaux, aléatoires, corrections dépendant de l'image) sont alors faites
-à la main. --ev, lui, décale seulement l'entrée (diapositive sur- ou sous-exposée, regardée telle quelle).
+Input of the table: scene XYZ D65 (18% gray = 0.18) → linear ProPhoto RGB (Bradford) → log2(v / 0.18) brought
+from [-12, +4] to [0, 1]. Output: CIELAB D65 of the reversal film viewed directly (scan of the film, `scan_film`),
+spatial and random effects off (`lut_mode`), interlayer effects (DIR) active unless --sans-couplers.
+ABSOLUTE rendering: the transmitted or reflected light relative to the viewing illuminant (D50), so the base without an image
+is not white (L* 83 to 88). The table also keeps the white and black of the base (`blanc`, `noir`: image densities 0
+and maximum, read by the same scan), for the RELATIVE rendering of `cible(…, relatif_=True)` (October 2026; the resetting of
+gray to 118/255 that follows it for the X-T4 targets is done in xt4_cibles).
+Negative (--papier, October 2026, for the X-T4 targets): spektrafilm does not invert a negative (`scan_film` renders the
+orange negative as is); the only positive path is the print: enlarger (TH-KG3, neutral filters from the spektrafilm
+database, 18% gray neutral on the print), paper, then reading of the print under its illuminant (D50). The paper
+recommended by the film's profile is in `info.target_print` (Ektar: Portra Endura; Pro 400H: Crystal Archive II).
+--surex: negative overexposed by N EV when shooting THEN printed normally (print exposure compensated, as at the
+lab: `camera.exposure_compensation_ev` and `enlarger.print_exposure_compensation`). As spektrafilm's table mode forces
+these two settings to zero, its cut-offs (spatial and random effects, image-dependent corrections) are then done
+by hand. --ev, for its part, only shifts the input (slide over- or underexposed, viewed as is).
 """
 import sys
 
 import numpy as np
 
 LOG_MIN, LOG_MAX = -12.0, 4.0
-# Bradford (adaptation chromatique du blanc du support au blanc D65)
+# Bradford (chromatic adaptation of the base's white to D65 white)
 M_BRADFORD = np.array([[0.8951, 0.2664, -0.1614], [-0.7502, 1.7135, 0.0367], [0.0389, -0.0685, 1.0296]])
 
 
@@ -55,7 +55,7 @@ def parametres(film, papier=None, couplers=True, surex=0.0):
     p.film_render.dir_couplers.active = couplers
     p.film_render.grain.active = False
     if surex:
-        # ce que fait lut_mode (params_builder.digest_params), sans remettre l'exposition à zéro
+        # what lut_mode does (params_builder.digest_params), without resetting the exposure to zero
         p.debug.lut_mode = False
         p.debug.deactivate_spatial_effects = True
         p.debug.deactivate_stochastic_effects = True
@@ -72,12 +72,12 @@ def parametres(film, papier=None, couplers=True, surex=0.0):
 
 
 def support(p):
-    """Codes sRGB (absolus) du support sans image (densités 0 : blanc) et à densité maximale (noir), par le scan même
-    de la table : film pour une diapositive, papier pour un tirage."""
+    """sRGB codes (absolute) of the base without an image (densities 0: white) and at maximum density (black), through the same
+    scan as the table: film for a slide, paper for a print."""
     from spektrafilm.runtime.params_builder import digest_params
     from spektrafilm.runtime.process import Simulator
     s = Simulator(digest_params(p))
-    pr = s._pipeline   # point d'injection public de la topologie (process(…, inject=…)), pas exposé par Simulator
+    pr = s._pipeline   # public injection point of the topology (process(…, inject=…)), not exposed by Simulator
     if p.io.scan_film:
         tap, dmax = 'cmy_film', np.nanmax(p.film.data.density_curves, axis=0)
     else:
@@ -87,14 +87,14 @@ def support(p):
 
 
 def construire(film, n=33, couplers=True, ev=0.0, tuile=4, papier=None, surex=0.0):
-    """papier : None = film inversible regardé directement ; sinon le profil du papier de tirage (négatif).
-    surex : surexposition du négatif à la prise de vue, compensée au tirage (IL)."""
+    """papier: None = reversal film viewed directly; otherwise the profile of the printing paper (negative).
+    surex: overexposure of the negative when shooting, compensated in printing (EV)."""
     from spektrafilm import simulate
     sys.path.insert(0, __file__.rsplit('/', 1)[0])
     import d750_modele as dm
     g = np.linspace(0, 1, n)
-    B, G, R = np.meshgrid(g, g, g, indexing='ij')           # ordre [b][g][r] de fuji_lut.appliquer
-    rgb = decoder(np.stack([R, G, B], -1).reshape(-1, 3)) * 2.0 ** ev   # lut_mode remet la compensation à 0 : on l'applique ici
+    B, G, R = np.meshgrid(g, g, g, indexing='ij')           # order [b][g][r] of fuji_lut.appliquer
+    rgb = decoder(np.stack([R, G, B], -1).reshape(-1, 3)) * 2.0 ** ev   # lut_mode resets the compensation to 0: it is applied here
     m = len(rgb)
     w = int(np.ceil(np.sqrt(m)))
     img = np.full((w * tuile, w * tuile, 3), 0.18, np.float32)
@@ -111,9 +111,9 @@ def construire(film, n=33, couplers=True, ev=0.0, tuile=4, papier=None, surex=0.
 
 
 def relatif(lab, blanc):
-    """Lab absolu → Lab relatif au blanc du support : adaptation chromatique de Bradford du blanc du support (luminance
-    comprise) vers le blanc D65 (Y = 1) ; le blanc du support sort à L* 100, a* = b* = 0. Le noir n'est pas recalé
-    (pas de compensation du point noir) : il reste celui du support, éclairci du même facteur."""
+    """Absolute Lab → Lab relative to the base's white: Bradford chromatic adaptation of the base's white (luminance
+    included) to D65 white (Y = 1); the base's white comes out at L* 100, a* = b* = 0. The black is not reset
+    (no black point compensation): it stays that of the base, lightened by the same factor."""
     sys.path.insert(0, __file__.rsplit('/', 1)[0])
     import d750_modele as dm
     xw = dm.lab_xyz(np.asarray(blanc, float))
@@ -122,13 +122,13 @@ def relatif(lab, blanc):
 
 
 def cible(chemin, chroma=1.0, relatif_=False):
-    """Fonction XYZ → Lab lue dans une table produite par `construire` ; chroma : gain sur a*, b* (choix de goût, après le
-    passage en relatif) ; relatif_ : blanc du support → L* 100 (il faut une table qui garde `blanc`)."""
+    """Function XYZ → Lab read in a table produced by `construire`; chroma: gain on a*, b* (choice of taste, after the
+    conversion to relative); relatif_: base white → L* 100 (this needs a table that keeps `blanc`)."""
     import fuji_lut as fl
     d = np.load(chemin)
     lut = d['lab']
     if relatif_ and 'blanc' not in d:
-        raise ValueError(f'{chemin} : table sans blanc du support, à refaire avec d750_spektrafilm.py')
+        raise ValueError(f'{chemin}: table without the white of the base, to be rebuilt with d750_spektrafilm.py')
     blanc = d['blanc'] if relatif_ else None
 
     def f(xyz):
@@ -149,4 +149,4 @@ if __name__ == '__main__':
                    papier=a[a.index('--papier') + 1] if '--papier' in a else None,
                    surex=float(a[a.index('--surex') + 1]) if '--surex' in a else 0.0)
     np.savez_compressed(a[1], **r)
-    print('écrit', a[1], r['lab'].shape, 'blanc', np.round(r['blanc'], 1), 'noir', np.round(r['noir'], 1))
+    print('written', a[1], r['lab'].shape, 'white', np.round(r['blanc'], 1), 'black', np.round(r['noir'], 1))

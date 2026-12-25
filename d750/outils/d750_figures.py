@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Figures du rapport recherche/d750-analyse-seances.md (PNG, matplotlib), à partir des sorties de d750_analyse.py.
+"""Figures of the report recherche/d750-analyse-seances.md (PNG, matplotlib), from the outputs of d750_analyse.py.
 
-  d750_figures.py <dossier des .npz> <dossier des résultats (modele.json, bases.json, nb.json, balance.json)>
-                  <status_A/> <dossier NEF du lot 3> <sortie>
+  d750_figures.py <folder of the .npz> <folder of the results (modele.json, bases.json, nb.json, balance.json)>
+                  <status_A/> <NEF folder of batch 3> <output>
 """
 import json
 import pathlib
@@ -15,13 +15,13 @@ sys.path.insert(0, str(ICI))
 import d750_analyse as da  # noqa: E402
 import d750_modele as dm  # noqa: E402
 
-# palette catégorielle de référence (ordre fixe), surface et encres
+# reference categorical palette (fixed order), surface and inks
 SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948']
 SURFACE, ENCRE, ENCRE2, GRILLE = '#fcfcfb', '#0b0b0b', '#52514e', '#e4e3df'
 COUL_BASE = dict(zip(['STANDARD', 'NEUTRE', 'SATURE', 'PORTRAIT', 'PAYSAGE', 'UNIFORME', 'MONOCHROME'], SERIES))
 LIB = {'STANDARD': 'Standard', 'NEUTRE': 'Neutral', 'SATURE': 'Vivid', 'PORTRAIT': 'Portrait', 'PAYSAGE': 'Landscape',
        'UNIFORME': 'Flat', 'MONOCHROME': 'Monochrome'}
-JEU_LIB = {'scene': 'scènes (lots 1, 3, 4)', 'peau': 'peau (lot 2)', 'mire': 'mire (164 plages)'}
+JEU_LIB = {'scene': 'scenes (batches 1, 3, 4)', 'peau': 'skin (batch 2)', 'mire': 'chart (164 patches)'}
 
 
 def style(plt):
@@ -44,10 +44,10 @@ def courbes_bases(m, sortie, plt):
         ax.plot(il, np.clip(c, 0, 1) * 255, color=COUL_BASE[b], lw=2, label=LIB[b])
     ir = json.loads((da.RACINE / 'recherche' / 'donnees-films' / 'd750-standard-ir.json').read_text(encoding='utf-8'))['courbe_standard']
     ax.scatter(np.log2(np.array(ir['Y_scene']) / 0.18), np.array(ir['code']) * 255, s=36, facecolor='none', edgecolor=ENCRE,
-               lw=1.2, label='Standard, mire Imaging Resource (autre D750)', zorder=5)
-    ax.set_xlabel('exposition de la scène, IL autour du gris de 18 %')
-    ax.set_ylabel('code JPEG (0-255), gris neutre')
-    ax.set_title('Courbe de tonalité des sept bases, mesurée NEF contre JPEG')
+               lw=1.2, label='Standard, Imaging Resource chart (another D750)', zorder=5)
+    ax.set_xlabel('scene exposure, EV around 18% gray')
+    ax.set_ylabel('JPEG code (0-255), neutral gray')
+    ax.set_title('Tone curve of the seven bases, measured NEF against JPEG')
     ax.legend(loc='upper left', ncol=2)
     ax.set_ylim(0, 260)
     fig.tight_layout()
@@ -57,17 +57,17 @@ def courbes_bases(m, sortie, plt):
 
 def courbe_perso(m, sortie, plt):
     rows = [r for r in m['courbe_perso'] if r['courbe'] == 'S' and r['base'] != 'MONOCHROME']
-    lab = [f"{LIB[r['base']]}\n{r['lot'].replace('lot', 'lot ')}" for r in rows]
+    lab = [f"{LIB[r['base']]}\n{r['lot'].replace('lot', 'batch ')}" for r in rows]
     x = np.arange(len(rows))
     fig, ax = plt.subplots(figsize=(10, 5.2))
     w = 0.26
-    for i, (cle, nom, c) in enumerate((('sans_courbe', 'courbe ignorée', SERIES[7]), ('canaux', 'sur R, V, B (hypothèse v0)', SERIES[1]),
-                                       ('luma', "sur la luma Y', Cb Cr inchangés", SERIES[0]))):
+    for i, (cle, nom, c) in enumerate((('sans_courbe', 'curve ignored', SERIES[7]), ('canaux', 'on R, G, B (v0 hypothesis)', SERIES[1]),
+                                       ('luma', "on the luma Y', Cb Cr unchanged", SERIES[0]))):
         v = [r[cle]['mediane'] for r in rows]
         ax.bar(x + (i - 1) * w, v, w * 0.92, color=c, label=nom)
     ax.set_xticks(x, lab)
-    ax.set_ylabel('ΔE2000 médian, modèle contre JPEG')
-    ax.set_title('Courbe perso en S : où le boîtier l’applique')
+    ax.set_ylabel('median ΔE2000, model against JPEG')
+    ax.set_title('Custom S-curve: where the camera applies it')
     ax.legend(loc='upper right')
     fig.tight_layout()
     fig.savefig(sortie, dpi=130)
@@ -81,12 +81,12 @@ def curseurs(m, sortie, plt):
         t = tab[b]
         a1.plot(t['SAT']['crans_mesures'], np.exp(t['SAT']['valeurs']), '-o', color=COUL_BASE[b], lw=2, ms=6, label=LIB[b])
         a2.plot(t['TEI']['crans_mesures'], t['TEI']['valeurs'], '-o', color=COUL_BASE[b], lw=2, ms=6, label=LIB[b])
-    a1.set_title('Saturation : gain sur Cb et Cr')
+    a1.set_title('Saturation: gain on Cb and Cr')
     a1.set_xlabel('cran')
     a1.set_ylabel('gain')
-    a2.set_title('Teinte : rotation dans le plan CbCr')
+    a2.set_title('Hue: rotation in the CbCr plane')
     a2.set_xlabel('cran')
-    a2.set_ylabel('degrés')
+    a2.set_ylabel('degrees')
     a1.legend(loc='upper left')
     fig.tight_layout()
     fig.savefig(sortie, dpi=130)
@@ -107,12 +107,12 @@ def bases_profils(b, sortie, plt):
         for t, r in zip(ax.get_yticklabels(), rows):
             t.set_fontweight('bold' if r is best else 'normal')
         ax.set_title(p.title())
-        ax.set_xlabel('ΔE2000 médian')
+        ax.set_xlabel('median ΔE2000')
         ax.axvline(2, color=ENCRE2, lw=1, ls='--')
         ax.invert_yaxis()
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc='lower center', ncol=3)
-    fig.suptitle('Meilleure base par profil (saturation, teinte et courbe optimisées ; ◀ retenue)', x=0.01, ha='left',
+    fig.suptitle('Best base per profile (saturation, hue and curve optimized; ◀ retained)', x=0.01, ha='left',
                  fontweight='bold')
     fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(sortie, dpi=130)
@@ -120,7 +120,7 @@ def bases_profils(b, sortie, plt):
 
 
 def apercus(dossier_blocs, res, status_a, nef_lot3, sortie, plt):
-    """Pédalier (lot 3) : cible et rendu prévu de chaque recette v1, à partir du NEF de la vue 1."""
+    """Crankset (batch 3): target and predicted rendering of each v1 recipe, from the NEF of shot 1."""
     import d750_blocs as db
     import d750_cibles as dc
     m = json.loads((res / 'modele.json').read_text(encoding='utf-8'))
@@ -177,8 +177,8 @@ def apercus(dossier_blocs, res, status_a, nef_lot3, sortie, plt):
             a.set_xticks([]); a.set_yticks([]); a.grid(False)
             for s in a.spines.values():
                 s.set_visible(False)
-        a1.set_title(f'{nom} : cible', fontsize=11)
-        a2.set_title('D750, rendu prévu par le modèle', fontsize=11)
+        a1.set_title(f'{nom}: target', fontsize=11)
+        a2.set_title('D750, rendering predicted by the model', fontsize=11)
     fig.tight_layout()
     fig.savefig(sortie, dpi=90)
     plt.close(fig)

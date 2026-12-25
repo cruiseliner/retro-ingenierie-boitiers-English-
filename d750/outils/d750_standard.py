@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Base Standard du D750 mesurée sur un vrai couple NEF + JPEG, puis Picture Control d'essai calculés dessus.
+"""The D750's Standard base measured on a real NEF + JPEG pair, then test Picture Controls computed on it.
 
-Données : mire d'Imaging Resource « VFA » du D750 (ColorChecker 24 + ColorChecker SG 140 plages), ISO 100, Picture
-Control Standard d'origine, D-Lighting actif désactivé, WB mesurée (preset), 24/09/2014. Fichiers non recopiés ici :
+Data: Imaging Resource's "VFA" chart for the D750 (ColorChecker 24 + ColorChecker SG 140 patches), ISO 100, factory
+Standard Picture Control, Active D-Lighting off, measured WB (preset), 2014-09-24. Files not copied here:
   https://old.imaging-resource.com/PRODS/nikon-d750/FULLRES/D750hVFAI00100.JPG
   https://old.imaging-resource.com/PRODS/nikon-d750/FULLRES/D750hVFAI00100.NEF
-Références de la mire : X-Rite, valeurs « avant novembre 2014 » (colour-science), D50 adaptées en D65 (Bradford).
+References of the chart: X-Rite, "before November 2014" values (colour-science), D50 adapted to D65 (Bradford).
 
-  d750_standard.py mesurer <JPG> <NEF> <sortie.json>       plages, courbe Standard, rendu par teinte, mode de courbe
-  d750_standard.py cible <mesure.json> <cible> <sortie.json> courbe perso (après la base) + curseurs pour une cible :
+  d750_standard.py mesurer <JPG> <NEF> <output.json>       patches, Standard curve, rendering per hue, curve mode
+  d750_standard.py cible <measurement.json> <target> <output.json> custom curve (after the base) + sliders for a target:
                                                             CLASSIC-CHROME, CLASSIC-Neg., ... (fuji-lut), kodachrome_64
-                                                            (avec --status-a), ou une cible N&B de films_nb (trix_g062_d76,
-                                                            hp5_fiche, fp4) ; écrit aussi la table de 257 valeurs
-  d750_standard.py ncp <cible.json> <NOM> <base> <fichier.NCP>   Picture Control d'essai (base : standard, monochrome)
+                                                            (with --status-a), or a B&W target from films_nb (trix_g062_d76,
+                                                            hp5_fiche, fp4); also writes the table of 257 values
+  d750_standard.py ncp <target.json> <NAME> <base> <file.NCP>   test Picture Control (base: standard, monochrome)
 
-Hypothèses (à valider sur le boîtier, voir recherche/d750-leviers-reglages.md §6) : la courbe perso s'applique après
-la base, sur chaque canal ; au-dessus du blanc de la mire, la courbe Standard monte jusqu'à 255 à l'écrêtage du
-capteur ; la base Monochrome a la même courbe que Standard ; le curseur Teinte est une rotation CIELAB.
+Hypotheses (to be validated on the camera, see recherche/d750-leviers-reglages.md §6): the custom curve applies after
+the base, on each channel; above the chart's white, the Standard curve climbs to 255 at the sensor's
+clipping; the Monochrome base has the same curve as Standard; the Hue slider is a CIELAB rotation.
 """
 import json
 import pathlib
@@ -26,7 +26,7 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-# position des plages sur l'image 6016 × 4016 d'Imaging Resource (relevée sur l'image, vérifiée par superposition)
+# position of the patches on Imaging Resource's 6016 × 4016 image (read on the image, verified by overlay)
 _S = 6016 / 1198
 
 
@@ -91,12 +91,12 @@ def mesurer(jpg_path, nef_path):
     neutres = np.hypot(lab_ref[:, 1], lab_ref[:, 2]) < 4
     o = np.argsort(XYZ[neutres, 1])
     Yn, Cn = XYZ[neutres, 1][o], np.maximum.accumulate(J[neutres].mean(1)[o])
-    blanc_raw = float((np.array(mes[18][1]) * wb / wb[1]).max())  # canal le plus haut du blanc, en fraction de la pleine échelle
-    res = {'source': 'Imaging Resource, D750hVFAI00100 (NEF + JPEG Standard, ISO 100, ADL désactivé, WB preset)',
+    blanc_raw = float((np.array(mes[18][1]) * wb / wb[1]).max())  # highest channel of the white, as a fraction of full scale
+    res = {'source': 'Imaging Resource, D750hVFAI00100 (NEF + JPEG Standard, ISO 100, ADL off, WB preset)',
            'wb_fichier': wb.tolist(), 'noms': noms, 'XYZ': XYZ.round(5).tolist(), 'raw_equilibre': Rw.round(6).tolist(),
            'jpg': J.round(5).tolist(), 'blanc_mire_fraction_pleine_echelle': round(blanc_raw, 4),
            'courbe_standard': {'Y_scene': Yn.round(5).tolist(), 'code': Cn.round(5).tolist()}}
-    # rendu de Standard contre la mire, par teinte
+    # rendering of Standard against the chart, per hue
     Cr, Cj = np.hypot(*lab_ref[:, 1:].T), np.hypot(*lab_jpg[:, 1:].T)
     hr = np.degrees(np.arctan2(lab_ref[:, 2], lab_ref[:, 1])) % 360
     dh = (np.degrees(np.arctan2(lab_jpg[:, 2], lab_jpg[:, 1])) - hr + 180) % 360 - 180
@@ -104,7 +104,7 @@ def mesurer(jpg_path, nef_path):
         {'secteur': n, 'n': int(m.sum()), 'teinte_deg': round(float(np.median(dh[m])), 1),
          'chroma_x': round(float(np.median(Cj[m] / Cr[m])), 2), 'dL': round(float(np.median(lab_jpg[m, 0] - lab_ref[m, 0])), 1)}
         for n, a, b in SECTEURS for m in [(Cr > 10) & (hr >= a) & (hr < b)] if m.sum()]}
-    # mode de la courbe de la base : matrice libre puis même courbe sur R, V, B, ou courbe sur la luminance seule
+    # curve mode of the base: free matrix then same curve on R, G, B, or curve on luminance alone
     S = courbe_standard(res)
     M0 = np.linalg.lstsq(Rw, colour.XYZ_to_RGB(XYZ, 'sRGB'), rcond=None)[0].T
 
@@ -125,8 +125,8 @@ def mesurer(jpg_path, nef_path):
 
 
 def courbe_standard(m):
-    """Y scène → code sRGB de la base Standard ; au-dessus du blanc de la mire, raccord linéaire en log jusqu'à 255
-    à l'écrêtage du capteur (hypothèse)."""
+    """Scene Y → sRGB code of the Standard base; above the chart's white, linear join in log up to 255
+    at the sensor's clipping (hypothesis)."""
     c = m['courbe_standard']
     Yclip = m['XYZ'][18][1] / m['blanc_mire_fraction_pleine_echelle']
     lx = np.r_[np.log(c['Y_scene']), np.log(Yclip)]
@@ -135,7 +135,7 @@ def courbe_standard(m):
 
 
 def _cible_tonale_et_lab(cible, m, status_a=None):
-    """(T : Y scène → code cible, Lab cible des plages ou None, masque des plages évaluées)."""
+    """(T: scene Y → target code, target Lab of the patches or None, mask of the patches evaluated)."""
     import colour
     XYZ = np.array(m['XYZ'])
     n = len(XYZ)
@@ -153,7 +153,7 @@ def _cible_tonale_et_lab(cible, m, status_a=None):
                 lab_t, np.arange(n) < 24)
     import films_nb as fn
     fn.fiches_exactes()
-    if cible in fn.CC:  # noir et blanc : courbe film + tirage, pas de cible couleur
+    if cible in fn.CC:  # black and white: film + print curve, no color target
         t = fn.cible_tonale(cible)
         lin, code = fn.eotf(np.linspace(0, 1, 257)), np.array(t['table_257_entree_srgb_codee'])
         return lambda y: np.interp(np.clip(y, 0, 1), lin, code), None, None
@@ -175,7 +175,7 @@ def cible(m, nom, status_a=None):
     ys = np.maximum.accumulate(T(yy)[idx])
     C = lambda c: np.interp(c, xs, ys)
     x257 = np.linspace(0, 1, 257)
-    res = {'cible': nom, 'base': 'Standard (mesurée) ; Monochrome supposée de même courbe',
+    res = {'cible': nom, 'base': 'Standard (measured); Monochrome assumed to have the same curve',
            'courbe_perso_257': np.clip(C(x257), 0, 1).round(5).tolist(),
            'courbe_perso_par_16': [[int(round(a * 255)), int(round(float(C(a)) * 255))] for a in x257[::16]]}
     if lab_t is None:
@@ -194,7 +194,7 @@ def cible(m, nom, status_a=None):
     r1 = minimize(lambda q: np.median(de(rendu(J, *q))), [1, 0], method='Nelder-Mead',
                   options={'initial_simplex': [[1, 0], [0.8, 0], [1, 5]]})
     res['courbe_saturation_teinte'] = {**_st(de(rendu(J, *r1.x))), 'chroma_x': round(float(r1.x[0]), 2), 'teinte_deg': round(float(r1.x[1]), 1)}
-    # décalage de WB simulé par le modèle de la base (matrice + courbe par canal)
+    # WB shift simulated by the model of the base (matrix + curve per channel)
     Rw, M = np.array(m['raw_equilibre']), np.array(m['matrice_modele'])
     base = lambda g: S(np.clip((Rw * g) @ M.T, 1e-4, None))
     best = None
@@ -213,7 +213,7 @@ def cible(m, nom, status_a=None):
     res['modele_base_sans_wb'] = _st(de(rendu(base(np.ones(3)), *r1.x)))
     res['avec_wb_modele'] = {**_st(de(rendu(base(g), r2.x[2], r2.x[3]))), 'gain_R': round(float(g[0]), 3),
                              'gain_B': round(float(g[2]), 3), 'chroma_x': round(float(r2.x[2]), 2), 'teinte_deg': round(float(r2.x[3]), 1),
-                             # ≈ −0,035 de ln(R/B) par cran A-B vers B (pente des capteurs Nikon de substitution, d750_leviers.py)
+                             # ≈ −0.035 of ln(R/B) per A-B step towards B (slope of the substitute Nikon sensors, d750_leviers.py)
                              'crans_A_B_approx': round(float(np.log(g[0] / g[2]) / -0.0353), 1)}
     return res
 
@@ -237,13 +237,13 @@ def main():
         r = json.loads(pathlib.Path(a[1]).read_text(encoding='utf-8'))
         lut = np.maximum.accumulate(np.round(np.array(r['courbe_perso_257']) * 32767)).astype(int).tolist()
         base = {'standard': 0x0001, 'monochrome': 0x064D}[a[3]]
-        curseurs = {'accentuation': 3, 'contraste': 'courbe', 'luminosite': 'courbe'}  # accentuation : défaut de Standard
+        curseurs = {'accentuation': 3, 'contraste': 'courbe', 'luminosite': 'courbe'}  # sharpening: Standard's default
         if base == 0x064D:
             curseurs.update(saturation=None, teinte=None, filtre=0, virage=0, force_virage=None)
         else:
             curseurs.update(saturation=0, teinte=0, filtre=None, virage=None, force_virage=None)
         pathlib.Path(a[4]).write_bytes(pc.ecrire_ncp(a[2], base, curseurs, lut))
-        print('écrit', a[4])
+        print('written', a[4])
     return 0
 
 

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Leviers de réglage du D750 (sans firmware) chiffrés contre une cible couleur : le Kodachrome du modèle spectral
-(kodachrome.py) ou une simulation Fujifilm par sa LUT officielle (fuji-lut/). Pour chaque cible :
-  1. la courbe neutre de la cible seule (appliquée sur la luminance, ou sur chaque canal R, V, B : le D750 fait
-     l'un ou l'autre, à mesurer) ;
-  2. + saturation et teinte globales (curseurs du Picture Control ; teinte modélisée en rotation CIELAB : hypothèse) ;
-  3. + décalage de balance des blancs (gains R et B du capteur, avant la matrice du boîtier), converti en crans de
-     réglage fin du D750 (A-B : 1 cran ≈ 5 mired ; G-M : 1 cran ≈ 0,05 de densité ; manuel D750 p. 149-151).
-Capteur : sensibilités de Nikon voisins (D3X, D700, D5100, base camspec, Jiang et al. 2013), faute de données
-publiées du D750 ; matrice du boîtier approchée par l'ajustement de matrices_spectrales.ajuster (D65).
-600 spectres lisses + ColorChecker, gris à 18 %. Sortie : ΔE2000 médian et 90e centile contre la cible.
+"""Levers among the D750's settings (without firmware) quantified against a color target: Kodachrome from the spectral model
+(kodachrome.py) or a Fujifilm simulation through its official LUT (fuji-lut/). For each target:
+  1. the target's neutral curve alone (applied on luminance, or on each R, G, B channel: the D750 does
+     one or the other, to be measured);
+  2. + global saturation and hue (Picture Control sliders; hue modeled as a CIELAB rotation: hypothesis);
+  3. + white balance shift (R and B gains of the sensor, before the camera's matrix), converted into steps of
+     the D750's fine-tuning (A-B: 1 step ≈ 5 mired; G-M: 1 step ≈ 0.05 of density; D750 manual p. 149-151).
+Sensor: sensitivities of neighboring Nikons (D3X, D700, D5100, camspec database, Jiang et al. 2013), for lack of
+published data on the D750; camera matrix approximated by the fit of matrices_spectrales.ajuster (D65).
+600 smooth spectra + ColorChecker, gray at 18%. Output: median ΔE2000 and 90th percentile against the target.
 
-  d750_leviers.py <cible> <camspec_database.txt> <status_A/>   cible : kodachrome_64 (25, 200), CLASSIC-CHROME, ...
+  d750_leviers.py <target> <camspec_database.txt> <status_A/>   target: kodachrome_64 (25, 200), CLASSIC-CHROME, ...
 """
 import json
 import pathlib
@@ -54,7 +54,7 @@ M_xyz = colour.RGB_COLOURSPACES['sRGB'].matrix_RGB_to_XYZ
 
 
 def crans(sens, gR, gB):
-    """Équivalent du décalage de gains en réglage fin A-B (mired) et G-M (densité CC), autour de l'éclairage E."""
+    """Equivalent of the gain shift in A-B fine-tuning (mired) and G-M (CC density), around illuminant E."""
     rep = lambda S_: (S_ @ sens.T)
     r0 = rep(E)
     best = None
@@ -65,13 +65,13 @@ def crans(sens, gR, gB):
         except Exception:
             continue
         rx = rep(Sx) / rep(colour.sd_CIE_illuminant_D_series(colour.temperature.CCT_to_xy_CIE_D(5500)).copy().align(forme).values)
-        # régler la WB sur un éclairage plus chaud que la lumière (mired +) : gains = 1/rx relatifs
+        # setting the WB for an illuminant warmer than the light (mired +): gains = 1/rx relative
         g = (1 / rx) / (1 / rx)[1]
         e = (np.log(g[0] / g[2]) - np.log(gR / gB)) ** 2
         if best is None or e < best[0]:
             best = (e, dm, g)
     dm, g = best[1], best[2]
-    resid_G = np.sqrt(gR * gB) / np.sqrt(g[0] * g[2])  # >1 : moins de vert relatif (magenta)
+    resid_G = np.sqrt(gR * gB) / np.sqrt(g[0] * g[2])  # >1: less relative green (magenta)
     return {'mired_reglage_WB': round(float(dm), 0), 'crans_A_B': round(float(dm / 5), 1),
             'crans_G_M': round(float(np.log10(resid_G) / 0.05), 1)}
 

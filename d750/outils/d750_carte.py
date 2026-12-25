@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Les neuf Picture Control du D750 (C-1 à C-9) en fichiers pour la carte mémoire, à charger sans ordinateur.
+"""The D750's nine Picture Controls (C-1 to C-9) as files for the memory card, to be loaded without a computer.
 
-Source : les blocs relus par USB juste après chaque écriture dans le boîtier (`sondes/d750/usb/ecriture-*/apres_20n_0.bin`,
-liste dans `recettes/d750/HISTORIQUE.md`), donc exactement ce qui est dans C-1 à C-9, courbe comprise à l'octet près.
-Format : .NP2, celui que le D750 cherche sur la carte (chaînes `B:\\NIKON\\CUSTOMPC\\`, `PICCON`, `NP2` du firmware) ;
-le .NCP ne garde ni les quarts de cran ni la clarté, dont se servent ces recettes.
+Source: the blocks read back over USB just after each write to the camera (`sondes/d750/usb/ecriture-*/apres_20n_0.bin`,
+listed in `recettes/d750/HISTORIQUE.md`), so exactly what is in C-1 to C-9, curve included to the byte.
+Format: .NP2, the one the D750 looks for on the card (strings `B:\\NIKON\\CUSTOMPC\\`, `PICCON`, `NP2` in the firmware);
+the .NCP keeps neither quarter steps nor clarity, which these recipes use.
 
-  python3 outils/d750_carte.py [dossier de sortie]   écrit NIKON/CUSTOMPC/PICCON01.NP2 à PICCON09.NP2, puis relit et compare
-  python3 outils/d750_carte.py --self-test           fabrique et relit les neuf fichiers dans un dossier temporaire
+  python3 outils/d750_carte.py [output folder]       writes NIKON/CUSTOMPC/PICCON01.NP2 to PICCON09.NP2, then reads back and compares
+  python3 outils/d750_carte.py --self-test           builds and reads back the nine files in a temporary folder
 """
 import os, sys, tempfile
 
@@ -15,11 +15,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import picture_control as pc
 
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-# dossier de R&D : sondes/d750/usb ; dépôt public : sondes/d750/d750/usb
+# R&D folder: sondes/d750/usb; public repository: sondes/d750/d750/usb
 SONDES = next(d for d in (os.path.join(RACINE, 'd750', 'sondes', 'usb'), os.path.join(RACINE, 'd750', 'sondes', 'd750', 'usb')) if os.path.isdir(d))
 SORTIE = os.path.join(RACINE, 'd750', 'recettes', 'carte')
 
-# emplacement, bloc relu après l'écriture qui est encore dans le boîtier, balance des blancs à régler à côté
+# slot, block read back after the write that is still in the camera, white balance to set alongside
 PROFILS = [
     (1, 'ecriture-2026-10.14/apres_201_0.bin', '6 250 K'),
     (2, 'ecriture-2026-11.43/apres_202_0.bin', '5 600 K'),
@@ -37,9 +37,9 @@ REGLAGES = ('accentuation', 'contraste', 'luminosite', 'clarte')
 
 
 def np2_du_bloc(bloc):
-    """(nom, octets du .NP2) d'un bloc USB de 610 octets (Picture Control perso avec courbe)."""
+    """(name, .NP2 bytes) of a 610-byte USB block (custom Picture Control with a curve)."""
     r = pc.lire_bloc_ptp(bloc)
-    if r['genre'] != 'custom' or not r['courbe']: raise ValueError(f"{r['nom']} : Picture Control perso avec courbe attendu")
+    if r['genre'] != 'custom' or not r['courbe']: raise ValueError(f"{r['nom']}: custom Picture Control with a curve expected")
     reglages = {k: r[k] for k in REGLAGES}
     if r['monochrome']:
         reglages.update(filtre=pc.FILTRES.index(r['filtre']), virage=pc.VIRAGES.index(r['virage']), force_virage=r['force_virage'])
@@ -49,7 +49,7 @@ def np2_du_bloc(bloc):
 
 
 def verifier(np2, bloc):
-    """Relit le .NP2 et le compare au bloc : nom, base, réglages, courbe (257 valeurs et entête)."""
+    """Reads back the .NP2 and compares it with the block: name, base, settings, curve (257 values and header)."""
     f, r = pc.lire_np2(np2), pc.lire_bloc_ptp(bloc)
     c = f['cartes']
     assert c['version'] == '0200' and c['nom'] == r['nom'] and c['base'] == r['base'], (c, r['nom'])
@@ -57,7 +57,7 @@ def verifier(np2, bloc):
     assert c['contraste'] == c['luminosite'] == 'courbe'
     if not r['monochrome']: assert c['saturation'] == r['saturation'] and c['teinte'] == r['teinte'], (c, r)
     assert f['courbe']['lut'] == r['lut'], r['nom']
-    assert pc.courbe_ncp(np2) == bloc[32:610], r['nom']   # même lecture type/longueur : la carte de courbe recopiée telle quelle
+    assert pc.courbe_ncp(np2) == bloc[32:610], r['nom']   # same type/length reading: the curve record copied as is
 
 
 def ecrire(sortie=SORTIE):
@@ -70,7 +70,7 @@ def ecrire(sortie=SORTIE):
         verifier(np2, bloc)
         fichier = os.path.join(dossier, f'PICCON{n:02d}.NP2')
         with open(fichier, 'wb') as f: f.write(np2)
-        lignes.append(f'PICCON{n:02d}.NP2  C-{n}  {nom:<15} WB {wb}  {len(np2)} octets')
+        lignes.append(f'PICCON{n:02d}.NP2  C-{n}  {nom:<15} WB {wb}  {len(np2)} bytes')
     return lignes
 
 

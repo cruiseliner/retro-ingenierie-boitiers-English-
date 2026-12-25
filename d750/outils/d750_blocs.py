@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
-"""Séances de calibration du D750 : paires NEF + JPEG ramenées à des blocs uniformes, chaque JPEG face à son propre NEF.
+"""D750 calibration sessions: NEF + JPEG pairs reduced to uniform blocks, each JPEG against its own NEF.
 
-Pour un lot (lot de séance, avec plan.json et rangees/NN-NOM.{NEF,JPG}) :
-1. géométrie : le JPEG du boîtier est recadré, et redressé quand le contrôle auto de la distorsion est actif. On cherche,
-   sur la vue 1, des points communs entre le NEF (demi-résolution, dématriçage par quadrilles 2 × 2) et le JPEG
-   (SIFT + RANSAC), puis on ajuste JPEG → NEF = similitude + distorsion radiale (k1, k2, k3) sur les points retenus ;
-2. blocs : grille de 24 × 24 px du JPEG ; pour chaque bloc, moyenne du JPEG (codes 0..255) et du NEF (fraction de la
-   pleine échelle, noir soustrait, balance des blancs de la vue appliquée, vert = 1) échantillonné aux mêmes points ;
-   écart-type de chaque côté (le tri des blocs uniformes se fait à l'analyse) ; rayon normalisé (vignetage) ;
-3. une ligne par vue : même grille, même géométrie (trépied), NEF et JPEG de la vue elle-même.
+For a batch (session batch, with plan.json and rangees/NN-NAME.{NEF,JPG}):
+1. geometry: the camera JPEG is cropped, and straightened when auto distortion control is active. Common points are
+   searched, on shot 1, between the NEF (half resolution, demosaicing by 2 × 2 quads) and the JPEG
+   (SIFT + RANSAC), then JPEG → NEF = similarity + radial distortion (k1, k2, k3) is fitted on the points retained;
+2. blocks: grid of 24 × 24 px of the JPEG; for each block, mean of the JPEG (codes 0..255) and of the NEF (fraction of
+   full scale, black subtracted, the shot's white balance applied, green = 1) sampled at the same points;
+   standard deviation on each side (the sorting of uniform blocks is done in the analysis); normalized radius (vignetting);
+3. one row per shot: same grid, same geometry (tripod), NEF and JPEG of the shot itself.
 
-  d750_blocs.py extraire <dossier du lot> <sortie.npz> [--bloc 24] [--distorsion k1,k2,k3]   (distorsion imposée : scène
-      trop peu texturée, reprise d'un lot pris au même objectif)
-  d750_blocs.py controle <dossier du lot> <sortie.png>    superposition NEF / JPEG recalés (contrôle visuel)
-  d750_blocs.py paires <dossier NN-nom.NEF + NN-nom.JPG> <sortie.npz>   NEF du D750 face à l'export d'un autre rendu
+  d750_blocs.py extraire <batch folder> <output.npz> [--bloc 24] [--distorsion k1,k2,k3]   (imposed distortion: scene
+      with too little texture, taken from a batch shot with the same lens)
+  d750_blocs.py controle <batch folder> <output.png>    registered NEF / JPEG overlay (visual check)
+  d750_blocs.py paires <folder NN-name.NEF + NN-name.JPG> <output.npz>   D750 NEF against the export of another rendering
 
-Aucune donnée de la release n'est recopiée dans le dépôt : seuls les blocs (moyennes) servent à l'analyse.
+No data from the release is copied into the repository: only the blocks (means) are used in the analysis.
 """
 import json
 import os
@@ -25,8 +25,8 @@ import numpy as np
 
 
 def nef_demi(chemin):
-    """NEF en demi-résolution : R, V (moyenne des deux), B par quadrille 2 × 2 ; fraction de la pleine échelle, noir
-    soustrait, sans balance des blancs. Renvoie (image H/2 × W/2 × 3, balance du fichier (R, V, B, V = 1), blanc)."""
+    """NEF at half resolution: R, G (mean of the two), B per 2 × 2 quad; fraction of full scale, black
+    subtracted, without white balance. Returns (image H/2 × W/2 × 3, balance of the file (R, G, B, G = 1), white)."""
     import rawpy
     r = rawpy.imread(chemin)
     a = r.raw_image_visible.astype(np.float32)
@@ -57,22 +57,22 @@ def _gris(x):
 
 
 def geometrie(nef, jpg, distorsion=None):
-    """Paramètres JPEG (pleine résolution) → NEF (demi-résolution) : [cx, cy, s, theta, k1, k2, k3] autour du centre du JPEG."""
+    """Parameters JPEG (full resolution) → NEF (half resolution): [cx, cy, s, theta, k1, k2, k3] around the center of the JPEG."""
     from skimage.feature import SIFT, match_descriptors
     from skimage.measure import ransac
     from skimage.transform import SimilarityTransform, rescale
     from scipy.optimize import least_squares
     g_r = _gris(nef.mean(2) / max(np.percentile(nef.mean(2), 99.5), 1e-6))
     g_j = rescale(jpg.mean(2) / 255, 0.5, anti_aliasing=True)
-    # sous-échantillonnage supplémentaire pour la détection (vitesse), puis remise à l'échelle
+    # extra subsampling for detection (speed), then scaled back
     f = 0.5
     det = []
     for im in (rescale(g_r, f, anti_aliasing=True), rescale(g_j, f, anti_aliasing=True)):
         s = SIFT(n_octaves=4, n_scales=3)
         s.detect_and_extract(np.clip(im, 0, 1))
-        det.append((s.keypoints[:, ::-1] / f, s.descriptors))   # (x, y) en demi-résolution
+        det.append((s.keypoints[:, ::-1] / f, s.descriptors))   # (x, y) at half resolution
     m = match_descriptors(det[1][1], det[0][1], max_ratio=0.75, cross_check=True)
-    pj, pr = det[1][0][m[:, 0]] * 2, det[0][0][m[:, 1]]   # JPEG pleine résolution, NEF demi-résolution
+    pj, pr = det[1][0][m[:, 0]] * 2, det[0][0][m[:, 1]]   # full-resolution JPEG, half-resolution NEF
     mod, inl = ransac((pj, pr), SimilarityTransform, min_samples=3, residual_threshold=3, max_trials=5000)
     pj, pr = pj[inl], pr[inl]
     cj = np.array([jpg.shape[1], jpg.shape[0]]) / 2
@@ -85,7 +85,7 @@ def geometrie(nef, jpg, distorsion=None):
         c, s = np.cos(p[3]), np.sin(p[3])
         return np.c_[c * u[:, 0] - s * u[:, 1], s * u[:, 0] + c * u[:, 1]] * p[2] * nrm + p[:2]
     p0 = np.r_[mod(cj[None])[0], mod.scale, mod.rotation, 0, 0, 0]
-    if distorsion is not None:   # peu de points (scène peu texturée) : distorsion reprise d'un autre lot, même objectif
+    if distorsion is not None:   # few points (scene with little texture): distortion taken from another batch, same lens
         k = np.asarray(distorsion, float)
         r4 = least_squares(lambda p: (proj(np.r_[p, k], pj) - pr).ravel(), p0[:4], loss='soft_l1', f_scale=1)
         res = type(r4)(x=np.r_[r4.x, k])
@@ -103,10 +103,10 @@ def extraire(dossier, sortie, B=24, sous=6, distorsion=None):
     nef, wb, _ = nef_demi(fichier(1, noms[0], 'NEF'))
     jp = jpeg(fichier(1, noms[0], 'JPG'))
     p, proj, qual = geometrie(nef * wb, jp, distorsion)
-    print('géométrie', np.round(p, 5).tolist(), qual, flush=True)
+    print('geometry', np.round(p, 5).tolist(), qual, flush=True)
     H, W = jp.shape[:2]
     ny, nx = H // B, W // B
-    # points d'échantillonnage : sous × sous par bloc, au centre de sous-cases
+    # sampling points: sous × sous per block, at the center of sub-cells
     o = (np.arange(sous) + 0.5) * B / sous
     gy, gx = np.meshgrid(np.arange(ny) * B, np.arange(nx) * B, indexing='ij')
     forme = (ny, nx, sous, sous)
@@ -126,7 +126,7 @@ def extraire(dossier, sortie, B=24, sous=6, distorsion=None):
         J.append(jb.mean(1)); Js.append(jb.std(1))
         rv = np.stack([map_coordinates(nef[..., c], [q[:, 1], q[:, 0]], order=1, mode='nearest') for c in range(3)], -1)
         rb = rv.reshape(ny * nx, sous * sous, 3)
-        CL.append(rb.max(1).max(1))   # maximum brut du bloc (avant balance) : repère d'écrêtage
+        CL.append(rb.max(1).max(1))   # raw maximum of the block (before balance): clipping marker
         rb = rb * wb
         R.append(rb.mean(1)); Rs.append(rb.std(1)); WB.append(wb)
         print(f'{k:2d} {n}', flush=True)
@@ -137,10 +137,10 @@ def extraire(dossier, sortie, B=24, sous=6, distorsion=None):
 
 
 def paires(dossier, sortie, B=24, sous=6):
-    """Paires d'un autre rendu (NEF du D750 + JPEG exporté par un logiciel, ex. le preset Portra dans Lightroom) :
-    dossier/NN-nom.NEF + dossier/NN-nom.JPG. Géométrie ajustée paire par paire (recadrage, redimensionnement, correction
-    d'objectif du logiciel) ; JPEG converti en sRGB d'après son profil ICC. Mêmes blocs que `extraire`, plus l'indice
-    de la paire."""
+    """Pairs from another rendering (D750 NEF + JPEG exported by software, e.g. the Portra preset in Lightroom):
+    folder/NN-name.NEF + folder/NN-name.JPG. Geometry fitted pair by pair (crop, resizing, the software's lens
+    correction); JPEG converted to sRGB from its ICC profile. Same blocks as `extraire`, plus the index
+    of the pair."""
     import glob
     from scipy.ndimage import map_coordinates
     from scipy.ndimage import zoom
@@ -150,20 +150,20 @@ def paires(dossier, sortie, B=24, sous=6):
         base = os.path.splitext(f)[0]
         fj = next((base + e for e in ('.JPG', '.jpg', '.jpeg', '.JPEG') if os.path.exists(base + e)), None)
         if fj is None:
-            print('sans JPEG :', f)
+            print('without JPEG:', f)
             continue
         nef, wb, _ = nef_demi(f)
         jp = jpeg_srgb(fj)
-        if jp.shape[1] < 3000:   # export réduit : remis à l'échelle de la pleine résolution pour la recherche de points
+        if jp.shape[1] < 3000:   # reduced export: scaled back to full resolution for the point search
             k = 6016 / jp.shape[1]
             jp = zoom(jp, (k, k, 1), order=1)
         try:
             p, proj, qual = geometrie(nef * wb, jp)
         except Exception as e:   # noqa: BLE001
-            print('géométrie impossible :', f, e)
+            print('geometry impossible:', f, e)
             continue
         if qual['points'] < 50:
-            print('trop peu de points :', f, qual)
+            print('too few points:', f, qual)
             continue
         H, W = jp.shape[:2]
         ny, nx = H // B, W // B
@@ -192,7 +192,7 @@ def paires(dossier, sortie, B=24, sous=6):
 
 
 def jpeg_srgb(chemin):
-    """JPEG en codes sRGB (0..255), converti depuis son profil ICC s'il en a un autre (Display P3, Adobe RGB…)."""
+    """JPEG in sRGB codes (0..255), converted from its ICC profile if it has another one (Display P3, Adobe RGB…)."""
     import io
     from PIL import Image, ImageCms
     im = Image.open(chemin).convert('RGB')
@@ -205,7 +205,7 @@ def jpeg_srgb(chemin):
 
 
 def controle(dossier, sortie):
-    """Damier NEF / JPEG recalés, sur la vue 1, pour juger le recalage à l'œil."""
+    """Checkerboard of registered NEF / JPEG, on shot 1, to judge the registration by eye."""
     from PIL import Image
     from scipy.ndimage import map_coordinates
     plan = json.load(open(os.path.join(dossier, 'plan.json'), encoding='utf-8'))['vues']

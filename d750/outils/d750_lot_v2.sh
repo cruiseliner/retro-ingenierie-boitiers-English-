@@ -1,16 +1,16 @@
 #!/bin/sh
-# Lot de contrôle n° 2 du D750 (de jour). Dans l'ordre :
-#   1. relire C-1 à C-9 (lecture seule) et les comparer à recettes/d750/HISTORIQUE.md : un écart arrête tout ;
-#   2. charger le Tri-X v2 en C-7 (recettes/d750-v2/usb/tri-x.bin ; ancien bloc sauvé, historique refait) s'il n'y est pas ;
-#   3. les passages de d750_seance.swift, un par température de couleur, réglée par USB (--kelvin) puis remise.
-# Scène : la bibliothèque, 28 mm à f/5,6, cadrage de la séance 4 (vignetage connu ; le lot v2 contient aussi toutes les vues
-# de la page du blog). Lot v2 : 19 vues, six passages. --bibliotheque : série courte seule (lot biblio, 10 vues, trois passages). Contenu des lots : d750_seance.py, plan_v2 et plan_biblio.
-# Les passages n'écrivent que C-9, remis comme avant à la fin de chacun.
-#   sh outils/d750_lot_v2.sh <dossier de travail hors du dépôt> [--bibliotheque] [--simulation]
-# À faire à la main : trépied, scène fixe de jour, cadrage, molette sur M de préférence, pas en U1/U2, Photos et Transfert
-# d'images fermés. Le reste est réglé par USB au départ (d750_preparer.swift : WB en mode K, ISO 200, D-Lighting coupé,
-# NEF + JPEG fine, f/5,6 ; vitesse : VITESSE=1/15 sh …) et remis comme avant à la fin.
-# Reprise après coupure : relancer, les passages déjà rangés (rangees/ complet) sont sautés.
+# D750 control batch no. 2 (in daylight). In order:
+#   1. read back C-1 to C-9 (read-only) and compare them with recettes/d750/HISTORIQUE.md: any difference stops everything;
+#   2. load Tri-X v2 into C-7 (recettes/d750-v2/usb/tri-x.bin; old block saved, history rebuilt) if it is not there;
+#   3. the passes of d750_seance.swift, one per color temperature, set over USB (--kelvin) then put back.
+# Scene: the library, 28 mm at f/5.6, framing of session 4 (known vignetting; the v2 batch also contains all the shots
+# of the blog page). v2 batch: 19 shots, six passes. --bibliotheque: short series only (biblio batch, 10 shots, three passes). Content of the batches: d750_seance.py, plan_v2 and plan_biblio.
+# The passes write only C-9, put back as before at the end of each one.
+#   sh outils/d750_lot_v2.sh <working folder outside the repository> [--bibliotheque] [--simulation]
+# To do by hand: tripod, still scene in daylight, framing, mode dial preferably on M, not in U1/U2, Photos and Image
+# Capture closed. The rest is set over USB at the start (d750_preparer.swift: WB in K mode, ISO 200, D-Lighting off,
+# NEF + JPEG fine, f/5.6; shutter speed: VITESSE=1/15 sh …) and put back as before at the end.
+# Resuming after an interruption: run again, the passes already sorted (rangees/ complete) are skipped.
 set -e
 ICI="$(cd "$(dirname "$0")" && pwd)"
 D="$1"; shift || true
@@ -22,32 +22,32 @@ for a in "$@"; do
     --simulation) SIM=--simulation ;;
   esac
 done
-# 0. réglages de séance par USB (état de départ sauvé dans $D/preparation/avant-reglages.json)
+# 0. session settings over USB (initial state saved in $D/preparation/avant-reglages.json)
 swift "$ICI/d750_preparer.swift" "$D/preparation" ${VITESSE:+--vitesse "$VITESSE"} $SIM
-# 1. relecture, toujours refaite (le boîtier a pu changer depuis la dernière fois)
+# 1. read-back, always redone (the camera may have changed since last time)
 R="$D/boitier-$(date +%Y%m%d-%H%M%S)"
 swift "$ICI/d750_ptp.swift" "$R"
-python3 "$ICI/d750_historique.py" --comparer "$R" "$D" || { echo "Boîtier différent de recettes/d750/HISTORIQUE.md : arrêt."; exit 1; }
-# 2. Tri-X v2 en C-7
+python3 "$ICI/d750_historique.py" --comparer "$R" "$D" || { echo "Camera different from recettes/d750/HISTORIQUE.md: stopping."; exit 1; }
+# 2. Tri-X v2 in C-7
 TRIX="$ICI/../recettes/d750-v2/usb/tri-x.bin"
 if cmp -s "$R/pictctrl_207_0.bin" "$TRIX"; then
-  echo "== C-7 : Tri-X v2 déjà chargé"
+  echo "== C-7: Tri-X v2 already loaded"
 elif [ -n "$SIM" ]; then
   swift "$ICI/d750_ecrire.swift" ecrire "$TRIX" C-7
 else
   swift "$ICI/d750_ecrire.swift" ecrire "$TRIX" C-7 --ecrire --remplacer
   python3 "$ICI/d750_historique.py"
 fi
-# 3. les passages
+# 3. the passes
 for K in $KS; do
   P="$D/$K"
   python3 "$ICI/d750_seance.py" plan "$P" --lot "$LOT-$K"
   if [ -d "$P/rangees" ] && python3 "$ICI/d750_seance.py" ranger "$P" >/dev/null 2>&1; then
-    echo "== $K K : déjà fait"; continue
+    echo "== $K K: already done"; continue
   fi
   echo "== $K K"
-  swift "$ICI/d750_seance.swift" "$P" --kelvin "$K" --remplacer $SIM   # C-9 porte FP4+ : sauvé, remis à la fin de chaque passage
+  swift "$ICI/d750_seance.swift" "$P" --kelvin "$K" --remplacer $SIM   # C-9 holds FP4+: saved, put back at the end of each pass
   [ -n "$SIM" ] || python3 "$ICI/d750_seance.py" ranger "$P"
 done
-# 4. réglages de Thomas remis
+# 4. Thomas's settings put back
 [ -n "$SIM" ] || swift "$ICI/d750_preparer.swift" "$D/preparation" --remettre

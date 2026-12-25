@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""Kodachrome 25, 64, 200 : rendu d'une scène reconstruit d'après la fiche Kodak E-55 (décembre 1996), puis
-traduit en cibles pour un Picture Control (courbe neutre, saturation, dérives de teinte, dominante des neutres).
+"""Kodachrome 25, 64, 200: rendering of a scene reconstructed from the Kodak E-55 datasheet (December 1996), then
+translated into targets for a Picture Control (neutral curve, saturation, hue drifts, cast of the neutrals).
 
-Données : recherche/donnees-films/kodachrome-e55-1996.json (courbes extraites du PDF vectoriel par
-fiches_vectorielles.py). Réponses Status A : numérisation de Giorgianni, Madden et Kriss, *Digital Color
-Management* (Wiley, 2009), p. 335, publiée dans agx-emulsion (A. Volpato, GPL-3.0, dépôt de R&D,
-agx_emulsion/data/densitometer/status_A/responsivity_{r,g,b}.csv) ; non recopiée ici, dossier en argument :
+Data: recherche/donnees-films/kodachrome-e55-1996.json (curves extracted from the vector PDF by
+fiches_vectorielles.py). Status A responses: digitization of Giorgianni, Madden and Kriss, *Digital Color
+Management* (Wiley, 2009), p. 335, published in agx-emulsion (A. Volpato, GPL-3.0, R&D repository,
+agx_emulsion/data/densitometer/status_A/responsivity_{r,g,b}.csv); not copied here, folder as an argument:
   git clone --filter=blob:none --no-checkout https://github.com/andreavolpato/agx-emulsion
-  git -C agx-emulsion show e418a25:agx_emulsion/data/densitometer/status_A/responsivity_r.csv > status_A/responsivity_r.csv (idem g, b)
+  git -C agx-emulsion show e418a25:agx_emulsion/data/densitometer/status_A/responsivity_r.csv > status_A/responsivity_r.csv (same for g, b)
 
-Modèle (spectral, une couche = un colorant, sans effets inter-couches) :
-1. exposition de chaque couche : réflectance × lumière du jour D55 × sensibilité spectrale de la couche (fiche,
-   courbes à D = 1,0 ; nulle hors du tracé), rapportée à celle d'un gris neutre ; le gris de 18 % reçoit
-   log H = log10(q·K/S) (étalonnage des posemètres ISO 2720, q = 0,65, K = 12,5 : hypothèse de calage) ;
-2. courbes caractéristiques Status A (intégrales, exposition neutre) converties en quantités de colorant
-   (densités analytiques) en résolvant, pour chaque log H, D_StatusA(Σ a_j · colorant_j) = (R, V, B) ;
-3. chaque couche suit sa courbe analytique selon sa propre exposition ; densité spectrale = Σ a_j · colorant_j ;
-4. vue sur visionneuse 5 000 K (D50), blanc = film à la densité minimale (comme un scan équilibré sur le
-   blanc du film), adaptation Bradford vers D65 ; comparaison en CIELAB D65 à la scène vue sous D55 adaptée en D65.
+Model (spectral, one layer = one dye, without interlayer effects):
+1. exposure of each layer: reflectance × D55 daylight × spectral sensitivity of the layer (datasheet,
+   curves at D = 1.0; zero outside the plot), relative to that of a neutral gray; 18% gray receives
+   log H = log10(q·K/S) (ISO 2720 light meter calibration, q = 0.65, K = 12.5: hypothesis for the setting);
+2. Status A characteristic curves (integral, neutral exposure) converted into dye amounts
+   (analytical densities) by solving, for each log H, D_StatusA(Σ a_j · dye_j) = (R, G, B);
+3. each layer follows its analytical curve according to its own exposure; spectral density = Σ a_j · dye_j;
+4. viewed on a 5,000 K light box (D50), white = film at minimum density (like a scan balanced on the
+   film's white), Bradford adaptation to D65; comparison in CIELAB D65 with the scene seen under D55 adapted to D65.
 
-  kodachrome.py <status_A/> [--film kodachrome_64|tous] [--json sortie.json]
+  kodachrome.py <status_A/> [--film kodachrome_64|tous] [--json output.json]
   kodachrome.py <status_A/> --self-test
 """
 import argparse
@@ -31,7 +31,7 @@ import numpy as np
 
 ICI = pathlib.Path(__file__).resolve().parent.parent
 DONNEES = ICI / 'recherche' / 'donnees-films' / 'kodachrome-e55-1996.json'
-L = np.arange(400, 701, 5).astype(float)  # grille spectrale commune
+L = np.arange(400, 701, 5).astype(float)  # common spectral grid
 ISO = {'kodachrome_25': 25, 'kodachrome_64': 64, 'kodachrome_200': 200}
 Q, K = 0.65, 12.5
 
@@ -43,7 +43,7 @@ def charger(film, statusA):
     ss = d['sensibilites_spectrales']
     dd = d['densites_colorants']
     log_h = np.arange(-3.2, 1.21, 0.01)
-    courbes = np.stack([np.interp(log_h, *np.array(cc[c]).T) for c in 'RGB'], 1)  # tenue aux extrémités
+    courbes = np.stack([np.interp(log_h, *np.array(cc[c]).T) for c in 'RGB'], 1)  # held at the ends
     sens = np.stack([10 ** np.interp(L, *np.array(ss[k]).T, left=-np.inf, right=-np.inf)
                      for k in ('couche_cyan_rouge', 'couche_magenta_vert', 'couche_jaune_bleu')], 1)
     colorants = np.stack([np.interp(L, *np.array(dd[k]).T) for k in ('cyan', 'magenta', 'jaune')], 1)
@@ -61,14 +61,14 @@ def charger(film, statusA):
 
 
 def status_a(m, dens):
-    """Densités Status A (R, V, B) de densités spectrales (..., n_lambda)."""
+    """Status A densities (R, G, B) of spectral densities (..., n_lambda)."""
     T = 10 ** -np.asarray(dens)
     R = m['statusA']
     return -np.log10((T @ R) / R.sum(0))
 
 
 def analytiques(m):
-    """Quantités de colorant (C, M, J) le long de l'échelle neutre, pour chaque log H de la fiche."""
+    """Dye amounts (C, M, Y) along the neutral scale, for each log H of the datasheet."""
     from scipy.optimize import least_squares
     C = m['colorants']
     a = np.zeros((len(m['log_h']), 3))
@@ -80,14 +80,14 @@ def analytiques(m):
 
 
 def exposition_relative(m, R):
-    """log10 de l'exposition de chaque couche (C, M, J) par rapport au gris de 18 %, sous D55."""
+    """log10 of the exposure of each layer (C, M, Y) relative to 18% gray, under D55."""
     E = m['D55']
     return np.log10(((R * E) @ m['sens']) / ((0.18 * E) @ m['sens']))
 
 
 def rendu(m, a_courbes, R, decalage_il=0.0, visee='D50'):
-    """XYZ (D65, Y blanc du film = 1) des transparences de réflectances R (n, n_lambda), vues sous `visee`
-    (D50 : visionneuse 5 000 K de la fiche ; P3200 : corps noir 3 200 K, projecteur halogène)."""
+    """XYZ (D65, Y of the film's white = 1) of the transparencies of reflectances R (n, n_lambda), viewed under `visee`
+    (D50: the datasheet's 5,000 K light box; P3200: 3,200 K blackbody, halogen projector)."""
     import colour
     S = m['D50'] if visee == 'D50' else colour.sd_blackbody(3200, colour.SpectralShape(400, 700, 5)).values
     log_gris = np.log10(Q * K / m['iso']) + decalage_il * np.log10(2)
@@ -124,7 +124,7 @@ def srgb8(xyz):
 
 
 def reflectances_test(n=600, graine=0):
-    """ColorChecker (Ohta, 24) puis spectres lisses aléatoires, comme films_nb.reflectances (même graine)."""
+    """ColorChecker (Ohta, 24) then random smooth spectra, like films_nb.reflectances (same seed)."""
     import colour
     forme = colour.SpectralShape(400, 700, 5)
     cc = colour.SDS_COLOURCHECKERS['ColorChecker N Ohta']
@@ -149,13 +149,13 @@ def analyser(statusA, film='kodachrome_64'):
     a = analytiques(m)
     res = {'film': film, 'iso': m['iso'], 'log_h_gris_18': round(float(np.log10(Q * K / m['iso'])), 3)}
 
-    # contrôle du modèle de colorants : Status A de l'échelle reconstruite contre la fiche, et somme des
-    # colorants normalisés contre le « neutre visuel » de la fiche
+    # check of the dye model: Status A of the reconstructed scale against the datasheet, and sum of the
+    # normalized dyes against the datasheet's "visual neutral"
     err = np.abs(status_a(m, a @ m['colorants'].T) - m['courbes'])
     res['controle'] = {'ecart_statusA_max': round(float(err.max()), 4),
                        'somme_colorants_contre_neutre_visuel_ecart_max': round(float(np.abs(m['colorants'].sum(1) - m['neutre']).max()), 3)}
 
-    # 1. échelle de gris : de -7 à +4 IL autour du gris de 18 %
+    # 1. gray scale: from -7 to +4 EV around 18% gray
     il = np.arange(-7, 4.01, 1 / 3)
     gris = np.repeat((0.18 * 2.0 ** il)[:, None], len(L), 1)
     for visee in ('D50', 'P3200'):
@@ -165,19 +165,19 @@ def analyser(statusA, film='kodachrome_64'):
             {'IL': round(float(e), 2), 'L': round(float(p[0]), 1), 'a': round(float(p[1]), 1), 'b': round(float(p[2]), 1),
              'srgb8': [round(float(v), 1) for v in q], 'densite_visuelle_sur_dmin': round(float(-np.log10(max(x[1], 1e-9))), 3)}
             for e, p, q, x in zip(il, lab_g, s8, xyz_g)]
-    # échelle fine pour la courbe neutre (Y film en fonction de l'exposition de la scène)
+    # fine scale for the neutral curve (film Y as a function of the scene's exposure)
     il_f = np.arange(-9, 5.001, 0.05)
     xyz_gf, _ = rendu(m, a, np.repeat((0.18 * 2.0 ** il_f)[:, None], len(L), 1))
     res['courbe_neutre'] = {'IL': il_f.round(2).tolist(), 'Y_film_sur_blanc': xyz_gf[:, 1].round(6).tolist()}
     res['cible_tonale'] = cible_tonale(il_f, xyz_gf[:, 1])
 
-    # 2. couleurs : mire et 600 spectres lisses
+    # 2. colors: chart and 600 smooth spectra
     R, noms = reflectances_test()
-    expo = 0.18 / R[noms.index('neutral 5 (.70 D)')].mean()  # gris de la mire ramené à 18 %
+    expo = 0.18 / R[noms.index('neutral 5 (.70 D)')].mean()  # the chart's gray brought to 18%
     Rt = np.clip(R * expo, 0, 1)
     xyz_s = scene(m, Rt)
     ls = lab(xyz_s)
-    # référence « même tonalité » : chromaticité de la scène, luminance passée dans la courbe neutre du film
+    # "same tonality" reference: chromaticity of the scene, luminance passed through the film's neutral curve
     Yref = np.interp(np.log2(np.maximum(xyz_s[:, 1], 1e-6) / 0.18), il_f, xyz_gf[:, 1])
     lt = lab(xyz_s * (Yref / np.maximum(xyz_s[:, 1], 1e-6))[:, None])
     for visee in ('D50', 'P3200'):
@@ -188,8 +188,8 @@ def analyser(statusA, film='kodachrome_64'):
             res[f'comparaison_{cle}'] = {'contre_scene': _comparer(ls, lf, noms), 'contre_scene_meme_tonalite': _comparer(lt, lf, noms)}
     lf = lab(rendu(m, a, Rt)[0])
 
-    # 3. ce qu'un réglage global peut porter, à partir de la référence de même tonalité (le Picture Control a déjà
-    #    sa courbe) : un facteur de chroma et une rotation de teinte uniformes ; on note l'écart qui reste
+    # 3. what a global setting can carry, starting from the same-tonality reference (the Picture Control already has
+    #    its curve): a uniform chroma factor and hue rotation; the remaining difference is noted
     ct, ht = np.hypot(lt[:, 1], lt[:, 2]), np.degrees(np.arctan2(lt[:, 2], lt[:, 1]))
     def modele(k, rot):
         h = np.radians(ht + rot)
@@ -204,14 +204,14 @@ def analyser(statusA, film='kodachrome_64'):
 
 
 def cible_tonale(il_f, Y):
-    """Courbe neutre en sortie sRGB codée (luminance seule, blanc du film = 255). Deux calages : posemètre (gris de
-    18 % exposé à q·K/S, le rendu dense de la diapositive) et gris de 18 % ramené à 118/255 (exposition décalée).
-    Table de 257 valeurs : entrée sRGB codée de la scène (blanc 1,0 = gris 18 % + 2,47 IL), si le boîtier rendait la
-    scène en sRGB pur avant la courbe (hypothèse, à remplacer par la courbe de base mesurée du D750)."""
+    """Neutral curve as encoded sRGB output (luminance alone, film white = 255). Two settings: light meter (18% gray
+    exposed at q·K/S, the dense rendering of the slide) and 18% gray brought to 118/255 (shifted exposure).
+    Table of 257 values: encoded sRGB input of the scene (white 1.0 = 18% gray + 2.47 EV), if the camera rendered the
+    scene in pure sRGB before the curve (hypothesis, to be replaced by the D750's measured base curve)."""
     oetf = lambda y: np.where(y <= 0.0031308, 12.92 * y, 1.055 * np.clip(y, 0, None) ** (1 / 2.4) - 0.055)
     eotf = lambda v: np.where(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055) ** 2.4)
     lY = np.log2(np.maximum(Y, 1e-9))
-    il_118 = float(np.interp(np.log2(eotf(118 / 255)), lY, il_f))  # IL de la scène qui sort à 118 au calage posemètre
+    il_118 = float(np.interp(np.log2(eotf(118 / 255)), lY, il_f))  # EV of the scene that comes out at 118 with the light meter setting
     x = np.linspace(0, 1, 257)
     il_x = np.log2(np.maximum(eotf(x), 1e-9) / 0.18)
     out = {'surexposition_IL_pour_gris_118': round(il_118, 2)}
@@ -223,7 +223,7 @@ def cible_tonale(il_f, Y):
 
 
 def _comparer(ref, lf, noms):
-    """Écarts film - référence : mire (24 patchs), puis secteurs de teinte (600 spectres + mire, chroma > 10)."""
+    """Film - reference differences: chart (24 patches), then hue sectors (600 spectra + chart, chroma > 10)."""
     cr, cf = np.hypot(ref[:, 1], ref[:, 2]), np.hypot(lf[:, 1], lf[:, 2])
     hr, hf = np.degrees(np.arctan2(ref[:, 2], ref[:, 1])) % 360, np.degrees(np.arctan2(lf[:, 2], lf[:, 1])) % 360
     dh = (hf - hr + 180) % 360 - 180

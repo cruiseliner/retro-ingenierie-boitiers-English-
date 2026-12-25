@@ -1,28 +1,28 @@
 #!/usr/bin/env python3
-"""Courbes des fiches techniques de films lues directement dans le PDF, quand les graphiques y sont vectoriels.
+"""Curves from film datasheets read directly in the PDF, when the graphs in it are vector graphics.
 
-Pas de numérisation à l'œil : les courbes sont des polylignes (ou des Bézier) du PDF ; on les convertit en unités
-des axes par une calibration sur les graduations du graphique (coordonnées exactes du PDF). Précision : celle du
-tracé de la fiche elle-même (les fiches Kodak de 1996 posent leurs points au centième de densité).
+No digitizing by eye: the curves are polylines (or Béziers) in the PDF; they are converted into the units of the
+axes by a calibration on the graph's tick marks (exact coordinates from the PDF). Precision: that of the
+datasheet's own plot (the 1996 Kodak datasheets place their points to a hundredth of a density).
 
-Fiches traitées (PDF non recopiés dans le dépôt, à télécharger) :
-- Kodak E-55, décembre 1996, KODACHROME 25, 64 et 200 Professional (pages 5, 6, 7) :
+Datasheets handled (PDFs not copied into the repository, to be downloaded):
+- Kodak E-55, December 1996, KODACHROME 25, 64 and 200 Professional (pages 5, 6, 7):
   https://125px.com/docs/film/kodak/e55-1996_12.pdf
-  Étiquettes d'axes en texte : calibration automatique (étiquette accrochée à la graduation la plus proche ;
-  la barre des caractéristiques négatives, 3̄.0 = −3,0, est un petit trait tracé au-dessus du chiffre).
-- Kodak F-4017, octobre 2021, TRI-X 320 et 400 (pages 8 et 9) :
+  Axis labels as text: automatic calibration (label attached to the nearest tick mark;
+  the bar of negative characteristics, 3̄.0 = −3.0, is a small line drawn above the digit).
+- Kodak F-4017, October 2021, TRI-X 320 and 400 (pages 8 and 9):
   https://kodakprofessional.com/sites/default/files/wysiwyg/film/f4017_trix_320400.pdf
-  Courbes identifiées par le motif de tirets de leur échantillon de légende.
-- Ilford FP4 Plus (avril 2004, pages 1 et 4) et HP5 Plus (juillet 2004, pages 1 et 5) :
+  Curves identified by the dash pattern of their legend sample.
+- Ilford FP4 Plus (April 2004, pages 1 and 4) and HP5 Plus (July 2004, pages 1 and 5):
   https://125px.com/docs/film/ilford/FP4+-200404.pdf, https://125px.com/docs/film/ilford/HP5+-200407.pdf
-  Étiquettes vectorisées (pas de texte) : valeurs des graduations données ici, lues sur la page rendue.
-  Les fiches Ilford de novembre 2018 reprennent les mêmes graphiques en image.
+  Vectorized labels (no text): tick values given here, read on the rendered page.
+  The Ilford datasheets of November 2018 reuse the same graphs as images.
 
-  fiches_vectorielles.py kodachrome <e55-1996_12.pdf> <sortie.json>
-  fiches_vectorielles.py fp4 <FP4+-200404.pdf> <sortie.json>
-  fiches_vectorielles.py hp5 <HP5+-200407.pdf> <sortie.json>
-  fiches_vectorielles.py trix <f4017_trix_320400.pdf (octobre 2021)> <sortie.json>
-  fiches_vectorielles.py brut <fichier.pdf> <page>     cadres, calibrations et courbes trouvés (contrôle)
+  fiches_vectorielles.py kodachrome <e55-1996_12.pdf> <output.json>
+  fiches_vectorielles.py fp4 <FP4+-200404.pdf> <output.json>
+  fiches_vectorielles.py hp5 <HP5+-200407.pdf> <output.json>
+  fiches_vectorielles.py trix <f4017_trix_320400.pdf (October 2021)> <output.json>
+  fiches_vectorielles.py brut <file.pdf> <page>        frames, calibrations and curves found (check)
 """
 import json
 import re
@@ -39,28 +39,28 @@ def _pt(q):
 
 
 def tirets(d):
-    """Motif de tirets d'un tracé, normalisé (« plein » si aucun)."""
+    """Dash pattern of a path, normalized ("plein", solid, if none)."""
     m = re.findall(r'[\d.]+', (d.get('dashes') or '').split(']')[0])
     return ' '.join(f'{float(v):.1f}' for v in m) or 'plein'
 
 
 def elements(page, bezier_pas=20, legendes=None):
-    """Segments isolés (graduations, grilles, barres), cadres, polylignes (courbes, ≥ 12 points). Si `legendes` est
-    une liste, on y range les petits segments horizontaux tiretés ou pleins (échantillons de légende) avec leur motif."""
+    """Isolated segments (tick marks, grids, bars), frames, polylines (curves, ≥ 12 points). If `legendes` is
+    a list, the small dashed or solid horizontal segments (legend samples) are stored in it with their pattern."""
     lignes, cadres, courbes = [], [], []
     for d in page.get_drawings():
         it = d['items']
         seuls = all(i[0] == 'l' for i in it) and all(abs(a[2].x - b[1].x) + abs(a[2].y - b[1].y) > 1e-3
-                                                        for a, b in zip(it, it[1:]))  # segments non enchaînés
+                                                        for a, b in zip(it, it[1:]))  # unchained segments
         if (len(it) <= 2 and all(i[0] == 'l' for i in it)) or seuls or any(i[0] == 're' for i in it):
-            # segments seuls, ou cadre tracé avec ses graduations dans le même chemin (fiches Ilford)
+            # segments alone, or a frame drawn with its tick marks in the same path (Ilford datasheets)
             lignes += [(i[1], i[2]) for i in it if i[0] == 'l']
             if legendes is not None and len(it) <= 2 and it[0][0] == 'l' and abs(it[0][1].y - it[-1][2].y) < 0.01 \
                     and 8 < abs(it[-1][2].x - it[0][1].x) < 60:
                 legendes.append({'y': it[0][1].y, 'x0': min(it[0][1].x, it[-1][2].x), 'x1': max(it[0][1].x, it[-1][2].x),
                                  'tirets': tirets(d)})
             for i in it:
-                if i[0] == 're' and d.get('color') is not None:  # cadre tracé, pas un fond rempli
+                if i[0] == 're' and d.get('color') is not None:  # drawn frame, not a filled background
                     cadres.append(i[1])
                     lignes += [(i[1].tl, i[1].tr), (i[1].bl, i[1].br), (i[1].tl, i[1].bl), (i[1].tr, i[1].br)]
             continue
@@ -94,8 +94,8 @@ def etiquettes(page):
 
 
 def calibrer(cadre, etiq, lignes, axe):
-    """Calibration linéaire (ou log10 si les étiquettes couvrent plus de 1,5 décade) d'un axe, par moindres carrés
-    sur les couples (valeur, graduation) ; les couples incohérents (écart > 0,12 % de l'étendue) sont écartés."""
+    """Linear calibration (or log10 if the labels cover more than 1.5 decades) of an axis, by least squares
+    on the pairs (value, tick mark); inconsistent pairs (difference > 0.12% of the range) are discarded."""
     fr = cadre
     paires = []
     for t, r in etiq:
@@ -107,7 +107,7 @@ def calibrer(cadre, etiq, lignes, axe):
         else:
             continue
         v = float(t)
-        for a, b in lignes:  # barre au-dessus du premier chiffre : caractéristique négative
+        for a, b in lignes:  # bar above the first digit: negative characteristic
             if abs(a.y - b.y) < 0.01 and 1.5 < abs(b.x - a.x) < 6 and r.y0 - 1.5 < a.y < r.y0 + 2.5 \
                     and r.x0 - 1 < min(a.x, b.x) < r.x0 + 4:
                 e = int(abs(v))
@@ -127,8 +127,8 @@ def calibrer(cadre, etiq, lignes, axe):
     paires = sorted(set(paires), key=lambda q: q[1])
     vals = [q[0] for q in paires]
     if axe == 'x' and len(vals) > 3 and 0.0 in vals and vals[0] > 0 and vals[0] > vals[1]:
-        # étiquettes 4.0 3.0 2.0 1.0 0.0 1.0 : la barre des caractéristiques négatives n'est pas un trait séparé
-        # (fiches Kodak récentes) ; tout ce qui est à gauche de 0,0 est négatif
+        # labels 4.0 3.0 2.0 1.0 0.0 1.0: the bar of the negative characteristics is not a separate line
+        # (recent Kodak datasheets); everything to the left of 0.0 is negative
         c0 = paires[vals.index(0.0)][1]
         paires = [(-v if c < c0 else v, c) for v, c in paires]
     return ajuster(sorted(set(paires), key=lambda q: q[1]))
@@ -161,8 +161,8 @@ def vers_unites(cal, c):
 
 
 def graphiques(page):
-    """Graphiques d'une page à étiquettes texte : cadre, calibrations, courbes en unités des axes, motifs de tirets,
-    textes et échantillons de légende situés dans le cadre ou juste au-dessus (titre)."""
+    """Graphs of a page with text labels: frame, calibrations, curves in axis units, dash patterns,
+    texts and legend samples located in the frame or just above it (title)."""
     leg = []
     lignes, cadres, courbes = elements(page, legendes=leg)
     etiq = etiquettes(page)
@@ -208,25 +208,25 @@ def kodachrome(pdf):
                    'y': {k: gr['cal_y'][k] for k in ('graduations', 'ecartees', 'residu_max', 'log')}}
             ys = [q[0] for q in gr['cal_y']['graduations']]
             if gr['cal_x']['log']:  # FTM
-                sortie['ftm'] = {'unites': 'fréquence (cycles/mm), réponse (%)', 'calibration': cal,
+                sortie['ftm'] = {'unites': 'frequency (cycles/mm), response (%)', 'calibration': cal,
                                  'points': _arrondi(cs[0], 3)}
-            elif max(ys) >= 4:  # courbes caractéristiques : R au-dessus, puis G, puis B (densité au pied gauche)
+            elif max(ys) >= 4:  # characteristic curves: R on top, then G, then B (density at the left foot)
                 ordre = np.argsort([-c[np.argmin(c[:, 0]), 1] for c in cs])
                 sortie['courbes_caracteristiques'] = {
-                    'unites': 'log H (lux·s), densité Status A', 'calibration': cal,
+                    'unites': 'log H (lux·s), Status A density', 'calibration': cal,
                     **{k: _arrondi(cs[i][np.argsort(cs[i][:, 0])]) for k, i in zip('RGB', ordre)}}
-            elif min(ys) < 0:  # sensibilités spectrales : par longueur d'onde du maximum
+            elif min(ys) < 0:  # spectral sensitivities: by wavelength of the maximum
                 ordre = np.argsort([c[np.argmax(c[:, 1]), 0] for c in cs])
                 sortie['sensibilites_spectrales'] = {
-                    'unites': 'nm, log10 sensibilité (1 / exposition en erg/cm² pour D = 1,0 E.N.D.)', 'calibration': cal,
+                    'unites': 'nm, log10 sensitivity (1 / exposure in erg/cm² for D = 1.0 E.N.D.)', 'calibration': cal,
                     **{k: _arrondi(cs[i][np.argsort(cs[i][:, 0])], 3) for k, i in
                        zip(('couche_jaune_bleu', 'couche_magenta_vert', 'couche_cyan_rouge'), ordre)}}
-            else:  # densités spectrales des colorants : le neutre visuel ne descend pas sous 0,5
+            else:  # spectral densities of the dyes: the visual neutral does not go below 0.5
                 neutre = int(np.argmax([c[:, 1].min() for c in cs]))
                 autres = [i for i in range(len(cs)) if i != neutre]
                 ordre = sorted(autres, key=lambda i: cs[i][np.argmax(cs[i][:, 1]), 0])
                 sortie['densites_colorants'] = {
-                    'unites': 'nm, densité spectrale diffuse (colorants normalisés : neutre visuel D = 1,0 sous 3 200 K)',
+                    'unites': 'nm, diffuse spectral density (normalized dyes: visual neutral D = 1.0 under 3,200 K)',
                     'calibration': cal, 'neutre_visuel': _arrondi(cs[neutre][np.argsort(cs[neutre][:, 0])]),
                     **{k: _arrondi(cs[i][np.argsort(cs[i][:, 0])]) for k, i in zip(('jaune', 'magenta', 'cyan'), ordre)}}
         films[nom] = sortie
@@ -234,7 +234,7 @@ def kodachrome(pdf):
 
 
 def _graduations_cadre(lignes, fr, valeurs_x, valeurs_y, cote_y='droite'):
-    """Graduations d'un graphique sans étiquettes texte : petits traits sous le cadre (x) et du côté donné (y)."""
+    """Tick marks of a graph without text labels: small lines under the frame (x) and on the given side (y)."""
     gx = sorted({round(a.x, 3) for a, b in lignes if abs(a.x - b.x) < 0.01 and max(a.y, b.y) > fr.y1 + 1
                  and min(a.y, b.y) > fr.y1 - 1 and fr.x0 - 1 < a.x < fr.x1 + 1})
     bord = fr.x1 if cote_y == 'droite' else fr.x0
@@ -244,8 +244,8 @@ def _graduations_cadre(lignes, fr, valeurs_x, valeurs_y, cote_y='droite'):
     return (ajuster(list(zip(valeurs_x, gx)), False), ajuster(list(zip(sorted(valeurs_y, reverse=True), gy)), False))
 
 
-# Fiches Ilford vectorielles : (page, valeurs des graduations x et y, zone verticale du graphique en points ; les
-# pages des courbes portent aussi l'abaque des températures, tracé du même trait épais)
+# Vector Ilford datasheets: (page, values of the x and y tick marks, vertical zone of the graph in points; the
+# pages with the curves also carry the temperature chart, drawn with the same thick line)
 ILFORD = {'fp4': (('spectrogramme', 1, [400, 450, 500, 550, 600, 650], [1.0, 0.5], (0, 900)),
                   ('courbe_caracteristique', 4, [1, 2, 3, 4], [2.0, 1.0], (550, 900))),
           'hp5': (('spectrogramme', 1, [400, 450, 500, 550, 600, 650], [1.0, 0.5], (0, 900)),
@@ -253,7 +253,7 @@ ILFORD = {'fp4': (('spectrogramme', 1, [400, 450, 500, 550, 600, 650], [1.0, 0.5
 
 
 def ilford(pdf, film='fp4'):
-    """Fiches Ilford de 2004 : FP4 Plus (avril, pages 1 et 4), HP5 Plus (juillet, pages 1 et 5)."""
+    """Ilford datasheets of 2004: FP4 Plus (April, pages 1 and 4), HP5 Plus (July, pages 1 and 5)."""
     doc = pymupdf.open(pdf)
     out = {}
     for cle, n, vx, vy, (haut, bas) in ILFORD[film]:
@@ -274,7 +274,7 @@ def ilford(pdf, film='fp4'):
 
 
 def _par_legende(g):
-    """Courbes d'un graphique rangées par l'étiquette de légende de même motif de tirets (motif unique seulement)."""
+    """Curves of a graph sorted by the legend label with the same dash pattern (unique pattern only)."""
     motifs = [m for _, m in g['legende']]
     out = {}
     for lab, m in g['legende']:
@@ -286,8 +286,8 @@ def _par_legende(g):
 
 
 def trix(pdf):
-    """Kodak F-4017 (octobre 2021), pages 8 et 9 : courbes caractéristiques par révélateur et temps, sensibilité
-    spectrale (deux densités), indice de contraste en fonction du temps."""
+    """Kodak F-4017 (October 2021), pages 8 and 9: characteristic curves by developer and time, spectral
+    sensitivity (two densities), contrast index as a function of time."""
     doc = pymupdf.open(pdf)
     out = {'courbes_caracteristiques': {}}
     for n in (8, 9):
@@ -296,19 +296,19 @@ def trix(pdf):
             cal = {'x': {k: g['cal_x'][k] for k in ('graduations', 'ecartees', 'residu_max')},
                    'y': {k: g['cal_y'][k] for k in ('graduations', 'ecartees', 'residu_max')}}
             if g['textes'] and g['textes'][0].startswith('Spectral'):
-                out['sensibilites_spectrales'] = {'unites': 'nm, log10 sensibilité (1 / exposition en erg/cm²)',
+                out['sensibilites_spectrales'] = {'unites': 'nm, log10 sensitivity (1 / exposure in erg/cm²)',
                                                   'page': n, 'calibration': cal, **_par_legende(g)}
             elif g['textes'] and g['textes'][0].startswith('Contrast Index'):
-                out['indice_de_contraste'] = {'unites': 'temps de développement (min), indice de contraste', 'page': n,
-                                              'calibration': cal, 'note': 'motifs de tirets ambigus (HC-110 B et D-76 1+1, '
-                                              'XTOL 1+1 et T-MAX RS) : seules les courbes à motif unique sont gardées',
+                out['indice_de_contraste'] = {'unites': 'development time (min), contrast index', 'page': n,
+                                              'calibration': cal, 'note': 'ambiguous dash patterns (HC-110 B and D-76 1+1, '
+                                              'XTOL 1+1 and T-MAX RS): only the curves with a unique pattern are kept',
                                               **_par_legende(g)}
             elif 'Characteristic' in tout:
                 titre = next(t for t in g['textes'] if 'Film /' in t)
                 fmt = 'tri-x_320_plan' if '320TXP' in titre else ('tri-x_400_120' if '120' in titre else 'tri-x_400_35mm')
                 rev = 'T-MAX' if 'T-MAX' in tout else ('D-76' if 'D-76' in tout else ('HC-110_B' if 'HC-110' in tout else '?'))
                 out['courbes_caracteristiques'][f'{fmt}_{rev}'] = {
-                    'unites': 'log H (lux·s), densité diffuse visuelle', 'page': n, 'calibration': cal, **_par_legende(g)}
+                    'unites': 'log H (lux·s), visual diffuse density', 'page': n, 'calibration': cal, **_par_legende(g)}
     return out
 
 
@@ -319,10 +319,10 @@ def main():
     action, pdf, arg = sys.argv[1:4]
     if action == 'brut':
         for g in graphiques(pymupdf.open(pdf)[int(arg) - 1]):
-            print('cadre', [round(v, 1) for v in g['cadre']], 'x', g['cal_x']['graduations'], 'y', g['cal_y']['graduations'])
-            print('   textes', g['textes'][:6], 'légende', g['legende'])
+            print('frame', [round(v, 1) for v in g['cadre']], 'x', g['cal_x']['graduations'], 'y', g['cal_y']['graduations'])
+            print('   texts', g['textes'][:6], 'legend', g['legende'])
             for c, t in zip(g['courbes'], g['tirets']):
-                print(f'   {len(c)} points, x {c[:, 0].min():.3f}..{c[:, 0].max():.3f}, y {c[:, 1].min():.3f}..{c[:, 1].max():.3f}, tirets {t}')
+                print(f'   {len(c)} points, x {c[:, 0].min():.3f}..{c[:, 0].max():.3f}, y {c[:, 1].min():.3f}..{c[:, 1].max():.3f}, dashes {t}')
         return 0
     res = {'kodachrome': kodachrome, 'trix': trix, 'fp4': lambda p: ilford(p, 'fp4'), 'hp5': lambda p: ilford(p, 'hp5')}[action](pdf)
     with open(arg, 'w', encoding='utf-8') as f:

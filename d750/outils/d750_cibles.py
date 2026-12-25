@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Cibles des neuf Picture Control du D750, comme fonctions de la scène.
+"""Targets of the D750's nine Picture Controls, as functions of the scene.
 
-Entrée commune : XYZ de la scène (D65, blanc équilibré par la balance des blancs de la vue), à l'échelle d'exposition
-du posemètre du D750 : Y = 0,18 pour un gris moyen exposé comme la mire d'Imaging Resource (voir d750_analyse.py,
-`echelle_scene`). Sortie : CIELAB D65 de l'image rendue (affichage sRGB).
+Common input: XYZ of the scene (D65, white balanced by the shot's white balance), at the exposure scale
+of the D750's light meter: Y = 0.18 for a mid-gray exposed like the Imaging Resource chart (see d750_analyse.py,
+`echelle_scene`). Output: CIELAB D65 of the rendered image (sRGB display).
 
-- CLASSIC-CHROME, CLASSIC-Neg. : LUT officielles F-Log2 de Fujifilm (fuji-lut/), scène en BT.709 linéaire → BT.2020 →
-  F-Log2 → LUT. Gris de 18 % au gris de la LUT (calage F-Log2, vérifié dans fuji_lut.py).
-- POSITIVE, HASSELBLAD : modèles matrice + courbe mesurés sur paires RAW + JPEG (recettes/mesures/positive-film.json,
-  hncs.json : `code sRGB = T(K · XYZ)`). Leur échelle d'exposition est celle des boîtiers d'origine (GR III, X2D) :
-  on la cale pour que le gris de 18 % sorte à 118/255, la convention des recettes V1 du D40 (hypothèse).
-- KODACHROME : modèle spectral de kodachrome.py (fiche E-55, Status A d'agx-emulsion à fournir en argument).
-  La réflectance de chaque couleur est reconstruite depuis son RVB linéaire par les trois spectres de base de
-  Mallett et Yuksel (2019) ; une couleur hors du gamut sRGB est ramenée au bord (limite nommée dans le rapport).
-  Calage du posemètre (gris 18 % à log H = log10(q·K/S)) : diapositive dense, comme la v0.
-- TRI-X, HP5, FP4 : mélange de canaux (sRGB linéaire) et courbe ; voir `cible_nb`.
+- CLASSIC-CHROME, CLASSIC-Neg.: official Fujifilm F-Log2 LUTs (fuji-lut/), scene in linear BT.709 → BT.2020 →
+  F-Log2 → LUT. 18% gray at the LUT's gray (F-Log2 setting, verified in fuji_lut.py).
+- POSITIVE, HASSELBLAD: matrix + curve models measured on RAW + JPEG pairs (recettes/mesures/positive-film.json,
+  hncs.json: `sRGB code = T(K · XYZ)`). Their exposure scale is that of the original cameras (GR III, X2D):
+  it is set so that the 18% gray comes out at 118/255, the convention of the D40's V1 recipes (hypothesis).
+- KODACHROME: spectral model of kodachrome.py (E-55 datasheet, agx-emulsion's Status A to be given as an argument).
+  The reflectance of each color is reconstructed from its linear RGB with the three basis spectra of
+  Mallett and Yuksel (2019); a color outside the sRGB gamut is brought back to the edge (limit named in the report).
+  Light meter setting (18% gray at log H = log10(q·K/S)): dense slide, like v0.
+- TRI-X, HP5, FP4: channel mix (linear sRGB) and curve; see `cible_nb`.
 """
 import json
 import pathlib
@@ -41,7 +41,7 @@ def fuji(nom):
     return lambda xyz: _lab_affichage(fl.rendre(lut, np.clip(np.asarray(xyz) @ M_XYZ_709.T, 0, None)))
 
 
-# --- rendus mesurés (rendus.py) ----------------------------------------------------------------------------
+# --- measured renderings (rendus.py) -----------------------------------------------------------------------
 def rendu_mesure(fichier, gris=118 / 255):
     m = json.loads((RACINE / 'recettes' / 'mesures' / fichier).read_text(encoding='utf-8'))
     K = np.array(m['K_XYZ_vers_lineaire'])
@@ -49,7 +49,7 @@ def rendu_mesure(fichier, gris=118 / 255):
     v = np.linspace(0, 1, len(T))
     g = m['gain_blanc']
     f = lambda lin: np.interp(lin / g, v, T)
-    # exposition : gris de 18 % → `gris` (moyenne des trois canaux)
+    # exposure: 18% gray → `gris` (mean of the three channels)
     from scipy.optimize import brentq
     blanc = dm.M709.sum(1)
     e = brentq(lambda e: f(e * K @ (0.18 * blanc)).mean() - gris, 1e-3, 1e3)
@@ -63,7 +63,7 @@ def kodachrome(status_a, film='kodachrome_64'):
     km = k.charger(film, status_a)
     a = k.analytiques(km)
     base = colour.recovery.MSDS_BASIS_FUNCTIONS_sRGB_MALLETT2019.copy().align(colour.SpectralShape(400, 700, 5)).values
-    # blanc de la scène (D55 adapté D65) : le RVB (1, 1, 1) des bases redonne la réflectance 1, à 1 % près
+    # white of the scene (D55 adapted to D65): the RGB (1, 1, 1) of the bases gives back reflectance 1, to within 1%
 
     def f(xyz):
         rgb = np.clip(np.asarray(xyz, float) @ M_XYZ_709.T, 0, None)
@@ -72,8 +72,8 @@ def kodachrome(status_a, film='kodachrome_64'):
     return f
 
 
-# --- noir et blanc ----------------------------------------------------------------------------------------
-MELANGES = {   # sRGB linéaire, somme 1 (perspectives-d200-xt4-d750.md §3.3, fp4-cibles.json)
+# --- black and white --------------------------------------------------------------------------------------
+MELANGES = {   # linear sRGB, sum 1 (perspectives-d200-xt4-d750.md §3.3, fp4-cibles.json)
     'preset_trix': [0.284, 0.521, 0.194],
     'trix_fiche': [0.167, 0.312, 0.521],
     'hp5_fiche': [0.097, 0.236, 0.667],
@@ -82,8 +82,8 @@ MELANGES = {   # sRGB linéaire, somme 1 (perspectives-d200-xt4-d750.md §3.3, f
 
 
 def courbe_trix_preset():
-    """Courbe Tri-X des recettes V1 (preset Tri-X vérifié sur les exports de Thomas) : entrée = signal linéaire
-    du D40 où la courbe IIIa Normal rend le gris à 118/255. Renvoie Y scène (gris = 0,18) → code."""
+    """Tri-X curve of the V1 recipes (Tri-X preset verified on Thomas's exports): input = linear signal
+    of the D40 where the IIIa Normal curve renders gray at 118/255. Returns scene Y (gray = 0.18) → code."""
     tx = np.array(json.loads((RACINE / 'recettes' / 'v1' / 'tri-x.json').read_text(encoding='utf-8'))['courbe']) / 4095
     nk = np.array(json.loads((RACINE / 'recettes' / 'v1' / 'nikon.json').read_text(encoding='utf-8'))['courbe']) / 4095
     v = np.linspace(0, 1, 4096)
@@ -92,7 +92,7 @@ def courbe_trix_preset():
 
 
 def courbe_film(film):
-    """Courbe film + tirage (films_nb.cible_tonale) : Y scène (gris = 0,18 → 118/255) → code."""
+    """Film + print curve (films_nb.cible_tonale): scene Y (gray = 0.18 → 118/255) → code."""
     import films_nb as fn
     fn.fiches_exactes()
     t = fn.cible_tonale(film)
@@ -111,16 +111,16 @@ def cible_nb(melange, T):
 
 
 def paires(chemin):
-    """Rendu mesuré sur paires NEF + export (d750_analyse.py cible-paires), ex. le preset Portra. Si le rendu a été
-    ajusté avec un Look, son .xmp est cherché dans le dossier de la variable d'environnement D750_LOOKS (il n'est pas
-    dans le dépôt : usage personnel)."""
+    """Rendering measured on NEF + export pairs (d750_analyse.py cible-paires), e.g. the Portra preset. If the rendering was
+    fitted with a Look, its .xmp is looked for in the folder of the environment variable D750_LOOKS (it is not
+    in the repository: personal use)."""
     import os
     m = json.loads(pathlib.Path(chemin).read_text(encoding='utf-8'))
     K = np.array(m['K'])
     if m.get('look'):
         d = os.environ.get('D750_LOOKS')
         if not d or not (pathlib.Path(d) / m['look']).exists():
-            raise FileNotFoundError(f"profil {m['look']} introuvable : D750_LOOKS doit pointer vers son dossier")
+            raise FileNotFoundError(f"profile {m['look']} not found: D750_LOOKS must point to its folder")
         table = table_look(pathlib.Path(d) / m['look'])
         return lambda xyz: _lab_affichage(appliquer_look(table, dm.courbe(np.array(m['courbe']), np.asarray(xyz) @ K.T)))
     return lambda xyz: _lab_affichage(dm.etage(np.array(m['etage']), dm.courbe(np.array(m['courbe']), np.asarray(xyz) @ K.T)))
@@ -133,32 +133,32 @@ M_ARGB_XYZ = np.array([[0.5767309, 0.1855540, 0.1881852], [0.2973769, 0.6273491,
 
 
 def table_look(xmp):
-    """Table RVB d'un profil Look (films_nb.lire_look), dans l'ordre de fuji_lut.appliquer ; Adobe RGB gamma 2,2 exigé."""
+    """RGB table of a Look profile (films_nb.lire_look), in the order of fuji_lut.appliquer; Adobe RGB gamma 2.2 required."""
     import films_nb as fn
     t = fn.lire_look(xmp)
     if (t['primaires'], t['gamma']) != (1, 3):
-        raise ValueError(f"table attendue en Adobe RGB gamma 2,2 (primaires {t['primaires']}, gamma {t['gamma']})")
+        raise ValueError(f"table expected in Adobe RGB gamma 2.2 (primaries {t['primaires']}, gamma {t['gamma']})")
     return t['lut'].transpose(2, 1, 0, 3)
 
 
 def appliquer_look(table, code_argb):
-    """Codes Adobe RGB gamma 2,2 → table → codes sRGB d'affichage."""
+    """Adobe RGB gamma 2.2 codes → table → display sRGB codes."""
     import fuji_lut as fl
     lin = fl.appliquer(table, np.clip(code_argb, 0, 1)) ** 2.2
     return dm.oetf(lin @ M_ARGB_XYZ.T @ M_XYZ_709.T)
 
 
 def look_preset(xmp, courbe_base, gris=None):
-    """Profil Look de Lightroom (table RVB 3D, ex. le preset Portra) appliqué à une base neutre : scène (XYZ D65) →
-    Adobe RGB linéaire → courbe de base sur chaque canal → codage gamma 2,2 → table → affichage.
-    La table est lue par films_nb.lire_look (rien n'en est recopié). La base que Lightroom met sous un Look (profil de
-    l'appareil et sa courbe) n'est pas connue ici : `courbe_base` (Y → code sRGB) la remplace (hypothèse)."""
+    """Lightroom Look profile (3D RGB table, e.g. the Portra preset) applied to a neutral base: scene (XYZ D65) →
+    linear Adobe RGB → base curve on each channel → gamma 2.2 encoding → table → display.
+    The table is read by films_nb.lire_look (nothing is copied from it). The base Lightroom puts under a Look (the camera's
+    profile and its curve) is not known here: `courbe_base` (Y → sRGB code) replaces it (hypothesis)."""
     import films_nb as fn
     import fuji_lut as fl
     t = fn.lire_look(xmp)
     if (t['primaires'], t['gamma']) != (1, 3):
-        raise ValueError(f"table attendue en Adobe RGB gamma 2,2 (primaires {t['primaires']}, gamma {t['gamma']})")
-    lut = t['lut'].transpose(2, 1, 0, 3)   # [r][g][b] → [b][g][r] (ordre de fuji_lut.appliquer)
+        raise ValueError(f"table expected in Adobe RGB gamma 2.2 (primaries {t['primaires']}, gamma {t['gamma']})")
+    lut = t['lut'].transpose(2, 1, 0, 3)   # [r][g][b] → [b][g][r] (order of fuji_lut.appliquer)
 
     def f(xyz):
         lin = np.clip(np.asarray(xyz) @ np.linalg.inv(M_ARGB_XYZ).T, 0, None)
@@ -173,7 +173,7 @@ TONALITE_SCANS = RACINE / 'recherche' / 'donnees-films' / 'd750-seances' / 'port
 
 
 def remap_clarte(f, src, dst):
-    """Cible f dont la clarté L* est ramenée, centile par centile, de la distribution `src` à `dst` (a*, b* gardés)."""
+    """Target f whose lightness L* is brought, percentile by percentile, from distribution `src` to `dst` (a*, b* kept)."""
     xs, ys = np.r_[0, src, 100], np.r_[0, dst, 100]
 
     def g(xyz):
@@ -186,9 +186,9 @@ PORTRA_ESPRIT = RACINE / 'recherche' / 'donnees-films' / 'd750-seances' / 'portr
 
 
 def melange_film(f, m):
-    """« Esprit Portra » (Thomas, octobre 2026) : le rendu f (le preset Portra tel qu'il le règle) tiré vers ses Portra scannées,
-    avec le poids m['poids_film'] : clarté ramenée centile par centile (exports → scans) et teinte des tons neutres
-    (a*, b* par tranche de clarté, exports → scans) ; les couleurs saturées gardent celles de f."""
+    """"Portra spirit" (Thomas, October 2026): rendering f (the Portra preset as Thomas adjusts it) pulled towards Thomas's scanned
+    Portras, with weight m['poids_film']: lightness brought percentile by percentile (exports → scans) and tint of the neutral
+    tones (a*, b* per lightness band, exports → scans); saturated colors keep those of f."""
     w = m['poids_film']
     xs, ys = np.r_[0, m['src'], 100], np.r_[0, m['dst'], 100]
     centres = np.array(m['tranches_centres'])
@@ -212,21 +212,21 @@ def toutes(status_a=None):
         out['KODACHROME'] = kodachrome(status_a)
     if PORTRA.exists():
         out['PORTRA'] = paires(PORTRA)
-        if TONALITE_SCANS.exists():   # option 2 : couleurs du preset Portra, tonalité des scans Portra retouchés de Thomas
+        if TONALITE_SCANS.exists():   # option 2: colors of the Portra preset, tonality of Thomas's retouched Portra scans
             t = json.loads(TONALITE_SCANS.read_text(encoding='utf-8'))
             out['PORTRA SCANS'] = remap_clarte(out['PORTRA'], t['src'], t['dst'])
-    if PORTRA_REGLE.exists():   # option 1 : le preset Portra avec les réglages habituels de Thomas, mesuré sur paires
+    if PORTRA_REGLE.exists():   # option 1: the Portra preset with Thomas's usual adjustments, measured on pairs
         out['PORTRA REGLE'] = paires(PORTRA_REGLE)
         if PORTRA_ESPRIT.exists():
             out['PORTRA ESPRIT'] = melange_film(out['PORTRA REGLE'], json.loads(PORTRA_ESPRIT.read_text(encoding='utf-8')))
     import os
-    spk = os.environ.get('D750_SPEKTRAFILM')   # tables d750_spektrafilm.py, hors du dépôt (usage personnel)
+    spk = os.environ.get('D750_SPEKTRAFILM')   # tables from d750_spektrafilm.py, outside the repository (personal use)
     if spk and (pathlib.Path(spk) / 'kodak_kodachrome_64.npz').exists():
         import d750_spektrafilm as sp
         t = pathlib.Path(spk) / 'kodak_kodachrome_64.npz'
         out['KODACHROME SPK'] = sp.cible(t)
-        out['KODACHROME VIF'] = sp.cible(t, chroma=1.2)   # choix de goût : +20 % de chroma, rien de mesuré
-        t = pathlib.Path(spk) / 'kodak_kodachrome_64_ev-0.5.npz'   # sous-exposée d'1/2 IL, pratique courante en diapo
+        out['KODACHROME VIF'] = sp.cible(t, chroma=1.2)   # choice of taste: +20% chroma, nothing measured
+        t = pathlib.Path(spk) / 'kodak_kodachrome_64_ev-0.5.npz'   # underexposed by 1/2 EV, common practice with slides
         if t.exists():
             out['KODACHROME DENSE'] = sp.cible(t)
     return out

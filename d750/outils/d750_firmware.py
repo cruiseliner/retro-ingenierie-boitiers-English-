@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Ouvrir le firmware officiel du D750 pour l'analyse statique (rien n'est modifié, rien n'est envoyé à un boîtier).
+"""Open the D750's official firmware for static analysis (nothing is modified, nothing is sent to a camera).
 
-  d750_firmware.py extraire <F-D750-V115M.dmg | D750_0115.bin> <dossier> [--tables Firmware.cs]
-        sort D750_0115.bin d'un .dmg (UDIF zlib, HFS+), le déchiffre et écrit ses modules (a…bin, b…bin)
-        (outils/references.sh installe tout et le fait pour un firmware posé dans le cache)
-  d750_firmware.py ptp <b1010_115a.bin>                 table des commandes PTP 0x90xx / 0x92xx / 0x94xx
-  d750_firmware.py dis <b1010_115a.bin> <adresse> [n]   désassemble n instructions Thumb (littéraux résolus)
-  d750_firmware.py appels <b1010_115a.bin> <adresse>…   BL / BLX qui visent ces adresses
+  d750_firmware.py extraire <F-D750-V115M.dmg | D750_0115.bin> <folder> [--tables Firmware.cs]
+        takes D750_0115.bin out of a .dmg (UDIF zlib, HFS+), decrypts it and writes its modules (a…bin, b…bin)
+        (outils/references.sh installs everything and does it for a firmware placed in the cache)
+  d750_firmware.py ptp <b1010_115a.bin>                 table of PTP commands 0x90xx / 0x92xx / 0x94xx
+  d750_firmware.py dis <b1010_115a.bin> <address> [n]   disassembles n Thumb instructions (literals resolved)
+  d750_firmware.py appels <b1010_115a.bin> <address>…   BL / BLX that target these addresses
 
-Firmware.cs (par défaut celui du cache de references.sh) : `firmware decode/firmware decode/Firmware.cs` de
-nikon-firmware-tools (github.com/simeonpilgrim), qui porte
-les trois tables XOR ; l'entête de 0x20 octets reste en clair, l'index des tables part du début du fichier, le répertoire
-(à 0x20, gros-boutiste : nombre, taille, puis 32 octets par module ; début compté depuis le début du fichier) suit
+Firmware.cs (by default the one in the references.sh cache): `firmware decode/firmware decode/Firmware.cs` from
+nikon-firmware-tools (github.com/simeonpilgrim), which carries
+the three XOR tables; the 0x20-byte header stays in clear, the index of the tables starts from the beginning of the file, the
+directory (at 0x20, big-endian: count, size, then 32 bytes per module; start counted from the beginning of the file) follows
 nikon-fw-key-tool (github.com/WonderLantern).
-La partie B se charge à 0x90020000 (nikon-firmware-tools, IDA_files/D750/D750_Setup_RAM_1.10.idc). dis : pip install capstone.
-Vérifié en octobre 2026 sur C 1.15 (sha256 du .bin 6c1dfadc…44859) et C 1.10.
+Part B loads at 0x90020000 (nikon-firmware-tools, IDA_files/D750/D750_Setup_RAM_1.10.idc). dis: pip install capstone.
+Verified in October 2026 on C 1.15 (sha256 of the .bin 6c1dfadc…44859) and C 1.10.
 """
 import binascii, os, plistlib, re, struct, sys, zlib, bz2
 
@@ -40,7 +40,7 @@ def dmg_vers_bin(chemin):
             img[pos:pos + len(bloc)] = bloc
     hplus = img.find(b'H+\x00\x04'); vol = hplus - 0x400
     taille_bloc = struct.unpack('>I', img[hplus + 0x28:hplus + 0x2c])[0]
-    for m in re.finditer(re.escape('_0'.encode('utf-16-be')), img):   # enregistrement du catalogue « D750_0nnn.bin »
+    for m in re.finditer(re.escape('_0'.encode('utf-16-be')), img):   # catalog record "D750_0nnn.bin"
         p = m.start() - 8
         n = struct.unpack('>H', img[p - 2:p])[0]
         nom = img[p:p + 2 * n].decode('utf-16-be', 'replace')
@@ -49,7 +49,7 @@ def dmg_vers_bin(chemin):
             taille = struct.unpack('>Q', img[r + 88:r + 96])[0]
             ext = [struct.unpack('>II', img[r + 104 + 8 * k:r + 112 + 8 * k]) for k in range(8)]
             return nom, b''.join(img[vol + s * taille_bloc:vol + (s + c) * taille_bloc] for s, c in ext if c)[:taille]
-    raise SystemExit('pas de D750_0nnn.bin dans le .dmg')
+    raise SystemExit('no D750_0nnn.bin in the .dmg')
 
 
 def dechiffrer(raw, firmware_cs):
@@ -69,7 +69,7 @@ def dechiffrer(raw, firmware_cs):
 
 
 def table_ptp(b):
-    """Entrées de 0x1C octets : code, sens des données (1 = vers l'hôte), ?, réception, contrôle, exécution, fin."""
+    """Entries of 0x1C bytes: code, data direction (1 = to the host), ?, reception, check, execution, end."""
     for i in range(0, len(b) - 0x1C, 4):
         w = struct.unpack('<7I', b[i:i + 0x1C])
         if w[0] >> 8 in (0x90, 0x92, 0x94) and all(p == 0 or BASE_B <= p < BASE_B + len(b) for p in w[3:]) and any(w[4:6]):
@@ -78,7 +78,7 @@ def table_ptp(b):
 
 def dis(b, adresse, n=60):
     try: import capstone
-    except ImportError: raise SystemExit(f'Capstone absent : lancer avec {CACHE}/venv/bin/python3 (installé par outils/references.sh)')
+    except ImportError: raise SystemExit(f'Capstone missing: run with {CACHE}/venv/bin/python3 (installed by outils/references.sh)')
     md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_THUMB); md.detail = True
     a = adresse & ~1
     for ins in md.disasm(b[a - BASE_B:a - BASE_B + 4 * n], a):
@@ -112,13 +112,13 @@ if __name__ == '__main__':
     if '--tables' in a:
         k = a.index('--tables'); tables = a[k + 1]; del a[k:k + 2]
     if len(a) == 3 and a[0] == 'extraire':
-        if not os.path.exists(tables): raise SystemExit(f'tables XOR introuvables ({tables}) : lancer bash outils/references.sh')
+        if not os.path.exists(tables): raise SystemExit(f'XOR tables not found ({tables}): run bash outils/references.sh')
         if a[1].lower().endswith('.dmg'): nom, raw = dmg_vers_bin(a[1])
         else: nom, raw = os.path.basename(a[1]), open(a[1], 'rb').read()
         os.makedirs(a[2], exist_ok=True)
         open(os.path.join(a[2], nom), 'wb').write(raw)
         for m, contenu in dechiffrer(raw, tables):
-            crc = 'CRC bon' if binascii.crc_hqx(contenu, 0) == 0 else 'CRC FAUX : déchiffrement raté'   # CRC16 0x1021 final, gros-boutiste
+            crc = 'CRC good' if binascii.crc_hqx(contenu, 0) == 0 else 'WRONG CRC: decryption failed'   # CRC16 0x1021 at the end, big-endian
             print(m, len(contenu), crc); open(os.path.join(a[2], m), 'wb').write(contenu)
     elif len(a) == 2 and a[0] == 'ptp':
         for adr, w in table_ptp(open(a[1], 'rb').read()): print('%04x @%08x ' % (w[0], adr) + ' '.join('%08x' % x for x in w[1:]))

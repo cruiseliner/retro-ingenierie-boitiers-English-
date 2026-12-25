@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Rendus d'autres boîtiers (HNCS, Positive Film, Classic Chrome…) mesurés sur des paires RAW+JPEG et
-ramenés à ce que le D40 sait faire : matrice 3x3 + courbe.
+"""Renderings of other cameras (HNCS, Positive Film, Classic Chrome…) measured on RAW+JPEG pairs and
+reduced to what the D40 can do: 3x3 matrix + curve.
 
-Référence : paires RAW+JPEG du boîtier (JPEG sorti du boîtier, pas un export Lightroom). Le RAW,
-développé en XYZ D65 linéaire par LibRaw (matrice du boîtier connue de LibRaw, balance du boîtier),
-donne la couleur de la scène ; le JPEG donne ce que le rendu en fait (espace lu dans son profil ICC :
-Display P3 pour le X2D II, sRGB sinon). Échantillons : blocs uniformes du centre de l'image.
+Reference: RAW+JPEG pairs from the camera (JPEG out of the camera, not a Lightroom export). The RAW,
+developed into linear XYZ D65 by LibRaw (camera matrix known to LibRaw, camera white balance),
+gives the color of the scene; the JPEG gives what the rendering makes of it (space read in its ICC profile:
+Display P3 for the X2D II, sRGB otherwise). Samples: uniform blocks from the center of the image.
 
-Modèle ajusté (ΔE2000, perte robuste) : code sRGB = T(K · XYZ · g_image), K matrice 3x3, T courbe
-croissante partagée par les trois canaux, g_image un gain par photo (les boîtiers règlent la
-luminosité photo par photo ; le D40 garde son exposition). Sortie en sRGB.
+Fitted model (ΔE2000, robust loss): sRGB code = T(K · XYZ · g_image), K 3x3 matrix, T increasing curve
+shared by the three channels, g_image one gain per photo (cameras set the
+brightness photo by photo; the D40 keeps its exposure). Output in sRGB.
 
-Pour le D40 : matrice firmware = K · M_D40, M_D40 = caméra équilibrée → XYZ D65 calculée sur ses
-sensibilités spectrales (matrices_spectrales.py). Courbe : T, étirée pour qu'un gris rendu 118/255 par
-la courbe de référence du D40 garde ce rendu (même exposition ; la luminosité propre au rendu n'est
-pas mesurable par paires, chaque boîtier ayant sa mesure), écrite au format des courbes intégrées.
+For the D40: firmware matrix = K · M_D40, M_D40 = balanced camera → XYZ D65 computed from its
+spectral sensitivities (matrices_spectrales.py). Curve: T, stretched so that a gray rendered at 118/255 by
+the D40's reference curve keeps that rendering (same exposure; the brightness specific to the rendering
+cannot be measured from pairs, as each camera has its own metering), written in the format of the built-in curves.
 
-  rendus.py extraire <liste.tsv : RAW<tab>JPEG, ou RAW<tab>- pour l'aperçu intégré> <dossier d'échantillons>
-  rendus.py ajuster <dossier d'échantillons> <camspec.txt> > recettes/mesures/<rendu>.json
-  rendus.py patch recettes/mesures/<rendu>.json [--groupe 0] > patchs/<rendu>-groupe0.json
-  rendus.py etage <dossier d’échantillons> <camspec.txt> [--lissage 1] [--borne-matrice 995] > <rendu>-etage.json
-      même modèle + l'étage à 16 secteurs de teinte du D40 (simulateur.etage, 64 valeurs) : ΔE2000 avant / après,
-      sur 3 images sur 4 (entraînement) et sur la 4e (tenue à part : seul le gain par image y est ajusté)
+  rendus.py extraire <list.tsv: RAW<tab>JPEG, or RAW<tab>- for the embedded preview> <samples folder>
+  rendus.py ajuster <samples folder> <camspec.txt> > recettes/mesures/<rendering>.json
+  rendus.py patch recettes/mesures/<rendering>.json [--groupe 0] > patchs/<rendering>-groupe0.json
+  rendus.py etage <samples folder> <camspec.txt> [--lissage 1] [--borne-matrice 995] > <rendering>-etage.json
+      same model + the D40's 16 hue sector stage (simulateur.etage, 64 values): ΔE2000 before / after,
+      on 3 images out of 4 (training) and on the 4th (held out: only the per-image gain is fitted on it)
   rendus.py --self-test
 """
 import argparse
@@ -87,11 +87,11 @@ def extraire(liste, sortie, F=8):
             x = rawpy.imread(raw).postprocess(half_size=True, output_color=rawpy.ColorSpace.XYZ, gamma=(1, 1),
                                               no_auto_bright=True, use_camera_wb=True, output_bps=16)
         except rawpy.LibRawError as e:
-            print('RAW illisible par LibRaw, écarté', raw, e)
+            print('RAW unreadable by LibRaw, discarded', raw, e)
             continue
         x = x.astype(np.float32) / 65535
         clip = red((x > 0.98).any(2)).any((1, 3))
-        if j_chemin == '-':  # aperçu intégré au RAW (3FR du X2D : rendu du boîtier, Display P3 sans profil)
+        if j_chemin == '-':  # preview embedded in the RAW (X2D 3FR: the camera's rendering, Display P3 without a profile)
             im = Image.open(io.BytesIO(rawpy.imread(raw).extract_thumb().data))
             espace, j_chemin = 'Display P3', raw
             out = os.path.join(sortie, os.path.splitext(os.path.basename(raw))[0] + '-apercu.npz')
@@ -101,7 +101,7 @@ def extraire(liste, sortie, F=8):
             im = Image.open(j_chemin)
             espace = espace_jpeg(im)
         j = ImageOps.exif_transpose(im).convert('RGB')
-        if j.width < x.shape[1] * 0.9:  # JPEG plus petit que le RAW : on ramène le RAW à sa taille
+        if j.width < x.shape[1] * 0.9:  # JPEG smaller than the RAW: the RAW is brought to its size
             from scipy.ndimage import zoom
             z = j.width / x.shape[1]
             x = np.clip(zoom(x, (z, z, 1), order=1), 0, 1)
@@ -109,16 +109,16 @@ def extraire(liste, sortie, F=8):
         f = round(j.width / x.shape[1])
         j = np.asarray(j.reduce(f) if f > 1 else j).astype(np.float32) / 255
         if (j.shape[1] > j.shape[0]) != (x.shape[1] > x.shape[0]):
-            print('orientation incohérente', j_chemin)
+            print('inconsistent orientation', j_chemin)
             continue
-        # le JPEG ne doit pas dépasser le RAW : on recadre son centre si besoin
+        # the JPEG must not extend beyond the RAW: its center is cropped if needed
         dy, dx = max(0, j.shape[0] - x.shape[0] + 2 * F), max(0, j.shape[1] - x.shape[1] + 2 * F)
         j = j[dy // 2:j.shape[0] - (dy - dy // 2), dx // 2:j.shape[1] - (dx - dx // 2)]
         xr, jr = red(x), red(j)
         xm, jm = xr.mean((1, 3)), jr.mean((1, 3))
         xs = xr[..., 1].std((1, 3)) / (xm[..., 1] + 1e-3)
         js = jr.mean(-1).std((1, 3)) / (jm.mean(-1) + 1e-2)
-        # recalage : le JPEG est un peu recadré, on cherche le décalage sur la luminance log
+        # registration: the JPEG is slightly cropped, the shift is searched on log luminance
         A, B = np.log(xm[..., 1] + 1e-4), np.log(jm.mean(-1) + 1e-3)
         H, W = B.shape
         cy, cx = (A.shape[0] - H) // 2, (A.shape[1] - W) // 2
@@ -135,7 +135,7 @@ def extraire(liste, sortie, F=8):
                 if c > best[0]:
                     best = (c, dy, dx)
         c, dy, dx = best
-        # zone commune aux deux images (le décalage peut faire sortir le JPEG du RAW d'un bloc)
+        # area common to both images (the shift may push the JPEG out of the RAW by one block)
         y0, x0 = cy + dy, cx + dx
         ya, yb = max(0, -y0), min(H, A.shape[0] - y0)
         xa, xb = max(0, -x0), min(W, A.shape[1] - x0)
@@ -143,12 +143,12 @@ def extraire(liste, sortie, F=8):
         jm, js = jm[ya:yb, xa:xb], js[ya:yb, xa:xb]
         ok = (S < 0.04) & (js < 0.04) & ~C & (jm.max(-1) < 0.985) & (X[..., 1] > 1e-4)
         yy, xx = np.mgrid[ya:yb, xa:xb]
-        ok &= ((yy - H / 2) / H) ** 2 + ((xx - W / 2) / W) ** 2 < 0.16  # centre : ni vignetage ni distorsion
+        ok &= ((yy - H / 2) / H) ** 2 + ((xx - W / 2) / W) ** 2 < 0.16  # center: neither vignetting nor distortion
         if c < 0.9:
-            print('recalage douteux, écarté', j_chemin, f'{c:.2f}')
+            print('doubtful registration, discarded', j_chemin, f'{c:.2f}')
             continue
         np.savez(out, X=X[ok], J=jm[ok], corr=c, espace=espace)
-        print(os.path.basename(j_chemin), espace, f'corrélation {c:.3f}, {ok.sum()} blocs', flush=True)
+        print(os.path.basename(j_chemin), espace, f'correlation {c:.3f}, {ok.sum()} blocks', flush=True)
 
 
 def courbe(p, v):
@@ -165,8 +165,8 @@ def charger(dossier, par_image=1000, graine=0):
         d = np.load(f)
         s = rng.choice(len(d['X']), min(len(d['X']), par_image), replace=False)
         X.append(d['X'][s]); J.append(d['J'][s]); I.append(np.full(len(s), k))
-        E.add(str(d['espace']) if 'espace' in d else 'Display P3')  # premiers échantillons HNCS : P3
-    assert len(E) == 1, f'espaces mélangés : {E}'
+        E.add(str(d['espace']) if 'espace' in d else 'Display P3')  # first HNCS samples: P3
+    assert len(E) == 1, f'mixed spaces: {E}'
     return np.concatenate(X).astype(float), np.concatenate(J).astype(float), np.concatenate(I), fs, E.pop()
 
 
@@ -184,31 +184,31 @@ def ajuster(dossier, camspec):
 
     f = lambda q: (lab(q, X, I) - cible).ravel()
     q = np.r_[(SRGB.matrix_XYZ_to_RGB * 3).ravel(), np.zeros(NK)]
-    q = least_squares(f, q, loss='soft_l1', f_scale=3, max_nfev=300).x       # 1) sans gains
-    q = least_squares(f, np.r_[q, np.zeros(nI)], loss='soft_l1', f_scale=3, max_nfev=300).x  # 2) avec
-    med = np.median(q[9 + NK:])  # gain médian = 1 (luminosité moyenne de HNCS), reporté dans K
+    q = least_squares(f, q, loss='soft_l1', f_scale=3, max_nfev=300).x       # 1) without gains
+    q = least_squares(f, np.r_[q, np.zeros(nI)], loss='soft_l1', f_scale=3, max_nfev=300).x  # 2) with
+    med = np.median(q[9 + NK:])  # median gain = 1 (mean brightness of HNCS), carried over into K
     q[:9] *= np.exp(med)
     q[9 + NK:] -= med
     e = colour.delta_E(lab(q, X, I), cible, method='CIE 2000')
     K = q[:9].reshape(3, 3)
-    # D40 : caméra équilibrée → XYZ D65 (sensibilités EPFL), puis K
+    # D40: balanced camera → XYZ D65 (EPFL sensitivities), then K
     sens = ms.lire_camspec(camspec)
     rgb, xyz, _ = ms.donnees(sens, 'D65')
     M = ms.ajuster(rgb, xyz)
     KM = K @ M
-    blanc = KM.sum(1)  # sortie de K·M pour le blanc parfait (1, 1, 1)
+    blanc = KM.sum(1)  # output of K·M for perfect white (1, 1, 1)
     g_blanc = blanc.mean()
-    # transfert : même rendu de la ColorChecker par le D40 qu'à partir de son XYZ exact
+    # transfer: same rendering of the ColorChecker by the D40 as from its exact XYZ
     ref = lab(np.r_[q[:9 + NK]], xyz, np.zeros(24, int))
     d40 = lab(np.r_[KM.ravel(), q[9:9 + NK]], rgb, np.zeros(24, int))
     e_transfert = colour.delta_E(d40, ref, method='CIE 2000')
     v = np.linspace(0, 1, 4096)
-    # en dessous du 1er centile des blocs mesurés, la courbe n'est pas mesurée : droite jusqu'au noir
+    # below the 1st percentile of the measured blocks, the curve is not measured: straight line down to black
     x0 = float(np.percentile((X @ K.T * np.exp(q[9 + NK:])[I][:, None]).mean(1), 1)) / g_blanc
     T = courbe(q[9:9 + NK], v * g_blanc)
     T = np.where(v < x0, v / x0 * np.interp(x0, v, T), T)
     return {
-        'source': f'{nI} paires RAW+JPEG ({dossier}), JPEG {espace}, {len(X)} blocs ; D40 : camspec (Jiang et al. 2013)',
+        'source': f'{nI} RAW+JPEG pairs ({dossier}), JPEG {espace}, {len(X)} blocks; D40: camspec (Jiang et al. 2013)',
         'ajustement_dE2000': {'mediane': round(float(np.median(e)), 2), 'moyenne': round(float(e.mean()), 2),
                               'centile_90': round(float(np.percentile(e, 90)), 2)},
         'gains_par_image_IL': {os.path.basename(f)[:-4]: round(float(g / np.log(2)), 2) for f, g in zip(fs, q[9 + NK:])},
@@ -218,14 +218,14 @@ def ajuster(dossier, camspec):
         'teinte_du_blanc': (blanc / g_blanc).round(4).tolist(),
         'gain_blanc': round(float(g_blanc), 5),
         'transfert_colorchecker_dE2000': {'moyenne': round(float(e_transfert.mean()), 2), 'max': round(float(e_transfert.max()), 2)},
-        # courbe en entrée 0..1 = sortie de matrice_D40 (blanc = 1) ; T(gain_blanc · teinte · v)
+        # curve with input 0..1 = output of matrice_D40 (white = 1); T(gain_blanc · teinte · v)
         'entree_min_mesuree': round(x0, 5),
         'courbe': T.round(6).tolist(),
     }
 
 
-# --- Étage à 16 secteurs (V1, octobre 2026) -----------------------------------------------------------------
-BORNES_T = {'diag': (0.6, 1.6), 'croise': (-0.4, 0.4)}  # t1, t4 / 256 et t2, t3 / 256 : pas de « sapin de Noël »
+# --- 16-sector stage (V1, October 2026) ---------------------------------------------------------------------
+BORNES_T = {'diag': (0.6, 1.6), 'croise': (-0.4, 0.4)}  # t1, t4 / 256 and t2, t3 / 256: no "Christmas tree"
 
 
 def _sim():
@@ -238,7 +238,7 @@ def _lab_srgb(v):
 
 
 def declinaisons():
-    """F₁₃⁻¹ · F_n pour les 6 emplacements de balance IIIa (12 à 17) : la matrice livrée à l'emplacement n vaut
+    """F₁₃⁻¹ · F_n for the 6 IIIa white balance slots (12 to 17): the matrix delivered in slot n is
     M_D40 · F₁₃⁻¹ · F_n (recettes_v1.decliner)."""
     sm = _sim()
     F, _ = sm.tables(sm.firmware())
@@ -246,8 +246,8 @@ def declinaisons():
 
 
 def penalite_matrice(K, M, A, borne, poids):
-    """Coefficients (échelle 512) des 6 matrices déclinées de K·M (lignes ramenées au blanc) au-delà de `borne` :
-    résidus poids · max(0, |c| − borne), nuls sous la borne."""
+    """Coefficients (scale 512) of the 6 matrices derived from K·M (rows brought back to white) beyond `borne`:
+    residuals poids · max(0, |c| − borne), zero under the limit."""
     KM = K @ M
     D = KM / KM.sum(1)[:, None]
     c = 512 * np.concatenate([(D @ a).ravel() for a in A])
@@ -255,13 +255,13 @@ def penalite_matrice(K, M, A, borne, poids):
 
 
 def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterations=200, borne_matrice=None):
-    """Ajuste K (3x3), la courbe T (NK nœuds) et un jeu de 64 valeurs de l'étage, plus un gain par image :
-    code sRGB = étage(T(K · XYZ · g_image)). Régularisation : écart entre secteurs voisins (t/256, poids `lissage`)
-    et rappel vers le neutre (poids lissage/5), en racine du nombre d'échantillons pour rester à l'échelle des ΔE.
-    Données : 3 images sur 4 en entraînement, la 4e tenue à part (on n'y ajuste que son gain).
-    borne_matrice : |coefficient| maximal (échelle 512) des 6 matrices déclinées pour le D40 ; le registre de la puce
-    n'accepte que 10 bits + signe (≤ 1 023). Contrainte par pénalité, dans toutes les passes ; la saturation que la
-    matrice ne peut plus porter passe à la courbe et à l'étage."""
+    """Fits K (3x3), the curve T (NK nodes) and a set of 64 values for the stage, plus one gain per image:
+    sRGB code = stage(T(K · XYZ · g_image)). Regularization: difference between neighboring sectors (t/256, weight `lissage`)
+    and pull towards neutral (weight lissage/5), times the root of the number of samples to stay on the scale of the ΔE.
+    Data: 3 images out of 4 for training, the 4th held out (only its gain is fitted on it).
+    borne_matrice: maximum |coefficient| (scale 512) of the 6 matrices derived for the D40; the chip's register
+    accepts only 10 bits + sign (≤ 1,023). Constraint by penalty, in every pass; the saturation that the
+    matrix can no longer carry goes to the curve and the stage."""
     from scipy.optimize import least_squares
     from scipy.sparse import lil_matrix
     sm = _sim()
@@ -269,7 +269,7 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
     cible = colour.XYZ_to_Lab(colour.RGB_to_XYZ(eotf(J), colour.RGB_COLOURSPACES[espace], D65), D65)
     test_img = np.arange(len(fs)) % 4 == 3
     tr, te = ~test_img[I], test_img[I]
-    ordre = np.argsort(sm.NOEUDS)  # voisins en angle
+    ordre = np.argsort(sm.NOEUDS)  # neighbors in angle
     neutre = np.array(sm.NEUTRE, float) / 256
 
     def sortie(K, pc, jeu, X, g):
@@ -303,7 +303,7 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
         return penalite_matrice(q[:9].reshape(3, 3), M, A, borne_matrice, np.sqrt(n))
 
     imgs_tr = np.flatnonzero(~test_img)
-    # 1re passe sans gain par image (comme ajuster()), sinon des images partent loin et ne reviennent pas
+    # 1st pass without per-image gain (like ajuster()), otherwise some images drift far away and do not come back
     def ajuste_global():
         Xs, cs = X[tr], cible[tr]
         f = lambda q: np.r_[(_lab_srgb(sortie(q[:9].reshape(3, 3), q[9:], None, Xs, np.ones(len(Xs)))) - cs).ravel(), pen(q, len(Xs))]
@@ -311,8 +311,8 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
         return least_squares(f, q0, loss='soft_l1', f_scale=3, max_nfev=iterations).x
 
     def ajuste(avec_etage, q0=None, poids=None):
-        """Sans étage : perte robuste (soft_l1). Avec étage : moindres carrés pondérés (poids robustes tirés de
-        l'ajustement sans étage), pour que la régularisation reste quadratique (voisins lisses, pas de marches)."""
+        """Without the stage: robust loss (soft_l1). With the stage: weighted least squares (robust weights taken from
+        the fit without the stage), so that the regularization stays quadratic (smooth neighbors, no steps)."""
         imgs = imgs_tr
         Xs, Is, cs = X[tr], I[tr], cible[tr]
         n = len(Xs)
@@ -330,7 +330,7 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
                 b = BORNES_T['diag' if k in (0, 3) else 'croise']
                 lb[9 + NK + 16 * k:9 + NK + 16 * k + 16], ub[9 + NK + 16 * k:9 + NK + 16 * k + 16] = b
             q0 = np.clip(q0, lb + 1e-9, ub - 1e-9)
-        # parcimonie : le gain d'une image ne touche que ses échantillons
+        # sparsity: the gain of an image touches only its own samples
         nr = 3 * n + (len(regul(q0[9 + NK:9 + NK + 64], n)) if avec_etage else 0) + len(pen(q0, n))
         S = lil_matrix((nr, len(q0)), dtype=int)
         S[:, :ng] = 1
@@ -343,7 +343,7 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
         return r.x
 
     def ecart_test(q, avec_etage):
-        """Tenue à part : modèle figé, seul le gain de chaque image testée est ajusté (exposition)."""
+        """Held out: frozen model, only the gain of each tested image is fitted (exposure)."""
         from scipy.optimize import minimize_scalar
         imgs = np.flatnonzero(test_img)
         es = []
@@ -366,12 +366,12 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
 
     q_av = ajuste(False, np.r_[ajuste_global(), np.zeros(len(imgs_tr))])
     e_av = np.linalg.norm(_lab_srgb(modele(q_av, False, X[tr], I[tr], imgs_tr)[0]) - cible[tr], axis=1)
-    poids = (1 + (e_av / 3) ** 2) ** -0.25  # poids IRLS de la perte soft_l1 (f_scale 3)
+    poids = (1 + (e_av / 3) ** 2) ** -0.25  # IRLS weights of the soft_l1 loss (f_scale 3)
     q_ap = ajuste(True, np.r_[q_av[:9 + NK], neutre, q_av[9 + NK:]], poids)
     stats = lambda e: {'mediane': round(float(np.median(e)), 2), 'centile_90': round(float(np.percentile(e, 90)), 2)}
     res = {'avant': {'entrainement': stats(ecart_train(q_av, False)), 'tenu_a_part': stats(ecart_test(q_av, False))},
            'apres': {'entrainement': stats(ecart_train(q_ap, True)), 'tenu_a_part': stats(ecart_test(q_ap, True))}}
-    # transfert au D40, comme ajuster() : matrice K·M_D40 (lignes = blanc), courbe T(gain_blanc · v)
+    # transfer to the D40, like ajuster(): matrix K·M_D40 (rows = white), curve T(gain_blanc · v)
     K = q_ap[:9].reshape(3, 3); pc = q_ap[9:9 + NK]; jeu = q_ap[9 + NK:9 + NK + 64]
     KM = K @ M
     blanc = KM.sum(1); g_blanc = blanc.mean()
@@ -381,12 +381,12 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
     v = np.linspace(0, 1, 4096)
     T = courbe(pc, v * g_blanc)
     T = np.where(v < x0, v / x0 * np.interp(x0, v, T), T)
-    # transfert ColorChecker avec l'étage
+    # ColorChecker transfer with the stage
     ref = _lab_srgb(sortie(K, pc, jeu, xyz, np.ones(24)))
     d40 = _lab_srgb(sortie(KM, pc, jeu, rgb, np.ones(24)))
     e_tr = colour.delta_E(d40, ref, method='CIE 2000')
     jeu_int = np.round(jeu * 256).astype(int)
-    return {'source': f'{len(fs)} paires ({dossier}), JPEG {espace} ; tenues à part : 1 image sur 4 ({int(test_img.sum())})',
+    return {'source': f'{len(fs)} pairs ({dossier}), JPEG {espace}; held out: 1 image out of 4 ({int(test_img.sum())})',
             'lissage': lissage, 'borne_matrice': borne_matrice, 'dE2000': res,
             'coef_max_declines': int(np.ceil(np.abs(512 * np.concatenate([(KM / blanc[:, None] @ a).ravel() for a in A])).max())),
             'transfert_colorchecker_dE2000': {'moyenne': round(float(e_tr.mean()), 2), 'max': round(float(e_tr.max()), 2)},
@@ -398,10 +398,10 @@ def ajuster_etage(dossier, camspec, lissage=1.0, par_image=600, graine=0, iterat
 
 
 def noter_courbes_d40(dossier, mesure, courbes, seuil=2 ** -1.5):
-    """ΔE2000 d'un ajustement `rendus.py etage` (mesure = son JSON, avec 'parametres') quand on remplace sa courbe
-    par des courbes au format D40 (4 096 valeurs 0..4095, entrée = sortie de la matrice D40, blanc capteur = 1),
-    par exemple la même avec une épaule. Retour : {nom: {entrainement, tenu_a_part} × {tout, hors_hautes_lumieres}},
-    « hautes lumières » = un canal au-dessus de `seuil` (−1,5 IL sous la pleine échelle) à l'entrée de la courbe."""
+    """ΔE2000 of a `rendus.py etage` fit (mesure = its JSON, with 'parametres') when its curve is replaced
+    by curves in D40 format (4,096 values 0..4095, input = output of the D40 matrix, sensor white = 1),
+    for example the same one with a shoulder. Returns: {name: {entrainement, tenu_a_part} × {tout, hors_hautes_lumieres}},
+    "highlights" = one channel above `seuil` (−1.5 EV below full scale) at the input of the curve."""
     from scipy.optimize import minimize_scalar
     sm = _sim()
     pa = mesure['parametres']
@@ -410,7 +410,7 @@ def noter_courbes_d40(dossier, mesure, courbes, seuil=2 ** -1.5):
     K, pc, jeu = np.array(pa['K']), np.array(pa['courbe_noeuds']), np.array(pa['etage']) * 256
     test = np.zeros(len(fs), bool); test[pa['images_tenues_a_part']] = True
     g = np.ones(len(fs)); g[~test] = np.exp(pa['gains'])
-    # facteur d'échelle entre l'entrée de T (ajustement) et celle de la courbe D40 : T(x) = C(x / S) / 4095
+    # scale factor between the input of T (fit) and that of the D40 curve: T(x) = C(x / S) / 4095
     C0 = np.asarray(courbes[next(iter(courbes))], float)
     xs = np.geomspace(0.05, 0.6, 50)
     T0 = courbe(pc, xs)
@@ -418,7 +418,7 @@ def noter_courbes_d40(dossier, mesure, courbes, seuil=2 ** -1.5):
     v = np.arange(4096) / 4095
     sortie = lambda C, Xs, gs: sm.etage(np.interp(np.clip((Xs @ K.T) * gs[:, None] / S, 0, 1), v, np.asarray(C, float) / 4095), jeu)
     lab = lambda o: colour.XYZ_to_Lab(colour.RGB_to_XYZ(eotf(np.clip(o, 0, 1)), SRGB, D65), D65)
-    # gains des images tenues à part : ajustés avec la première courbe, puis gardés (on isole l'effet de la courbe)
+    # gains of the held-out images: fitted with the first curve, then kept (the effect of the curve is isolated)
     for k in np.flatnonzero(test):
         m = I == k
         if m.any():
@@ -441,8 +441,8 @@ def patch(chemin_mesure, groupe=0):
     fw = courbes.courbes(b)
     ref = np.array(fw[G['reference']], float)
     T = np.array(m['courbe']) * 4095
-    # même exposition que le D40 : un gris que la courbe de référence rend 118/255 (le gris 18 % en sRGB)
-    # garde ce rendu ; T est étirée en entrée pour passer par ce point, sa forme (le contraste) reste HNCS.
+    # same exposure as the D40: a gray that the reference curve renders at 118/255 (18% gray in sRGB)
+    # keeps that rendering; T is stretched at the input to go through that point, its shape (the contrast) stays HNCS.
     v = np.arange(4096) / 4095
     gris = 118 / 255 * 4095
     k = int(np.searchsorted(ref, gris))
@@ -451,7 +451,7 @@ def patch(chemin_mesure, groupe=0):
     patchs, ecarts = [], []
     pt = lambda adr, avant, apres: {'offset': hex(adr - courbes.BASE), 'avant': {'hex': avant.hex()}, 'apres': {'hex': apres.hex()}}
     for n in G['courbes']:
-        cible = np.clip(etire + (np.array(fw[n], float) - ref), 0, 4095)  # garde l'écart des crans de tonalité
+        cible = np.clip(etire + (np.array(fw[n], float) - ref), 0, 4095)  # keeps the difference between the tone steps
         cible = np.maximum.accumulate(cible)
         y0, y1, octets, ecart, y = courbes.encoder(list(cible))
         ecarts.append(ecart)
@@ -460,15 +460,15 @@ def patch(chemin_mesure, groupe=0):
                    pt(a1, courbes.lire(b, a1), bytes([y1]))]
     mat = np.array(m['matrice_D40'])
     entiers = np.round(mat * 512).astype(int)
-    entiers[:, 1] += 512 - entiers.sum(1)  # lignes = 512 exactement (le blanc reste blanc)
+    entiers[:, 1] += 512 - entiers.sum(1)  # rows = exactly 512 (white stays white)
     neuf = struct.pack('>9h', *entiers.ravel())
     for n in G['matrices']:
         a = ms.MATRICES + 18 * n
         patchs.append(pt(a, courbes.lire(b, a, 18), neuf))
-    return {'description': f"{pathlib.Path(chemin_mesure).stem} en mode couleur {['Ia', 'II', 'IIIa'][groupe]} : matrices {G['matrices'].start}-{G['matrices'].stop - 1} = {entiers.tolist()} ; courbes {G['courbes'].start}-{G['courbes'].stop - 1} = "
-                           f"HNCS + écart des crans de tonalité du D40, gris 118/255 à l'entrée {k}/4095 comme la courbe "
-                           f"{G['reference']} ; écart d'encodage max {max(ecarts):.1f}/4095 ; ajustement "
-                           f"{m['ajustement_dE2000']}, transfert ColorChecker {m['transfert_colorchecker_dE2000']}",
+    return {'description': f"{pathlib.Path(chemin_mesure).stem} in color mode {['Ia', 'II', 'IIIa'][groupe]}: matrices {G['matrices'].start}-{G['matrices'].stop - 1} = {entiers.tolist()}; curves {G['courbes'].start}-{G['courbes'].stop - 1} = "
+                           f"HNCS + difference between the D40's tone steps, gray 118/255 at input {k}/4095 like curve "
+                           f"{G['reference']}; max encoding difference {max(ecarts):.1f}/4095; fit "
+                           f"{m['ajustement_dE2000']}, ColorChecker transfer {m['transfert_colorchecker_dE2000']}",
             'patchs': patchs}
 
 
@@ -485,9 +485,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('action', nargs='?', choices=['extraire', 'ajuster', 'patch', 'etage'])
     ap.add_argument('--lissage', type=float, default=1.0)
-    ap.add_argument('--borne-matrice', type=float, help='|coef| max des matrices déclinées, échelle 512 (registre : 1 023)')
+    ap.add_argument('--borne-matrice', type=float, help='max |coef| of the derived matrices, scale 512 (register: 1,023)')
     ap.add_argument('args', nargs='*')
-    ap.add_argument('--groupe', type=int, default=0, help='mode couleur : 0 Ia, 1 II, 2 IIIa (celui du préréglage Normal)')
+    ap.add_argument('--groupe', type=int, default=0, help='color mode: 0 Ia, 1 II, 2 IIIa (that of the Normal preset)')
     ap.add_argument('--self-test', action='store_true')
     a = ap.parse_args()
     if a.self_test:

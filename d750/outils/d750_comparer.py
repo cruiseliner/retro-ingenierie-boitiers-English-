@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Comparaison en images : pour chaque vue d'un lot photographié avec un Picture Control (v0 ou v1), la cible du profil,
-le rendu prévu par le modèle pour la recette v1, et le JPEG réel du boîtier, sur la même scène (le NEF de la vue).
+"""Comparison in images: for each shot of a batch photographed with a Picture Control (v0 or v1), the profile's target,
+the rendering predicted by the model for the v1 recipe, and the real camera JPEG, on the same scene (the shot's NEF).
 
-  d750_comparer.py <dossier du lot (plan.json, rangees/)> <résultats (modele.json)> <status_A/> <sortie/>
+  d750_comparer.py <batch folder (plan.json, rangees/)> <results (modele.json)> <status_A/> <output/>
                    [--vues "CHROME V0,KODACHROME V1,..."]
 
-Pour chaque vue : <sortie>/NN-NOM.png (trois panneaux et carte des écarts du boîtier à la cible) ; <sortie>/planche.png
-(toutes les vues, réduites) ; <sortie>/ecarts.json (ΔE2000 médian et p90 sur toute l'image : boîtier contre cible,
-prévu contre cible, boîtier contre prévu). Le preset acheté (Portra) est cherché dans D750_LOOKS.
+For each shot: <output>/NN-NAME.png (three panels and a map of the camera's differences from the target); <output>/planche.png
+(all the shots, reduced); <output>/ecarts.json (median ΔE2000 and p90 over the whole image: camera against target,
+predicted against target, camera against predicted). The purchased preset (Portra) is looked for in D750_LOOKS.
 
-La scène vue par la cible est celle que verrait le boîtier réglé à 5 600 K : si la vue a été prise avec une autre WB
-(Kodachrome à 5 000 K, Tri-X à 10 000 K), ses coefficients (dans le NEF) sont ramenés à ceux de 5 600 K.
+The scene seen by the target is the one the camera set to 5,600 K would see: if the shot was taken with another WB
+(Kodachrome at 5,000 K, Tri-X at 10,000 K), its coefficients (in the NEF) are brought back to those of 5,600 K.
 """
 import json
 import pathlib
@@ -25,9 +25,9 @@ import d750_blocs as db  # noqa: E402
 import d750_modele as dm  # noqa: E402
 
 RACINE = ICI.parent
-# lot 1 (d750_blocs.py) : JPEG → NEF demi-résolution, AF-S 28 mm f/1,8 G, contrôle de la distorsion actif
+# batch 1 (d750_blocs.py): JPEG → half-resolution NEF, AF-S 28 mm f/1.8 G, distortion control on
 GEOMETRIE_28MM = (1508.08096, 1008.04384, 0.50565, 0.00014, -0.01857, -0.21997, 0.60867)
-WB_5600 = np.array([2.01953125, 1.0, 1.2734375])   # WB_RBLevels du D750 à 5 600 K (vérifié sur les 179 vues d’octobre 2026)
+WB_5600 = np.array([2.01953125, 1.0, 1.2734375])   # WB_RBLevels of the D750 at 5,600 K (verified on the 179 shots of October 2026)
 PROFIL = {'PORTRA SCANS': 'PORTRA SCANS', 'PORTRA REGLE': 'PORTRA REGLE', 'KODACHROME': 'KODACHROME', 'CHROME': 'CLASSIC CHROME', 'CLASSIC CHROME': 'CLASSIC CHROME', 'CLASSIC NEG': 'CLASSIC NEG',
           'POSITIVE': 'POSITIVE', 'PORTRA': 'PORTRA', 'HASSELBLAD': 'HASSELBLAD', 'TRI-X': 'TRI-X', 'HP5': 'HP5', 'FP4': 'FP4'}
 V1 = {'KODACHROME': 'kodachrome-v1', 'CLASSIC CHROME': 'classic-chrome-v1', 'CLASSIC NEG': 'classic-neg-v1', 'POSITIVE': 'positive-v1',
@@ -35,7 +35,7 @@ V1 = {'KODACHROME': 'kodachrome-v1', 'CLASSIC CHROME': 'classic-chrome-v1', 'CLA
 
 
 def profil_de(nom):
-    """Profil d'une vue de recette (v0, v1, variante 5600K, Portra actuel) ; None pour les vues de calibration."""
+    """Profile of a recipe shot (v0, v1, 5600K variant, current Portra); None for the calibration shots."""
     n = nom.upper()
     if not (n.endswith(' V0') or n.endswith(' V1') or n.endswith('5600K') or n == 'PORTRA ACTUEL'):
         return None
@@ -55,8 +55,8 @@ def cibles(m, status_a):
 
 
 def projeter(p, q, W, H, rmax=0.7):
-    """JPEG → NEF demi-résolution (paramètres de d750_blocs.geometrie), distorsion figée au-delà de rmax : le polynôme
-    ajusté diverge vers les coins (rapport §1.2) ; le 28 mm n'a qu'environ 1 % de distorsion en barillet."""
+    """JPEG → half-resolution NEF (parameters of d750_blocs.geometrie), distortion frozen beyond rmax: the fitted
+    polynomial diverges towards the corners (report §1.2); the 28 mm has only about 1% of barrel distortion."""
     cj = np.array([W, H]) / 2
     nrm = np.hypot(*cj)
     u = (q - cj) / nrm
@@ -67,29 +67,29 @@ def projeter(p, q, W, H, rmax=0.7):
 
 
 def image_vue(dossier, k_vue, nom, pas=6):
-    """NEF de la vue rééchantillonné sur la grille du JPEG (un pixel sur `pas`), JPEG réduit, rayon, WB de la vue."""
+    """The shot's NEF resampled on the JPEG grid (one pixel in `pas`), reduced JPEG, radius, WB of the shot."""
     from scipy.ndimage import map_coordinates
     f = lambda e: str(pathlib.Path(dossier) / 'rangees' / f"{k_vue:02d}-{nom.replace(' ', '_')}.{e}")
     nef, wb, _ = db.nef_demi(f('NEF'))
     jp = db.jpeg(f('JPG'))
     p, proj, qual = db.geometrie(nef * wb, jp)
-    if qual['points'] < 200:   # scène peu texturée (visage) : géométrie complète du lot 1 (même boîtier, même 28 mm)
-        p, qual = np.array(GEOMETRIE_28MM), {**qual, 'geometrie': 'lot 1 (trop peu de points)'}
+    if qual['points'] < 200:   # scene with little texture (face): complete geometry of batch 1 (same camera, same 28 mm)
+        p, qual = np.array(GEOMETRIE_28MM), {**qual, 'geometrie': 'batch 1 (too few points)'}
     from scipy.ndimage import uniform_filter
-    nef = uniform_filter(nef, size=(pas // 2, pas // 2, 1))   # moyenne sur la zone de chaque pixel de sortie (bruit)
+    nef = uniform_filter(nef, size=(pas // 2, pas // 2, 1))   # average over the area of each output pixel (noise)
     H, W = jp.shape[:2]
     yy, xx = np.mgrid[pas // 2:H:pas, pas // 2:W:pas]
     q = projeter(p, np.c_[xx.ravel(), yy.ravel()], W, H)
     x = np.stack([map_coordinates(nef[..., c], [q[:, 1], q[:, 0]], order=1, mode='nearest') for c in range(3)], -1) * wb
-    j = uniform_filter(jp, size=(pas, pas, 1))[pas // 2:H:pas, pas // 2:W:pas].reshape(-1, 3) / 255   # même lissage que le NEF
+    j = uniform_filter(jp, size=(pas, pas, 1))[pas // 2:H:pas, pas // 2:W:pas].reshape(-1, 3) / 255   # same smoothing as the NEF
     cj = np.array([W, H]) / 2
     r = np.hypot(*((np.c_[xx.ravel(), yy.ravel()] - cj) / np.hypot(*cj)).T)
     return x.astype(float), j, r, xx.shape, wb, qual
 
 
 def vignetage_de(nef):
-    """Groupe de correction du vignetage de la vue (lu par exiftool) : None si le contrôle est coupé, sinon d'après
-    l'ouverture (modèle ajusté à f/1,8 et à f/5,6, objectif de 28 mm)."""
+    """Vignetting correction group of the shot (read by exiftool): None if the control is off, otherwise according to
+    the aperture (model fitted at f/1.8 and f/5.6, 28 mm lens)."""
     import subprocess
     r = json.loads(subprocess.run(['exiftool', '-j', '-VignetteControl', '-FNumber', nef], capture_output=True, text=True).stdout)[0]
     if str(r.get('VignetteControl', 'Off')) == 'Off':
@@ -119,12 +119,12 @@ def comparer(dossier, res, status_a, sortie, vues=None):
             continue
         x, j, r, forme, wb, qual = image_vue(dossier, v['numero'], nom)
         vig = vignetage_de(str(pathlib.Path(dossier) / 'rangees' / f"{v['numero']:02d}-{nom.replace(' ', '_')}.NEF"))
-        g = (wb / WB_5600) / (wb / WB_5600)[1]          # WB de la vue par rapport à 5 600 K
+        g = (wb / WB_5600) / (wb / WB_5600)[1]          # WB of the shot relative to 5,600 K
         x5600 = x / g
         lab_c = C[prof](da.scene_xyz(x5600, Mc, k, P['STANDARD']['vig'], r, vig))
         rec, _ = da.lut_recette(RACINE / 'recettes' / 'd750-v1' / 'usb' / f'{V1[prof]}.json')
-        # la vue v1 a été prise à la WB conseillée : sa propre WB est déjà dans x ; pour une vue v0 (5 600 K), on applique
-        # la WB conseillée de la recette v1 pour la prévision
+        # the v1 shot was taken at the recommended WB: its own WB is already in x; for a v0 shot (5,600 K), the
+        # recommended WB of the v1 recipe is applied for the prediction
         resume = {e['profil']: e for e in json.loads((RACINE / 'recettes' / 'd750-v1' / 'resume.json').read_text(encoding='utf-8'))}
         Kv1 = (resume.get(prof) or {}).get('kelvin') or 5600
         x_pred = x if 'V1' in nom.upper() else x5600 * da.gains_kelvin(Kv1, Mc)
@@ -142,9 +142,9 @@ def comparer(dossier, res, status_a, sortie, vues=None):
         im = lambda lab: Image.fromarray((np.clip(dm.lab_code(lab), 0, 1).reshape(h, w, 3) * 255).astype(np.uint8))
         carte = np.clip(e_jc / 10, 0, 1).reshape(h, w)
         carte = Image.fromarray((np.stack([carte, carte * 0.35, 1 - carte], -1) * 255).astype(np.uint8))
-        panneaux = [(f'Cible {prof.title()}', im(lab_c)), ('Rendu prévu, recette v1', im(lab_p)),
-                    (f'Boîtier : {nom}', Image.fromarray((j.reshape(h, w, 3) * 255).astype(np.uint8))),
-                    ('Écart boîtier / cible (bleu 0, rouge ≥ 10)', carte)]
+        panneaux = [(f'Target {prof.title()}', im(lab_c)), ('Predicted rendering, v1 recipe', im(lab_p)),
+                    (f'Camera: {nom}', Image.fromarray((j.reshape(h, w, 3) * 255).astype(np.uint8))),
+                    ('Camera / target difference (blue 0, red ≥ 10)', carte)]
         planche = Image.new('RGB', (2 * w + 30, 2 * h + 110), (252, 252, 251))
         d = ImageDraw.Draw(planche)
         for i, (titre, p_) in enumerate(panneaux):
@@ -152,7 +152,7 @@ def comparer(dossier, res, status_a, sortie, vues=None):
             planche.paste(p_, (ox, oy))
             d.text((ox, oy - 30), titre, fill=(20, 20, 20), font=police)
         bc, pc_ = row['boitier_contre_cible'], row['prevu_v1_contre_cible']
-        d.text((10, 2 * h + 80), f"ΔE2000 médian (p90) : boîtier / cible {bc['mediane']} ({bc['p90']}) ; prévu v1 / cible "
+        d.text((10, 2 * h + 80), f"Median ΔE2000 (p90): camera / target {bc['mediane']} ({bc['p90']}); v1 predicted / target "
                                  f"{pc_['mediane']} ({pc_['p90']})", fill=(60, 60, 60), font=police)
         f = sortie / f"{v['numero']:02d}-{nom.replace(' ', '_')}.png"
         planche.save(f)
