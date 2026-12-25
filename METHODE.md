@@ -1,88 +1,88 @@
-# La méthode, d'un boîtier à l'autre
+# The method, from one camera to another
 
-Ce document décrit la démarche suivie sur le D40 et le D750, écrite pour qu'une IA (ou une personne patiente) la rejoue sur un autre boîtier. Les deux cas réels servent d'exemples, avec leurs fichiers. La consigne de travail pour une IA est dans [`AGENTS.md`](AGENTS.md).
+This document describes the approach followed on the D40 and the D750, written so that an AI (or a patient person) can replay it on another camera. The two real cases serve as examples, with their files. The working instructions for an AI are in [`AGENTS.md`](AGENTS.md).
 
-Le but : **un JPEG sorti du boîtier aussi proche que possible d'un rendu qu'on aime**, mesuré, pas jugé à l'œil seul.
+The goal: **a straight-out-of-camera JPEG as close as possible to a look you love**, measured, not judged by eye alone.
 
-## 0. Ce que le boîtier laisse régler
+## 0. What the camera lets you set
 
-Tout commence par l'inventaire de ce qui est réglable, et par quelle voie. Trois familles, de la plus sûre à la plus risquée :
+Everything starts with an inventory of what can be adjusted, and by which route. Three families, from safest to riskiest:
 
-| Voie | Exemple | Ce qu'on peut changer | Risque |
+| Route | Example | What can be changed | Risk |
 |---|---|---|---|
-| **Réglages du menu** | recettes Fujifilm, Custom Image Pentax, Image Control Ricoh, Picture Control Nikon réglé à la main | quelques crans (saturation, teinte, contraste, netteté, filtre N&B) | aucun |
-| **Réglages par USB ou par fichier** | Picture Control du D750 par la commande PTP 0x90CD, fichiers `.NCP` sur la carte, courbe perso du D40 (0x90C6) | les mêmes, plus une courbe libre (257 points au D750), plus vite et sans erreur de saisie | très faible : un emplacement de l'utilisateur, effaçable |
-| **Firmware** | D40 : tables de matrices, de courbes et de secteurs de teinte, code des préréglages | presque tout ce que fait la chaîne de traitement d'image | réel : un boîtier qui ne démarre plus |
+| **Menu settings** | Fujifilm recipes, Pentax Custom Image, Ricoh Image Control, Nikon Picture Control set by hand | a few steps (saturation, hue, contrast, sharpness, B&W filter) | none |
+| **Settings over USB or by file** | D750 Picture Control through PTP command 0x90CD, `.NCP` files on the card, D40 custom curve (0x90C6) | the same, plus a free curve (257 points on the D750), faster and without typing errors | very low: a user slot, erasable |
+| **Firmware** | D40: tables of matrices, curves and hue sectors, preset code | almost everything the image processing chain does | real: a camera that no longer starts |
 
-Sources pour cet inventaire : le manuel, les menus du boîtier, la table des commandes USB (libgphoto2, documents du SDK du fabricant, le firmware lui-même), les projets existants (Nikon Hacker, Magic Lantern, Nikon Patch…). Exemples : [`d750/recherche/d750-picture-control-usb.md`](d750/recherche/d750-picture-control-usb.md) (format exact du bloc Picture Control, lu dans le firmware), [`d40/CARTE.md`](d40/CARTE.md) (carte du firmware du D40).
+Sources for this inventory: the manual, the camera menus, the table of USB commands (libgphoto2, the manufacturer's SDK documents, the firmware itself), existing projects (Nikon Hacker, Magic Lantern, Nikon Patch…). Examples: [`d750/recherche/d750-picture-control-usb.md`](d750/recherche/d750-picture-control-usb.md) (exact format of the Picture Control block, read in the firmware), [`d40/CARTE.md`](d40/CARTE.md) (map of the D40 firmware).
 
-**Règle** : prendre la voie la moins risquée qui suffit. Le D750 n'a jamais été modifié ; le D40 n'avait pas d'autre voie pour des couleurs (son mode Personnalisé ne règle que trois crans de saturation et une courbe).
+**Rule**: take the least risky route that is sufficient. The D750 was never modified; the D40 had no other route for colors (its Custom mode sets only three saturation steps and a curve).
 
-## 1. Choisir les cibles
+## 1. Choosing the targets
 
-Une cible est une fonction : couleur de la scène → couleur rendue. Il faut pouvoir la calculer pour n'importe quelle couleur. Les sources possibles, toutes utilisées ici :
+A target is a function: scene color → rendered color. You must be able to compute it for any color. The possible sources, all used here:
 
-| Source | Ce qu'on en tire | Exemples |
+| Source | What you get from it | Examples |
 |---|---|---|
-| **Paires RAW + JPEG d'un autre boîtier** | un modèle du rendu (matrice, courbe, correction par teinte) ajusté sur des milliers de zones | Hasselblad X2D (HNCS), Ricoh GR III (Positive), Fujifilm X-T4 (Classic Chrome) : [`d40/outils/rendus.py`](d40/outils/rendus.py), résultats dans [`d40/recettes/mesures/`](d40/recettes/mesures/) |
-| **LUT officielles** | le rendu lui-même, en 3D | LUT F-Log2 de Fujifilm pour Classic Chrome et Classic Neg ([`d750/outils/fuji_lut.py`](d750/outils/fuji_lut.py) ; les LUT se téléchargent chez Fujifilm) |
-| **Réglages Lightroom analysés** | un profil ou un preset appliqué à des RAW, exporté, puis mesuré sur les paires RAW + export | Tri-X et Portra d'après des profils du commerce ([`d40/outils/films_nb.py`](d40/outils/films_nb.py) `paires`, [`d750/outils/d750_cibles.py`](d750/outils/d750_cibles.py)) ; on publie le réglage calculé, jamais le profil |
-| **Scans de ses propres films** | la tonalité qu'on aime vraiment (centiles de clarté, dominante des neutres) | « esprit Portra » : couleurs d'un profil tirées vers mes scans de Portra 400 ; tonalité de mes scans de HP5 |
-| **Fiches techniques des films** | sensibilité spectrale, courbe caractéristique, colorants | Tri-X (Kodak F-4017), HP5+ et FP4+ (Ilford), Kodachrome (Kodak E-55) : [`d40/outils/films_nb.py`](d40/outils/films_nb.py), [`d750/outils/kodachrome.py`](d750/outils/kodachrome.py), extraction des courbes des PDF vectoriels par [`d750/outils/fiches_vectorielles.py`](d750/outils/fiches_vectorielles.py) |
-| **Simulateurs de films** | une cible spectrale complète, effets entre couches compris | spektrafilm pour la Kodachrome 64 ([`d750/outils/d750_spektrafilm.py`](d750/outils/d750_spektrafilm.py)) |
+| **RAW + JPEG pairs from another camera** | a model of the rendering (matrix, curve, per-hue correction) fitted on thousands of zones | Hasselblad X2D (HNCS), Ricoh GR III (Positive), Fujifilm X-T4 (Classic Chrome): [`d40/outils/rendus.py`](d40/outils/rendus.py), results in [`d40/recettes/mesures/`](d40/recettes/mesures/) |
+| **Official LUTs** | the rendering itself, in 3D | Fujifilm F-Log2 LUTs for Classic Chrome and Classic Neg ([`d750/outils/fuji_lut.py`](d750/outils/fuji_lut.py); the LUTs are downloaded from Fujifilm) |
+| **Analyzed Lightroom settings** | a profile or preset applied to RAW files, exported, then measured on the RAW + export pairs | Tri-X and Portra from commercial profiles ([`d40/outils/films_nb.py`](d40/outils/films_nb.py) `paires`, [`d750/outils/d750_cibles.py`](d750/outils/d750_cibles.py)); the computed setting is published, never the profile |
+| **Scans of your own films** | the tonality you really love (lightness percentiles, color cast of the neutrals) | "Portra spirit": colors of a profile pulled toward my Portra 400 scans; tonality of my HP5 scans |
+| **Film datasheets** | spectral sensitivity, characteristic curve, dyes | Tri-X (Kodak F-4017), HP5+ and FP4+ (Ilford), Kodachrome (Kodak E-55): [`d40/outils/films_nb.py`](d40/outils/films_nb.py), [`d750/outils/kodachrome.py`](d750/outils/kodachrome.py), extraction of the curves from vector PDFs by [`d750/outils/fiches_vectorielles.py`](d750/outils/fiches_vectorielles.py) |
+| **Film simulators** | a complete spectral target, inter-layer effects included | spektrafilm for Kodachrome 64 ([`d750/outils/d750_spektrafilm.py`](d750/outils/d750_spektrafilm.py)) |
 
-À noter pour chaque cible : d'où elle vient, sa licence, et ce qu'elle suppose (calage du gris, lumière). Deux cibles d'un même look peuvent différer : le Classic Chrome des JPEG du X-T4 et celui de la LUT de Fujifilm sont à 3,9 de ΔE l'un de l'autre. Choisir, et le dire.
+To note for each target: where it comes from, its license, and what it assumes (gray anchoring, light). Two targets for the same look can differ: the Classic Chrome of the X-T4 JPEGs and that of the Fujifilm LUT are 3.9 ΔE apart. Choose, and say so.
 
-## 2. Mesurer la scène
+## 2. Measuring the scene
 
-On compare des couleurs de **la scène réelle** rendues par le boîtier et par la cible. La scène se lit dans le RAW de la même photo :
+What is compared are colors of **the real scene** as rendered by the camera and by the target. The scene is read from the RAW of the same photo:
 
-1. **RAW linéaire** : noir soustrait, en fraction de la pleine échelle, balance des blancs de la vue ([`d750/outils/d750_blocs.py`](d750/outils/d750_blocs.py), `rawpy`).
-2. **Capteur → XYZ** : une matrice ajustée sur une mire photographiée par le même modèle (D750 : mire d'Imaging Resource, 164 plages, puis une racine-polynôme d'ordre 2 pour moins de biais sur les verts), ou calculée d'après les sensibilités spectrales du capteur (D40 : base camspec, Jiang et al. 2013, [`d40/outils/matrices_spectrales.py`](d40/outils/matrices_spectrales.py)).
-3. **Échelle d'exposition** : où tombe le gris de 18 % (D750 : 8,5 % de la pleine échelle) ; c'est elle qui permet de rendre la scène avec la courbe de la cible.
-4. **Zones uniformes** : le JPEG est recalé sur le RAW (points communs SIFT + RANSAC, distorsion radiale), puis découpé en blocs (24 × 24 px au D750) ; on garde les blocs uniformes des deux côtés et non écrêtés. Des milliers de blocs par vue, vue par vue.
+1. **Linear RAW**: black subtracted, as a fraction of full scale, white balance of the shot ([`d750/outils/d750_blocs.py`](d750/outils/d750_blocs.py), `rawpy`).
+2. **Sensor → XYZ**: a matrix fitted on a color chart photographed by the same model (D750: Imaging Resource chart, 164 patches, then an order-2 root polynomial for less bias on greens), or computed from the sensor's spectral sensitivities (D40: camspec database, Jiang et al. 2013, [`d40/outils/matrices_spectrales.py`](d40/outils/matrices_spectrales.py)).
+3. **Exposure scale**: where 18% gray falls (D750: 8.5% of full scale); this is what makes it possible to render the scene with the target's curve.
+4. **Uniform zones**: the JPEG is registered to the RAW (common SIFT points + RANSAC, radial distortion), then cut into blocks (24 × 24 px on the D750); blocks that are uniform on both sides and not clipped are kept. Thousands of blocks per shot, shot by shot.
 
-## 3. Le ΔE2000
+## 3. ΔE2000
 
-L'écart entre deux couleurs tel que l'œil le perçoit (CIE 2000) : 0 = identique. Repères : sous 1 invisible ; 1 à 2 visible côte à côte par un œil exercé ; 2 à 3 visible côte à côte ; 3 à 5 visible pour tous, même famille de rendu ; au-delà de 5, autre rendu.
+The difference between two colors as the eye perceives it (CIE 2000): 0 = identical. Reference points: under 1 invisible; 1 to 2 visible side by side to a trained eye; 2 to 3 visible side by side; 3 to 5 visible to everyone, same family of look; above 5, a different look.
 
-On donne toujours **la médiane** (la zone typique) et **le p90** (les 10 % de zones les plus difficiles, souvent les couleurs les plus vives), sur trois jeux de poids égal : des scènes variées, de la peau, une mire. Et on sépare toujours **prévu** (calculé par le modèle du boîtier) et **mesuré** (JPEG réellement sorti du boîtier).
+Always give **the median** (the typical zone) and **the p90** (the 10% most difficult zones, often the most vivid colors), over three equally weighted sets: varied scenes, skin, a color chart. And always separate **predicted** (computed by the camera model) from **measured** (JPEG that really came out of the camera).
 
-## 4. Modéliser le boîtier
+## 4. Modeling the camera
 
-Pour calculer un réglage, il faut savoir ce que le boîtier fait de chaque réglage. On le mesure, on ne le suppose pas :
+To compute a setting, you have to know what the camera does with each setting. Measure it, do not assume it:
 
-- **Séance d'essais pilotée** (D750) : l'ordinateur écrit un réglage d'essai dans un emplacement, déclenche, rapatrie NEF + JPEG, recommence ; 47 réglages en une séance, sans toucher le boîtier ([`d750/outils/d750_seance.py`](d750/outils/d750_seance.py) + [`d750_seance.swift`](d750/outils/d750_seance.swift)). Plusieurs scènes (couleurs vives, peau, lumière mêlée), ISO et balance fixes.
-- **Ajuster un modèle** sur ces paires : au D750, matrice 3 × 3, puis la même courbe sur R, V et B, puis gain et rotation de la chroma ; la courbe perso s'applique après, sur la luma seule ([`d750/outils/d750_modele.py`](d750/outils/d750_modele.py), [`d750_analyse.py`](d750/outils/d750_analyse.py)). Ce modèle redonne le JPEG à 0,7 à 1,3 de ΔE médian.
-- **Lire le firmware** quand il est accessible (D40) : courbes, matrices et tables décodées puis vérifiées en les réencodant à l'octet près ([`d40/outils/courbes.py`](d40/outils/courbes.py)), simulateur du JPEG à partir du NEF ([`d40/outils/simulateur.py`](d40/outils/simulateur.py)), sondes : un firmware « données seules » qui change une table de façon reconnaissable, photographié, pour établir ce que fait chaque table.
-- **Confronter chaque hypothèse** : une courbe identité redonne-t-elle la base ? Le modèle prédit-il un vrai réglage jamais vu ? Noter chaque fait avec son niveau de preuve : vérifié, probable, hypothèse.
+- **Driven test session** (D750): the computer writes a test setting to a slot, triggers the shutter, fetches NEF + JPEG, and starts again; 47 settings in one session, without touching the camera ([`d750/outils/d750_seance.py`](d750/outils/d750_seance.py) + [`d750_seance.swift`](d750/outils/d750_seance.swift)). Several scenes (vivid colors, skin, mixed light), fixed ISO and white balance.
+- **Fit a model** on these pairs: on the D750, a 3 × 3 matrix, then the same curve on R, G and B, then chroma gain and rotation; the custom curve applies afterwards, on luma only ([`d750/outils/d750_modele.py`](d750/outils/d750_modele.py), [`d750_analyse.py`](d750/outils/d750_analyse.py)). This model reproduces the JPEG to within a median ΔE of 0.7 to 1.3.
+- **Read the firmware** when it is accessible (D40): curves, matrices and tables decoded then verified by re-encoding them byte for byte ([`d40/outils/courbes.py`](d40/outils/courbes.py)), JPEG simulator from the NEF ([`d40/outils/simulateur.py`](d40/outils/simulateur.py)), probes: a "data-only" firmware that changes a table in a recognizable way, photographed, to establish what each table does.
+- **Challenge every hypothesis**: does an identity curve give back the base? Does the model predict a real setting it has never seen? Note each fact with its level of proof: verified, probable, hypothesis.
 
-## 5. Calculer la recette
+## 5. Computing the recipe
 
-Pour chaque look : chercher, dans ce que le format permet, le réglage qui minimise le ΔE2000 médian (et tient le p90) entre le rendu prévu et la cible, sur les trois jeux. Au D750 : base, crans de saturation et de teinte, filtre N&B, courbe sur 257 points, balance des blancs ([`d750_analyse.py`](d750/outils/d750_analyse.py) `bases`, `nb`, `balance`, `recettes`). Au D40 : matrices par balance, courbe 12 bits, 16 secteurs de teinte, matrice YCbCr ([`d40/outils/recettes_v1.py`](d40/outils/recettes_v1.py), [`preglages_v1.py`](d40/outils/preglages_v1.py)).
+For each look: search, within what the format allows, for the setting that minimizes the median ΔE2000 (and holds the p90) between the predicted rendering and the target, over the three sets. On the D750: base, saturation and hue steps, B&W filter, 257-point curve, white balance ([`d750_analyse.py`](d750/outils/d750_analyse.py) `bases`, `nb`, `balance`, `recettes`). On the D40: matrices per white balance, 12-bit curve, 16 hue sectors, YCbCr matrix ([`d40/outils/recettes_v1.py`](d40/outils/recettes_v1.py), [`preglages_v1.py`](d40/outils/preglages_v1.py)).
 
-Garder une partie des images à part pour la validation. Écrire, pour chaque recette, l'écart prévu et ce qui l'empêche de descendre (une limite du format n'est pas une erreur de calcul).
+Keep some of the images aside for validation. For each recipe, write down the predicted difference and what prevents it from coming down (a limit of the format is not a calculation error).
 
-## 6. La boucle sur le boîtier
+## 6. The loop on the camera
 
-1. **Simuler** l'écriture d'abord : l'outil dit ce qu'il enverrait, ne touche à rien ([`d750_ecrire.swift`](d750/outils/d750_ecrire.swift) sans `--ecrire` ; au D40, l'émulateur, [`d40/emulateur/`](d40/emulateur/README.md)).
-2. **Sauver avant d'écrire** (l'ancien contenu de l'emplacement), **écrire**, **relire** et comparer à l'envoi, octet par octet.
-3. **Tenir l'historique** : ce qui est dans chaque emplacement, quand, et le bloc d'avant pour revenir en arrière ([`d750_historique.py`](d750/outils/d750_historique.py)). Avant un nouveau lot, relire le boîtier et s'arrêter s'il diffère de l'historique.
-4. **Photographier** les recettes chargées (séance de contrôle : [`d750_lot_v2.sh`](d750/outils/d750_lot_v2.sh)) et **mesurer** le JPEG contre la cible ([`d750/outils/mesures_reelles.py`](d750/outils/mesures_reelles.py)).
-5. Si le mesuré s'écarte du prévu (critère fixé avant : 0,5 de ΔE ; au D750, à la reprise d’octobre 2026, six recettes sur neuf sont à moins de 0,7 de leur prévision, sept sur neuf si la prévision est refaite sur la scène photographiée), chercher pourquoi avant de corriger : au D750, le Tri-X s'écartait parce que le boîtier applique à 10 000 K d'autres gains de balance que ceux calculés ; la v2 est refaite sur les gains lus dans le NEF (chargée, elle mesure 1,2 pour 0,3 prévu).
-6. Recommencer jusqu'à ce que le mesuré suive le prévu ; alors seulement, annoncer des chiffres.
+1. **Simulate** the write first: the tool says what it would send, touches nothing ([`d750_ecrire.swift`](d750/outils/d750_ecrire.swift) without `--ecrire`; on the D40, the emulator, [`d40/emulateur/`](d40/emulateur/README.md)).
+2. **Save before writing** (the previous contents of the slot), **write**, **read back** and compare with what was sent, byte by byte.
+3. **Keep the history**: what is in each slot, since when, and the previous block to be able to go back ([`d750_historique.py`](d750/outils/d750_historique.py)). Before a new batch, read the camera again and stop if it differs from the history.
+4. **Photograph** the loaded recipes (control session: [`d750_lot_v2.sh`](d750/outils/d750_lot_v2.sh)) and **measure** the JPEG against the target ([`d750/outils/mesures_reelles.py`](d750/outils/mesures_reelles.py)).
+5. If the measurement departs from the prediction (criterion set beforehand: 0.5 ΔE; on the D750, at the October 2026 reshoot, six recipes out of nine are within 0.7 of their prediction, seven out of nine if the prediction is redone on the photographed scene), find out why before correcting: on the D750, Tri-X was off because at 10,000 K the camera applies white balance gains other than the computed ones; v2 is redone on the gains read in the NEF (once loaded, it measures 1.2 against a predicted 0.3).
+6. Repeat until the measurement follows the prediction; only then announce figures.
 
-## 7. Le firmware, quand il n'y a pas d'autre voie
+## 7. Firmware, when there is no other route
 
-Ce qu'il a fallu pour le D40, dans l'ordre (détail : [`d40/README.md`](d40/README.md), [`d40/CARTE.md`](d40/CARTE.md)) :
+What the D40 required, in order (details: [`d40/README.md`](d40/README.md), [`d40/CARTE.md`](d40/CARTE.md)):
 
-1. **Le fichier officiel** : téléchargé chez le fabricant ; chiffré ou non ? Somme de contrôle (D40 : CRC16 XMODEM final), signature, taille exacte, ce que la mise à jour réécrit et ce qu'elle ne touche jamais.
-2. **La carte** : désassemblage (Ghidra, extension du processeur, scripts de symboles), un fait par ligne avec sa preuve et son niveau de confiance, régénérable de zéro ([`d40/desassemblage/`](d40/desassemblage/)).
-3. **L'émulateur** : faire tourner le vrai firmware sur l'ordinateur (démarrage, menus, touches, captures d'écran) pour essayer chaque patch avant de flasher ; une batterie de scénarios rejouée à chaque modification.
-4. **Des données avant du code** : changer des tables (textes, couleurs, courbes, matrices) avant d'ajouter un crochet ; un crochet minimal, au plus près de l'endroit où le firmware choisit, sans changer ce qu'il range dans le RAW.
-5. **La récupération** : savoir avant de flasher ce qui permet de revenir en arrière. Au D40, un firmware B raté se reflashe ; un firmware A qui ne démarre plus, non : le patch du A est dormant par défaut et activé seulement par le B.
-6. **Un patch vérifiable** : appliqué au fichier officiel, octets d'origine vérifiés, résultat identique à l'octet près à ce qui a été testé ([`d40/patch.py`](d40/patch.py), [`d40/fabriquer_v5.py`](d40/fabriquer_v5.py)).
+1. **The official file**: downloaded from the manufacturer; encrypted or not? Checksum (D40: final CRC16 XMODEM), signature, exact size, what the update rewrites and what it never touches.
+2. **The map**: disassembly (Ghidra, processor extension, symbol scripts), one fact per line with its proof and confidence level, regenerable from scratch ([`d40/desassemblage/`](d40/desassemblage/)).
+3. **The emulator**: run the real firmware on the computer (startup, menus, buttons, screenshots) to try each patch before flashing; a battery of scenarios replayed at every modification.
+4. **Data before code**: change tables (texts, colors, curves, matrices) before adding a hook; a minimal hook, as close as possible to the place where the firmware makes its choice, without changing what it stores in the RAW.
+5. **Recovery**: know before flashing what makes it possible to go back. On the D40, a failed B firmware can be reflashed; an A firmware that no longer starts cannot: the A patch is dormant by default and activated only by B.
+6. **A verifiable patch**: applied to the official file, original bytes verified, result byte-for-byte identical to what was tested ([`d40/patch.py`](d40/patch.py), [`d40/fabriquer_v5.py`](d40/fabriquer_v5.py)).
 
-## 8. Dire ce qui est mesuré
+## 8. Saying what is measured
 
-Un tableau unique : look, boîtier, médiane, p90, mesuré ou prévu, nombre de vues, cible. Les réserves à côté (peu de vues, une seule lumière, cibles qui ne s'accordent pas, zones uniformes seulement). Exemple : [`d750/recherche/resultats-mesures.md`](d750/recherche/resultats-mesures.md).
+A single table: look, camera, median, p90, measured or predicted, number of shots, target. The caveats next to it (few shots, a single light, targets that disagree, uniform zones only). Example: [`d750/recherche/resultats-mesures.md`](d750/recherche/resultats-mesures.md).

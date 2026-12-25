@@ -1,62 +1,62 @@
-# D750 : Tri-X v2 proposé, et le lot de contrôle n° 2
+# D750: proposed Tri-X v2, and control batch no. 2
 
-Calculé en octobre 2026. **Tri-X v2 écrit en C-7 en octobre 2026**, au début du lot n° 2 (pris le même jour : `images/d750/2026-10-test-v2/`). Ce que contient le boîtier, et comment revenir à n'importe quel état : [`recettes/d750/HISTORIQUE.md`](../d750/HISTORIQUE.md). Mesures : [`recherche/resultats-mesures.md`](../../recherche/resultats-mesures.md).
+Computed in October 2026. **Tri-X v2 written to C-7 in October 2026**, at the start of batch no. 2 (shot the same day: `images/d750/2026-10-test-v2/`). What the camera contains, and how to return to any state: [`recettes/d750/HISTORIQUE.md`](../d750/HISTORIQUE.md). Measurements: [`recherche/resultats-mesures.md`](../../recherche/resultats-mesures.md).
 
 ## Tri-X v2
 
-Le Tri-X a été calculé avec des gains de balance des blancs **calculés** pour 10 000 K ; le NEF du test v1 donne les gains **réels**, plus chauds :
+Tri-X was computed with white balance gains **calculated** for 10,000 K; the NEF of the v1 test gives the **real** gains, which are warmer:
 
-| Gains à 10 000 K, rapportés à 5 600 K | R | B |
+| Gains at 10,000 K, relative to 5,600 K | R | B |
 |---|---|---|
-| calculés | 1,184 | 0,757 |
-| lus dans le NEF du test v1 (`WB_RBLevels`) | **1,308** | **0,804** |
+| calculated | 1.184 | 0.757 |
+| read in the NEF of the v1 test (`WB_RBLevels`) | **1.308** | **0.804** |
 
-Calcul fait avec le modèle de la livraison chargée dans le boîtier (`recherche/donnees-films/d750-seances/modele.json`, coins du 28 mm corrigés) :
+Calculation made with the model of the delivery loaded in the camera (`recherche/donnees-films/d750-seances/modele.json`, 28 mm corners corrected):
 
-| | Scènes | Peau | Mire |
+| | Scenes | Skin | Chart |
 |---|---|---|---|
-| TRI-X chargé en C-7, gains calculés (ce qui était prévu) | 0,44 | 0,62 | 0,88 |
-| TRI-X chargé en C-7, gains réels (ce qu'il fait) | 0,74 | 1,24 | 0,86 |
-| **Tri-X v2** : filtre aucun, courbe refaite pour les gains réels | **0,33** | **0,64** | **0,77** |
+| TRI-X loaded in C-7, calculated gains (what was predicted) | 0.44 | 0.62 | 0.88 |
+| TRI-X loaded in C-7, real gains (what it does) | 0.74 | 1.24 | 0.86 |
+| **Tri-X v2**: no filter, curve redone for the real gains | **0.33** | **0.64** | **0.77** |
 
-ΔE2000 médian prévu ([`resume.json`](resume.json)). Fichiers : [`usb/tri-x.json`](usb/tri-x.json) et le bloc [`usb/tri-x.bin`](usb/tri-x.bin) (610 octets, nom « TRI-X » sans version, Monochrome, netteté 5, clarté +1 ; WB 10 000 K en U1, inchangée). Une première version (filtre vert), calculée avec le modèle d'avant la correction des coins, est remplacée par celle-ci.
+Predicted median ΔE2000 ([`resume.json`](resume.json)). Files: [`usb/tri-x.json`](usb/tri-x.json) and the block [`usb/tri-x.bin`](usb/tri-x.bin) (610 bytes, name "TRI-X" without a version, Monochrome, sharpening 5, clarity +1; WB 10,000 K in U1, unchanged). A first version (green filter), computed with the model from before the corner correction, is replaced by this one.
 
-**Chargé en C-7 au début du lot n° 2** (décision de Thomas, octobre 2026 : tout charger d'un coup) : `d750_lot_v2.sh` l'écrit avec `d750_ecrire.swift --ecrire --remplacer`, qui sauve l'ancien TRI-X (`avant_207_0.bin`), puis refait l'historique. Revenir en arrière : l'historique donne le bloc d'avant.
+**Loaded in C-7 at the start of batch no. 2** (Thomas's decision, October 2026: load everything at once): `d750_lot_v2.sh` writes it with `d750_ecrire.swift --ecrire --remplacer`, which saves the old TRI-X (`avant_207_0.bin`), then rebuilds the history. To go back: the history gives the previous block.
 
-## Lot de contrôle n° 2
+## Control batch no. 2
 
-Pourquoi : le test v1 d’octobre a été pris le soir, en lumière artificielle, avec les recettes v1 d'avant la livraison ; le boîtier contient depuis la livraison (Kodachrome et Portra en v2, courbes des sept autres recalculées). Ce lot mesure **ce qui est vraiment dans le boîtier**, de jour, plus ce que les recettes utilisent sans l'avoir mesuré.
+Why: the October v1 test was shot in the evening, in artificial light, with the v1 recipes from before the delivery; since then the camera contains the delivery (Kodachrome and Portra in v2, curves of the seven others recomputed). This batch measures **what is really in the camera**, in daylight, plus what the recipes use without it having been measured.
 
-| WB | Vues |
+| WB | Shots |
 |---|---|
-| 5 600 K | les 7 Picture Control chargés en C-2 à C-6, C-8, C-9 (octets identiques au boîtier) ; BASE STANDARD ; Standard saturation +2, teinte −2, teinte +2 (crans utilisés par Positive, Classic Chrome, Portra, jamais photographiés) ; deux demi-crans, saturation +2,5 et teinte −2,5 (le bloc accepte les quarts de point, effet jamais mesuré) |
-| 6 250 K | KODACHROME chargé (C-1) ; la vue dit aussi si le boîtier règle bien 6 250 K |
-| 10 000 K | l'ancien TRI-X (octets d’octobre, envoyé dans C-9) et TRI-X V2 |
-| 4 000, 5 000, 8 000 K | une vue Standard chacune : gains réels de la WB, pour ne plus les calculer |
+| 5,600 K | the 7 Picture Controls loaded in C-2 to C-6, C-8, C-9 (bytes identical to the camera); BASE STANDARD; Standard saturation +2, hue −2, hue +2 (steps used by Positive, Classic Chrome, Portra, never photographed); two half steps, saturation +2.5 and hue −2.5 (the block accepts quarter points, effect never measured) |
+| 6,250 K | loaded KODACHROME (C-1); the shot also tells whether the camera really sets 6,250 K |
+| 10,000 K | the old TRI-X (October bytes, sent to C-9) and TRI-X V2 |
+| 4,000, 5,000, 8,000 K | one Standard shot each: real WB gains, so they no longer have to be calculated |
 
-19 vues en six passages enchaînés seuls : chaque vue passe par C-9 (remis comme avant à la fin), la WB est réglée par USB puis remise. Avant tout, l'outil relit C-1 à C-9 et **s'arrête si le boîtier diffère de l'historique**, puis charge le Tri-X v2 en C-7.
+19 shots in six passes chained automatically: each shot goes through C-9 (put back as before at the end), the WB is set over USB then restored. Before anything else, the tool reads C-1 to C-9 again and **stops if the camera differs from the history**, then loads Tri-X v2 into C-7.
 
-**Le lot v2 pris sur la bibliothèque contient déjà toutes les vues de la page** (BASE STANDARD, les neuf chargés, TRI-X V2). La série courte ci-dessous ne sert que si le lot principal est pris ailleurs. **Série bibliothèque** : les exemples de la page du blog ne montrent que la bibliothèque, jamais le visage ni le pédalier. BASE STANDARD (l'image de départ) puis les neuf Picture Control tels que chargés, Tri-X v2 compris, chacun à sa WB : 10 vues, trois passages (5 600, 6 250, 10 000 K). **Ces vues sont à prendre** : aucun JPEG du boîtier n'existe sur la bibliothèque avec les recettes chargées.
+**The v2 batch shot on the library already contains all the shots for the page** (BASE STANDARD, the nine loaded ones, TRI-X V2). The short series below is only useful if the main batch is shot elsewhere. **Library series**: the examples on the blog page show only the library, never the face or the crankset. BASE STANDARD (the starting image) then the nine Picture Controls as loaded, Tri-X v2 included, each at its own WB: 10 shots, three passes (5,600, 6,250, 10,000 K). **These shots remain to be taken**: no camera JPEG exists of the library with the loaded recipes.
 
-**Préparation** : de jour, **la bibliothèque** (28 mm à f/5,6, cadrage de la séance 4 : vignetage mesuré, et comparaison possible avec le lot 4 ; la page du blog ne montre que cette scène), trépied, mode M, ISO 200 fixe, exposition réglée sur la scène, mise au point manuelle, WB en mode K, D-Lighting actif coupé, NEF + JPEG fine, ni U1 ni U2, Photos et Transfert d'images fermés, D750 branché en USB.
+**Preparation**: in daylight, **the library** (28 mm at f/5.6, framing of session 4: measured vignetting, and possible comparison with batch 4; the blog page shows only this scene), tripod, M mode, fixed ISO 200, exposure set on the scene, manual focus, WB in K mode, Active D-Lighting off, NEF + JPEG fine, neither U1 nor U2, Photos and Image Capture closed, D750 connected over USB.
 
-**Réglages faits par USB** (octobre 2026, `outils/d750_preparer.swift`) : balance des blancs en mode K, ISO 200 sans ISO auto, D-Lighting actif coupé, NEF + JPEG fine, f/5,6, vitesse au choix (`--vitesse 1/15`) ; état de départ sauvé dans `avant-reglages.json`, remis par `--remettre` ; `--essai` prend une vue Standard à 5 600 K pour vérifier cadrage et exposition. Restent physiques : trépied, cadrage, molette sur M (relevée, pas exigée).
+**Settings made over USB** (October 2026, `outils/d750_preparer.swift`): white balance in K mode, ISO 200 without auto ISO, Active D-Lighting off, NEF + JPEG fine, f/5.6, shutter speed of your choice (`--vitesse 1/15`); starting state saved in `avant-reglages.json`, restored by `--remettre`; `--essai` takes a Standard shot at 5,600 K to check framing and exposure. What remains physical: tripod, framing, mode dial on M (read, not required).
 
-**Lancer** (dossier de travail hors du dépôt) :
+**Run** (working folder outside the repository):
 
 ```
-mkdir -p "<chantier>"
-sh outils/d750_lot_v2.sh "<chantier>/lot" --simulation
-sh outils/d750_lot_v2.sh "<chantier>/lot"
-sh outils/d750_lot_v2.sh "<chantier>/lot" --bibliotheque
+mkdir -p "<workdir>"
+sh outils/d750_lot_v2.sh "<workdir>/lot" --simulation
+sh outils/d750_lot_v2.sh "<workdir>/lot"
+sh outils/d750_lot_v2.sh "<workdir>/lot" --bibliotheque
 ```
 
-Images de la page du blog, après la série bibliothèque : `python3 outils/figures_page_blog.py <Status A> --seance "<chantier>/lot/bibliotheque"` (départ, cibles et JPEG du boîtier, même cadrage ; voir `recherche/figures/page-blog/LISEZMOI.md`).
+Images for the blog page, after the library series: `python3 outils/figures_page_blog.py <Status A> --seance "<workdir>/lot/bibliotheque"` (starting image, targets and camera JPEGs, same framing; see `recherche/figures/page-blog/LISEZMOI.md`).
 
-Reprise après coupure : relancer la même commande, les passages déjà rangés sont sautés. Les images vont ensuite dans `images/d750/AAAA-MM-JJ-test-v2/` ; analyse avec `outils/mesures_reelles.py`, à adapter au lot n° 2.
+Resuming after an interruption: run the same command again, the passes already sorted are skipped. The images then go into `images/d750/YYYY-MM-DD-test-v2/`; analysis with `outils/mesures_reelles.py`, to be adapted to batch no. 2.
 
-**En option, même séance** : relancer le lot sur un visage (peau) ; et le D40 sur la même scène, NEF + JPEG fine, mode P, WB « Ensoleillé », deux vues dans chacun des cinq préréglages (Hasselblad et Classic Chrome n'avaient qu'une vue au test d’octobre).
+**Optional, same session**: run the batch again on a face (skin); and the D40 on the same scene, NEF + JPEG fine, P mode, "Direct sunlight" WB, two shots in each of the five presets (Hasselblad and Classic Chrome had only one shot in the October test).
 
-**Prêt pour l'analyse (octobre 2026)** : les fichiers de la livraison (recettes, cibles, `modele.json` corrigé) sont dans le dossier ; spektrafilm 0.3.4 est installé hors du dépôt (`<dossier de travail>`, Python 3.13), table Kodachrome 64 dans `…/tables/` : `export D750_SPEKTRAFILM="<dossier de travail>"`. Contrôle : gris de 18 % à L* 49,3, b* +2,0, comme au rapport §3.5 bis.
+**Ready for the analysis (October 2026)**: the files of the delivery (recipes, targets, corrected `modele.json`) are in the folder; spektrafilm 0.3.4 is installed outside the repository (`<working folder>`, Python 3.13), Kodachrome 64 table in `…/tables/`: `export D750_SPEKTRAFILM="<working folder>"`. Check: 18% gray at L* 49.3, b* +2.0, as in report §3.5 bis.
 
-Piste non écrite, pour l'ancien Kodachrome v1 (Neutre) : le cran −2 de saturation vaut en réalité un gain de 0,80 (0,72 interpolé) ; le demi-cran −2,5 donnerait le gain voulu (0,68). Le lot n° 2 mesure les demi-crans sur Standard.
+Lead not written up, for the old Kodachrome v1 (Neutral): the −2 saturation step is actually worth a gain of 0.80 (0.72 interpolated); the half step −2.5 would give the desired gain (0.68). Batch no. 2 measures the half steps on Standard.

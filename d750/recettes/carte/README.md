@@ -1,35 +1,37 @@
-# D750 : les neuf Picture Control sur la carte mémoire
+# D750: the nine Picture Controls on the memory card
 
-Pour charger les neuf recettes dans un D750 **sans ordinateur ni USB**, par le menu du boîtier. Ce sont exactement les réglages chargés en C-1 à C-9 sur le boîtier de l'auteur (base, crans au quart, clarté, nom, courbe perso à l'octet près) : même précision que par USB.
+To load the nine recipes into a D750 **without a computer or USB**, through the camera menu. These are exactly the settings loaded in C-1 to C-9 on the author's camera (base, quarter steps, clarity, name, byte-exact custom curve): same precision as over USB.
 
-## Charger
+## Loading
 
-1. Copier le dossier `NIKON` de ce dossier à la racine de la carte du **logement 1** (les fichiers vont dans `NIKON/CUSTOMPC/`).
-2. Menu Prise de vue › Gérer le Picture Control › Charger/enregistrer › **Copier vers l'appareil**, choisir un fichier, puis un emplacement C-1 à C-9 (manuel du D750, p. 171 à 174).
-3. Régler la balance des blancs de chaque rendu (elle n'est pas dans le Picture Control) : la recette a été calculée pour elle.
+1. Copy the `NIKON` folder from this folder to the root of the card in **slot 1** (the files go in `NIKON/CUSTOMPC/`).
+2. Photo Shooting menu › Manage Picture Control › Load/save › **Copy to camera**, choose a file, then a slot C-1 to C-9 (D750 manual, p. 171 to 174).
+3. Set the white balance for each look (it is not in the Picture Control): the recipe was computed for it.
 
-| Fichier | Emplacement de l'auteur | Nom | Base | Balance des blancs |
+| File | Author's slot | Name | Base | White balance |
 |---|---|---|---|---|
-| `PICCON01.NP2` | C-1 | KODACHROME | Standard | 6 250 K |
-| `PICCON02.NP2` | C-2 | CLASSIC CHROME | Standard | 5 600 K |
-| `PICCON03.NP2` | C-3 | CLASSIC NEG | Standard | 5 600 K |
-| `PICCON04.NP2` | C-4 | POSITIVE | Standard | 5 600 K |
-| `PICCON05.NP2` | C-5 | PORTRA 400 | Standard | 5 600 K |
-| `PICCON06.NP2` | C-6 | HASSELBLAD | Standard | 5 600 K |
-| `PICCON07.NP2` | C-7 | TRI-X | Monochrome | 10 000 K |
-| `PICCON08.NP2` | C-8 | HP5+ | Monochrome | 10 000 K |
-| `PICCON09.NP2` | C-9 | FP4+ | Monochrome | 10 000 K |
+| `PICCON01.NP2` | C-1 | KODACHROME | Standard | 6,250 K |
+| `PICCON02.NP2` | C-2 | CLASSIC CHROME | Standard | 5,600 K |
+| `PICCON03.NP2` | C-3 | CLASSIC NEG | Standard | 5,600 K |
+| `PICCON04.NP2` | C-4 | POSITIVE | Standard | 5,600 K |
+| `PICCON05.NP2` | C-5 | PORTRA 400 | Standard | 5,600 K |
+| `PICCON06.NP2` | C-6 | HASSELBLAD | Standard | 5,600 K |
+| `PICCON07.NP2` | C-7 | TRI-X | Monochrome | 10,000 K |
+| `PICCON08.NP2` | C-8 | HP5+ | Monochrome | 10,000 K |
+| `PICCON09.NP2` | C-9 | FP4+ | Monochrome | 10,000 K |
 
-Oui, 10 000 K aussi en noir et blanc : la balance change la façon dont les couleurs se mélangent en gris.
+Yes, 10,000 K in black and white too: white balance changes how the colors mix into gray.
 
-## Comment ils sont faits
+> **Translator's note on HP5+ and FP4+:** the 10,000 K above is what the original guide says, but it contradicts the rest of the repository. [`../d750-v1/resume.json`](../d750-v1/resume.json) and [`../../README.md`](../../README.md) both give **5,600 K** as the temperature these two recipes were computed for. Only Tri-X was computed for 10,000 K.
 
-[`../../outils/d750_carte.py`](../../outils/d750_carte.py) part des blocs relus par USB juste après chaque écriture dans le boîtier (`sondes/d750/usb/`, liste dans [`../d750/HISTORIQUE.md`](../d750/HISTORIQUE.md)), écrit chaque fichier avec `picture_control.ecrire_np2(…, courbe=…)` (la courbe du boîtier recopiée telle quelle), puis le relit et le compare au bloc : nom, base, réglages, 257 valeurs de la courbe. `python3 outils/d750_carte.py --self-test` refait tout dans un dossier temporaire.
+## How they are made
 
-Format **NP2** et non NCP : c'est le format que le D750 cherche sur la carte (chaînes `B:\NIKON\CUSTOMPC\`, `PICCON`, `NP2` de son firmware), et le NCP ne garde ni les quarts de cran ni la clarté dont se servent ces recettes. Le chargeur de la carte du firmware attend la même courbe de 578 octets que l'USB (voir [`../../recherche/d750-picture-control-usb.md`](../../recherche/d750-picture-control-usb.md)).
+[`../../outils/d750_carte.py`](../../outils/d750_carte.py) starts from the blocks read back over USB right after each write to the camera (`sondes/d750/usb/`, list in [`../d750/HISTORIQUE.md`](../d750/HISTORIQUE.md)), writes each file with `picture_control.ecrire_np2(…, courbe=…)` (the camera's curve copied as is), then reads it back and compares it with the block: name, base, settings, the 257 curve values. `python3 outils/d750_carte.py --self-test` redoes everything in a temporary folder.
 
-État : fichiers relus et vérifiés contre les blocs du boîtier ; un NP2 écrit par `picture_control.py` est rendu par NX Studio exactement comme le NEF qui porte les mêmes réglages. Le chargement par la carte d'un NP2 écrit ici n'a pas encore été essayé sur un D750 : si le boîtier en refuse un, ouvrez une issue.
+**NP2** format rather than NCP: it is the format the D750 looks for on the card (strings `B:\NIKON\CUSTOMPC\`, `PICCON`, `NP2` in its firmware), and NCP keeps neither the quarter steps nor the clarity these recipes use. The firmware's card loader expects the same 578-byte curve as USB (see [`../../recherche/d750-picture-control-usb.md`](../../recherche/d750-picture-control-usb.md)).
 
-## Autres boîtiers
+Status: files read back and verified against the camera's blocks; an NP2 written by `picture_control.py` is rendered by NX Studio exactly like the NEF carrying the same settings. Loading an NP2 written here from the card has not yet been tried on a D750: if the camera refuses one, open an issue.
 
-Les boîtiers Nikon qui lisent le NP2 (liste dans l'aide de Picture Control Utility 2) devraient accepter ces fichiers, mais les recettes sont calculées sur le rendu Standard du D750 : sur un autre capteur, les couleurs ne tomberont plus aussi juste. Non essayé.
+## Other cameras
+
+Nikon cameras that read NP2 (list in the Picture Control Utility 2 help) should accept these files, but the recipes are computed on the D750's Standard rendering: on another sensor, the colors will no longer land as accurately. Not tried.

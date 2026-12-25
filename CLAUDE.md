@@ -1,5 +1,5 @@
 # Claude Code
 
-La consigne de travail est dans [`AGENTS.md`](AGENTS.md), la méthode dans [`METHODE.md`](METHODE.md) : les lire en entier avant de commencer.
+The working instructions are in [`AGENTS.md`](AGENTS.md), the method in [`METHODE.md`](METHODE.md): read them in full before starting.
 
 @AGENTS.md
