@@ -37,7 +37,7 @@ def titre(d, texte, sous=None):
         d.text((60, 104), sous, fill=(90, 90, 90), font=police(28))
 
 
-def barres(chemin, groupes, series, titre_, sous, unite='ΔE2000 médian', vmax=None, legende_pied=None, fmt='{:.1f}'):
+def barres(chemin, groupes, series, titre_, sous, unite='median ΔE2000', vmax=None, legende_pied=None, fmt='{:.1f}'):
     """groupes : libellés ; series : [(nom, couleur, valeurs)]."""
     im = Image.new('RGB', (W, H), 'white')
     d = ImageDraw.Draw(im)

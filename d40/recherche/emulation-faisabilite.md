@@ -1,220 +1,220 @@
-# Faire tourner le firmware B du D40 en local : étude de faisabilité
+# Running the D40's B firmware locally: feasibility study
 
-Étude d’octobre 2026. Rien n'a été installé ni modifié hors de ce fichier. Légende : **[lu]** = lu dans le code ou les données de cette machine, **[web]** = vérifié sur GitHub aujourd'hui, **[supposé]** = raisonnement non testé. Aucune durée en heures : les coûts sont en « paliers » (S, M, L, XL) et en nombre de fichiers ou de lignes à écrire.
+Study of October 2026. Nothing was installed or modified outside this file. Legend: **[read]** = read in the code or the data on this machine, **[web]** = verified on GitHub today, **[assumed]** = untested reasoning. No duration in hours: the costs are in "sizes" (S, M, L, XL) and in number of files or lines to write.
 
-Sources locales : `CARTE.md` et `README.md` de ce dossier ; clone de nikon-firmware-tools dans `<dossier de travail>/nft/` (désigné `nft/` plus bas), dossier `nft/Java/Emulator/src/main/com/nikonhacker/` (désigné `nh/`).
+Local sources: `CARTE.md` and `README.md` of this folder; clone of nikon-firmware-tools in `<working folder>/nft/` (designated `nft/` below), folder `nft/Java/Emulator/src/main/com/nikonhacker/` (designated `nh/`).
 
-## Résumé en dix lignes
+## Summary in ten lines
 
-1. L'émulateur de nikon-firmware-tools contient un **vrai cœur FR complet** (jeu d'instructions, délais de branchement, interruptions, minuteries, liaison série, ports). Son adresse de reset par défaut est **0x40000, la même que le D40** [lu : `nh/disassembly/fr/FrCPUState.java:14`].
-2. Mais l'assemblage « boîtier » est **câblé en dur pour le D5100/D7000** : un FR (Expeed 2) relié à un Toshiba TX19A (TMP19A), capteur IMX071, ST95040, face avant du D5100 [lu : `nh/emu/EmulationFramework.java`]. Aucun fichier de config, aucun code pour le D40 (ni pour le D80/D90, malgré `conf/BD800111.dfr.txt` qui ne sert qu'au désassembleur).
-3. Le D40 a **deux FR** (B et A), pas FR + TX. L'émulateur ne sait relier que FR + TX ; le A du D40 est un FR : il faut soit un « faux A » scripté, soit un second cœur FR (modification structurelle).
-4. **Démarrage complet du B (jusqu'à l'écran de menu) : faisable mais long et incertain** (palier XL). Le risque principal : les boucles d'attente sur des registres matériels que personne n'a documentés pour le D40.
-5. **L'option la plus rentable : exécuter seulement les fonctions de dessin** (texte, icônes, blocs) dans le cœur FR de l'émulateur Java, en lui donnant la RAM initialisée à la main, pour produire un PNG de menu (palier M). Les fonctions de dessin sont des routines pures sur la mémoire, sans appel noyau.
-6. Variante encore moins chère et la plus robuste pour **tes besoins réels** (palette, polices, textes, icônes) : réimplémenter le rendu en Python à partir des données (palier S à M). C'est le meilleur rapport coût/fiabilité, et elle sert aussi de contrôle croisé de l'option 5.
-7. Unicorn, QEMU, MAME : **aucun ne gère le FR** [web]. Ghidra (EmulatorHelper) peut exécuter des fonctions isolées avec le module fr60, mais avec moins de garanties que le cœur de l'émulateur Java.
-8. Pour le **rendu image**, un simulateur Python du pipeline (matrices, courbes, YCbCr, JPEG) appliqué à un NEF est **plus pertinent que l'émulation** : tout ce dont il a besoin est déjà extrait (courbes décodées, matrices, tables). L'émulation du moteur d'image matériel est hors de portée.
-9. À installer, si on suit la recommandation : `rawpy` (via pip) pour lire les NEF, éventuellement rien d'autre (Pillow et numpy sont déjà là ; `outils/raw_lineaire.swift` lit déjà les RAW avec CoreImage, sans installation).
-10. Ordre recommandé : (1) rendu Python des menus, (2) simulateur de rendu image validé sur paires NEF+JPEG, (3) exécution des fonctions de dessin dans le cœur FR, (4) seulement si ces trois ne suffisent pas, démarrage complet.
+1. The emulator of nikon-firmware-tools contains a **real complete FR core** (instruction set, branch delays, interrupts, timers, serial link, ports). Its default reset address is **0x40000, the same as the D40's** [read: `nh/disassembly/fr/FrCPUState.java:14`].
+2. But the "camera" assembly is **hard-wired for the D5100/D7000**: an FR (Expeed 2) connected to a Toshiba TX19A (TMP19A), IMX071 sensor, ST95040, D5100 front panel [read: `nh/emu/EmulationFramework.java`]. No config file, no code for the D40 (nor for the D80/D90, despite `conf/BD800111.dfr.txt`, which is used only by the disassembler).
+3. The D40 has **two FRs** (B and A), not FR + TX. The emulator only knows how to connect FR + TX; the D40's A is an FR: either a scripted "fake A" is needed, or a second FR core (structural modification).
+4. **Complete startup of the B (up to the menu screen): feasible but long and uncertain** (size XL). The main risk: the wait loops on hardware registers that nobody has documented for the D40.
+5. **The most profitable option: execute only the drawing functions** (text, icons, blocks) in the FR core of the Java emulator, giving it the RAM initialized by hand, to produce a PNG of a menu (size M). The drawing functions are pure routines on memory, without a kernel call.
+6. A variant that is even cheaper and the most robust for **your real needs** (palette, fonts, texts, icons): reimplement the rendering in Python from the data (size S to M). It has the best cost/reliability ratio, and it also serves as a cross-check of option 5.
+7. Unicorn, QEMU, MAME: **none handles the FR** [web]. Ghidra (EmulatorHelper) can execute isolated functions with the fr60 module, but with fewer guarantees than the core of the Java emulator.
+8. For the **image rendering**, a Python simulator of the pipeline (matrices, curves, YCbCr, JPEG) applied to a NEF is **more relevant than emulation**: everything it needs has already been extracted (decoded curves, matrices, tables). Emulating the hardware image engine is out of reach.
+9. To install, if the recommendation is followed: `rawpy` (through pip) to read the NEFs, possibly nothing else (Pillow and numpy are already there; `outils/raw_lineaire.swift` already reads RAWs with CoreImage, without installation).
+10. Recommended order: (1) Python rendering of the menus, (2) image rendering simulator validated on NEF+JPEG pairs, (3) execution of the drawing functions in the FR core, (4) only if these three are not enough, complete startup.
 
-## 1. L'émulateur de nikon-firmware-tools
+## 1. The emulator of nikon-firmware-tools
 
-### Ce que c'est
+### What it is
 
-- Dossier `nft/Java/Emulator/` : application Swing (396 fichiers Java), construite par Ant (`build.xml`), « Java 1.7 » d'après `Readme.txt`, bibliothèques dans `lib/` (xstream 1.4.2, jgraphx, miglayout, rsyntaxtextarea…) [lu]. Lancement par `batch/startEmulator.sh`. Il devrait se compiler comme Dfr l'a été (JDK 17 + `javac` direct), mais ce n'est pas testé [supposé].
-- Le `Readme.txt` renvoie à `nikonhacker.com/wiki/NikonEmulator` pour le mode d'emploi. **La page est introuvable aujourd'hui** (404 depuis `WebFetch`) : je n'ai donc pas pu lire la doc ni le forum. Tout ce qui suit vient du code. Le `README.md` racine du dépôt dit seulement « outils utilisés pour la rétro-ingénierie des Nikon D5100, D7000 » [lu].
-- Le dossier `nft/wiki/cameras/camera_matrix.csv` donne les processeurs connus : D90 = MB91F637 (FR), D7000 et D5100 = TMP19A44 (TX) + ASIC « EL-154 » ; **la case du D40 est vide** (D40 : 2006, CCD 3008×2000, sans données de processeur) [lu].
+- Folder `nft/Java/Emulator/`: Swing application (396 Java files), built with Ant (`build.xml`), "Java 1.7" according to `Readme.txt`, libraries in `lib/` (xstream 1.4.2, jgraphx, miglayout, rsyntaxtextarea…) [read]. Started with `batch/startEmulator.sh`. It should compile as Dfr did (JDK 17 + direct `javac`), but this has not been tested [assumed].
+- The `Readme.txt` refers to `nikonhacker.com/wiki/NikonEmulator` for the instructions. **The page cannot be found today** (404 from `WebFetch`): I therefore could not read the documentation or the forum. Everything that follows comes from the code. The root `README.md` of the repository only says "tools used for the reverse engineering of the Nikon D5100, D7000" [read].
+- The folder `nft/wiki/cameras/camera_matrix.csv` gives the known processors: D90 = MB91F637 (FR), D7000 and D5100 = TMP19A44 (TX) + ASIC "EL-154"; **the D40's cell is empty** (D40: 2006, CCD 3008×2000, without processor data) [read].
 
-### Quels boîtiers
+### Which cameras
 
-- Pris en charge de bout en bout : **D5100 et D7000**, deux puces : `Constants.CHIP_FR = 0` (Expeed, le B) et `CHIP_TX = 1` (le TMP19A qui gère touches, mécanique, viseur) [lu : `nh/Constants.java`, `EmulationFramework.java`]. `Constants` mentionne aussi `CHIP_ARM = 2` (désassemblage seulement).
-- Preuve du câblage D5100 dans `EmulationFramework.java` :
-  - FR : `Imx071` (capteur) relié à la liaison CSIO1, `Ei155` (pont capteur) à la CSIO0 ;
-  - TX : EEPROM `St95040`, pilote de LCD de viseur, chargeur de flash `Nhhs2`, monture F, `D5100FrontPanel` (touches câblées sur les broches PG0-PG4, PA0-PA3…, avec les références de billes du boîtier D5100 en commentaire), miroir ;
-  - `data/D5100-eeprom.bin` et `D3100-eeprom.bin` sont des vidages d'EEPROM fournis.
-- Le code dit lui-même « this is D5100 specific. Make it generic » (TODO, ligne 527) [lu].
+- Supported from end to end: **D5100 and D7000**, two chips: `Constants.CHIP_FR = 0` (Expeed, the B) and `CHIP_TX = 1` (the TMP19A, which handles buttons, mechanics, viewfinder) [read: `nh/Constants.java`, `EmulationFramework.java`]. `Constants` also mentions `CHIP_ARM = 2` (disassembly only).
+- Proof of the D5100 wiring in `EmulationFramework.java`:
+  - FR: `Imx071` (sensor) connected to the CSIO1 link, `Ei155` (sensor bridge) to CSIO0;
+  - TX: EEPROM `St95040`, viewfinder LCD driver, flash charger `Nhhs2`, F mount, `D5100FrontPanel` (buttons wired to pins PG0-PG4, PA0-PA3…, with the ball references of the D5100 package in comments), mirror;
+  - `data/D5100-eeprom.bin` and `D3100-eeprom.bin` are EEPROM dumps that are supplied.
+- The code itself says "this is D5100 specific. Make it generic" (TODO, line 527) [read].
 
-### Jusqu'où : écran, menus, boutons
+### How far: screen, menus, buttons
 
-- **Écran** : `FrLcd` convertit en RGB un tampon YCbCr de la mémoire du FR, avec **des adresses D5100 écrites en dur** : Y à `0xCE57DC60`, Cb à +0x64000, Cr à +2×0x64000, 640×480, format 4:2:2 [lu : `nh/emu/peripherials/lcd/fr/FrLcd.java`]. La fenêtre `ScreenEmulatorFrame` reçoit pourtant les adresses Y/Cb/Cr, la largeur et la hauteur en paramètres et les montre dans des champs modifiables [lu]. Pour le D40 il suffit donc de pointer sur le tampon (lu à `0x83CE0230`, CARTE §9), **mais** la conversion suppose du 4:2:2 : le D40 est en 4:2:0 (chroma 320×240 à +0x4B000 et +0x5DC00). Correction : une dizaine de lignes dans `updateImage` (répéter chaque ligne de chroma pour deux lignes de luminance).
-- **Boutons** : seul `D5100FrontPanel` existe (côté TX). Pour le D40, les touches sont lues par le A ou le B (non établi ; le B a des ports `0x50000104`…) : il faudrait un panneau D40 (une classe, mais il faut d'abord savoir quelles broches) [supposé].
-- **Menus** : rien n'indique que l'équipe ait fait tourner un menu complet ; le projet sert surtout à tracer l'exécution, inspecter les tâches ITRON (`nh/itron/fr/`) et les périphériques. Je n'ai pas trouvé de capture ni de doc affirmant l'inverse [non vérifié, faute de wiki].
+- **Screen**: `FrLcd` converts to RGB a YCbCr buffer of the FR's memory, with **D5100 addresses hard-coded**: Y at `0xCE57DC60`, Cb at +0x64000, Cr at +2×0x64000, 640×480, 4:2:2 format [read: `nh/emu/peripherials/lcd/fr/FrLcd.java`]. The window `ScreenEmulatorFrame` nevertheless receives the Y/Cb/Cr addresses, the width and the height as parameters and shows them in editable fields [read]. For the D40 it is therefore enough to point to the buffer (read at `0x83CE0230`, CARTE §9), **but** the conversion assumes 4:2:2: the D40 is in 4:2:0 (chroma 320×240 at +0x4B000 and +0x5DC00). Correction: about ten lines in `updateImage` (repeat each chroma row for two luminance rows).
+- **Buttons**: only `D5100FrontPanel` exists (TX side). For the D40, the buttons are read by the A or the B (not established; the B has ports `0x50000104`…): a D40 panel would be needed (one class, but first it has to be known which pins) [assumed].
+- **Menus**: nothing indicates that the team ran a complete menu; the project serves above all to trace the execution, inspect the ITRON tasks (`nh/itron/fr/`) and the peripherals. I found neither a capture nor documentation stating the opposite [not verified, for lack of the wiki].
 
-### Processeur A et liaison série
+### A processor and serial link
 
-- Pour les deux puces : `interconnectChipSerialPorts` relie les séries du FR à celles du TX, `interconnectChipIoPorts` relie des ports, `connectLcdScreenRelatedPins` et `connectFrontPanelPins` des broches [lu : `EmulationFramework.java` ~l. 450-470]. Cet « autre processeur » est un **TX19A émulé** (`TxEmulator`).
-- Sur le D40, la liaison B↔A est le port série 0 du FR en mode synchrone, avec poignée de main sur `0x50000104` bit 6 et `0x50000106` (CARTE §10 bis) ; l'autre bout est un **FR** (firmware A, chargé à `0xC0000`). L'émulateur code en dur `platform[CHIP_FR]` et `platform[CHIP_TX]` : lui faire accepter deux FR est une refonte du tableau de plates-formes (`emulator[chip]`, `isImageLoaded[chip]`, préférences par puce), pas un réglage.
-- Option réaliste : **ne pas émuler le A**, brancher à la place du TX un `SerialDevice` Java (modèle : `DummySerialDevice`, `SpiSlaveDevice`, `Ei155`) qui répond aux 48 commandes de `tblCommandesA` (0xE482C) avec des réglages plausibles (mode molette via la commande 0x14, réglages via 0x08…) [supposé]. Le format exact des octets sur le fil n'est pas encore décodé (CARTE §10 bis dit « à lire en assembleur ») : c'est un prérequis.
+- For both chips: `interconnectChipSerialPorts` connects the FR's serial ports to the TX's, `interconnectChipIoPorts` connects ports, `connectLcdScreenRelatedPins` and `connectFrontPanelPins` pins [read: `EmulationFramework.java` ~l. 450-470]. This "other processor" is an **emulated TX19A** (`TxEmulator`).
+- On the D40, the B↔A link is serial port 0 of the FR in synchronous mode, with a handshake on `0x50000104` bit 6 and `0x50000106` (CARTE §10 bis); the other end is an **FR** (A firmware, loaded at `0xC0000`). The emulator hard-codes `platform[CHIP_FR]` and `platform[CHIP_TX]`: making it accept two FRs is a redesign of the platform array (`emulator[chip]`, `isImageLoaded[chip]`, preferences per chip), not a setting.
+- Realistic option: **do not emulate the A**, connect in place of the TX a Java `SerialDevice` (model: `DummySerialDevice`, `SpiSlaveDevice`, `Ei155`) that answers the 48 commands of `tblCommandesA` (0xE482C) with plausible settings (dial mode through command 0x14, settings through 0x08…) [assumed]. The exact format of the bytes on the wire has not been decoded yet (CARTE §10 bis says "to be read in assembly"): it is a prerequisite.
 
-### Périphériques déjà modélisés, utilisables ou non pour le D40
+### Peripherals already modeled, usable or not for the D40
 
-Blocs d'adresses écoutés par l'émulateur FR [lu : `nh/emu/memory/listener/fr/`] et leur correspondance avec ce que CARTE.md a vu dans le B du D40 :
+Address blocks listened to by the FR emulator [read: `nh/emu/memory/listener/fr/`] and their correspondence with what CARTE.md saw in the D40's B:
 
-| Émulateur (D5100) | Contenu | Vu dans le B du D40 (CARTE §2) |
+| Emulator (D5100) | Contents | Seen in the D40's B (CARTE §2) |
 |---|---|---|
-| `0x4002xxxx`, `0x400Fxxxx` (Expeed4002) | convertisseur de résolution | `0x40020000` : moteur de redimensionnement (matrice 3×4, tables 8 bits) |
-| `0x4003xxxx` (40X3) | codec JPEG | `0x40030000` (rôle non établi) ; JPEG matériel appelé par `0x49A7C` |
-| `0x4006xxxx` (Expeed4006) | à vérifier | `0x40060000` : histogramme 256 cases |
-| `0x4018xxxx` | à vérifier | non vu |
-| `0x5000xxxx` | ports d'E/S | `0x50000000` : ports |
-| `0x6300xxxx`/`0x6400xxxx` | contrôleurs SD | non vu |
-| `0x6B00xxxx` | circuit d'interruptions partagé | non vu |
-| `0x0000_00xx` (ExpeedIoListener) | minuteries 16/32 bits, séries 0x60…, ICR 0x440 | minuterie 2 et SMR0 à adresses du FR (`TMRLR2`, `SMR0`) : même famille |
+| `0x4002xxxx`, `0x400Fxxxx` (Expeed4002) | resolution converter | `0x40020000`: resizing engine (3×4 matrix, 8-bit tables) |
+| `0x4003xxxx` (40X3) | JPEG codec | `0x40030000` (role not established); hardware JPEG called by `0x49A7C` |
+| `0x4006xxxx` (Expeed4006) | to be verified | `0x40060000`: 256-cell histogram |
+| `0x4018xxxx` | to be verified | not seen |
+| `0x5000xxxx` | I/O ports | `0x50000000`: ports |
+| `0x6300xxxx`/`0x6400xxxx` | SD controllers | not seen |
+| `0x6B00xxxx` | shared interrupt circuit | not seen |
+| `0x0000_00xx` (ExpeedIoListener) | 16/32-bit timers, serial ports 0x60…, ICR 0x440 | timer 2 and SMR0 at FR addresses (`TMRLR2`, `SMR0`): same family |
 
-La famille de registres est donc **proche** (même découpage 0x4002 / 0x4003 / 0x4006 / 0x5000), mais pas identique : le D40 utilise aussi `0x40010000` (tables de conversion), `0x40040000`, `0x40070000` (contrôleur mémoire), `0x400E0000` que l'émulateur ne connaît pas. Conséquence [supposé] : un registre non connu se comporte comme de la RAM simple. C'est suffisant pour les écritures, mais **toute boucle qui attend un bit d'état du matériel tourne à l'infini**.
+The register family is therefore **close** (same 0x4002 / 0x4003 / 0x4006 / 0x5000 layout), but not identical: the D40 also uses `0x40010000` (conversion tables), `0x40040000`, `0x40070000` (memory controller), `0x400E0000`, which the emulator does not know. Consequence [assumed]: an unknown register behaves like plain RAM. That is enough for the writes, but **any loop that waits for a hardware status bit runs forever**.
 
-### Ce qu'il faudrait pour un D40 (travail, par palier)
+### What a D40 would need (work, by size)
 
-1. Une plate-forme « D40-B » dans `EmulationFramework` (ou une classe voisine) : FR seul, RAM aux adresses `0x68000000` (interne), `0x83000000`… (externe, ≥ 0x3E0000 octets), `0x81000000` (tampon) ; image chargée à `0x40000` (déjà le défaut) ; palier M.
-2. Vecteur de reset à `0xEFC00` (table des 256 vecteurs, vecteur 0 → `0xC0F90`) : l'émulateur utilise `RESET_ADDRESS = 0x40000` comme PC initial et non le vecteur ; il faut fixer le PC et le registre de base de la table (TBR) pour que les interruptions retrouvent `0xEFC00` [supposé, à lire dans `FrCPUState`/`FrInterruptController`] ; palier S.
-3. Contrôleur mémoire `0x40070000`, minuteries, série 0 : modèles de base existent ; il faudra **faire exécuter le reset jusqu'à `0xC1610` et noter chaque attente matérielle** en lisant les journaux de registres (l'émulateur sait les consigner) ; palier L, nombre de boucles inconnu.
-4. Faux A (voir plus haut) ; palier L.
-5. LCD : adapter `updateImage` en 4:2:0 et adresses par pointeur ; palier S.
-6. Tout ce qui précède avant d'avoir l'**interface** : la tâche 16 (interface, 0x14D804) dépend du noyau REALOS qui, lui, est du code FR ordinaire (INT #0x40, gestionnaire `0xC1586`) : l'émulateur l'exécute tel quel s'il implémente `INT` ; pas d'émulation de syscalls haut niveau (l'émulateur lit les structures ITRON mais exécute le vrai noyau) [lu : `nh/itron/*` sont des vues, pas des remplaçants].
-7. Moteur d'image (resize, JPEG, histogramme, tables 0x40010000) : `FrJpegCodec` (580 lignes) et `FrResolutionConverter` (323 lignes) ont été écrits pour le D5100 ; leur compatibilité avec le D40 est **inconnue**. Pour la lecture d'une photo (écran de visualisation), cela compte ; pour les menus, non.
+1. A "D40-B" platform in `EmulationFramework` (or a neighboring class): FR alone, RAM at the addresses `0x68000000` (internal), `0x83000000`… (external, ≥ 0x3E0000 bytes), `0x81000000` (buffer); image loaded at `0x40000` (already the default); size M.
+2. Reset vector at `0xEFC00` (table of the 256 vectors, vector 0 → `0xC0F90`): the emulator uses `RESET_ADDRESS = 0x40000` as the initial PC and not the vector; the PC and the table base register (TBR) must be set so that the interrupts find `0xEFC00` [assumed, to be read in `FrCPUState`/`FrInterruptController`]; size S.
+3. Memory controller `0x40070000`, timers, serial 0: base models exist; the **reset will have to be executed up to `0xC1610`, noting each hardware wait** by reading the register logs (the emulator knows how to record them); size L, unknown number of loops.
+4. Fake A (see above); size L.
+5. LCD: adapt `updateImage` to 4:2:0 and addresses through a pointer; size S.
+6. All of the above before having the **interface**: task 16 (interface, 0x14D804) depends on the REALOS kernel which, for its part, is ordinary FR code (INT #0x40, handler `0xC1586`): the emulator executes it as is if it implements `INT`; no emulation of high-level syscalls (the emulator reads the ITRON structures but executes the real kernel) [read: `nh/itron/*` are views, not replacements].
+7. Image engine (resize, JPEG, histogram, tables 0x40010000): `FrJpegCodec` (580 lines) and `FrResolutionConverter` (323 lines) were written for the D5100; their compatibility with the D40 is **unknown**. For reading a photo (playback screen), this matters; for the menus, it does not.
 
-Estimation globale d'un boot jusqu'à un menu affiché : **palier XL** (des dizaines d'itérations « lancer, trouver la boucle bloquée, modéliser le registre »). Aucune garantie d'y arriver, car les registres du D40 ne sont pas documentés ailleurs que dans ta propre carte. [supposé]
+Overall estimate for a boot up to a displayed menu: **size XL** (dozens of iterations of "run, find the blocked loop, model the register"). No guarantee of getting there, because the D40's registers are documented nowhere other than in your own map. [assumed]
 
-### Piège de maintenance
+### Maintenance trap
 
-Le dépôt est vivant par le haut (dernier commit local : une mise à jour de dépendance du patcher JS, juillet 2026 [lu]) mais l'émulateur Java date d'avant 2015 environ (xstream 1.4.2, Java 1.7) [supposé d'après les bibliothèques]. Il compilera, mais sans mainteneur.
+The repository is alive at the top (last local commit: a dependency update of the JS patcher, July 2026 [read]) but the Java emulator dates from before about 2015 (xstream 1.4.2, Java 1.7) [assumed from the libraries]. It will compile, but without a maintainer.
 
-## 2. Autres options
+## 2. Other options
 
-| Outil | FR supporté ? | Verdict |
+| Tool | FR supported? | Verdict |
 |---|---|---|
-| **Unicorn** | Non. Architectures : ARM, ARM64, M68K, MIPS, PowerPC, RISC-V, SPARC, S390X, TriCore, x86 [web : README et `qemu/target` du dépôt unicorn-engine, 2026-10 : `arm i386 m68k mips ppc riscv s390x sparc tricore`] | Inutilisable sans écrire un cœur FR dans QEMU/TCG (palier XL) |
-| **QEMU** | Non. `target/` : `alpha arm avr hexagon hppa i386 loongarch m68k microblaze mips or1k ppc riscv rx s390x sh4 sparc tricore xtensa` [web] | Idem |
-| **MAME** | Un dossier `src/devices/cpu/fr` existe (Fujitsu FR, par AJR) mais le fichier dit « Currently this device is just a stub with no actual execution core » : **désassembleur seulement** [web : `fr.cpp`, `frdasm.cpp`] | Pas d'exécution |
-| **GDB sim / binutils** | Le port `fr30` existe dans binutils pour le FR30 (assembleur/désassembleur ; Ghidra le nomme « fr30 » en nom externe) ; le dossier `sim/fr30` renvoie 404 sur GitHub [web] | Pas de simulateur utilisable |
-| **Ghidra EmulatorHelper** | Oui, via le module `ghidra-fr60` déjà installé (`~/Library/ghidra/ghidra_12.2_PUBLIC/Extensions/ghidra-fr60`, jeu d'instructions FR60 en SLEIGH, 1 348 lignes dans `fr60.sinc`, `delayslot(1)` présent pour les branchements) [lu] | Utilisable pour des fonctions isolées (voir ci-dessous) |
-| **Cœur FR de l'émulateur Java** | Oui, complet, avec tests (`nh/../test/.../FrEmulatorTest.java`) [lu] | Meilleur moteur d'exécution disponible |
+| **Unicorn** | No. Architectures: ARM, ARM64, M68K, MIPS, PowerPC, RISC-V, SPARC, S390X, TriCore, x86 [web: README and `qemu/target` of the unicorn-engine repository, 2026-10: `arm i386 m68k mips ppc riscv s390x sparc tricore`] | Unusable without writing an FR core in QEMU/TCG (size XL) |
+| **QEMU** | No. `target/`: `alpha arm avr hexagon hppa i386 loongarch m68k microblaze mips or1k ppc riscv rx s390x sh4 sparc tricore xtensa` [web] | Same |
+| **MAME** | A folder `src/devices/cpu/fr` exists (Fujitsu FR, by AJR) but the file says "Currently this device is just a stub with no actual execution core": **disassembler only** [web: `fr.cpp`, `frdasm.cpp`] | No execution |
+| **GDB sim / binutils** | The `fr30` port exists in binutils for the FR30 (assembler/disassembler; Ghidra names it "fr30" as an external name); the folder `sim/fr30` returns 404 on GitHub [web] | No usable simulator |
+| **Ghidra EmulatorHelper** | Yes, through the `ghidra-fr60` module already installed (`~/Library/ghidra/ghidra_12.2_PUBLIC/Extensions/ghidra-fr60`, FR60 instruction set in SLEIGH, 1,348 lines in `fr60.sinc`, `delayslot(1)` present for the branches) [read] | Usable for isolated functions (see below) |
+| **FR core of the Java emulator** | Yes, complete, with tests (`nh/../test/.../FrEmulatorTest.java`) [read] | Best execution engine available |
 
-### Ghidra EmulatorHelper en détail
+### Ghidra EmulatorHelper in detail
 
-- **Pour** : déjà installé (Ghidra 12.2, `brew`), projet D40 déjà analysé (`regen-complet/ghidra-proj`), symboles déjà posés ; on écrit un script (Java via `analyzeHeadless`, ou Python via PyGhidra) qui crée l'`EmulatorHelper`, écrit des registres et de la mémoire, fixe le PC, exécute jusqu'au retour, puis lit la mémoire [supposé, API standard de Ghidra].
-- **Contre** :
-  - le journal de régénération (`regen-complet/regenerer.log`) montre déjà des erreurs de p-code dans le noyau (`Unable to resolve constructor at 000c1d3e`, `Program does not contain referenced instruction: 000c262e`) : le module FR60 n'est pas parfait, les instructions rares ou le chevauchement d'instructions (avertissements « overlaps instruction » dans le pseudo-C) peuvent faire échouer [lu] ;
-  - le coprocesseur est « complètement neutralisé » d'après le readme du module [lu] ;
-  - `INT #0x40` n'a pas de sémantique utile : il faut intercepter chaque appel noyau ;
-  - lenteur : p-code interprété instruction par instruction ; suffisant pour quelques milliers de fonctions de dessin, pas pour un boot.
-- **Verdict** : bon pour tester **une** fonction (ex. `texte_afficherLignes`) en étape intermédiaire, moins fiable que le cœur Java pour une chaîne d'appels. Palier M.
+- **For**: already installed (Ghidra 12.2, `brew`), D40 project already analyzed (`regen-complet/ghidra-proj`), symbols already set; one writes a script (Java through `analyzeHeadless`, or Python through PyGhidra) that creates the `EmulatorHelper`, writes registers and memory, sets the PC, executes until the return, then reads the memory [assumed, standard Ghidra API].
+- **Against**:
+  - the regeneration log (`regen-complet/regenerer.log`) already shows p-code errors in the kernel (`Unable to resolve constructor at 000c1d3e`, `Program does not contain referenced instruction: 000c262e`): the FR60 module is not perfect, rare instructions or overlapping instructions ("overlaps instruction" warnings in the pseudo-C) can make it fail [read];
+  - the coprocessor is "completely neutralized" according to the module's readme [read];
+  - `INT #0x40` has no useful semantics: each kernel call has to be intercepted;
+  - slowness: p-code interpreted instruction by instruction; enough for a few thousand drawing functions, not for a boot.
+- **Verdict**: good for testing **one** function (e.g. `texte_afficherLignes`) as an intermediate step, less reliable than the Java core for a chain of calls. Size M.
 
-## 3. L'approche « partielle » : dessiner un menu sans démarrer le boîtier
+## 3. The "partial" approach: drawing a menu without starting the camera
 
-### Ce que dessinent les fonctions (lu dans `d40-tout.c`)
+### What the functions draw (read in `d40-tout.c`)
 
-- `osd_tracerBloc` (`0x7BD56`) : calcule l'adresse de destination dans le tampon `*(0x83CE0230)` (ligne de `0x280` octets pour la luminance, chrominance à `+0x4B000` avec `(x>>1) + (y>>1)*0x140`), copie un bloc de bitmap 1 bit par pixel dans une zone de travail en RAM interne (`0x68000A55`) par `FUN_0004532a` (simple copie mémoire), puis `FUN_0007be46` écrit pixel par pixel Y, Cb, Cr là où le bit est à 1 (valeurs passées en paramètres 6, 7, 8). Aucun appel noyau. **Entièrement déterministe.**
-- `icone_dessiner` (`0x7C904`) : parcourt la liste de tuiles de l'icône (`tblIcones`, 4 octets par tuile), cherche la planche dans les descripteurs à `0x83CE3FDC` (12 octets, largeur/hauteur/bits par pixel/données), prend la couleur dans la palette `0x83CE3FD8` (= `0x1B0000`) puis appelle `osd_tracerBloc` (ou `FUN_0007C044` pour l'agrandi ×2). Aucun appel noyau.
-- `texte_parIdentifiant` (`0x7C1A0`) : choisit la table (bits 13-15 de l'identifiant → D, C, B ou A selon `0x83CE3FEC/3FF0/3FF4/3FF8`), puis `texte_afficherLignes`. Pas d'appel noyau dans ce qui a été lu (la suite du corps n'a pas été lue en entier : **à vérifier**).
+- `osd_tracerBloc` (`0x7BD56`): computes the destination address in the buffer `*(0x83CE0230)` (row of `0x280` bytes for the luminance, chrominance at `+0x4B000` with `(x>>1) + (y>>1)*0x140`), copies a bitmap block of 1 bit per pixel into a working area in internal RAM (`0x68000A55`) with `FUN_0004532a` (plain memory copy), then `FUN_0007be46` writes Y, Cb, Cr pixel by pixel where the bit is 1 (values passed in parameters 6, 7, 8). No kernel call. **Entirely deterministic.**
+- `icone_dessiner` (`0x7C904`): goes through the tile list of the icon (`tblIcones`, 4 bytes per tile), looks for the sheet in the descriptors at `0x83CE3FDC` (12 bytes, width/height/bits per pixel/data), takes the color in the palette `0x83CE3FD8` (= `0x1B0000`) then calls `osd_tracerBloc` (or `FUN_0007C044` for the ×2 enlargement). No kernel call.
+- `texte_parIdentifiant` (`0x7C1A0`): chooses the table (bits 13-15 of the identifier → D, C, B or A according to `0x83CE3FEC/3FF0/3FF4/3FF8`), then `texte_afficherLignes`. No kernel call in what was read (the rest of the body was not read in full: **to be verified**).
 
-### Option 3a : exécuter ces fonctions dans le cœur FR
+### Option 3a: execute these functions in the FR core
 
-Principe [supposé] :
-1. Mémoire : charger `BD400111.bin` à `0x40000` ; copier à la main `0x1544C4–0x15D528` vers `0x83CDFFB0` (décalage constant `0x83B8BAEC`, CARTE §2) ; mettre à zéro le BSS (`0x83CE9018`–`0x83D02147`) ; allouer `0x68000000` (RAM interne, variables du dessin) et un tampon d'écran de 640×480 + 2×320×240 octets dont l'adresse est écrite dans `0x83CE0230`.
-2. Appeler la routine voulue (PC, registres R4-R7 pour les paramètres, retour dans RP) et exécuter jusqu'au retour. Le cœur Java expose un `main` qui charge un binaire et fixe le PC (`FrEmulator.main`, qui est cependant incomplet : il crée l'émulateur sans lancer la boucle ; il faut un petit programme de test comme `FrEmulatorTest`).
-3. Convertir le tampon en PNG (Y/Cb/Cr → RGB, comme `FrLcd.updateImage`).
+Principle [assumed]:
+1. Memory: load `BD400111.bin` at `0x40000`; copy by hand `0x1544C4–0x15D528` to `0x83CDFFB0` (constant offset `0x83B8BAEC`, CARTE §2); set the BSS to zero (`0x83CE9018`–`0x83D02147`); allocate `0x68000000` (internal RAM, drawing variables) and a screen buffer of 640×480 + 2×320×240 bytes whose address is written into `0x83CE0230`.
+2. Call the wanted routine (PC, registers R4-R7 for the parameters, return in RP) and execute until the return. The Java core exposes a `main` that loads a binary and sets the PC (`FrEmulator.main`, which is however incomplete: it creates the emulator without starting the loop; a small test program like `FrEmulatorTest` is needed).
+3. Convert the buffer to PNG (Y/Cb/Cr → RGB, like `FrLcd.updateImage`).
 
-Ce qui rend la chose fiable : on exécute **exactement** le code du boîtier sur ses vraies données (donc toute modification de palette, d'icône, de table de texte ou de police faite par `patch.py` y est prise en compte, y compris si le patch change le code).
+What makes it reliable: one executes **exactly** the camera's code on its real data (so any modification of the palette, icon, text table or font made by `patch.py` is taken into account, including if the patch changes the code).
 
-Ce qui rend la chose coûteuse : pour dessiner un **écran de menu entier**, il faut soit appeler la fonction qui compose l'écran (`ecranNNN_entree`, le moteur de menu, qui lit les réglages et peut appeler le noyau), soit reproduire à la main la séquence « titre, lignes, icônes, curseur » à partir de `ecrans.tsv`/`menus.txt`. La première voie ramène aux appels noyau (sémaphores, drapeaux) à simuler ; la seconde revient à réécrire la mise en page, donc à faire de la 3b avec un moteur d'exécution en plus. [supposé]
+What makes it costly: to draw a **whole menu screen**, one must either call the function that composes the screen (`ecranNNN_entree`, the menu engine, which reads the settings and may call the kernel), or reproduce by hand the sequence "title, rows, icons, cursor" from `ecrans.tsv`/`menus.txt`. The first route leads back to the kernel calls (semaphores, flags) to be simulated; the second amounts to rewriting the layout, hence to doing 3b with an execution engine on top. [assumed]
 
-Palier : M pour une fonction (texte ou icône) ; L pour un écran complet piloté par la vraie logique de menu.
+Size: M for one function (text or icon); L for a complete screen driven by the real menu logic.
 
-### Option 3b : réimplémentation Python
+### Option 3b: Python reimplementation
 
-Ce qui est **déjà établi** (CARTE §9, §5, §5 bis) et suffit pour un premier rendu :
-- palette 104 × `00 Y Cb Cr` (`outils/palette.py` sait déjà la lire et convertir) ;
-- tampon de sortie 640×480, 4:2:0 ;
-- glyphes : planches de descripteurs à `0x1B01A0`, largeurs des caractères à `0x1B064C` (1 octet) et `0x1B05E4` (2 octets, `0x81 xx`) ;
-- icônes : `tblIcones` `0x157904` (tuiles de 4 octets : position en quartets, indice de couleur, planche, glyphe) ;
-- textes : `outils/chaines.py` donne déjà les chaînes par langue et par identifiant ;
-- arbre des menus : `outils/menus.py` + `desassemblage/ecrans.tsv`, `menus.txt` (positions à l'écran dans l'en-tête de menu `+0x18`).
+What is **already established** (CARTE §9, §5, §5 bis) and is enough for a first rendering:
+- palette 104 × `00 Y Cb Cr` (`outils/palette.py` already knows how to read and convert it);
+- output buffer 640×480, 4:2:0;
+- glyphs: descriptor sheets at `0x1B01A0`, character widths at `0x1B064C` (1 byte) and `0x1B05E4` (2 bytes, `0x81 xx`);
+- icons: `tblIcones` `0x157904` (4-byte tiles: position in nibbles, color index, sheet, glyph);
+- texts: `outils/chaines.py` already gives the strings per language and per identifier;
+- menu tree: `outils/menus.py` + `desassemblage/ecrans.tsv`, `menus.txt` (positions on screen in the menu header `+0x18`).
 
-Ce qui **manque** (à décoder une fois, en lisant `texte_afficherLignes`, `0x7C440` et les fonctions d'écran) :
-- le format exact d'une planche de glyphes (organisation des bits, hauteur, interligne) ;
-- la mise en page : alignements, coupures de ligne, couleur du curseur et de la surbrillance, ombrage ;
-- l'habillage de chaque écran (titres, barres, pictogrammes de molette) quand ils sont dessinés par du code et non par une table.
+What is **missing** (to be decoded once, by reading `texte_afficherLignes`, `0x7C440` and the screen functions):
+- the exact format of a glyph sheet (organization of the bits, height, line spacing);
+- the layout: alignments, line breaks, color of the cursor and of the highlight, shadowing;
+- the dressing of each screen (titles, bars, dial icons) when they are drawn by code and not by a table.
 
-Fiabilité : très bonne **sur ce qui est dans les données** (palette, texte, icônes), moyenne sur la **disposition** (tant qu'on n'a pas comparé à une vraie photo d'écran du D40). Un écran de menu rendu doit être comparé à une capture réelle du boîtier (photo de l'écran) : c'est le seul vrai test, à prévoir avant de s'y fier.
+Reliability: very good **on what is in the data** (palette, text, icons), medium on the **layout** (as long as it has not been compared with a real photo of the D40's screen). A rendered menu screen must be compared with a real capture of the camera (photo of the screen): it is the only true test, to be planned before relying on it.
 
-Palier : S pour « palette + une icône + une chaîne » ; M pour un écran de liste de menu complet ; L pour tous les écrans, mais les écrans les plus utiles à tes modifications (Optimiser l'image, les 7 rendus, la liste des modes) sont des listes simples.
+Size: S for "palette + one icon + one string"; M for a complete menu list screen; L for all the screens, but the screens most useful for your modifications (Optimize image, the 7 renderings, the list of modes) are simple lists.
 
-### Lequel choisir
+### Which one to choose
 
-| Critère | 3a (exécuter les fonctions) | 3b (réimplémenter en Python) |
+| Criterion | 3a (execute the functions) | 3b (reimplement in Python) |
 |---|---|---|
-| Fidélité aux modifications de code | exacte | nulle (suit les données seulement) |
-| Fidélité à la mise en page | exacte pour les primitives ; à reconstruire pour l'écran | à déduire |
-| Risque technique | gap p-code (Ghidra) ou compilation d'un émulateur Java ancien | faible |
-| Réemploi | un bac à sable pour la suite (autres fonctions, boot) | scripts Python simples, relançables à chaque patch |
-| Dépendances | JDK 17 (déjà là), compilation du clone | Pillow, numpy (déjà là) |
-| Coût | M à L | S à M |
+| Fidelity to code modifications | exact | none (follows the data only) |
+| Fidelity to the layout | exact for the primitives; to be rebuilt for the screen | to be deduced |
+| Technical risk | p-code gap (Ghidra) or compilation of an old Java emulator | low |
+| Reuse | a sandbox for what follows (other functions, boot) | simple Python scripts, can be run again at each patch |
+| Dependencies | JDK 17 (already there), compilation of the clone | Pillow, numpy (already there) |
+| Cost | M to L | S to M |
 
-**Recommandation : commencer par 3b, puis 3a sur les primitives seulement**, pour s'en servir comme **test d'étalonnage** : le rendu Python doit donner les mêmes pixels que l'exécution des vraies fonctions (`osd_tracerBloc`, `icone_dessiner`). Si les deux concordent sur 20 ou 30 cas, 3b est validé sans photo de l'écran. [supposé]
+**Recommendation: start with 3b, then 3a on the primitives only**, to use it as a **calibration test**: the Python rendering must give the same pixels as the execution of the real functions (`osd_tracerBloc`, `icone_dessiner`). If the two agree on 20 or 30 cases, 3b is validated without a photo of the screen. [assumed]
 
-## 4. Rendu image : simulateur Python plutôt qu'émulation
+## 4. Image rendering: Python simulator rather than emulation
 
-### Pourquoi c'est plus pertinent
+### Why it is more relevant
 
-Ce que tu veux prévisualiser (courbe de tonalité, mode couleur, saturation, teinte, netteté) dépend d'un pipeline déjà décrit dans CARTE §7 :
-- matrices caméra → RGB : `0x332888`, `0x33270E`, `0x331B98`, 18 matrices choisies par mode couleur et lumière ;
-- table de tonalité 4 096 entrées sur 12 bits, construite par `tonalite_construire` (`0x323C22`) à partir de 21 courbes + 7 courbes + la courbe perso, correction fine `0x33692E`, déjà décodées par `outils/courbes.py` (qui ré-encode à l'octet près) ;
-- 21 matrices YCbCr (contraste et saturation liés) ;
-- tables de quantification JPEG standard (`0xA23C4`, `0xA2404`).
+What you want to preview (tone curve, color mode, saturation, hue, sharpness) depends on a pipeline already described in CARTE §7:
+- camera → RGB matrices: `0x332888`, `0x33270E`, `0x331B98`, 18 matrices chosen by color mode and light;
+- tone table of 4,096 entries on 12 bits, built by `tonalite_construire` (`0x323C22`) from 21 curves + 7 curves + the custom curve, fine correction `0x33692E`, already decoded by `outils/courbes.py` (which re-encodes to the byte);
+- 21 YCbCr matrices (contrast and saturation linked);
+- standard JPEG quantization tables (`0xA23C4`, `0xA2404`).
 
-Émuler ce pipeline reviendrait à émuler en plus **le matériel** (`0x40010000`, `0x40020000`, `0x40060000`, le codec JPEG), dont les registres ne sont documentés nulle part ; les périphériques de l'émulateur Java, écrits pour le D5100, ne correspondent pas [supposé]. Le simulateur Python n'a besoin que des **tables**, qui sont lues et vérifiées.
+Emulating this pipeline would mean emulating **the hardware** as well (`0x40010000`, `0x40020000`, `0x40060000`, the JPEG codec), whose registers are documented nowhere; the peripherals of the Java emulator, written for the D5100, do not match [assumed]. The Python simulator needs only the **tables**, which have been read and verified.
 
-### Ce qui manque encore pour un simulateur exact [supposé]
+### What is still missing for an exact simulator [assumed]
 
-- le moment où s'appliquent la balance des blancs et le gain (avant ou après la matrice ?) ;
-- la netteté (`sharpening`, réglage 0-6) et la réduction de bruit : algorithmes matériels, **non lus** ; à approcher puis à caler sur des paires ;
-- le dématriçage (matériel) : LibRaw en donne un équivalent, pas un identique ;
-- l'entrée de la courbe : CARTE dit « très probablement linéaire 12 bits » (probable, pas prouvé) ;
-- les 21 matrices YCbCr et l'ordre exact des opérations (matrice, courbe, YCbCr).
+- the moment at which the white balance and the gain are applied (before or after the matrix?);
+- the sharpness (`sharpening`, setting 0-6) and the noise reduction: hardware algorithms, **not read**; to be approximated then calibrated on pairs;
+- the demosaicing (hardware): LibRaw gives an equivalent, not an identical one;
+- the input of the curve: CARTE says "very probably 12-bit linear" (probable, not proven);
+- the 21 YCbCr matrices and the exact order of the operations (matrix, curve, YCbCr).
 
-### Décodage du NEF
+### Decoding the NEF
 
-- **Ce qui est déjà là sans rien installer** : `outils/raw_lineaire.swift` (CoreImage `CIRAWFilter`, sortie TIFF 16 bits linéaire sRGB, réduction). Limite : le décodeur macOS applique **sa** balance des blancs et **sa** matrice ; la sortie n'est pas « capteur brut » mais « scène linéaire », ce qui perturbe un calage fin [supposé].
-- **À installer, recommandé** : `rawpy` (`python3 -m pip install --break-system-packages rawpy`, paquet roue qui embarque LibRaw ; règle de ta mémoire : `--break-system-packages`). Il permet de récupérer **le tableau brut Bayer 12 bits**, les noirs, les coefficients de balance des blancs du NEF, et une sortie linéaire sans courbe (`gamma=(1,1)`, `no_auto_bright=True`, `output_color=raw`, `user_wb` explicite). LibRaw gère les NEF du D40 (12 bits, compressés) [supposé, la prise en charge du D40 par LibRaw est ancienne et standard ; à confirmer au premier fichier]. Pourquoi : c'est la seule voie pour appliquer **sa propre matrice** (celle du firmware) au lieu de celle de macOS.
-- `dcraw` n'est pas nécessaire (pas installé ; rawpy fait mieux). `exiftool` est déjà là (`/opt/homebrew/bin/exiftool`) pour lire les réglages d'une prise (WB, Optimiser l'image, mode couleur, NEF compressé).
-- Pillow et numpy sont déjà présents. Pas besoin de scipy pour une première version.
+- **What is already there without installing anything**: `outils/raw_lineaire.swift` (CoreImage `CIRAWFilter`, 16-bit linear sRGB TIFF output, reduction). Limit: the macOS decoder applies **its** white balance and **its** matrix; the output is not "raw sensor" but "linear scene", which disturbs a fine calibration [assumed].
+- **To install, recommended**: `rawpy` (`python3 -m pip install --break-system-packages rawpy`, a wheel package that embeds LibRaw; rule of your memory: `--break-system-packages`). It makes it possible to get **the raw 12-bit Bayer array**, the blacks, the white balance coefficients of the NEF, and a linear output without a curve (`gamma=(1,1)`, `no_auto_bright=True`, `output_color=raw`, explicit `user_wb`). LibRaw handles the D40's NEFs (12 bits, compressed) [assumed, LibRaw's support of the D40 is old and standard; to be confirmed on the first file]. Why: it is the only way to apply **one's own matrix** (the firmware's) instead of that of macOS.
+- `dcraw` is not necessary (not installed; rawpy does better). `exiftool` is already there (`/opt/homebrew/bin/exiftool`) to read the settings of a shot (WB, Optimize image, color mode, compressed NEF).
+- Pillow and numpy are already present. No need for scipy for a first version.
 
 ### Validation
 
-1. Corpus : des **paires NEF + JPEG fin** enregistrées en RAW+JPEG au même instant sur ton D40 (le JPEG est le rendu du boîtier). Il en faut surtout pour : Optimiser l'image Normal / Plus doux / Vif / Très vif / Portrait / Noir et blanc, mode couleur Ia / II / IIIa, avec une scène à gris neutres (mire grise ou ColorChecker) pour séparer la courbe de la couleur.
-2. Mesure : sur des cases de la mire, comparer la valeur du JPEG du boîtier à celle du simulateur, en espace Lab : ΔE2000 par case et sur l'image réduite (par exemple 1/8) pour s'affranchir de la netteté. Seuil cible à fixer avant de mesurer (par exemple moyenne < 2, maximum < 5) ; il se discute, ce n'est pas une norme.
-3. Séparer les erreurs : (a) courbe seule sur les gris (ΔL), (b) matrice sur les couleurs, (c) saturation et teinte, (d) netteté en dernier, sur un bord incliné.
-4. Contrôle d'indépendance : **valider sur des prises qui n'ont pas servi au calage** (une moitié pour caler, une moitié pour tester).
-5. Contrôle interne déjà disponible : le recoupement des courbes (la courbe 17 décodée coïncide avec la courbe perso d'usine, CARTE §7) montre que la partie « courbe » est exacte ; tout écart restant vient de la matrice, du blanc, de la netteté ou du dématriçage.
+1. Corpus: **NEF + fine JPEG pairs** recorded in RAW+JPEG at the same instant on your D40 (the JPEG is the camera's rendering). They are needed above all for: Optimize image Normal / Softer / Vivid / More vivid / Portrait / Black-and-white, color mode Ia / II / IIIa, with a scene containing neutral grays (gray chart or ColorChecker) to separate the curve from the color.
+2. Measurement: on patches of the chart, compare the value of the camera's JPEG with that of the simulator, in Lab space: ΔE2000 per patch and on the reduced image (for example 1/8) to be free of the sharpness. Target threshold to be set before measuring (for example mean < 2, maximum < 5); it is open to discussion, it is not a standard.
+3. Separate the errors: (a) curve alone on the grays (ΔL), (b) matrix on the colors, (c) saturation and hue, (d) sharpness last, on a slanted edge.
+4. Independence check: **validate on shots that were not used for the calibration** (one half to calibrate, one half to test).
+5. Internal check already available: the cross-check of the curves (decoded curve 17 coincides with the factory custom curve, CARTE §7) shows that the "curve" part is exact; any remaining difference comes from the matrix, the white, the sharpness or the demosaicing.
 
-Palier : M pour un premier simulateur sans netteté (matrice caméra + courbe + YCbCr + JPEG), L avec calage de la netteté et de la réduction du bruit.
+Size: M for a first simulator without sharpness (camera matrix + curve + YCbCr + JPEG), L with calibration of the sharpness and the noise reduction.
 
-Le même simulateur sert d'**aperçu des recettes** (`patchs/classic-chrome-groupe0.json`, courbes sorties de `courbes.py patch`) avant de flasher : c'est le gain principal pour ton but de départ.
+The same simulator serves as a **preview of the recipes** (`patchs/classic-chrome-groupe0.json`, curves output by `courbes.py patch`) before flashing: it is the main gain for your initial goal.
 
-## 5. Conclusion chiffrée
+## 5. Conclusion in figures
 
-Notes de rentabilité : valeur = utilité pour prévisualiser tes modifications (1 à 5), coût en paliers, risque d'échec.
+Profitability ratings: value = usefulness for previewing your modifications (1 to 5), cost in sizes, risk of failure.
 
-| Rang | Étape | Valeur | Coût | Risque | Ce qu'on obtient |
+| Rank | Step | Value | Cost | Risk | What one gets |
 |---|---|---|---|---|---|
-| 1 | **Simulateur de rendu image** en Python (rawpy + tables du firmware), validé sur 5 à 10 paires NEF+JPEG | 5 | M (L avec netteté) | Faible à moyen : netteté, dématriçage et ordre des opérations non lus | Aperçu fiable d'un rendu film avant flash, comparaison chiffrée avec le boîtier |
-| 2 | **Rendu Python des menus** : palette, polices, textes, icônes, listes de menus | 4 | S pour un écran, M pour les listes | Faible sur les données ; moyen sur la disposition (à comparer à une photo de l'écran) | PNG de l'écran de menu pour palette, libellés, icônes, longueurs de chaînes (qui dépassent ou non) |
-| 3 | **Étalonnage par exécution** des primitives (`osd_tracerBloc`, `icone_dessiner`, `texte_parIdentifiant`) dans le cœur FR Java (ou Ghidra EmulatorHelper en repli) | 3 | M | Moyen : initialisation de la RAM à la main, appels cachés dans le corps de `texte_afficherLignes` | Preuve que l'étape 2 dessine les mêmes pixels que le vrai code ; sert aussi si on modifie du code |
-| 4 | **Exécution de l'écran complet** (moteur de menu piloté par la vraie logique) | 3 | L | Élevé : appels noyau, dépendances à l'état (réglages reçus du A) | Rendu d'un écran sans réécrire sa disposition |
-| 5 | **Démarrage complet** du B dans l'émulateur Java (plate-forme D40, faux A, boucles matérielles) | 5 en principe, 2 en pratique | XL | Très élevé : registres du D40 non documentés, boucles d'attente, A à simuler, pas de wiki lisible | Boîtier virtuel avec touches ; seul moyen de tester du code (pas des données) |
-| 6 | Unicorn / QEMU / MAME avec cœur FR neuf | 1 | XL | Très élevé | Rien que l'étape 5 n'apporte déjà |
+| 1 | **Image rendering simulator** in Python (rawpy + firmware tables), validated on 5 to 10 NEF+JPEG pairs | 5 | M (L with sharpness) | Low to medium: sharpness, demosaicing and order of the operations not read | Reliable preview of a film rendering before flashing, comparison in figures with the camera |
+| 2 | **Python rendering of the menus**: palette, fonts, texts, icons, menu lists | 4 | S for one screen, M for the lists | Low on the data; medium on the layout (to be compared with a photo of the screen) | PNG of the menu screen for palette, labels, icons, string lengths (overflowing or not) |
+| 3 | **Calibration by execution** of the primitives (`osd_tracerBloc`, `icone_dessiner`, `texte_parIdentifiant`) in the Java FR core (or Ghidra EmulatorHelper as a fallback) | 3 | M | Medium: initialization of the RAM by hand, calls hidden in the body of `texte_afficherLignes` | Proof that step 2 draws the same pixels as the real code; also useful if code is modified |
+| 4 | **Execution of the complete screen** (menu engine driven by the real logic) | 3 | L | High: kernel calls, dependencies on the state (settings received from the A) | Rendering of a screen without rewriting its layout |
+| 5 | **Complete startup** of the B in the Java emulator (D40 platform, fake A, hardware loops) | 5 in principle, 2 in practice | XL | Very high: undocumented D40 registers, wait loops, A to be simulated, no readable wiki | Virtual camera with buttons; only means of testing code (not data) |
+| 6 | Unicorn / QEMU / MAME with a new FR core | 1 | XL | Very high | Nothing that step 5 does not already bring |
 
-Décisions à prendre dans l'ordre :
-- Faire 1 puis 2 sans attendre : ensemble ils couvrent ce que tes patchs actuels modifient (courbes, matrices, palette, textes, icônes).
-- Faire 3 **seulement** si, en 2, un rendu d'écran ne ressemble pas à la photo de l'écran réel : c'est le moyen de savoir si l'erreur vient de la mise en page ou des données.
-- Ne lancer 5 que si tu passes aux **patchs de code** (nouvelle entrée de menu, mode Street, ISO auto), où la seule alternative est de flasher à l'aveugle. Pour les patchs de données, 1 et 2 suffisent, et la voie reste à faible risque (le chargeur de démarrage n'est jamais écrasé, CARTE §3).
+Decisions to be made in order:
+- Do 1 then 2 without waiting: together they cover what your current patches modify (curves, matrices, palette, texts, icons).
+- Do 3 **only** if, in 2, a rendered screen does not look like the photo of the real screen: it is the way to know whether the error comes from the layout or the data.
+- Start 5 only if you move on to **code patches** (new menu entry, Street mode, Auto ISO), where the only alternative is to flash blindly. For the data patches, 1 and 2 are enough, and the route remains low risk (the boot loader is never overwritten, CARTE §3).
 
-## 6. Risques et incertitudes
+## 6. Risks and uncertainties
 
-- **Wiki et forum nikonhacker.com** : page `NikonEmulator` en 404 ; aucune lecture du forum. Les conclusions sur l'émulateur viennent donc du code, pas de retours d'usage. Une version archivée (Wayback Machine, règle « lien mort = Wayback » de ta mémoire) pourrait confirmer jusqu'où les auteurs sont allés (écran, menus) ; à tenter avant de lancer l'étape 5.
-- **Compatibilité de l'Expeed du D40 avec celui du D5100** : même famille de blocs (0x4002, 0x4003, 0x4006, 0x5000), mais deux générations d'écart (le D40 date de 2006) ; hypothèse, pas vérifiée registre par registre.
-- **Liaison B↔A** : format sur le fil non décodé ; sans lui, pas de faux A fiable.
-- **Corps de `texte_afficherLignes`** et fonctions de mise en page `0x7C440` : non lus dans cette étude ; ils peuvent cacher un appel noyau ou une dépendance à un état.
-- **Prise en charge du D40 par LibRaw** : présumée, à confirmer sur un vrai NEF avant tout calage.
-- **Aucun installé** : `rawpy` seul est recommandé ; Java (JDK 17 et 25), Ghidra 12.2 avec le module fr60, Pillow, numpy et exiftool sont déjà présents.
+- **Wiki and forum of nikonhacker.com**: page `NikonEmulator` in 404; no reading of the forum. The conclusions on the emulator therefore come from the code, not from users' feedback. An archived version (Wayback Machine, "dead link = Wayback" rule of your memory) could confirm how far the authors got (screen, menus); to be tried before starting step 5.
+- **Compatibility of the D40's Expeed with the D5100's**: same family of blocks (0x4002, 0x4003, 0x4006, 0x5000), but two generations apart (the D40 dates from 2006); hypothesis, not verified register by register.
+- **B↔A link**: format on the wire not decoded; without it, no reliable fake A.
+- **Body of `texte_afficherLignes`** and layout functions `0x7C440`: not read in this study; they may hide a kernel call or a dependency on a state.
+- **LibRaw's support of the D40**: presumed, to be confirmed on a real NEF before any calibration.
+- **Nothing installed**: only `rawpy` is recommended; Java (JDK 17 and 25), Ghidra 12.2 with the fr60 module, Pillow, numpy and exiftool are already present.

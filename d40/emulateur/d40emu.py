@@ -134,7 +134,7 @@ def main():
         if len(styles) > 1:
             print("\n===== bilan des styles")
             for st, c in zip(styles, codes):
-                print(f"{'OK   ' if c == 0 else 'ÉCHEC'} {st} (code {c})")
+                print(f"{'OK   ' if c == 0 else 'FAILED'} {st} (code {c})")
         return max(codes)
     if args.commande == "compiler":
         compiler(travail, Path(args.nft).expanduser() if args.nft else travail / "nft", args.cloner)
@@ -179,7 +179,7 @@ def main():
                 bilan.append((titre, lancer(args, str(fw), ["--script", sc], "ABoot"), attendu))
         print("\n===== bilan du A")
         for titre, code, attendu in bilan:
-            print(f"{'OK   ' if code == attendu else 'ÉCHEC'} {titre} (code {code}, attendu {attendu})")
+            print(f"{'OK   ' if code == attendu else 'FAILED'} {titre} (code {code}, attendu {attendu})")
         return 0 if all(c == a for _, c, a in bilan) else 1
     if args.commande == "desassembler":
         return lancer(args, args.firmware, ["--disasm"] + args.arguments[:2])
@@ -210,7 +210,7 @@ def main():
         for titre, code, attendu in bilan:
             bon = code == attendu
             ok &= bon
-            print(f"{'OK   ' if bon else 'ÉCHEC'} {titre} (code {code}, attendu {attendu})")
+            print(f"{'OK   ' if bon else 'FAILED'} {titre} (code {code}, attendu {attendu})")
         return 0 if ok else 1
 
 

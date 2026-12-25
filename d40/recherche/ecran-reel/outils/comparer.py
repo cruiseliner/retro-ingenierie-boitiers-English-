@@ -28,11 +28,11 @@ def classes(img_bgr, auto=True):
             sl = (slice(j * 20 + 4, j * 20 + 16), slice(i * 20 + 4, i * 20 + 16))
             hh, ss, vv = np.median(h[sl]), np.median(s[sl]), np.median(v[sl])
             if ss > 0.3 and 190 <= hh <= 260 and vv >= 0.08:
-                c = 'bleu'    # marine et ardoise, même très sombres (noir du LCD bleuté)
+                c = 'blue'    # marine et ardoise, même très sombres (noir du LCD bleuté)
             elif vv < 0.18:
                 c = 'sombre'
             elif ss > 0.35 and 90 <= hh <= 170:
-                c = 'vert'
+                c = 'green'
             elif vv > 0.6 and ss < 0.35:
                 c = 'clair'
             elif 170 < hh < 200 and vv > 0.6:
@@ -50,5 +50,5 @@ for emu in sys.argv[7:]:
     ce = classes(cv2.imread(emu), auto=False)
     ok = (cp == ce)
     print(f'{emu.split("/")[-2]}/{emu.split("/")[-1]} : {100 * ok.mean():.1f} % des cases de même classe')
-    for k in ['vert', 'bleu', 'clair', 'sombre']:
+    for k in ['green', 'blue', 'clair', 'sombre']:
         print(f'   {k:6s} photo {np.sum(cp == k):4d}  émulateur {np.sum(ce == k):4d}')

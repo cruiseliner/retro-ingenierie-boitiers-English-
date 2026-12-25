@@ -1,275 +1,275 @@
-# Revue critique du firmware V1 (processeur B)
+# Critical review of the V1 firmware (B processor)
 
-Revue indépendante, en lecture seule, avant le premier flash sur le boîtier (octobre 2026, d'après `date`). Le but est de chercher ce qui peut mal tourner sur le vrai D40, pas de confirmer que tout va bien.
+Independent review, read only, before the first flash on the camera (October 2026, according to `date`). The purpose is to look for what can go wrong on the real D40, not to confirm that all is well.
 
-**Fichiers revus**
-- Original : `firmware/BD400111.bin` (3 997 696 octets, chargé à 0x40000 : offset = adresse − 0x40000).
-- Build à deux crochets : `scratchpad/v1-code/build-nettete/BD400111.BIN`, sha256 `81b4b4fe…3f7687`. Revu en entier : diff octet par octet contre l'original et désassemblage de tout le code ajouté.
-- Build aux vraies recettes, avec les tons : `scratchpad/verif-v1/vraies/BD400111.BIN`, sha256 `d3b85f5d8b15f4cb5a7408d0d4b42402a8a5643d158b11026040242719cac539`, CRC du fichier = 0. Revu par différence avec le build précédent. Les écarts se limitent à quatre zones :
-  - la fin du crochet 2 (0x3F30E3–0x3F3138) ;
-  - `tbl_reglages`, passée à 4 octets par emplacement (0x3F324A) ;
-  - les données des 5 emplacements (0x3F3400–0x3FE578) ;
-  - le CRC.
-- **Non revu** : l'étape 5 « onglets en bandeau » (`outils/pipboy.py`, modifié). `patchs/pipboy-5-onglets.json` n'existe pas encore. Seule son architecture a été lue (§6.3).
+**Files reviewed**
+- Original: `firmware/BD400111.bin` (3,997,696 bytes, loaded at 0x40000: offset = address − 0x40000).
+- Build with two hooks: `scratchpad/v1-code/build-nettete/BD400111.BIN`, sha256 `81b4b4fe…3f7687`. Reviewed in full: byte-by-byte diff against the original and disassembly of all the added code.
+- Build with the real recipes, with the tone: `scratchpad/verif-v1/vraies/BD400111.BIN`, sha256 `d3b85f5d8b15f4cb5a7408d0d4b42402a8a5643d158b11026040242719cac539`, CRC of the file = 0. Reviewed by difference from the previous build. The differences are limited to four areas:
+  - the end of hook 2 (0x3F30E3–0x3F3138);
+  - `tbl_reglages`, changed to 4 bytes per slot (0x3F324A);
+  - the data of the 5 slots (0x3F3400–0x3FE578);
+  - the CRC.
+- **Not reviewed**: step 5 "tabs as a banner" (`outils/pipboy.py`, modified). `patchs/pipboy-5-onglets.json` does not exist yet. Only its architecture has been read (§6.3).
 
-**Légende** : **[V]** = vérifié dans le désassemblage ou les octets ; **[H]** = hypothèse (forte quand elle est indiquée comme telle).
+**Legend**: **[V]** = verified in the disassembly or the bytes; **[H]** = hypothesis (strong when stated as such).
 
-## Synthèse
+## Summary
 
-| # | Point | Verdict | Preuve courte | Correction proposée |
+| # | Point | Verdict | Short proof | Proposed correction |
 |---|---|---|---|---|
-| 1 | Zones écrites | **OK** | Code et tables ajoutés dans de la place libre d'origine (0xFF), sans aucune référence Nikon. Modifications en place sur des données que Nikon lit déjà. Tout est dans les plages programmées par le flasheur. [V] | Rien. |
-| 2 | Flash écrite à l'exécution | **OK** | Le boîtier écrit seulement 0x160000, 0x180000/0x190000, 0x1A0000, 0x410000/0x420000 et 0x430000. Nos zones 0x3E8000–0x40FFFF ne sont jamais effacées. [V] | Rien. |
-| 3 | Persistance du bloc 10 (0x83CED24E/F) | **Risque faible** | Aucune somme de contrôle, longueur 0xC inchangée, octets jamais touchés par Nikon. [V] Programme et Si trop sombre survivent à « Réinitialiser ». [H forte] | Dire dans le tuto que « Réinitialiser » ne remet pas Programme ni Si trop sombre à zéro, ou les y ajouter. |
-| 4a | Crochets : pile, registres, créneaux, largeur | **OK** | RP et R8 sauvés et rendus. Aucun créneau de délai dans le code ajouté. Écritures STH 16 bits comme chez Nikon. Crochet 2 avec les tons : ST 32 bits sur des variables que Nikon lit en 32 bits. [V] | Rien. |
-| 4b | Crochet 1 : état lu dans des globales | **Risque** | L'indice de matrice `0x83EB3AB4` et le chemin spécial `0x83EB3D3C` sont lus au moment du chargement de la puce, pas dans la fiche de la photo. Si le développement est différé (rafale, retouche), ils peuvent venir d'une autre photo. [V] pour le code, [H] pour l'effet visible. | Tirer l'indice de la fiche, ou le ranger dans la fiche au moment de `image_parametres`. Ajouter le test émulateur §8.1. |
-| 4c | Bornes des matrices | **Risque faible** | Le maximum vaut 995 (vraies recettes), contre 969 chez Nikon. La borne du registre est 1023. Aucun bit hors du masque 0x7FF. [V] Pas de saturation interne connue entre 969 et 1023. [H] | Garder la borne d'ajustement à ±1000 et contrôler la première photo de chaque rendu. |
-| 5 | Chemins oubliés | **Risque faible** | Scènes, Auto, Nikon et Personnalisé : rendu d'usine. [V] Retouches (D-Lighting, Recadrer, Superposition) : le rendu V1 se réapplique en suivant le mode de la fiche, ce qui donne une double application possible. [H] | Test boîtier : D-Lighting sur un JPEG V1 (§5). Si les couleurs changent, exclure les retouches du crochet. |
-| 6a | Voie de secours | **Risque** | Le code de mise à jour, le flasheur, le CRC, la signature et les écrans 105 et 106 sont inchangés. [V] Mais l'écran 105 n'est jamais atteint dans un scénario. Si un écran Pip-Boy plante à l'entrée, l'onglet mémorisé peut rendre CONFIG inatteignable. [H] | Scénario émulateur jusqu'à CONFIG › Version du firmware › Oui. Laisser le menu sur cet écran avant de flasher. Garder une carte avec l'original. |
-| 6b | Étape 5 sur la voie de secours | **Risque (non revu)** | `ecran105_action` et `ecran106_action` appellent `FUN_00149220`. `ecran106_action` appelle aussi `FUN_0007d72a`. Ce sont deux des 11 fonctions que l'étape 5 détourne. [V] | Ne pas flasher l'étape 5 avant un scénario qui passe 105 et 106 jusqu'à la confirmation. Mieux : rendre la main au code Nikon d'origine sur les écrans 105 et 106. |
-| 7a | CRC, taille, signature | **OK** | CRC16 XMODEM du fichier = 0. Taille 0x3D0000. « Q330FirmwareSignature » inchangée. [V] | Rien. |
-| 7b | Autres langues, modes Simple et Mon menu | **Risque faible** | Hors du français, les libellés sont recyclés. Les aides 141–144 pointent sur des textes bien formés. [V] Mode Mon menu : l'entrée est retirée de la liste. [V] Effet au démarrage non testé. | Scénario en anglais et en mode Mon menu (§8.3, §8.4). |
-| 7c | Procédure de build | **Risque** | `build/v1` (CRC 95c6) est périmé : 115 octets d'écart, pas de crochet 2. `patchs/preglages-v1.json` n'a pas le crochet 2. Les tons et l'étape 5 sont en cours. Plusieurs BIN circulent dans le scratchpad. [V] | Un seul build final. Noter son sha256. Rejouer tous les scénarios sur ce fichier exact. Flasher par étapes (§6.4). |
+| 1 | Areas written | **OK** | Code and tables added in originally free space (0xFF), without any Nikon reference. In-place modifications on data that Nikon already reads. Everything is in the ranges programmed by the flasher. [V] | Nothing. |
+| 2 | Flash written at run time | **OK** | The camera writes only 0x160000, 0x180000/0x190000, 0x1A0000, 0x410000/0x420000 and 0x430000. Our areas 0x3E8000–0x40FFFF are never erased. [V] | Nothing. |
+| 3 | Persistence of block 10 (0x83CED24E/F) | **Low risk** | No checksum, length 0xC unchanged, bytes never touched by Nikon. [V] Programme and Si trop sombre survive "Réinitialiser" (Reset). [strong H] | Say in the tutorial that "Réinitialiser" does not put Programme or Si trop sombre back to zero, or add them to it. |
+| 4a | Hooks: stack, registers, slots, width | **OK** | RP and R8 saved and restored. No delay slot in the added code. 16-bit STH writes as at Nikon. Hook 2 with the tone: 32-bit ST on variables that Nikon reads in 32 bits. [V] | Nothing. |
+| 4b | Hook 1: state read in globals | **Risk** | The matrix index `0x83EB3AB4` and the special path `0x83EB3D3C` are read when the chip is loaded, not in the record of the photo. If the development is deferred (burst, retouching), they can come from another photo. [V] for the code, [H] for the visible effect. | Draw the index from the record, or store it in the record at the time of `image_parametres`. Add the emulator test §8.1. |
+| 4c | Bounds of the matrices | **Low risk** | The maximum is 995 (real recipes), against 969 at Nikon. The bound of the register is 1023. No bit outside the mask 0x7FF. [V] No known internal saturation between 969 and 1023. [H] | Keep the fitting bound at ±1000 and check the first photo of each rendering. |
+| 5 | Forgotten paths | **Low risk** | Scenes, Auto, Nikon and Custom: factory rendering. [V] Retouches (D-Lighting, Trim, Image overlay): the V1 rendering applies again according to the mode of the record, which gives a possible double application. [H] | Camera test: D-Lighting on a V1 JPEG (§5). If the colors change, exclude the retouches from the hook. |
+| 6a | Rescue route | **Risk** | The update code, the flasher, the CRC, the signature and screens 105 and 106 are unchanged. [V] But screen 105 is never reached in a scenario. If a Pip-Boy screen crashes on entry, the memorized tab can make CONFIG unreachable. [H] | Emulator scenario up to CONFIG › Firmware version › Yes. Leave the menu on this screen before flashing. Keep a card with the original. |
+| 6b | Step 5 on the rescue route | **Risk (not reviewed)** | `ecran105_action` and `ecran106_action` call `FUN_00149220`. `ecran106_action` also calls `FUN_0007d72a`. These are two of the 11 functions that step 5 diverts. [V] | Do not flash step 5 before a scenario that goes through 105 and 106 up to the confirmation. Better: hand back to the original Nikon code on screens 105 and 106. |
+| 7a | CRC, size, signature | **OK** | CRC16 XMODEM of the file = 0. Size 0x3D0000. "Q330FirmwareSignature" unchanged. [V] | Nothing. |
+| 7b | Other languages, Simple and My menu modes | **Low risk** | Outside French, the labels are recycled. Help texts 141–144 point to well-formed texts. [V] My menu mode: the entry is removed from the list. [V] Effect at startup not tested. | Scenario in English and in My menu mode (§8.3, §8.4). |
+| 7c | Build procedure | **Risk** | `build/v1` (CRC 95c6) is outdated: 115 bytes of difference, no hook 2. `patchs/preglages-v1.json` does not have hook 2. The tone and step 5 are in progress. Several BINs are in circulation in the scratchpad. [V] | A single final build. Note its sha256. Replay all the scenarios on this exact file. Flash in stages (§6.4). |
 
-Aucun point bloquant trouvé dans ce qui a été revu.
+No blocking point found in what was reviewed.
 
-## 1. Zones écrites
+## 1. Areas written
 
-**Diff du build à deux crochets contre l'original** : 56 plages [V].
+**Diff of the build with two hooks against the original**: 56 ranges [V].
 
-**Place libre**. Ces plages valaient toutes 0xFF dans l'original [V] :
-- 0x3E8000–0x3E82B1 : code des menus Pip-Boy ;
-- 0x3EA000–0x3EC4D9 et 0x3ED000–0x3F2904 : textes français relogés, glyphes ;
-- 0x3F3000–0x3F312B : les deux crochets ;
-- 0x3F3200–0x3F3251 : tables ;
-- 0x3F3400–0x3FE57E : 5 emplacements de 0x2380 octets ;
-- 0x400000–0x40351F : glyphes de valeurs.
+**Free space**. These ranges were all 0xFF in the original [V]:
+- 0x3E8000–0x3E82B1: code of the Pip-Boy menus;
+- 0x3EA000–0x3EC4D9 and 0x3ED000–0x3F2904: relocated French texts, glyphs;
+- 0x3F3000–0x3F312B: the two hooks;
+- 0x3F3200–0x3F3251: tables;
+- 0x3F3400–0x3FE57E: 5 slots of 0x2380 bytes;
+- 0x400000–0x40351F: value glyphs.
 
-Les données d'origine finissent à 0x3E66EB, sur la fin d'un JPEG (`ff d9`) [V]. Le code d'origine ne contient aucune LDI:32 vers 0x3E7000–0x40FFFF, à trois exceptions près, qui ne sont pas des accès à cette zone [V] :
-- les masques et indicateurs 0x3FF000 et 0x400000 ;
-- les adresses de commande de la flash.
+The original data ends at 0x3E66EB, on the end of a JPEG (`ff d9`) [V]. The original code contains no LDI:32 to 0x3E7000–0x40FFFF, with three exceptions, which are not accesses to this area [V]:
+- the masks and flags 0x3FF000 and 0x400000;
+- the command addresses of the flash.
 
-**Modifications en place**. Nikon lit déjà toutes ces données, ce qui est voulu [V].
+**In-place modifications**. Nikon already reads all this data, which is intended [V].
 
-Code et constantes :
-- 0x4B5B5–7 : constante du crochet 1 ;
-- 0x31B233–5 : constante du crochet 2 ;
-- 0x9B177–9 : pointeur D du français, 0x2B124C → 0x3EA07C ;
-- 0x132090 et 0x13218C : navigation des onglets ;
-- 0x143889 et 0x143899 : LDI #6 → #7 ;
-- 0x146CC7 et 0x146DE1 : CMP #5 → #4.
+Code and constants:
+- 0x4B5B5–7: constant of hook 1;
+- 0x31B233–5: constant of hook 2;
+- 0x9B177–9: pointer D of French, 0x2B124C → 0x3EA07C;
+- 0x132090 and 0x13218C: navigation of the tabs;
+- 0x143889 and 0x143899: LDI #6 → #7;
+- 0x146CC7 and 0x146DE1: CMP #5 → #4.
 
-Données :
-- palettes 0xD87C3 et 0x1B0006–0x1B019F ;
+Data:
+- palettes 0xD87C3 and 0x1B0006–0x1B019F;
 - `TBL_N` 0x155BDD–0x155CB3 ;
 - `tblEcrans` (0x1566F1, 0x1567C9, 0x156979, 0x15698C–0x1569BB) ;
-- menus 0x1598DB–0x15BB3B ;
-- table des langues 0x15C7D9–0x15C7DF (pointeurs B et C du français) ;
-- descripteur de planche 0x1B01D9 et listes de tuiles 0x1B0697–0x1B1745 ;
-- glyphes 0x20FF8C–0x2107FB.
+- menus 0x1598DB–0x15BB3B;
+- language table 0x15C7D9–0x15C7DF (pointers B and C of French);
+- sheet descriptor 0x1B01D9 and tile lists 0x1B0697–0x1B1745;
+- glyphs 0x20FF8C–0x2107FB.
 
-Les anciens textes français 0x2B1D33–0x2B6496 sont réécrits, mais plus rien ne les lit une fois le pointeur 0x9B177 déplacé [V].
+The old French texts 0x2B1D33–0x2B6496 are rewritten, but nothing reads them any more once the pointer 0x9B177 has been moved [V].
 
-**Zone de menus recyclée 0x15B920–0x15BC3F**. C'est une zone de données initialisées : elle est copiée en RAM au démarrage, à +0x83B8BAEC. Ses lecteurs [V] :
-- `ecran072/073/074_entree` : écrans recyclés ou inaccessibles ;
-- `FUN_00146f44` : comparaisons d'adresses pour le crayon ;
-- `FUN_00134788` et `ecran057_entree` : ils écrivent aux positions 0x15BC02 et 0x15BC30 de cette zone, hors des données Pip-Boy.
+**Recycled menu area 0x15B920–0x15BC3F**. It is an area of initialized data: it is copied into RAM at startup, at +0x83B8BAEC. Its readers [V]:
+- `ecran072/073/074_entree`: recycled or inaccessible screens;
+- `FUN_00146f44`: address comparisons for the pencil;
+- `FUN_00134788` and `ecran057_entree`: they write at positions 0x15BC02 and 0x15BC30 of this area, outside the Pip-Boy data.
 
-**Plages programmées par le flasheur** (CARTE §3) : 0x40000–0xEFFFF, 0x120000–0x15FFFF, 0x1B0000–0x40FFFF, et 0x160000 sous condition. Toutes nos zones y sont [V]. Aucun patch ne tombe dans 0xF0000–0x11FFFF ni dans 0x160000–0x1AFFFF [V]. L'étape 5 (code 0x40C000, données 0x40D000–0x40FFFD) reste dans 0x1B0000–0x40FFFF, juste avant le CRC à 0x40FFFE [V, d'après les constantes de `pipboy.py`].
+**Ranges programmed by the flasher** (CARTE §3): 0x40000–0xEFFFF, 0x120000–0x15FFFF, 0x1B0000–0x40FFFF, and 0x160000 under a condition. All our areas are in them [V]. No patch falls in 0xF0000–0x11FFFF or in 0x160000–0x1AFFFF [V]. Step 5 (code 0x40C000, data 0x40D000–0x40FFFD) stays in 0x1B0000–0x40FFFF, just before the CRC at 0x40FFFE [V, according to the constants of `pipboy.py`].
 
-`patch.py` complète par des espaces un « après » plus court que l'« avant ». Les 143 patchs de `v1.json` ont des longueurs égales, donc rien n'est complété par erreur [V].
+`patch.py` pads with spaces an "après" (after) shorter than the "avant" (before). The 143 patches of `v1.json` have equal lengths, so nothing is padded by mistake [V].
 
-## 2. Flash écrite à l'exécution
+## 2. Flash written at run time
 
-**Commandes de flash**. Les séquences de type AMD (0x400AAA/0x400554 et 0x4AAAA/0x45554) n'existent que dans le bloc du flasheur 0x15C000–0x15DFFF. Elles sont copiées et exécutées en RAM [V]. Les trampolines RAM ne sont appelés que par les deux sites d'origine [V].
+**Flash commands**. The AMD-type sequences (0x400AAA/0x400554 and 0x4AAAA/0x45554) exist only in the flasher block 0x15C000–0x15DFFF. They are copied and executed in RAM [V]. The RAM trampolines are called only by the two original sites [V].
 
-**Écritures à l'exécution** [V] :
-- 0x160000 : fond d'écran ;
-- 0x180000 et 0x190000 : journal des réglages ;
-- 0x1A0000 : 0x2468 octets, sites 0x8F67C et 0xA91FC ;
-- 0x410000 et 0x420000 : second journal (données 0x8385D900, table 0xD5588) ;
-- 0x430000 : 0x64 octets, site 0x9322C.
+**Writes at run time** [V]:
+- 0x160000: wallpaper;
+- 0x180000 and 0x190000: settings log;
+- 0x1A0000: 0x2468 bytes, sites 0x8F67C and 0xA91FC;
+- 0x410000 and 0x420000: second log (data 0x8385D900, table 0xD5588);
+- 0x430000: 0x64 bytes, site 0x9322C.
 
-**Secteurs**. Ils font 64 Ko, sauf pour (adr & 0x3F0000) == 0x3F0000 : 8 secteurs de 8 Ko (table 0x83CE0154/0x83CE0174) [V]. Aucun effacement ne vise 0x3E0000–0x40FFFF [V]. Les crochets et les emplacements (0x3F3000–0x3FE57E) sont dans les secteurs de 8 Ko, qui ne sont jamais effacés hors mise à jour [V]. L'étape 5 est dans le secteur 0x400000–0x40FFFF. Le secteur écrit à l'exécution le plus proche est 0x410000, distinct [V].
+**Sectors**. They are 64 KB, except for (addr & 0x3F0000) == 0x3F0000: 8 sectors of 8 KB (table 0x83CE0154/0x83CE0174) [V]. No erasing targets 0x3E0000–0x40FFFF [V]. The hooks and the slots (0x3F3000–0x3FE57E) are in the 8 KB sectors, which are never erased outside an update [V]. Step 5 is in the sector 0x400000–0x40FFFF. The nearest sector written at run time is 0x410000, separate [V].
 
-**Concurrence**. Les écritures se font sous `loc_cpu`. Aucune tâche ne tourne pendant ce temps, donc les crochets ne peuvent pas lire la flash en cours de programmation [V].
+**Concurrency**. The writes are done under `loc_cpu`. No task runs during this time, so the hooks cannot read the flash while it is being programmed [V].
 
-**Mise à jour**. Le flasheur efface tout, puis programme. Il finit par 0x40000–0xEFFFF, le code [V]. Une coupure en cours de mise à jour fait le même dégât qu'avec un firmware Nikon : V1 n'y change rien.
+**Update**. The flasher erases everything, then programs. It ends with 0x40000–0xEFFFF, the code [V]. An interruption during an update does the same damage as with a Nikon firmware: V1 changes nothing there.
 
-## 3. Persistance de Programme et Si trop sombre (bloc 10)
+## 3. Persistence of Programme and Si trop sombre (block 10)
 
-**Format du journal** [V] :
-- enregistrements `{id u16, longueur u16, données}`, validés par 0xAA55 avec un compteur de génération ;
-- **aucune somme de contrôle des données** ;
-- un enregistrement n'est relu que si sa longueur égale celle de `tblBlocsReglages`. Celle du bloc 10 vaut 0xC, inchangée ;
-- un bloc modifié se détecte par comparaison octet par octet entre la RAM et la flash. Changer 0x24E ou 0x24F déclenche donc bien une réécriture.
+**Format of the log** [V]:
+- records `{id u16, length u16, data}`, validated by 0xAA55 with a generation counter;
+- **no checksum of the data**;
+- a record is read back only if its length equals that of `tblBlocsReglages`. That of block 10 is 0xC, unchanged;
+- a modified block is detected by a byte-by-byte comparison between the RAM and the flash. Changing 0x24E or 0x24F therefore does trigger a rewrite.
 
-**Octets inutilisés par Nikon** [V]. Aucun accès à 0x83CED24E ni à 0x83CED24F, d'après trois recherches :
-- grep du pseudo-C ;
-- suivi des registres chargés avec une base entre 0x83CE9000 et 0x83CED253, sur 600 instructions. Témoin positif : 18 accès retrouvés sur des octets voisins connus ;
-- appels qui passent un pointeur dans 0x83CED000–0x83CED24F : ce ne sont que des copies de noms de 5 octets.
+**Bytes unused by Nikon** [V]. No access to 0x83CED24E or 0x83CED24F, according to three searches:
+- grep of the pseudo-C;
+- tracking of the registers loaded with a base between 0x83CE9000 and 0x83CED253, over 600 instructions. Positive control: 18 accesses found on known neighboring bytes;
+- calls that pass a pointer in 0x83CED000–0x83CED24F: these are only copies of 5-byte names.
 
-**« Réinitialiser »**. Les remises à zéro Nikon (`FUN_001437ea`, `FUN_00143478`) ne touchent pas ces deux octets. Programme et Si trop sombre gardent donc leur valeur [H forte : lu dans le code, pas exécuté]. C'est un écart d'interface, pas un danger.
+**"Réinitialiser" (Reset)**. Nikon's resets (`FUN_001437ea`, `FUN_00143478`) do not touch these two bytes. Programme and Si trop sombre therefore keep their value [strong H: read in the code, not executed]. This is an interface discrepancy, not a danger.
 
-**Premier démarrage** [V] : la zone est dans le BSS (0x83CE9018–0x83D02147), mis à zéro au démarrage. Le code des menus borne la valeur lue. Avec le journal de l'ancien firmware, ces octets valaient 0, puisque Nikon ne les écrit jamais : le premier démarrage après le flash donne donc 0/0 [H forte].
+**First startup** [V]: the area is in the BSS (0x83CE9018–0x83D02147), set to zero at startup. The code of the menus bounds the value read. With the log of the old firmware, these bytes were 0, since Nikon never writes them: the first startup after the flash therefore gives 0/0 [strong H].
 
-## 4. Les deux crochets
+## 4. The two hooks
 
-### 4.1 Crochet 1 : `preglage_crochet` (0x3F3000)
+### 4.1 Hook 1: `preglage_crochet` (0x3F3000)
 
-**Site d'appel 0x4B5B2**, dans `isp_chargerPuce` [V] :
-- la séquence est LDI:32, CALL:D @R12, puis MOV R10,R4 dans le créneau de délai. Seule la constante change, le créneau reste celui de Nikon ;
-- au retour, MOV R4,R10, et les copies de courbe qui suivent utilisent R10 ;
-- R8 (0x40010000) et R9 (fiche + 0x26C) sont préservés.
+**Call site 0x4B5B2**, in `isp_chargerPuce` [V]:
+- the sequence is LDI:32, CALL:D @R12, then MOV R10,R4 in the delay slot. Only the constant changes, the slot remains Nikon's;
+- on return, MOV R4,R10, and the curve copies that follow use R10;
+- R8 (0x40010000) and R9 (record + 0x26C) are preserved.
 
-**Corps** [V] :
-1. ST RP, ST R8, MOV R4,R8, appel de la fonction d'origine 0x323C22.
-2. Tests :
-   - mode PSAM (+0x5A>>4 < 4) ;
+**Body** [V]:
+1. ST RP, ST R8, MOV R4,R8, call to the original function 0x323C22.
+2. Tests:
+   - PSAM mode (+0x5A>>4 < 4);
    - `_DAT_83eb3d3c` == 0 ;
-   - mode d'optimisation → emplacement (table 0x3F3210) ;
-   - indice `_DAT_83eb3ab4` < 18, par BNC (non signé) ;
+   - optimization mode → slot (table 0x3F3210);
+   - index `_DAT_83eb3ab4` < 18, by BNC (unsigned);
    - `k` = table 0x3F3220, base = table 0x3F3234.
-3. Copies STH 16 bits :
-   - 9 valeurs vers 0x40010022 (matrice caméra, signe + grandeur bit 0x400) ;
-   - 64 vers 0x4001E400 (secteurs, bit 0x200) ;
-   - 9 vers 0x40010034 (YCbCr, bit 0x200).
-4. R4 = base + 0x380 (courbe), puis LD @R15+,R8 ; LD @R15+,RP ; RET.
+3. 16-bit STH copies:
+   - 9 values to 0x40010022 (camera matrix, sign + magnitude bit 0x400);
+   - 64 to 0x4001E400 (sectors, bit 0x200);
+   - 9 to 0x40010034 (YCbCr, bit 0x200).
+4. R4 = base + 0x380 (curve), then LD @R15+,R8; LD @R15+,RP; RET.
 
-Aucun créneau de délai, aucune instruction de plusieurs mots en position interdite [V]. Les écritures ont la même largeur que celles de Nikon sur ces registres [V].
+No delay slot, no multi-word instruction in a forbidden position [V]. The writes have the same width as Nikon's on these registers [V].
 
-**Valeurs** [V] :
-- vraies recettes : maximum de la matrice 995 (emplacements 1 et 2), 979 (emplacement 0), 309 et 415 (les deux N&B) ;
-- aucun bit hors du masque 0x7FF ;
-- secteurs ≤ 0x21E ;
-- YCbCr BT.601 identique pour les 5.
+**Values** [V]:
+- real recipes: maximum of the matrix 995 (slots 1 and 2), 979 (slot 0), 309 and 415 (the two B&W);
+- no bit outside the mask 0x7FF;
+- sectors ≤ 0x21E;
+- BT.601 YCbCr identical for all 5.
 
-Nikon monte au plus à 969. La borne du registre (1023) est respectée, et le générateur l'assure (`signe_grandeur` avec assert). Rien ne dit qu'une étape interne de la puce sature entre 969 et 1023 [H] : risque faible.
+Nikon goes up to 969 at most. The bound of the register (1023) is respected, and the generator ensures it (`signe_grandeur` with an assert). Nothing says that an internal stage of the chip saturates between 969 and 1023 [H]: low risk.
 
-**Contexte** [V] : le crochet est appelé depuis la tâche de développement (tâche 8) et depuis les chemins `FUN_0004ae0e`, `FUN_0004ae5e` et `FUN_0004aeae` (retouches). Jamais en interruption. Le crochet n'écrit aucune variable statique, seulement des registres de la puce. Une ré-entrée ne laisserait donc pas d'état incohérent.
+**Context** [V]: the hook is called from the development task (task 8) and from the paths `FUN_0004ae0e`, `FUN_0004ae5e` and `FUN_0004aeae` (retouches). Never in an interrupt. The hook writes no static variable, only registers of the chip. A re-entry would therefore leave no inconsistent state.
 
-**Risque (4b)** [V pour le code] :
-- l'indice de matrice `_DAT_83eb3ab4` (0 à 17) et `_DAT_83eb3d3c` sont des **globales** ;
-- `image_parametres` les pose pour la photo en cours ;
-- `FUN_0004b168` saute `image_parametres` si la fiche a déjà ses paramètres (+0x1D & 0x40). C'est le cas des chemins venus de la tâche 16 et de la rafale ;
-- `isp_chargerPuce` peut alors tourner avec les globales d'une autre photo.
+**Risk (4b)** [V for the code]:
+- the matrix index `_DAT_83eb3ab4` (0 to 17) and `_DAT_83eb3d3c` are **globals**;
+- `image_parametres` sets them for the current photo;
+- `FUN_0004b168` skips `image_parametres` if the record already has its parameters (+0x1D & 0x40). This is the case of the paths coming from task 16 and of the burst;
+- `isp_chargerPuce` can then run with the globals of another photo.
 
-La fiche garde l'information de balance en +0x3A4 [H forte], mais le crochet ne la lit pas. Effet possible [H] : en rafale avec la balance auto, la matrice d'une photo peut venir de la balance de la précédente. Ce serait une dérive de teinte, pas un plantage.
+The record keeps the balance information at +0x3A4 [strong H], but the hook does not read it. Possible effect [H]: in a burst with auto balance, the matrix of a photo can come from the balance of the previous one. It would be a color shift, not a crash.
 
-Correction : tirer `k` de la fiche (+0x3A4, ou un octet libre de la fiche rempli par un troisième crochet après `couleur_chargerMatrice`, `FUN_0031b362`). Test : §8.1.
+Correction: draw `k` from the record (+0x3A4, or a free byte of the record filled by a third hook after `couleur_chargerMatrice`, `FUN_0031b362`). Test: §8.1.
 
-### 4.2 Crochet 2 : `preglage_reglages` (0x3F30C8)
+### 4.2 Hook 2: `preglage_reglages` (0x3F30C8)
 
-**Site 0x31B22E**, dans `FUN_0031b22e` [V] : ST RP ; LDI:32 ; CALL @R12, sans créneau ; LD RP ; LDI #1,R4 ; RET. Seul appelant : `image_parametres` (0x31A64E).
+**Site 0x31B22E**, in `FUN_0031b22e` [V]: ST RP; LDI:32; CALL @R12, without a slot; LD RP; LDI #1,R4; RET. Only caller: `image_parametres` (0x31A64E).
 
-**Corps**, désassemblé dans le build aux vraies recettes [V] :
-1. ST RP, appel de `modesScene_reglages` (0x31ED1A).
-2. R1 = *(0x83EB5864), puis les mêmes tests que le crochet 1. `_DAT_83eb3d3c` est lu **après** `modesScene_reglages`, qui la pose : ici, l'ordre est le bon.
-3. Emplacement < 5 (CMP #5 + BGE : signé, mais R0 vient d'un LDUB, donc il vaut de 0 à 255).
-4. `tbl_reglages` (0x3F3248, 4 octets par emplacement) : ST 32 bits de la netteté dans 0x83EB3D20, de la saturation dans 0x83EB3D44 et des tons dans 0x83EB3D50.
-5. LD @R15+,RP ; RET.
+**Body**, disassembled in the build with the real recipes [V]:
+1. ST RP, call to `modesScene_reglages` (0x31ED1A).
+2. R1 = *(0x83EB5864), then the same tests as hook 1. `_DAT_83eb3d3c` is read **after** `modesScene_reglages`, which sets it: here, the order is the right one.
+3. Slot < 5 (CMP #5 + BGE: signed, but R0 comes from an LDUB, so it is 0 to 255).
+4. `tbl_reglages` (0x3F3248, 4 bytes per slot): 32-bit ST of the sharpness into 0x83EB3D20, of the saturation into 0x83EB3D44 and of the tone into 0x83EB3D50.
+5. LD @R15+,RP; RET.
 
-Registres touchés : R0–R2, R12, R13, tous libres dans la convention Softune [V].
+Registers touched: R0–R2, R12, R13, all free in the Softune convention [V].
 
-**Largeur** [V] : dans le pseudo-C, Nikon n'accède à ces trois variables qu'en 32 bits (`_DAT_83eb3d20`, `_DAT_83eb3d44`, `_DAT_83eb3d50`). Aucun accès à un octet ou un demi-mot intérieur (0x…51 à 0x…53, 0x…21 à 0x…23, 0x…45 à 0x…47). Nikon recopie les tons dans la fiche +0x2C, bits 2 à 4 (`(tons & 7) << 2`). Les métadonnées diront donc « Normal ».
+**Width** [V]: in the pseudo-C, Nikon accesses these three variables only in 32 bits (`_DAT_83eb3d20`, `_DAT_83eb3d44`, `_DAT_83eb3d50`). No access to an inner byte or halfword (0x…51 to 0x…53, 0x…21 to 0x…23, 0x…45 to 0x…47). Nikon copies the tone into the record +0x2C, bits 2 to 4 (`(tons & 7) << 2`). The metadata will therefore say "Normal".
 
-**Tables** [V] : `04 01 01 00` × 5, c'est-à-dire netteté Moyennement élevée, saturation Normale, tons Normal. Les emplacements Nikon non recyclés valent 0xFF dans la table d'emplacements, donc le crochet ne s'applique pas.
+**Tables** [V]: `04 01 01 00` × 5, that is sharpness Medium high, saturation Normal, tone Normal. The Nikon slots not recycled hold 0xFF in the slot table, so the hook does not apply.
 
-**Émulateur**. Le scénario `preglages-v1` rejoué sur le build à deux crochets donne 136 contrôles réussis et 5 échecs. Les 5 échecs portent sur l'octet des tons 0x83EB3D53 et sur l'octet +3 de la netteté 0x40010054. Ils sont attendus : le scénario a été mis à jour pour les tons après ce build. Ce n'est pas un défaut [V]. Le scénario n'a pas été rejoué sur le build aux vraies recettes dans cette revue.
+**Emulator**. The scenario `preglages-v1` replayed on the build with two hooks gives 136 checks passed and 5 failures. The 5 failures concern the tone byte 0x83EB3D53 and byte +3 of the sharpness 0x40010054. They are expected: the scenario was updated for the tone after this build. It is not a defect [V]. The scenario was not replayed on the build with the real recipes in this review.
 
-## 5. Chemins oubliés
+## 5. Forgotten paths
 
-- **Auto et scènes** (+0x5A>>4 ≥ 4) : les deux crochets sortent tout de suite. Rendu Nikon [V].
-- **Nikon et Personnalisé** : emplacement 0xFF, rendu d'usine [V]. Mode couleur II et mode couleur ne sont réglables qu'en Personnalisé, donc aucun conflit avec V1 [V].
-- **N&B d'usine** : son emplacement (mode 6) est recyclé en HP5. Plus de N&B Nikon d'origine [V]. C'est voulu, mais le tuto doit le dire.
-- **D-Lighting, Recadrer, Superposition, fond d'écran** (écrans 110, 116, 142, 158, 160, 166) : `isp_lancer` redéveloppe toujours depuis le RAW (tables 0xC656C–0xC65FC, tailles du capteur 0xBE0×0x7D0…), par `FUN_0004ae0e`, `FUN_0004ae5e` et `FUN_0004aeae` [V]. Le crochet 1 y joue donc, d'après le mode de la fiche, sous la réserve 4b. C'est le comportement voulu, puisque le JPEG retouché garde le rendu V1 [H forte].
-- **Monochrome, Filtres** : ils passent probablement par le moteur de redimensionnement 0x40020000, sans la matrice [H].
-- **Double application** [H] : test sur le boîtier. Appliquer D-Lighting à un JPEG pris en Chrome. Si les couleurs se décalent par rapport à l'original, le rendu a été appliqué deux fois. Il faudra alors exclure les chemins de retouche du crochet 1.
-- **NEF seul et NEF+JPEG** : les données RAW ne sont pas touchées. L'aperçu embarqué dans le NEF sort en rendu V1 [H forte]. Les métadonnées gardent le nom d'optimisation de l'emplacement Nikon recyclé, avec la netteté et la saturation réellement appliquées (`passe-critique-v1.md`).
-- **Aperçu et vignettes** : ils sont produits par le même développement, donc en rendu V1 [H forte].
+- **Auto and scenes** (+0x5A>>4 ≥ 4): both hooks exit immediately. Nikon rendering [V].
+- **Nikon and Custom**: slot 0xFF, factory rendering [V]. Color mode II and color mode can be set only in Custom, so there is no conflict with V1 [V].
+- **Factory B&W**: its slot (mode 6) is recycled as HP5. No more original Nikon B&W [V]. This is intended, but the tutorial must say so.
+- **D-Lighting, Trim, Image overlay, wallpaper** (screens 110, 116, 142, 158, 160, 166): `isp_lancer` always redevelops from the RAW (tables 0xC656C–0xC65FC, sensor sizes 0xBE0×0x7D0…), through `FUN_0004ae0e`, `FUN_0004ae5e` and `FUN_0004aeae` [V]. Hook 1 therefore acts there, according to the mode of the record, subject to reservation 4b. This is the intended behavior, since the retouched JPEG keeps the V1 rendering [strong H].
+- **Monochrome, Filter effects**: they probably go through the resizing engine 0x40020000, without the matrix [H].
+- **Double application** [H]: test on the camera. Apply D-Lighting to a JPEG taken in Chrome. If the colors shift compared with the original, the rendering has been applied twice. The retouching paths will then have to be excluded from hook 1.
+- **NEF alone and NEF+JPEG**: the RAW data is not touched. The preview embedded in the NEF comes out in V1 rendering [strong H]. The metadata keeps the optimization name of the recycled Nikon slot, with the sharpness and saturation really applied (`passe-critique-v1.md`).
+- **Preview and thumbnails**: they are produced by the same development, hence in V1 rendering [strong H].
 
-## 6. Voie de secours (Version du firmware, mise à jour)
+## 6. Rescue route (Firmware version, update)
 
-### 6.1 Ce qui n'a pas changé [V]
+### 6.1 What has not changed [V]
 
-- Le code de mise à jour, le flasheur, le contrôle du CRC et de la signature, les noms de fichiers attendus.
-- Les en-têtes de menu 0x15AEC0, 0x15B040 et 0x15B080.
-- Les entrées 105 (« Firmware version », 0x140FE4/0x141014) et 106 (« Version up », 0x141376/0x141398) de `tblEcrans`.
-- La table A des messages.
-- Les libellés français relogés sont identiques : « Version du firmware », « Version/MAJ », Oui, Non.
+- The update code, the flasher, the check of the CRC and of the signature, the expected file names.
+- The menu headers 0x15AEC0, 0x15B040 and 0x15B080.
+- Entries 105 ("Firmware version", 0x140FE4/0x141014) and 106 ("Version up", 0x141376/0x141398) of `tblEcrans`.
+- Table A of the messages.
+- The relocated French labels are identical: "Version du firmware" (Firmware version), "Version/MAJ" (Version/update), Oui (Yes), Non (No).
 
-Deux flashs de sondes ont réussi sur le boîtier : une mise à jour de même version depuis un firmware modifié est acceptée. Les crochets ne jouent qu'au développement d'une image, pas sur ces écrans [V].
+Two flashes of probes succeeded on the camera: a same-version update from a modified firmware is accepted. The hooks act only during the development of an image, not on these screens [V].
 
-### 6.2 Ce qui n'est pas prouvé
+### 6.2 What is not proven
 
-- Le scénario `pipboy` atteint l'onglet CONFIG, mais **aucun scénario n'ouvre l'écran 105**, encore moins la confirmation de 106 [V].
-- Si un écran Pip-Boy plante à son entrée et que MENU rouvre le dernier onglet mémorisé, l'utilisateur ne peut plus atteindre CONFIG [H]. Le menu ne sert alors plus à rien, et la voie de secours avec.
+- The scenario `pipboy` reaches the CONFIG tab, but **no scenario opens screen 105**, let alone the confirmation of 106 [V].
+- If a Pip-Boy screen crashes on entry and MENU reopens the last memorized tab, the user can no longer reach CONFIG [H]. The menu is then of no use any more, and the rescue route with it.
 
-### 6.3 Étape 5 (non revue) : elle met du code modifié sur la voie de secours
+### 6.3 Step 5 (not reviewed): it puts modified code on the rescue route
 
-L'étape 5 détourne 11 fonctions de dessin par des tremplins :
-- `FUN_0007d72a` (rect, 424 appels dans le pseudo-C) ;
-- `FUN_0007e0a0` (dégradé) ;
-- `FUN_0007cde2` et `FUN_0007d00e` ;
-- `FUN_0007c904` (icône) ;
+Step 5 diverts 11 drawing functions with trampolines:
+- `FUN_0007d72a` (rect, 424 calls in the pseudo-C);
+- `FUN_0007e0a0` (gradient);
+- `FUN_0007cde2` and `FUN_0007d00e`;
+- `FUN_0007c904` (icon);
 - `FUN_0007f5e4` ;
-- `FUN_00146f44` (titre) ;
-- `FUN_00146c48` et `FUN_0014777c` (onglets) ;
-- `FUN_00149220` et `FUN_0014947c` (messages).
+- `FUN_00146f44` (title);
+- `FUN_00146c48` and `FUN_0014777c` (tabs);
+- `FUN_00149220` and `FUN_0014947c` (messages).
 
-Or [V] :
-- `ecran105_action` appelle `FUN_00149220` ;
-- `ecran106_action` appelle `FUN_00149220` et `FUN_0007d72a` ;
-- `FUN_0007d72a` a 117 appelants, ce qui en fait une primitive commune à presque tous les écrans.
+Yet [V]:
+- `ecran105_action` calls `FUN_00149220`;
+- `ecran106_action` calls `FUN_00149220` and `FUN_0007d72a`;
+- `FUN_0007d72a` has 117 callers, which makes it a primitive common to almost all the screens.
 
-Avec l'étape 5, un défaut de ce code empêcherait donc d'afficher la confirmation de mise à jour. Les variables de l'étape 5 (`VARS` = 0x83CE75CC) sont la copie RAM de 0x15BAE0, une case de l'étape 4 que la V1 ne lit plus, d'après le commentaire de `pipboy.py` [non vérifié].
+With step 5, a defect in this code would therefore prevent the update confirmation from being displayed. The variables of step 5 (`VARS` = 0x83CE75CC) are the RAM copy of 0x15BAE0, a box of step 4 that V1 no longer reads, according to the comment in `pipboy.py` [not verified].
 
-Correction :
-- dans chaque tremplin de l'étape 5, rendre la main à la fonction Nikon d'origine quand l'écran courant est 105 ou 106 ;
-- à défaut, un scénario émulateur qui va jusqu'à « Oui » de 106 avec l'étape 5 ;
-- ne pas flasher l'étape 5 avant.
+Correction:
+- in each trampoline of step 5, hand back to the original Nikon function when the current screen is 105 or 106;
+- failing that, an emulator scenario that goes up to "Yes" of 106 with step 5;
+- do not flash step 5 before.
 
-### 6.4 Recours si le menu plante
+### 6.4 Recourse if the menu crashes
 
-**Avant de flasher** [H, précautions] :
-- laisser le menu ouvert sur CONFIG › Version du firmware : c'est l'écran rouvert par MENU au démarrage ;
-- préparer une seconde carte SD avec l'original `BD400111.bin` et `AD400111.bin` ;
-- flasher par étapes : menu Pip-Boy seul, retour à l'original, puis V1. Chaque étape prouve que la voie de secours marche depuis le firmware modifié.
+**Before flashing** [H, precautions]:
+- leave the menu open on CONFIG › Firmware version: it is the screen reopened by MENU at startup;
+- prepare a second SD card with the original `BD400111.bin` and `AD400111.bin`;
+- flash in stages: Pip-Boy menu alone, back to the original, then V1. Each stage proves that the rescue route works from the modified firmware.
 
-Aucun autre recours connu en dehors du menu : ni combinaison de touches au démarrage, ni mise à jour automatique depuis la carte [H : non recherché en détail dans cette revue]. Sinon, il reste le SAV Nikon ou la reprogrammation matérielle de la NOR. Un firmware de vidage de la flash, flashé une fois, donnerait une image de référence du boîtier réel [suggestion].
+No other known recourse outside the menu: neither a button combination at startup, nor an automatic update from the card [H: not searched in detail in this review]. Otherwise, what remains is Nikon's after-sales service or hardware reprogramming of the NOR. A firmware that dumps the flash, flashed once, would give a reference image of the real camera [suggestion].
 
-## 7. Autres risques
+## 7. Other risks
 
-- **CRC et contrôles** [V] :
-  - CRC16 XMODEM du fichier entier = 0 (octets 0x40FFFE–0x40FFFF), pour le build à deux crochets comme pour le build aux vraies recettes ;
-  - taille 0x3D0000 ;
-  - signature « Q330FirmwareSignature » à sa place, par les pointeurs 0xEFBF0/0xEFBF4 ;
-  - aucun autre contrôle d'intégrité vu sur le code ou les données [H : pas de recherche exhaustive].
-- **Autres langues** [V] :
-  - les entrées recyclées affichent des libellés Nikon d'autres menus ;
-  - les aides 141–144 = B[141..144] = C[0..3] : ce sont les titres d'aide des modes scène, des chaînes bien formées, sans pointeur hors table ;
-  - pas de plantage attendu, mais une interface incohérente hors du français.
-- **Mode Mon menu** : la liste Nikon est filtrée depuis 0x83CE53EC et l'entrée Mon menu en est retirée [V]. Un boîtier réglé en Mon menu avant le flash démarre dans un mode dont l'entrée n'existe plus [H : risque faible, à tester §8.4]. Le mode Simple n'a pas été testé.
-- **Premier démarrage avec les réglages de l'ancien firmware** : les longueurs du journal sont inchangées, donc tous les blocs sont relus [V]. Programme et Si trop sombre valent 0 (§3). Un boîtier réglé sur le N&B d'usine passe en HP5 [V].
-- **Procédure** [V] :
-  - `build/BD400111.BIN` est daté d’octobre ;
-  - `build/v1` (CRC 95c6) n'a pas le crochet 2 et diffère de 115 octets du build revu ;
-  - `patchs/preglages-v1.json` n'a pas le crochet 2 ;
-  - au moins six BIN différents existent dans le scratchpad (`build-nettete`, `build-tons`, `build-temoin-reglages`, `verif-v1/vraies`, `bandeau/fw/menu4`, `menu5`).
+- **CRC and checks** [V]:
+  - CRC16 XMODEM of the whole file = 0 (bytes 0x40FFFE–0x40FFFF), for the build with two hooks as for the build with the real recipes;
+  - size 0x3D0000;
+  - signature "Q330FirmwareSignature" in its place, through the pointers 0xEFBF0/0xEFBF4;
+  - no other integrity check seen on the code or the data [H: no exhaustive search].
+- **Other languages** [V]:
+  - the recycled entries display Nikon labels from other menus;
+  - help texts 141–144 = B[141..144] = C[0..3]: these are the help titles of the scene modes, well-formed strings, without an out-of-table pointer;
+  - no crash expected, but an inconsistent interface outside French.
+- **My menu mode**: the Nikon list is filtered from 0x83CE53EC and the My menu entry is removed from it [V]. A camera set to My menu before the flash starts in a mode whose entry no longer exists [H: low risk, to be tested §8.4]. The Simple mode has not been tested.
+- **First startup with the settings of the old firmware**: the lengths of the log are unchanged, so all the blocks are read back [V]. Programme and Si trop sombre are 0 (§3). A camera set to the factory B&W goes to HP5 [V].
+- **Procedure** [V]:
+  - `build/BD400111.BIN` is dated October;
+  - `build/v1` (CRC 95c6) does not have hook 2 and differs by 115 bytes from the build reviewed;
+  - `patchs/preglages-v1.json` does not have hook 2;
+  - at least six different BINs exist in the scratchpad (`build-nettete`, `build-tons`, `build-temoin-reglages`, `verif-v1/vraies`, `bandeau/fw/menu4`, `menu5`).
 
-  Le risque est de flasher un fichier qui n'est pas celui qui a été testé. Correction :
-  - régénérer un seul build final dans `build/v1` depuis `patchs/v1.json` à jour ;
-  - noter son sha256 dans le README ;
-  - rejouer tous les scénarios sur ce fichier exact ;
-  - copier sur la carte ce fichier, et contrôler son sha256 sur la carte.
+  The risk is flashing a file that is not the one that was tested. Correction:
+  - regenerate a single final build in `build/v1` from an up-to-date `patchs/v1.json`;
+  - note its sha256 in the README;
+  - replay all the scenarios on this exact file;
+  - copy this file to the card, and check its sha256 on the card.
 
-## 8. Tests à ajouter à l'émulateur
+## 8. Tests to add to the emulator
 
-1. **Globale périmée (4b)**. Fiche A avec l'indice de matrice k = 1, `image_parametres` sur une fiche B avec k = 4, puis `isp_chargerPuce` sur A. Résultat attendu : la matrice de A (k = 1) dans 0x40010022. Le test doit échouer avec le crochet actuel, sinon l'hypothèse est fausse.
-2. **Voie de secours**. Navigation MENU → CONFIG → Version du firmware (105) → Version/MAJ (106) → écran de confirmation, sans valider. À faire sur le build V1, puis sur le build avec l'étape 5.
-3. **Langue anglaise**. Toutes les entrées Pip-Boy, avec la touche ? (aide) sur chaque nouvelle entrée.
-4. **Démarrage en mode Mon menu et en mode Simple**, avec la RAM préremplie comme par l'ancien firmware.
-5. **Relecture du bloc 10** depuis un journal écrit par l'original (octets 0x24E et 0x24F à 0), puis à 3 et 1, puis « Réinitialiser » : constater que les valeurs restent.
-6. **Retouches**. D-Lighting, Recadrer et fond d'écran par `appel` sur une fiche V1 : relever les registres de la puce et compter les passages dans le crochet 1.
-7. **Valeurs extrêmes**. Une recette synthétique à ±1023 et une à 0 : le crochet écrit exactement ces valeurs.
-8. **Rejouer tout** (`pipboy`, `preglages-v1` et les scénarios de navigation) sur le build final, identifié par son sha256.
+1. **Stale global (4b)**. Record A with matrix index k = 1, `image_parametres` on a record B with k = 4, then `isp_chargerPuce` on A. Expected result: the matrix of A (k = 1) in 0x40010022. The test must fail with the current hook, otherwise the hypothesis is false.
+2. **Rescue route**. Navigation MENU → CONFIG → Firmware version (105) → Version/update (106) → confirmation screen, without validating. To be done on the V1 build, then on the build with step 5.
+3. **English language**. All the Pip-Boy entries, with the ? button (help) on each new entry.
+4. **Startup in My menu mode and in Simple mode**, with the RAM prefilled as by the old firmware.
+5. **Reading block 10 back** from a log written by the original (bytes 0x24E and 0x24F at 0), then at 3 and 1, then "Réinitialiser": observe that the values remain.
+6. **Retouches**. D-Lighting, Trim and wallpaper with `appel` on a V1 record: note the registers of the chip and count the passages through hook 1.
+7. **Extreme values**. A synthetic recipe at ±1023 and one at 0: the hook writes exactly these values.
+8. **Replay everything** (`pipboy`, `preglages-v1` and the navigation scenarios) on the final build, identified by its sha256.

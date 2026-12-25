@@ -1,61 +1,61 @@
-# Passe critique de la V1 (octobre 2026)
+# Critical pass on V1 (October 2026)
 
-Thomas, en octobre 2026 : « Fais une passe critique sur ton propre travail. Le coup des hautes lumières, c'était une évidence (pourquoi perdre de l'info ?) et t'aurais dû être proactif. »
+Thomas, in October 2026: "Do a critical pass on your own work. The highlights thing was obvious (why lose information?) and you should have been proactive."
 
-Ce document recense ce que j'ai raté, pourquoi, et ce qui est corrigé dans la V1 livrée. Il recense aussi ce qui reste incertain avant le premier essai sur le boîtier. La revue des risques propres au firmware (zones mémoire, crochets, voie de secours) est dans [`revue-critique-v1-firmware.md`](revue-critique-v1-firmware.md).
+This document lists what I missed, why, and what is corrected in the V1 delivered. It also lists what remains uncertain before the first trial on the camera. The review of the risks specific to the firmware (memory areas, hooks, rescue route) is in [`revue-critique-v1-firmware.md`](revue-critique-v1-firmware.md).
 
-## Ce que j'aurais dû voir plus tôt
+## What I should have seen earlier
 
-| # | Raté | Pourquoi je l'ai raté | État dans la V1 |
+| # | Missed | Why I missed it | State in V1 |
 |---|---|---|---|
-| 1 | **Hautes lumières jetées.** La courbe de Nikon atteint 98 % du blanc dès −0,28 IL sous la saturation du capteur (entrée 3368 sur 4095). Le JPEG brûle 2 à 4 fois plus de surface que le capteur. | Les courbes ont été lues en octobre (`recettes/mesures/courbes-d40.svg`). J'ai cherché à copier le rendu d'autres boîtiers, sans me demander ce que le D40 jetait. Les courbes mesurées sur le X2D, le GR ou le X-T4 reproduisent leur propre gestion du blanc, pas la marge du capteur du D40. | Corrigé : épaule film sur les 5 rendus, le blanc n'est atteint qu'à la pleine échelle. Mesuré ensuite : 80 à 100 % du blanc qui reste vient d'un capteur déjà saturé. Le vrai levier est donc l'exposition, avec la correction à −2/3 IL que Thomas règle lui-même. |
-| 2 | **Contraintes du matériel vérifiées trop tard.** Les matrices de Chrome et de Positive dépassaient la plage du registre de la puce (10 bits + signe, ±1023 à l'échelle 512). | L'ajustement des rendus et le code du firmware ont été menés en parallèle, sans que la borne du registre entre dans l'ajustement. Le contrôle du build l'a arrêté, et c'est tant mieux, mais trop tard. | Corrigé : ajustement sous contrainte, borne ajoutée au contrôle de format des recettes, simulateur écrêté à la même borne. |
-| 3 | **Le préréglage Nikon recyclé fuyait.** Netteté, saturation (une table de 1 024 valeurs hors de la matrice YCbCr), un demi-mot de rôle inconnu réglé par la correction des tons, la teinte. | Le choix de « recycler » 5 emplacements Nikon était bon pour le menu, mais je n'ai pas fait l'inventaire de tout ce qu'un emplacement règle dans la puce. | Corrigé par un second crochet : netteté moyennement élevée, saturation normale, réglages de tons et de teinte neutres. Témoin sans crochet : échoue. |
-| 4 | **La maquette validée n'était pas respectée.** Les onglets étaient restés en pictogrammes dans la colonne verticale de Nikon. | Le README le notait comme « chantier séparé », mais je ne l'ai pas dit clairement à Thomas au moment de lui montrer le rendu. | Corrigé : les onglets sont en mots dans un bandeau en haut (étape 5, `patchs/pipboy-5-onglets.json`), et les lignes en pleine largeur. Pas fait : la ligne de résumé en bas d'écran de la maquette, faute de place sous les 7 lignes. |
-| 5 | **Liens non cliquables** dans mes réponses. | Chemins écrits depuis le dossier du shell, pas depuis la racine. | Contrôle automatique (`.claude/hooks/liens-cliquables.cjs`), qui bloque la réponse tant qu'un lien est cassé. |
-| 6 | **L'écran de l'émulateur présenté comme l'écran du boîtier** (vu au premier flash, en octobre 2026, vidéo `doc-youtube/2026-10_131700.mp4`). Sur le boîtier : fond bleu marine et colonne claire au lieu du noir, sous-écrans aux lignes remplies de vert (texte illisible), écran d'infos sur fond clair. | Je savais que l'émulateur ne dessine que la couche du dessin et pas le fond de l'écran d'infos (`emulateur/README.md`). Je n'ai jamais comparé une capture de l'émulateur à une photo du vrai écran, et le tuto annonçait « fond noir, texte vert ». Les sondes flashées avant ne changeaient que des données, jamais l'interface : aucune vérité terrain n'existait. | En cours : comment le boîtier compose l'écran (fond, transparence), puis émulateur calé sur la vidéo avant toute correction. |
+| 1 | **Highlights thrown away.** Nikon's curve reaches 98% of white already at −0.28 EV below the saturation of the sensor (input 3368 out of 4095). The JPEG burns out 2 to 4 times more area than the sensor. | The curves were read in October (`recettes/mesures/courbes-d40.svg`). I tried to copy the rendering of other cameras, without asking myself what the D40 was throwing away. The curves measured on the X2D, the GR or the X-T4 reproduce their own handling of white, not the headroom of the D40's sensor. | Corrected: film shoulder on the 5 renderings, white is reached only at full scale. Measured afterwards: 80 to 100% of the white that remains comes from an already saturated sensor. The real lever is therefore the exposure, with the −2/3 EV compensation that Thomas sets personally. |
+| 2 | **Hardware constraints verified too late.** The matrices of Chrome and Positive exceeded the range of the chip's register (10 bits + sign, ±1023 at scale 512). | The fit of the renderings and the firmware code were carried out in parallel, without the bound of the register entering the fit. The build check stopped it, and that is good, but too late. | Corrected: constrained fit, bound added to the format check of the recipes, simulator clipped at the same bound. |
+| 3 | **The recycled Nikon preset leaked.** Sharpness, saturation (a table of 1,024 values outside the YCbCr matrix), a halfword of unknown role set by the tone compensation, the hue. | The choice to "recycle" 5 Nikon slots was good for the menu, but I did not make the inventory of everything a slot sets in the chip. | Corrected with a second hook: medium high sharpness, normal saturation, neutral tone and hue settings. Reference without the hook: fails. |
+| 4 | **The approved mock-up was not respected.** The tabs had remained as icons in Nikon's vertical column. | The README noted it as a "separate work item", but I did not tell Thomas clearly when showing the rendering. | Corrected: the tabs are words in a banner at the top (step 5, `patchs/pipboy-5-onglets.json`), and the rows are full width. Not done: the summary line at the bottom of the screen of the mock-up, for lack of room under the 7 rows. |
+| 5 | **Non-clickable links** in my answers. | Paths written from the folder of the shell, not from the root. | Automatic check (`.claude/hooks/liens-cliquables.cjs`), which blocks the answer as long as a link is broken. |
+| 6 | **The emulator's screen presented as the camera's screen** (seen at the first flash, in October 2026, video `doc-youtube/2026-10_131700.mp4`). On the camera: navy blue background and light column instead of black, sub-screens with rows filled with green (unreadable text), info screen on a light background. | I knew that the emulator draws only the drawing layer and not the background of the info screen (`emulateur/README.md`). I never compared a capture of the emulator with a photo of the real screen, and the tutorial announced "black background, green text". The probes flashed before changed only data, never the interface: no ground truth existed. | In progress: how the camera composes the screen (background, transparency), then the emulator aligned on the video before any correction. |
 
-## Revue indépendante du firmware, et ce qui en a été fait
-Un agent qui n'avait pas travaillé sur le code a relu le build, octet par octet et dans le désassemblage. Son rapport complet est [`revue-critique-v1-firmware.md`](revue-critique-v1-firmware.md). Il ne relève aucun point bloquant. Il classe 4 points en « risque » et 5 en « risque faible ». Les 4 risques sont traités avant le build final, le premier en partie (voir la dernière phrase de cette section) :
+## Independent review of the firmware, and what was done with it
+An agent that had not worked on the code reviewed the build, byte by byte and in the disassembly. Its complete report is [`revue-critique-v1-firmware.md`](revue-critique-v1-firmware.md). It notes no blocking point. It classifies 4 points as "risk" and 5 as "low risk". The 4 risks are dealt with before the final build, the first one in part (see the last sentence of this section):
 
-| Risque relevé | Ce qui est fait | Preuve |
+| Risk noted | What is done | Proof |
 |---|---|---|
-| Le crochet lisait la balance dans une variable globale. En rafale, une photo pouvait prendre la balance de la précédente. | La balance est lue dans la fiche de la photo (+0x4FE), où Nikon la range déjà. | Le scénario `preglages-v1` croise deux fiches de balances différentes. Un témoin construit avec l'ancienne lecture échoue. |
-| La voie de secours (Version du firmware puis mise à jour) n'avait jamais été testée. | Nouveau scénario `secours`, depuis chacun des 4 onglets mémorisés, jusqu'à la question « Mise à jour? ». | Code 0 sur la V1, sur le repli et sur l'ancien menu. |
-| Le bandeau d'onglets détournait deux fonctions appelées par les écrans de mise à jour. | Un sas rend la main au code Nikon d'origine sur les écrans 104 à 106. | `secours` passe ; un témoin sans le sas échoue. |
-| Plusieurs firmwares périmés circulaient. | Un seul build final, au sha256 noté dans le README, avec tous les scénarios rejoués sur ce fichier exact, plus un repli sans bandeau. | Voir README, « V1 à flasher ». |
+| The hook read the balance in a global variable. In a burst, a photo could take the balance of the previous one. | The balance is read in the record of the photo (+0x4FE), where Nikon already stores it. | The scenario `preglages-v1` crosses two records with different balances. A reference built with the old reading fails. |
+| The rescue route (Firmware version then update) had never been tested. | New scenario `secours`, from each of the 4 memorized tabs, up to the question "Update?". | Code 0 on V1, on the fallback and on the old menu. |
+| The tab banner diverted two functions called by the update screens. | An airlock hands back to the original Nikon code on screens 104 to 106. | `secours` passes; a reference without the airlock fails. |
+| Several outdated firmwares were in circulation. | A single final build, with the sha256 noted in the README, with all the scenarios replayed on this exact file, plus a fallback without the banner. | See README, "V1 to flash". |
 
-**Risques faibles, et ce qui en est fait :**
-- « Réinitialiser » ne remettait pas Programme ni Si trop sombre à zéro : corrigé (voir plus bas).
-- Les matrices montent jusqu'à 995, contre 969 au plus chez Nikon. La borne du registre est 1023.
-- Une retouche (D-Lighting) pourrait appliquer le préréglage une seconde fois. C'est une hypothèse ; un essai facultatif est prévu dans le tuto.
-- Les libellés recyclés ne sont traduits qu'en français.
-- Démarrage sur un boîtier réglé en menus Simple ou Mon menu (test 8.4 de la revue) : joué. Simple est l'état de départ de l'émulateur, d'où part le scénario `secours`. Mon menu a son scénario, `mon-menu` : les quatre onglets s'affichent, PRISE DE VUE garde la liste filtrée de Nikon (sans Programme ni ISO auto, comme le code le prévoit), et CONFIG › Menus › Complet ramène au menu complet. Code 0 sur la V1 et sur le repli. Le tuto demande quand même de passer sur Complet avant le flash, le cas le plus joué.
-- L'aide « ? » des nouvelles entrées est en français, affichée dans l'émulateur (scénario `pipboy` : Préréglage, Programme, ISO auto). Seul un boîtier réglé dans une autre langue n'est pas joué : ces entrées et leur aide n'existent qu'en français (test 8.3).
-- Les retouches (test 8.6) et des valeurs extrêmes de matrice (test 8.7) n'ont pas été jouées dans l'émulateur. Les retouches sont laissées à l'essai D-Lighting du tuto. Les recettes ne dépassent pas 995, sous la borne de 1023.
-- Le noir et blanc de Nikon cède sa place à HP5.
+**Low risks, and what is done about them:**
+- "Réinitialiser" (Reset) did not put Programme or Si trop sombre back to zero: corrected (see below).
+- The matrices go up to 995, against 969 at most at Nikon. The bound of the register is 1023.
+- A retouch (D-Lighting) could apply the preset a second time. It is a hypothesis; an optional trial is planned in the tutorial.
+- The recycled labels are translated only in French.
+- Startup on a camera set to Simple or My menu menus (test 8.4 of the review): played. Simple is the starting state of the emulator, from which the scenario `secours` starts. My menu has its scenario, `mon-menu`: the four tabs are displayed, PRISE DE VUE keeps Nikon's filtered list (without Programme or ISO auto, as the code provides), and CONFIG › Menus › Complet (Full) brings back the complete menu. Code 0 on V1 and on the fallback. The tutorial still asks to switch to Full before the flash, the case played most.
+- The "?" help of the new entries is in French, displayed in the emulator (scenario `pipboy`: Préréglage, Programme, ISO auto). Only a camera set to another language is not played: these entries and their help exist only in French (test 8.3).
+- The retouches (test 8.6) and extreme matrix values (test 8.7) were not played in the emulator. The retouches are left to the D-Lighting trial of the tutorial. The recipes do not exceed 995, below the bound of 1023.
+- Nikon's black and white gives way to HP5.
 
-Corrigé en plus : « Réinitialiser » remet maintenant Programme et Si trop sombre à leur valeur de départ (scénario `reinitialiser`). Reste une globale dans le crochet, le drapeau du chemin des matrices en dur. Nikon ne le range nulle part dans la fiche. Il ne gêne que s'il change entre le calcul d'une photo et le chargement de la puce.
+Also corrected: "Réinitialiser" now puts Programme and Si trop sombre back to their starting value (scenario `reinitialiser`). One global remains in the hook, the flag of the path of the hard-coded matrices. Nikon stores it nowhere in the record. It is a problem only if it changes between the computation of a photo and the loading of the chip.
 
-## Ce qui reste différent du comportement de Nikon (voulu ou accepté)
-- **Contraste adaptatif.** Nikon baisse le contraste d'un cran dans les scènes les plus lumineuses, et le resserre aux ISO les plus hautes (`CARTE.md`, « classe de scène », « classe d'ISO »). Les 5 rendus ont une seule courbe, quelles que soient la scène et l'ISO. L'épaule film compense en partie pour les scènes lumineuses. À regarder sur les photos de test de la scène D (ISO 1600).
-- **Métadonnées.** Le NEF et le JPEG portent les réglages réellement appliqués (netteté, saturation), mais le nom d'optimisation d'image reste celui de l'emplacement Nikon recyclé. Lightroom n'en tient pas compte par défaut.
-- **Programme, Si trop sombre, ISO auto** : réglables et mémorisés, sans effet sur l'exposition tant que le processeur A n'est pas modifié. Le tuto le dit en clair.
+## What remains different from Nikon's behavior (intended or accepted)
+- **Adaptive contrast.** Nikon lowers the contrast by one step in the brightest scenes, and tightens it at the highest ISOs (`CARTE.md`, "scene class", "ISO class"). The 5 renderings have a single curve, whatever the scene and the ISO. The film shoulder compensates in part for bright scenes. To be looked at on the test photos of scene D (ISO 1600).
+- **Metadata.** The NEF and the JPEG carry the settings really applied (sharpness, saturation), but the image optimization name remains that of the recycled Nikon slot. Lightroom takes no account of it by default.
+- **Programme, Si trop sombre, ISO auto**: adjustable and memorized, without effect on the exposure as long as the A processor is not modified. The tutorial says so plainly.
 
-## Ce que personne n'a encore vérifié (le premier essai le dira)
-- L'image réelle : l'émulateur ne rend pas d'image. Le simulateur reproduit le JPEG du boîtier à environ 1,3 ΔE en Ia, mais les rendus V1 n'ont jamais été produits par la puce.
-- L'écriture en flash à l'extinction et la relecture au démarrage (persistance de Programme).
-- Le comportement pendant une vraie prise de vue : les fonctions du crochet ont été appelées à la main dans l'émulateur, dans l'ordre lu dans le code.
-- La lecture, par le vrai boîtier, des zones ajoutées en fin de firmware.
+## What nobody has verified yet (the first trial will tell)
+- The real image: the emulator does not render an image. The simulator reproduces the camera's JPEG to about 1.3 ΔE in Ia, but the V1 renderings have never been produced by the chip.
+- Writing to flash when switching off and reading back at startup (persistence of Programme).
+- The behavior during a real shot: the functions of the hook were called by hand in the emulator, in the order read in the code.
+- The reading, by the real camera, of the areas added at the end of the firmware.
 
-## Fragilités des rendus
-- Chrome repose sur 13 paires RAW + JPEG d'une seule séance du X-T4.
-- HP5 n'a aucune cible mesurée : il vient des fiches Ilford, et la lecture du spectrogramme est incertaine.
-- Tri-X est mesuré contre le preset Tri-X sur les exports de Thomas (ΔE 1,03), noirs bouchés compris : c'est le caractère du profil.
-- Seuls 2 NEF du D40 sont marqués gardés dans Lightroom ; les planches utilisent aussi le jeu de validation du simulateur.
+## Weaknesses of the renderings
+- Chrome rests on 13 RAW + JPEG pairs from a single session with the X-T4.
+- HP5 has no measured target: it comes from the Ilford datasheets, and the reading of the spectrogram is uncertain.
+- Tri-X is measured against the Tri-X preset on Thomas's exports (ΔE 1.03), blocked-up blacks included: this is the character of the profile.
+- Only 2 NEFs from the D40 are marked as kept in Lightroom; the sheets also use the validation set of the simulator.
 
-## Questions ouvertes (sans effet attendu sur le premier essai)
-- **Le rôle du demi-mot `0x40010056`** : Nikon le règle depuis la correction des tons. Le second crochet l'écrit avec la valeur du réglage Normal, celle d'un D40 d'origine. On ne sait toujours pas ce qu'il commande.
-- **Le drapeau `0x83EB3D3C`** (chemin des matrices en dur) : c'est la seule globale que le crochet lit encore. `modesScene_reglages` le tire, à chaque photo, du bit 2 de `0x83CE974C`, un réglage du boîtier et non de la photo. Nikon ne le recopie pas dans la fiche : `FUN_0004793a` recopie ce bloc à partir de `0x83CE974D`. Il ne peut donc être faux que si ce réglage change dans les menus entre la prise de vue et le développement d'une même photo. Le risque est négligeable, et une correction toucherait au code qui charge la puce : on laisse tel quel.
-- **`FUN_001437ea`** : une autre remise à zéro de Nikon, dont le déclencheur n'est pas établi. Elle ne remet pas Programme et Si trop sombre à zéro. Si un jour ils reviennent à zéro sans qu'on ait choisi Réinitialiser, chercher par là.
-- **La ligne de résumé en bas d'écran**, prévue par la maquette, n'est pas faite.
+## Open questions (no effect expected on the first trial)
+- **The role of the halfword `0x40010056`**: Nikon sets it from the tone compensation. The second hook writes it with the value of the Normal setting, that of an original D40. It is still not known what it controls.
+- **The flag `0x83EB3D3C`** (path of the hard-coded matrices): it is the only global that the hook still reads. `modesScene_reglages` draws it, at each photo, from bit 2 of `0x83CE974C`, a setting of the camera and not of the photo. Nikon does not copy it into the record: `FUN_0004793a` copies this block starting from `0x83CE974D`. It can therefore be wrong only if this setting changes in the menus between the shot and the development of the same photo. The risk is negligible, and a correction would touch the code that loads the chip: it is left as is.
+- **`FUN_001437ea`**: another reset of Nikon's, whose trigger is not established. It does not put Programme and Si trop sombre back to zero. If one day they go back to zero without Réinitialiser having been chosen, look there.
+- **The summary line at the bottom of the screen**, planned by the mock-up, is not done.

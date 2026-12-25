@@ -214,7 +214,7 @@ def construire(ecrire=True, version='1.11'):
     if ecrire:
         nom = f'a-programmes{suffixe}.json'
         (PROJET / 'patchs' / nom).write_text(json.dumps(doc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
-        print(f'patchs/{nom} : {len(patchs)} patchs, code {len(patchs[0]["apres"]["hex"]) // 2} octets')
+        print(f'patchs/{nom} : {len(patchs)} patchs, code {len(patchs[0]["apres"]["hex"]) // 2} bytes')
     return doc
 
 

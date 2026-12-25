@@ -1,132 +1,132 @@
-> Rapport d’octobre 2026. Ses fichiers utiles sont copiés dans `recherche/ecran-reel/` (outils `coins2.py` et `comparer.py`, scénarios `sc-*.txt`, planches, patch d'essai `essai-style1.json`) ; les chemins `…/scratchpad/ecran-reel/` ci-dessous y renvoient. Les firmwares d'essai ne sont pas copiés (à refaire depuis le patch).
+> Report of October 2026. Its useful files are copied into `recherche/ecran-reel/` (tools `coins2.py` and `comparer.py`, scenarios `sc-*.txt`, sheets, trial patch `essai-style1.json`); the paths `…/scratchpad/ecran-reel/` below refer to it. The trial firmwares are not copied (to be rebuilt from the patch).
 
-> **Suite (octobre 2026, soir)** : Thomas a choisi le style Graphique partout. Retenus : la correction B (menus) et la correction C (fond JPEG noir), plus le forçage de l'écran d'infos en Graphique (`0x9B874`). Le §4.1 est fait (`--style` de l'émulateur). Détail et contrôles : README, « Premier flash et reprise dans le cloud ».
+> **Continuation (October 2026, evening)**: Thomas chose the Graphic style everywhere. Kept: correction B (menus) and correction C (black JPEG background), plus forcing the info screen to Graphic (`0x9B874`). §4.1 is done (`--style` of the emulator). Detail and checks: README, "First flash and resuming in the cloud".
 
-# Écran réel du D40 contre l'émulateur : pourquoi le menu Pip-Boy est bleu, blanc et vert sur le boîtier
+# Real screen of the D40 against the emulator: why the Pip-Boy menu is blue, white and green on the camera
 
-Enquête d’octobre 2026, firmware flashé `build/v1-sans-bandeau/BD400111.BIN` (sha256 `49b40233…`, refait à l'identique par `patch.py patchs/v1-sans-bandeau.json`). Aucun fichier du projet n'a été modifié ; tout ce qui a été produit est dans ce dossier (`ecran-reel/`). **[V]** = vérifié (code lu, octets, trace de l'émulateur) ; **[H]** = hypothèse.
+Investigation of October 2026, firmware flashed `build/v1-sans-bandeau/BD400111.BIN` (sha256 `49b40233…`, rebuilt identically with `patch.py patchs/v1-sans-bandeau.json`). No project file was modified; everything produced is in this folder (`ecran-reel/`). **[V]** = verified (code read, bytes, emulator trace); **[H]** = hypothesis.
 
-## En une phrase
+## In one sentence
 
-Il n'y a ni plan vidéo caché, ni transparence, ni image sous les menus : **les menus du D40 ont deux jeux de couleurs, choisis par le réglage « Style écran infos »** (Classique = jeu 0, Graphique ou Fond d'écran = jeu 1). L'émulateur démarre en Graphique (jeu 1), le boîtier de Thomas est en Classique (jeu 0), et le patch de couleurs Pip-Boy n'a recoloré que le jeu 1, plus une plage 0x21–0x41 qui attrape par accident le fond des listes du jeu 0. Mis en Classique (`poke8 0x83CED0FF 0x00`), l'émulateur reproduit le boîtier : fond bleu marine, colonne claire, lignes des sous-écrans vertes, écran d'infos clair (planche `planche-boitier-vs-emulateur.png`).
+There is neither a hidden video plane, nor transparency, nor an image under the menus: **the D40's menus have two color sets, chosen by the "Info display format" setting** (Classic = set 0, Graphic or Wallpaper = set 1). The emulator starts in Graphic (set 1), Thomas's camera is in Classic (set 0), and the Pip-Boy color patch recolored only set 1, plus a range 0x21–0x41 that catches by accident the background of the lists of set 0. Put in Classic (`poke8 0x83CED0FF 0x00`), the emulator reproduces the camera: navy blue background, light column, green rows in the sub-screens, light info screen (sheet `planche-boitier-vs-emulateur.png`).
 
-## 1. Comment l'écran est composé
+## 1. How the screen is composed
 
-### Chaîne d'affichage [V, traces de l'émulateur et pseudo-C]
+### Display chain [V, emulator traces and pseudo-C]
 
-1. **Tout est dessiné dans le tampon d'interface** (OSD) pointé par `0x83CE0230` (= `0x83BD6510`) : 640×480, Y puis Cb (+0x4B000) et Cr (+0x5DC00) en 320×240. Le CPU y écrit (`rectangle_remplir` `0x7D72A`, textes, icônes, `osd_tracerBloc`) ; le moteur 2D `0x40060000` n'y fait que l'effacement plein écran (`osd_effacer` `0x7D5FA`, commande `0x47vv`, vv = octet Y, Cb ou Cr de la palette `0xD87C3`) et, en style Graphique seulement, des copies de rectangles (commande `0x4600`, voir plus bas).
-2. **Le moteur de redimensionnement `0x40020000` recopie l'OSD dans une image d'écran** (`FUN_00069730` pour le LCD, `FUN_00069808` pour la sortie vidéo, appelées par la tâche 18). Programmation dans `FUN_00060172` : **source = `0x4002100C`, destination = `0x40021008`** (la CARTE §7 dit l'inverse : à corriger), largeur/hauteur de destination `0x40020008`/`0x40020006`, pas source `0x40021006`, pas destination `0x40021004`, pas de l'échelle `0x4002000C`/`0x4002000A` (8.8, calculés par `0xBE78C`), valeur de remplissage `0x4002002E` (0x00 pour Y, 0x80 pour Cb/Cr), mode par la table `0xD0638`.
-   - LCD : Y 640×480 → 960×240 dans un tampon intermédiaire `0x83A2E900` (pas 0x3C0) puis deuxième passe (`0x6A6F8`, registres `0x40020038`–`0x4002004C`) vers l'image d'écran ; Cb et Cr 320×240 → 480×120.
-   - Vidéo : 640×480 → 640×432 centré à (32, 24) dans une image 720×480 (`+0x43A8`).
-3. **Deux images d'écran en alternance**, `0x83A66D10` et `0x83AE6510`, d'abord remplies de noir par le moteur 2D (commandes `0x6F00` Y = 0 et `0x6F80` C = 0x80, `FUN_000698d4`, `FUN_000699da`).
-4. **Le contrôleur d'affichage `0x40040000` lit une seule image** : adresse Y `0x40040308`, décalages Cb/Cr `0x4004030C`/`0x40040310` (LCD : 0x38400 et 0x46500), taille `0x40040318`/`0x4004031A` (LCD : 960×240 ; vidéo : 720×480), marche `0x40040300` = 0x4002 (LCD) ou 0x4000 (vidéo), sortie `0x40040004` = 0x4000 (`FUN_00069b22`, tâche 18). Matrice YCbCr→RGB en `0x40040044`–`0x4004004C`, recopiée (`FUN_00069ade`) d'un bloc de réglages pointé par `0x83EB3A44` (+0x16A), valeurs par défaut en ROM `0xE252E` : `40 00 5A | 40 EA D3 | 40 71 FF | 00`, soit /64 : R = Y + 1,406 Cr ; G = Y − 0,344 Cb − 0,703 Cr ; B = Y + 1,766 Cb. C'est la conversion JFIF **pleine échelle**, sans décalage de 16 [H fort : rôle déduit des valeurs ; un boîtier réel peut avoir des valeurs calibrées différentes].
+1. **Everything is drawn in the interface buffer** (OSD) pointed to by `0x83CE0230` (= `0x83BD6510`): 640×480, Y then Cb (+0x4B000) and Cr (+0x5DC00) at 320×240. The CPU writes into it (`rectangle_remplir` `0x7D72A`, texts, icons, `osd_tracerBloc`); the 2D engine `0x40060000` does only the full-screen clear there (`osd_effacer` `0x7D5FA`, command `0x47vv`, vv = Y, Cb or Cr byte of palette `0xD87C3`) and, in Graphic style only, rectangle copies (command `0x4600`, see below).
+2. **The resizing engine `0x40020000` copies the OSD into a screen image** (`FUN_00069730` for the LCD, `FUN_00069808` for the video output, called by task 18). Programming in `FUN_00060172`: **source = `0x4002100C`, destination = `0x40021008`** (CARTE §7 says the opposite: to be corrected), destination width/height `0x40020008`/`0x40020006`, source step `0x40021006`, destination step `0x40021004`, scale step `0x4002000C`/`0x4002000A` (8.8, computed by `0xBE78C`), fill value `0x4002002E` (0x00 for Y, 0x80 for Cb/Cr), mode through table `0xD0638`.
+   - LCD: Y 640×480 → 960×240 in an intermediate buffer `0x83A2E900` (step 0x3C0) then second pass (`0x6A6F8`, registers `0x40020038`–`0x4002004C`) to the screen image; Cb and Cr 320×240 → 480×120.
+   - Video: 640×480 → 640×432 centered at (32, 24) in a 720×480 image (`+0x43A8`).
+3. **Two alternating screen images**, `0x83A66D10` and `0x83AE6510`, first filled with black by the 2D engine (commands `0x6F00` Y = 0 and `0x6F80` C = 0x80, `FUN_000698d4`, `FUN_000699da`).
+4. **The display controller `0x40040000` reads a single image**: Y address `0x40040308`, Cb/Cr offsets `0x4004030C`/`0x40040310` (LCD: 0x38400 and 0x46500), size `0x40040318`/`0x4004031A` (LCD: 960×240; video: 720×480), on `0x40040300` = 0x4002 (LCD) or 0x4000 (video), output `0x40040004` = 0x4000 (`FUN_00069b22`, task 18). YCbCr→RGB matrix at `0x40040044`–`0x4004004C`, copied (`FUN_00069ade`) from a settings block pointed to by `0x83EB3A44` (+0x16A), default values in ROM `0xE252E`: `40 00 5A | 40 EA D3 | 40 71 FF | 00`, i.e. /64: R = Y + 1.406 Cr; G = Y − 0.344 Cb − 0.703 Cr; B = Y + 1.766 Cb. This is the **full-range** JFIF conversion, without the offset of 16 [strong H: role deduced from the values; a real camera may have different calibrated values].
 
-**Pas de plan sous l'OSD, pas de couleur clé, pas d'alpha matériel** : le seul registre d'adresse de plan écrit est `0x40040308`, et l'image d'écran ne reçoit que du noir puis l'OSD redimensionné [V pour les écrans tracés : démarrage, écran d'infos, menus ; H pour la visualisation et le menu Retouche, non tracés]. La transparence n'existe qu'en logiciel : bit 0 des glyphes de `osd_tracerBloc` non écrit (CARTE §9), et sauvegarde/restauration de rectangles par le moteur 2D (Graphique).
+**No plane under the OSD, no color key, no hardware alpha**: the only plane address register written is `0x40040308`, and the screen image receives only black then the resized OSD [V for the screens traced: startup, info screen, menus; H for playback and the Retouch menu, not traced]. Transparency exists only in software: bit 0 of the glyphs of `osd_tracerBloc` not written (CARTE §9), and saving/restoring of rectangles by the 2D engine (Graphic).
 
-### D'où viennent le bleu marine et la colonne claire [V]
+### Where the navy blue and the light column come from [V]
 
-Ce sont des **remplissages du CPU (et un effacement du moteur 2D) avec des entrées de la palette `0xD87C3`**, choisies dans des tables à deux colonnes (style 0, style 1) :
+They are **CPU fills (and one clear by the 2D engine) with entries of palette `0xD87C3`**, chosen in tables with two columns (style 0, style 1):
 
-- `style_courant` (`0x4C1C2`) rend 0 ou 1 : `*(0x83CE987C) != 0` [V, désassemblage] ; `0x83CE987C` est écrit par `FUN_0004c1d4` = bits 6-7 de `0x83CED0FF` si `(0x83CE98D9 >> 4) ≤ 3`, sinon bits 4-5 [V]. Ces deux champs sont les deux réglages « Style écran infos » (P, S, A, M et Prog. résultat optimal : 0 Classique, 1 Graphique, 2 Fond d'écran, `desassemblage/menus.txt` écrans 77-78) [V pour les valeurs 0/1/2, H pour l'attribution exacte des bits 6-7 aux modes P, S, A, M]. `0x83CE987C` n'apparaît que deux fois dans le binaire (`0x4C1C4`, `0x4C1E4`) : seul `style_courant` le lit [V].
-- L'émulateur démarre avec `0x83CED0FF = 0x51` (Graphique partout) [V, `peek`]. Le boîtier de Thomas est en Classique pour le mode où il était [V par la reproduction ci-dessous].
+- `style_courant` (`0x4C1C2`) returns 0 or 1: `*(0x83CE987C) != 0` [V, disassembly]; `0x83CE987C` is written by `FUN_0004c1d4` = bits 6-7 of `0x83CED0FF` if `(0x83CE98D9 >> 4) ≤ 3`, otherwise bits 4-5 [V]. These two fields are the two "Info display format" settings (P, S, A, M and Digital Vari-Program: 0 Classic, 1 Graphic, 2 Wallpaper, `desassemblage/menus.txt` screens 77-78) [V for the values 0/1/2, H for the exact assignment of bits 6-7 to modes P, S, A, M]. `0x83CE987C` appears only twice in the binary (`0x4C1C4`, `0x4C1E4`): only `style_courant` reads it [V].
+- The emulator starts with `0x83CED0FF = 0x51` (Graphic everywhere) [V, `peek`]. Thomas's camera is in Classic for the mode it was in [V through the reproduction below].
 
-Rôles relevés (traces `watchw` sur des points de l'écran, appelants lus) :
+Roles noted (`watchw` traces on dots of the screen, callers read):
 
-| Table | Rôle | Style 0 (boîtier) | Style 1 (émulateur) |
+| Table | Role | Style 0 (camera) | Style 1 (emulator) |
 |---|---|---|---|
-| `0xD8758` | effacement plein écran (`osd_effacer`, commande 0x47E3/0x4780/0x477B en style 0) **= fond de la colonne des onglets** | **0x13** blanc (237, 249, 245), non recoloré | 0xAD → noir |
-| `0xD8724` | fond du menu (`menu_fond`, RP `0x146F0E`) et case de l'onglet actif | **0x17** bleu marine (15, 21, 42), non recoloré | 0xC8 → noir |
-| `0xD8728` | filet de la colonne | 0x19 ardoise | 0xC9 → vert filet |
-| `0xD872C`/`0xD8738`, `0xD8730`/`0xD8734` | cases des onglets inactifs (`FUN_00147464`) | 0x50/0x4F, 0x4E/0x4D gris clairs, non recolorés | 0xCA…0xCD → vert sombre |
-| `0xD873C` | lignes des écrans de tête (`FUN_001483dc`) et bande de retrait à gauche des listes (`FUN_001478ae`, RP `0x1478E4`) | **0x51** ardoise (44, 47, 67), non recoloré | 0xCE → noir |
-| `0xD8740` | **zone de liste des sous-écrans** (`FUN_00148484`, RP `0x1484D6`) | **0x22, recoloré en vert** | 0xCF → noir |
-| `0xD8744` | texte | 0x01 → vert | 0xD2 → vert |
-| `0xD8748` | texte grisé | 0x0D gris, non recoloré | 0xD1 → vert doux |
-| `0xD8750` | titre | 0x12 → vert filet | 0xD0 → vert |
+| `0xD8758` | full-screen clear (`osd_effacer`, command 0x47E3/0x4780/0x477B in style 0) **= background of the tab column** | **0x13** white (237, 249, 245), not recolored | 0xAD → black |
+| `0xD8724` | menu background (`menu_fond`, RP `0x146F0E`) and box of the active tab | **0x17** navy blue (15, 21, 42), not recolored | 0xC8 → black |
+| `0xD8728` | line of the column | 0x19 slate | 0xC9 → line green |
+| `0xD872C`/`0xD8738`, `0xD8730`/`0xD8734` | boxes of the inactive tabs (`FUN_00147464`) | 0x50/0x4F, 0x4E/0x4D light grays, not recolored | 0xCA…0xCD → dark green |
+| `0xD873C` | rows of the top-level screens (`FUN_001483dc`) and indent strip on the left of the lists (`FUN_001478ae`, RP `0x1478E4`) | **0x51** slate (44, 47, 67), not recolored | 0xCE → black |
+| `0xD8740` | **list area of the sub-screens** (`FUN_00148484`, RP `0x1484D6`) | **0x22, recolored green** | 0xCF → black |
+| `0xD8744` | text | 0x01 → green | 0xD2 → green |
+| `0xD8748` | grayed text | 0x0D gray, not recolored | 0xD1 → soft green |
+| `0xD8750` | title | 0x12 → line green | 0xD0 → green |
 
-Tableau complet des 40 tables (`0xD8720`–`0xD87BC`) avec couleurs d'origine et V1 : `tables-roles.txt`.
+Complete table of the 40 tables (`0xD8720`–`0xD87BC`) with original and V1 colors: `tables-roles.txt`.
 
-**Écran d'infos** : `FUN_0009b7ae` calcule son propre style (`0x83CEE4BF`, même formule sur `0x83CED0FF`) [V] :
-- Classique (0) : tout au CPU avec les entrées 0x6E (panneau cyan clair), 0x75, 0x76, 0x49, 0x4A, 0x22, plus 0x17/0x19/0x51 ; **aucun JPEG, aucune copie 0x46xx** (journal du moteur 2D) [V]. C'est le « fond clair blanc / bleu ciel » de la vidéo : l'écran Classique de Nikon, que le patch n'a presque pas touché.
-- Graphique (1) : `FUN_000a6d70(0x22)` recopie en RAM le **JPEG de `0xDFBB2`** (9 730 octets, 640×480 : dégradé gris clair avec un disque gris et une bande à droite, extrait `jpeg/0dfbb2.jpg`), le décode avec le codec `0x40030000` (`FUN_000690a4` ; sorties Y `0x83902900`, Cb `+0x4B000`, Cr `+0x25800` : 4:2:2 planaire) puis le pose dans l'OSD par le moteur de redimensionnement, l'entrée 0x22 servant de valeur de remplissage [V pour le code, H pour le rôle de 0x22]. Ensuite le fond est sauvé (`0x4600` OSD → `0x83B65D10`) et restauré par rectangles (52 copies `0x4600` au démarrage). **Sur le boîtier en Graphique, l'écran d'infos Pip-Boy aura donc ce fond gris clair**, pas le noir de l'émulateur [H pour le rendu, V pour le chargement].
-- Fond d'écran (2) : `FUN_000ab24e` (fond utilisateur, flash `0x160010`) et une bande en 0xB1 [V].
+**Info screen**: `FUN_0009b7ae` computes its own style (`0x83CEE4BF`, same formula on `0x83CED0FF`) [V]:
+- Classic (0): everything with the CPU with entries 0x6E (light cyan panel), 0x75, 0x76, 0x49, 0x4A, 0x22, plus 0x17/0x19/0x51; **no JPEG, no 0x46xx copy** (log of the 2D engine) [V]. This is the "light white / sky blue background" of the video: Nikon's Classic screen, which the patch hardly touched.
+- Graphic (1): `FUN_000a6d70(0x22)` copies into RAM the **JPEG of `0xDFBB2`** (9,730 bytes, 640×480: light gray gradient with a gray disk and a strip on the right, extract `jpeg/0dfbb2.jpg`), decodes it with the codec `0x40030000` (`FUN_000690a4`; outputs Y `0x83902900`, Cb `+0x4B000`, Cr `+0x25800`: planar 4:2:2) then places it in the OSD with the resizing engine, entry 0x22 serving as the fill value [V for the code, H for the role of 0x22]. Then the background is saved (`0x4600` OSD → `0x83B65D10`) and restored by rectangles (52 `0x4600` copies at startup). **On the camera in Graphic, the Pip-Boy info screen will therefore have this light gray background**, not the black of the emulator [H for the rendering, V for the loading].
+- Wallpaper (2): `FUN_000ab24e` (user background, flash `0x160010`) and a strip in 0xB1 [V].
 
-## 2. Pourquoi les lignes des sous-écrans sont vertes
+## 2. Why the rows of the sub-screens are green
 
-Ordre de dessin d'un sous-écran (Programme), relevé par `watchw` sur les points (400, 160) et (120, 160) en style 0 [V] :
-1. `menu_fond` remplit en 0x17 (Y = 0x23) ;
-2. `FUN_00148484` remplit toute la zone de liste {x 0x2A, y 0x28 ou 0x43, l 0x10B, h 0xC4 ou 0xA8 unités} avec `0xD8740[style]` → **0x22, vert (Y = 0xA4)** ;
-3. `FUN_001478ae` repeint la bande de retrait de chaque ligne (0x2C unités = 88 points) en `0xD873C[style]` → **0x51 ardoise (Y = 0x3A)** : c'est la bande bleu marine à gauche ;
-4. le texte est tracé en `0xD8744[style]` = 0x01 → vert sur vert, illisible ; la ligne choisie reçoit la barre (dégradé 0x21–0x41, vert) et le texte noir : seule lisible.
+Drawing order of a sub-screen (Programme), noted with `watchw` on the dots (400, 160) and (120, 160) in style 0 [V]:
+1. `menu_fond` fills with 0x17 (Y = 0x23);
+2. `FUN_00148484` fills the whole list area {x 0x2A, y 0x28 or 0x43, w 0x10B, h 0xC4 or 0xA8 units} with `0xD8740[style]` → **0x22, green (Y = 0xA4)**;
+3. `FUN_001478ae` repaints the indent strip of each row (0x2C units = 88 dots) with `0xD873C[style]` → **0x51 slate (Y = 0x3A)**: this is the navy blue strip on the left;
+4. the text is drawn in `0xD8744[style]` = 0x01 → green on green, unreadable; the chosen row receives the bar (gradient 0x21–0x41, green) and the black text: the only one readable.
 
-La primitive est `rectangle_remplir` (`0x7D72A`, CPU), pas le dégradé `0x7E0A0`. **Ce que nos patchs ont changé** : `outils/pipboy.py` met en vert `list(range(0x21, 0x42))` (rôles relevés par sonde dans l'émulateur, donc en style 1 seulement, pour le dégradé de la barre) ; 0x22, 0x32, 0x33, 0x34 sont aussi des couleurs du style 0 (fond de liste et autres rôles), passées en vert par accident. Toutes les entrées propres au style 1 (0xC8–0xDE, 0xAD, 0x93) ont été recolorées, presque aucune du style 0 [V, `tables-roles.txt`].
+The primitive is `rectangle_remplir` (`0x7D72A`, CPU), not the gradient `0x7E0A0`. **What our patches changed**: `outils/pipboy.py` turns `list(range(0x21, 0x42))` green (roles noted with a probe in the emulator, hence in style 1 only, for the gradient of the bar); 0x22, 0x32, 0x33, 0x34 are also colors of style 0 (list background and other roles), turned green by accident. All the entries specific to style 1 (0xC8–0xDE, 0xAD, 0x93) were recolored, almost none of style 0 [V, `tables-roles.txt`].
 
-**Ce que l'émulateur fait différemment du matériel pour ces points : rien.** Le dessin est le même code ; seul le réglage de départ diffère. Avec `poke8 0x83CED0FF 0x00`, l'émulateur montre exactement l'image du boîtier [V : `sorties/comp-00/programme.png`, `preglage.png`].
+**What the emulator does differently from the hardware for these points: nothing.** The drawing is the same code; only the starting setting differs. With `poke8 0x83CED0FF 0x00`, the emulator shows exactly the camera's image [V: `sorties/comp-00/programme.png`, `preglage.png`].
 
-Détail de la vidéo : à 13,5 s, « Portrait » et « Street » sont à demi visibles parce que la barre change de ligne pendant la pose (rémanence du LCD) [H].
+Detail of the video: at 13.5 s, "Portrait" and "Street" are half visible because the bar changes row during the exposure (persistence of the LCD) [H].
 
-## 3. Corrections possibles
+## 3. Possible corrections
 
-### A. Sans flasher : régler le boîtier
-CONFIG › Style écran infos › les deux lignes sur **Graphique**. Les menus deviennent ceux de l'émulateur (style 1) [V dans l'émulateur, H sur le boîtier]. Prix : l'écran d'infos Graphique aura le fond JPEG gris clair de Nikon sous les éléments verts.
+### A. Without flashing: set the camera
+Setup › Info display format › both rows on **Graphic**. The menus become those of the emulator (style 1) [V in the emulator, H on the camera]. Price: the Graphic info screen will have Nikon's light gray JPEG background under the green elements.
 
-### B. Firmware, 2 octets : menus toujours dans le style 1 (essayé dans l'émulateur)
-`0x4C1CE` (offset fichier `0xC1CE`) : `C0 04` (`LDI:8 #0,R4`, créneau de délai du `BEQ:D`) → **`C0 14`** (`LDI:8 #1,R4`). `style_courant` rend alors 1 sur les deux chemins. L'instruction changée reste un `LDI:8`, permis dans un créneau de délai (les gardes de l'émulateur passent).
-- Essai `essai-style1.json` = `v1-sans-bandeau.json` + ce patch (145 patchs, sans chevauchement), firmware `fw-essai-style1/BD400111.BIN` (CRC `e8a3`, à ne pas flasher en l'état) [V].
-- En Classique (`0x83CED0FF = 0x00`) : PRISE DE VUE, Programme, Préréglage, PERSO, aide : **0 point différent** des captures en style 1 ; l'écran d'infos reste Classique (0 point différent de l'écran Classique) [V].
-- Scénario `secours` joué en Classique : firmware flashé 91 contrôles OK et 20 échecs (tous des couleurs de points de l'OSD, la navigation vers Version du firmware et « Mise à jour ? » passe : 60 contrôles de pointeur et de mode OK) ; firmware essai 111/111 [V]. La voie de secours fonctionne donc déjà sur le boîtier, seules ses couleurs diffèrent.
-- Les 126 appelants de `style_courant` sont du code d'interface (122 entre `0x120000` et `0x153000`, plus `0x5A76C`, `0x7EDF4` aide_effacer, `0x7F414`) ; l'écran d'infos ne l'utilise pas [V pour la liste des appelants et les deux occurrences de `0x83CE987C` ; H : pas d'autre lecteur par adresse calculée, rôle de `0x5A76C` non lu].
+### B. Firmware, 2 bytes: menus always in style 1 (tried in the emulator)
+`0x4C1CE` (file offset `0xC1CE`): `C0 04` (`LDI:8 #0,R4`, delay slot of the `BEQ:D`) → **`C0 14`** (`LDI:8 #1,R4`). `style_courant` then returns 1 on both paths. The changed instruction remains an `LDI:8`, allowed in a delay slot (the emulator's guards pass).
+- Trial `essai-style1.json` = `v1-sans-bandeau.json` + this patch (145 patches, without overlap), firmware `fw-essai-style1/BD400111.BIN` (CRC `e8a3`, not to be flashed as is) [V].
+- In Classic (`0x83CED0FF = 0x00`): PRISE DE VUE (shooting), Programme, Préréglage (preset), PERSO (custom), help: **0 dots different** from the captures in style 1; the info screen stays Classic (0 dots different from the Classic screen) [V].
+- Scenario `secours` played in Classic: flashed firmware 91 checks OK and 20 failures (all of them colors of dots of the OSD, the navigation to Firmware version and "Update?" passes: 60 pointer and mode checks OK); trial firmware 111/111 [V]. The rescue route therefore already works on the camera, only its colors differ.
+- The 126 callers of `style_courant` are interface code (122 between `0x120000` and `0x153000`, plus `0x5A76C`, `0x7EDF4` aide_effacer, `0x7F414`); the info screen does not use it [V for the list of callers and the two occurrences of `0x83CE987C`; H: no other reader through a computed address, role of `0x5A76C` not read].
 
-Variante sans code : recopier dans les tables `0xD8720`–`0xD87BF` la colonne style 1 sur la colonne style 0 (et le bloc d'icônes par style `0xD97C4`, pas 0x30). Plus long, et il peut exister d'autres tables par style : B est plus sûr.
+Variant without code: copy in the tables `0xD8720`–`0xD87BF` the style 1 column over the style 0 column (and the block of icons per style `0xD97C4`, step 0x30). Longer, and other tables per style may exist: B is safer.
 
-### C. Écran d'infos Graphique noir (données seulement)
-Remplacer le JPEG `0xDFBB2` (offset `0x9FBB2`, 0x2602 octets, suivi immédiatement d'autres données en `0xE21B4` : pas de place en plus) par un fond Pip-Boy sombre **de même structure** : JPEG de base, 640×480, Y 2×1 / Cb 1×1 / Cr 1×1 (4:2:2), une DQT à 2 tables, DHT standard (418 octets), sans APP0 ni intervalle de reprise [V pour la structure d'origine]. Un fond uni ou presque tient en 2 à 4 Ko. La longueur 0x2602 est codée deux fois (`LDI:20` en `0xA6DB4` et `0xA6DE0`) : garder la longueur et compléter par des zéros après EOI [H : le codec s'arrête à EOI], ou changer les deux constantes. Non testable dans l'émulateur tant que le codec n'est pas émulé (§4).
+### C. Black Graphic info screen (data only)
+Replace the JPEG `0xDFBB2` (offset `0x9FBB2`, 0x2602 bytes, immediately followed by other data at `0xE21B4`: no extra room) with a dark Pip-Boy background **of the same structure**: baseline JPEG, 640×480, Y 2×1 / Cb 1×1 / Cr 1×1 (4:2:2), one DQT with 2 tables, standard DHT (418 bytes), without APP0 or restart interval [V for the original structure]. A plain or almost plain background fits in 2 to 4 KB. The length 0x2602 is hard-coded twice (`LDI:20` at `0xA6DB4` and `0xA6DE0`): keep the length and pad with zeros after EOI [H: the codec stops at EOI], or change the two constants. Cannot be tested in the emulator as long as the codec is not emulated (§4).
 
-### D. Écran d'infos Classique au vert (facultatif)
-Recolorer ses entrées (0x6E, 0x75, 0x76, 0x49, 0x4A, 0x22, 0x17, 0x19, 0x51…). Avec B, les menus n'utilisent plus les entrées du style 0, mais d'autres écrans peuvent les partager : à sonder d'abord, comme pour la V1, avec l'émulateur en Classique [H].
+### D. Classic info screen in green (optional)
+Recolor its entries (0x6E, 0x75, 0x76, 0x49, 0x4A, 0x22, 0x17, 0x19, 0x51…). With B, the menus no longer use the entries of style 0, but other screens may share them: to be probed first, as for V1, with the emulator in Classic [H].
 
-### E. Le noir
-Le contrôleur convertit en pleine échelle [H fort] : l'entrée « noire » 10 80 80 (Y = 16) donne (16, 16, 16) sur le LCD, un gris très sombre. Pour un noir franc, Y = 0 (comme l'entrée 0x00 `00 80 80`) [H].
+### E. Black
+The controller converts in full range [strong H]: the "black" entry 10 80 80 (Y = 16) gives (16, 16, 16) on the LCD, a very dark gray. For a true black, Y = 0 (like entry 0x00 `00 80 80`) [H].
 
-## 4. Ce qu'il faut ajouter à l'émulateur
+## 4. What has to be added to the emulator
 
-Par ordre d'utilité :
-1. **Le style écran infos comme paramètre** (fait sans rien changer au code : `poke8 0x83CED0FF <v>` à 1 M instructions, avec la langue). Jouer chaque scénario d'interface en Classique (`0x01`) et en Graphique (`0x51`, valeur de départ de l'émulateur), voire Fond d'écran (`0xA1`) ; par défaut, les réglages du boîtier de Thomas. Mes essais ont utilisé `0x00`, qui change aussi le bit 0 (autre réglage, non identifié) : sans effet sur les menus (l'essai B à `0x00` est identique au point près aux captures à `0x51`) [V], effet sur l'écran d'infos non vérifié. Un `expect8` de couleur ne vaut que pour un style. C'est la seule correction nécessaire pour retrouver ce que filme Thomas [V].
-2. **Codec JPEG `0x40030000`** : au lancement (`0x40030F20` ← 0x4001), lire le JPEG en `0x40030F28` (longueur passée à `FUN_000690a4`, 0x2602 ici), le décoder (ImageIO, puis RVB → YCbCr pleine échelle, ou un décodeur qui rend le YCbCr brut) et écrire Y, Cb, Cr en 4:2:2 planaire aux adresses `0x40030F10`, `0x40030F14`, `0x40030F18` ; lever l'état prêt. Donne les fonds Graphique et Fond d'écran.
-3. **Moteur de redimensionnement `0x40020000`** : un vrai changement d'échelle (plus proche voisin suffit) avec les registres du §1 (source `0x4002100C`, destination `0x40021008`, pas, tailles, remplissage `0x4002002E`). Nécessaire pour que le JPEG décodé arrive dans l'OSD, et pour l'image d'écran LCD.
-4. **Moteur 2D, commande `0x46xx`** (copie de rectangle : source `0x40060094` pas `0x4006008C`, destination `0x40060098` pas `0x4006008E`, taille `0x40060090`×`0x40060092` ; `0x40060084` = 0 et `0x40060088` = 0xFFFFFFFF, sans doute couleur clé et masque [H]) et `0x6Fxx` (remplissage, comme `0x47xx`). Aujourd'hui ni l'une ni l'autre n'agit (seuls `0x47xx` et le bit 0x2000 sans 0x4000 sont émulés) : sauvegarde et restauration du fond de l'écran d'infos Graphique, d'où les restes signalés dans le README de l'émulateur.
-5. **Capture « ce que montre le LCD »** : lire l'image désignée par `0x40040308` (+ `0x4004030C`, `0x40040310`, taille `0x40040318`×`0x4004031A`) et convertir avec la matrice `0x40040044`–`0x4004004C` (pleine échelle) au lieu de la conversion BT.601 à décalage 16 de `Ecran.java`. Garder la capture de l'OSD (plus nette) pour les contrôles de points.
+In order of usefulness:
+1. **The info display format as a parameter** (done without changing anything in the code: `poke8 0x83CED0FF <v>` at 1 M instructions, with the language). Play each interface scenario in Classic (`0x01`) and in Graphic (`0x51`, starting value of the emulator), or even Wallpaper (`0xA1`); by default, the settings of Thomas's camera. My trials used `0x00`, which also changes bit 0 (another setting, not identified): without effect on the menus (trial B at `0x00` is identical dot for dot to the captures at `0x51`) [V], effect on the info screen not verified. A color `expect8` is valid for one style only. This is the only correction needed to get back what Thomas films [V].
+2. **JPEG codec `0x40030000`**: at the start (`0x40030F20` ← 0x4001), read the JPEG at `0x40030F28` (length passed to `FUN_000690a4`, 0x2602 here), decode it (ImageIO, then RGB → full-range YCbCr, or a decoder that returns the raw YCbCr) and write Y, Cb, Cr in planar 4:2:2 at the addresses `0x40030F10`, `0x40030F14`, `0x40030F18`; raise the ready state. Gives the Graphic and Wallpaper backgrounds.
+3. **Resizing engine `0x40020000`**: a real change of scale (nearest neighbor is enough) with the registers of §1 (source `0x4002100C`, destination `0x40021008`, steps, sizes, fill `0x4002002E`). Necessary for the decoded JPEG to arrive in the OSD, and for the LCD screen image.
+4. **2D engine, command `0x46xx`** (rectangle copy: source `0x40060094` step `0x4006008C`, destination `0x40060098` step `0x4006008E`, size `0x40060090`×`0x40060092`; `0x40060084` = 0 and `0x40060088` = 0xFFFFFFFF, no doubt color key and mask [H]) and `0x6Fxx` (fill, like `0x47xx`). Today neither one acts (only `0x47xx` and bit 0x2000 without 0x4000 are emulated): saving and restoring of the background of the Graphic info screen, hence the remains reported in the emulator's README.
+5. **"What the LCD shows" capture**: read the image designated by `0x40040308` (+ `0x4004030C`, `0x40040310`, size `0x40040318`×`0x4004031A`) and convert with the matrix `0x40040044`–`0x4004004C` (full range) instead of the BT.601 conversion with offset 16 of `Ecran.java`. Keep the capture of the OSD (sharper) for the dot checks.
 
-## 5. Vérifier contre les images du boîtier
+## 5. Verify against the camera's images
 
-Outils écrits pour cette enquête (dossier `recherche/ecran-reel/outils/`, à reprendre dans le projet si utile) :
-- `coins2.py <photo>` : trouve les 4 coins de l'écran (masque teinte bleue ou verte, ou très clair peu saturé ; la peau est exclue) ; à corriger à la main quand un doigt mord sur un coin (écran d'infos à 8,5 s).
-- `comparer.py <photo> <4 coins> <sortie> <capture>…` : redresse l'écran en 640×480 (les lignes, la colonne et le titre tombent au point près sur l'émulateur) et classe une grille 32×24 en vert, bleu, clair, sombre, robuste à l'exposition du téléphone ; score = part des cases de même classe.
+Tools written for this investigation (folder `recherche/ecran-reel/outils/`, to be taken into the project if useful):
+- `coins2.py <photo>`: finds the 4 corners of the screen (mask of blue or green hue, or very light and barely saturated; skin is excluded); to be corrected by hand when a finger covers a corner (info screen at 8.5 s).
+- `comparer.py <photo> <4 corners> <output> <capture>…`: straightens the screen to 640×480 (the rows, the column and the title fall on the emulator's to the dot) and classifies a 32×24 grid into green, blue, light, dark, robust to the phone's exposure; score = share of the cells of the same class.
 
-Résultats (images redressées dans `frames/redresse-*.png`, planche `planche-boitier-vs-emulateur.png`) [V] :
+Results (images straightened in `frames/redresse-*.png`, sheet `planche-boitier-vs-emulateur.png`) [V]:
 
-| Image du boîtier | Émulateur Classique (0x00) | Émulateur Graphique (0x51) |
+| Image from the camera | Emulator Classic (0x00) | Emulator Graphic (0x51) |
 |---|---|---|
-| 10,5 s PRISE DE VUE | 72 % | 5 % |
-| 13,5 s Programme | 84 % | 11 % |
-| 23,5 s Préréglage | 76 % | 12 % |
-| 28,5 s PERSO | 55 % (reflet sur la droite, réglages perso différents) | 3 % |
-| 8,5 s écran d'infos | 61 % (bandeau « Objectif non monté », que le faux A n'envoie pas) | 2 % |
+| 10.5 s PRISE DE VUE | 72% | 5% |
+| 13.5 s Programme | 84% | 11% |
+| 23.5 s Préréglage | 76% | 12% |
+| 28.5 s PERSO | 55% (reflection on the right, different custom settings) | 3% |
+| 8.5 s info screen | 61% ("Lens not attached" banner, which the fake A does not send) | 2% |
 
-Un contrôle mécanique possible : pour chaque capture de référence du boîtier, un seuil (par exemple 70 % en Classique) et un écart d'au moins 40 points avec l'autre style.
+A possible mechanical check: for each reference capture from the camera, a threshold (for example 70% in Classic) and a difference of at least 40 points from the other style.
 
-## 6. À corriger dans la doc (non fait, lecture seule)
+## 6. To be corrected in the documentation (not done, read only)
 
-- CARTE §9 : « style = `FUN_0004c1c2` » → c'est le réglage Style écran infos (0 Classique, 1 Graphique ou Fond d'écran) ; les rôles relevés et la palette Pip-Boy ne valent que pour le style 1.
-- CARTE (redim_lancer, symboles) : source `0x4002100C`, destination `0x40021008`, et non l'inverse.
-- README de l'émulateur, limite 1 : le fond JPEG n'existe qu'en Graphique (et Fond d'écran) ; en Classique l'écran d'infos est entièrement dessiné au CPU et l'émulateur le rend fidèlement. Le moteur de redimensionnement ne sert pas qu'au LCD : il pose aussi les JPEG décodés dans l'OSD.
-- README, « Ce qu'un test réussi prouve » : ajouter que les couleurs ne valent que pour le style simulé.
+- CARTE §9: "style = `FUN_0004c1c2`" → it is the Info display format setting (0 Classic, 1 Graphic or Wallpaper); the roles noted and the Pip-Boy palette are valid only for style 1.
+- CARTE (redim_lancer, symbols): source `0x4002100C`, destination `0x40021008`, and not the opposite.
+- README of the emulator, limit 1: the JPEG background exists only in Graphic (and Wallpaper); in Classic the info screen is entirely drawn by the CPU and the emulator renders it faithfully. The resizing engine is not used only for the LCD: it also places the decoded JPEGs in the OSD.
+- README, "What a successful test proves": add that the colors are valid only for the simulated style.
 
-## Fichiers (tous dans ce dossier)
+## Files (all in this folder)
 
-- `planche-boitier-vs-emulateur.png` : boîtier redressé, émulateur Classique, émulateur Graphique, 5 écrans.
-- `planche-styles.png` : les 6 écrans dans les deux styles.
-- `tables-roles.txt` : les 40 tables de couleurs, couleurs d'origine et V1.
-- `essai-style1.json`, `fw-essai-style1/BD400111.BIN` : essai de la correction B (ne pas flasher sans passer par le build du projet).
-- `jpeg/` : les JPEG intégrés (`0dfbb2.jpg` fond Graphique, `160010.jpg` fond d'écran d'usine, `152940.jpg` PictBridge, `0e8fe4.jpg`).
-- Scénarios `sc-*.txt`, journaux `log-*.txt`, captures `sorties/`.
+- `planche-boitier-vs-emulateur.png`: straightened camera, emulator Classic, emulator Graphic, 5 screens.
+- `planche-styles.png`: the 6 screens in both styles.
+- `tables-roles.txt`: the 40 color tables, original and V1 colors.
+- `essai-style1.json`, `fw-essai-style1/BD400111.BIN`: trial of correction B (do not flash without going through the project's build).
+- `jpeg/`: the embedded JPEGs (`0dfbb2.jpg` Graphic background, `160010.jpg` factory wallpaper, `152940.jpg` PictBridge, `0e8fe4.jpg`).
+- Scenarios `sc-*.txt`, logs `log-*.txt`, captures `sorties/`.

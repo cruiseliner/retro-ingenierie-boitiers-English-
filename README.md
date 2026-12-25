@@ -10,7 +10,7 @@
 
 Classic Chrome, Tri-X, HP5, Portra, Kodachrome, the Hasselblad look, the Ricoh Positive... Usually you have to buy the camera that has them, or run every photo through Lightroom. This repository shows how I recreated them in three old Nikons and a Pentax 645D, and gives the method to do the same on another camera:
 
-- **Nikon D40** (2006): its firmware was mapped, emulated on the Mac, then modified. Five looks replace the Optimize Image presets, with a Pip-Boy style menu ([emulator screenshots](d40/README.md#le-menu-pip-boy)) and real exposure programs. This is **V5**, flashed and used on my own camera.
+- **Nikon D40** (2006): its firmware was mapped, emulated on the Mac, then modified. Five looks replace the Optimize Image presets, with a Pip-Boy style menu ([emulator screenshots](d40/README.md#the-pip-boy-menu)) and real exposure programs. This is **V5**, flashed and used on my own camera.
 - **Nikon D200** (2005): same approach as the D40, with a firmware modified through data only. Five Optimize Image entries become Chrome, Positive, FP4, HP5 and Tri-X, with French menus; its 16-sector color stage was decoded by photographing a hue wheel. Flashed and validated on my own camera.
 - **Nikon D750** (2014): the firmware is left alone. Nine Picture Controls are computed and loaded **over USB** into C-1 to C-9; the computer drives the camera during the test sessions (write a setting, trigger the shutter, fetch NEF and JPEG, measure).
 - **Pentax 645D** (2010): medium format, firmware only read, never modified. Four looks (Classic Chrome, Portra 400, Tri-X, HP5) are loaded **over USB** into its Custom Image, through a manufacturer command nobody had driven before.
