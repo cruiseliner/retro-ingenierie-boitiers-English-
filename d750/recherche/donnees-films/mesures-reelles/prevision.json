@@ -168,7 +168,7 @@
    "base": "MONOCHROME",
    "saturation": null,
    "teinte": null,
-   "filtre": "AUCUN",
+   "filtre": "NONE",
    "kelvin": 10000,
    "vert_magenta": null,
    "ecarts": {
@@ -193,7 +193,7 @@
    "base": "MONOCHROME",
    "saturation": null,
    "teinte": null,
-   "filtre": "AUCUN",
+   "filtre": "NONE",
    "kelvin": 5600,
    "vert_magenta": null,
    "ecarts": {
@@ -218,7 +218,7 @@
    "base": "MONOCHROME",
    "saturation": null,
    "teinte": null,
-   "filtre": "AUCUN",
+   "filtre": "NONE",
    "kelvin": 5600,
    "vert_magenta": null,
    "ecarts": {
@@ -295,7 +295,7 @@
    "base": "MONOCHROME",
    "saturation": null,
    "teinte": null,
-   "filtre": "AUCUN",
+   "filtre": "NONE",
    "kelvin": 10000,
    "vert_magenta": null,
    "ecarts": {
@@ -317,7 +317,7 @@
  ],
  "trix_v2": [
   {
-   "filtre": "VERT",
+   "filtre": "GREEN",
    "kelvin": 10000,
    "ecarts": {
     "scene": {
@@ -336,7 +336,7 @@
    "score": 1.061
   },
   {
-   "filtre": "AUCUN",
+   "filtre": "NONE",
    "kelvin": 10000,
    "ecarts": {
     "scene": {
@@ -355,7 +355,7 @@
    "score": 1.267
   },
   {
-   "filtre": "VERT",
+   "filtre": "GREEN",
    "kelvin": 5600,
    "ecarts": {
     "scene": {
@@ -374,7 +374,7 @@
    "score": 1.518
   },
   {
-   "filtre": "AUCUN",
+   "filtre": "NONE",
    "kelvin": 5600,
    "ecarts": {
     "scene": {
@@ -393,7 +393,7 @@
    "score": 1.667
   },
   {
-   "filtre": "JAUNE",
+   "filtre": "YELLOW",
    "kelvin": 5600,
    "ecarts": {
     "scene": {
@@ -412,7 +412,7 @@
    "score": 1.769
   },
   {
-   "filtre": "JAUNE",
+   "filtre": "YELLOW",
    "kelvin": 10000,
    "ecarts": {
     "scene": {
@@ -469,7 +469,7 @@
    "score": 5.062
   },
   {
-   "filtre": "ROUGE",
+   "filtre": "RED",
    "kelvin": 10000,
    "ecarts": {
     "scene": {
@@ -488,7 +488,7 @@
    "score": 8.019
   },
   {
-   "filtre": "ROUGE",
+   "filtre": "RED",
    "kelvin": 5600,
    "ecarts": {
     "scene": {

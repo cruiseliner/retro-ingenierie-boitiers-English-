@@ -215,7 +215,7 @@ def self_test():
     for v in vues:
         b = open(os.path.join(d, v['bloc']), 'rb').read()
         r = pc.lire_bloc_ptp(b)
-        ok &= len(b) in (32, 610) and r['genre'] == 'perso' and len(r['nom']) <= 19
+        ok &= len(b) in (32, 610) and r['genre'] == 'custom' and len(r['nom']) <= 19
     ok &= sum(v['octets'] == 610 for v in vues) == 6 + 6
     print('self-test', 'OK' if ok else 'ÉCHEC', f'({len(vues)} vues)')
     return ok

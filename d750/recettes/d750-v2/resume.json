@@ -2,7 +2,7 @@
  "emplacement": "C-7 (U1)",
  "nom": "TRI-X",
  "base": "MONOCHROME",
- "filtre": "AUCUN",
+ "filtre": "NONE",
  "kelvin": 10000,
  "modele": "recherche/donnees-films/d750-seances/modele.json, version de la livraison d’octobre (coins du 28 mm corrigés), celui de la livraison chargée",
  "gains_wb_10000K_sur_5600K": {

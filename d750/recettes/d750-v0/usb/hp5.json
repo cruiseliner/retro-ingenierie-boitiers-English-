@@ -1,1 +1,1 @@
-{"nom": "HP5 DDX V0", "base": "Monochrome", "reglages": {"accentuation": 3, "filtre": "aucun"}, "courbe": {"ncp": "../PICCON45.NCP"}}
+{"nom": "HP5 DDX V0", "base": "Monochrome", "reglages": {"accentuation": 3, "filtre": "none"}, "courbe": {"ncp": "../PICCON45.NCP"}}

@@ -1,7 +1,7 @@
 {
  "HP5": {
   "v1": {
-   "filtre": "aucun",
+   "filtre": "none",
    "ecarts": {
     "scene": {
      "mediane": 2.24,
@@ -23,7 +23,7 @@
    "score": 4.055
   },
   "v2": {
-   "filtre": "aucun",
+   "filtre": "none",
    "ecarts": {
     "scene": {
      "mediane": 1.49,
@@ -46,7 +46,7 @@
   },
   "essais": [
    {
-    "filtre": "AUCUN",
+    "filtre": "NONE",
     "ecarts": {
      "scene": {
       "mediane": 1.49,
@@ -68,7 +68,7 @@
     "score": 3.896
    },
    {
-    "filtre": "JAUNE",
+    "filtre": "YELLOW",
     "ecarts": {
      "scene": {
       "mediane": 3.14,
@@ -112,7 +112,7 @@
     "score": 8.439
    },
    {
-    "filtre": "ROUGE",
+    "filtre": "RED",
     "ecarts": {
      "scene": {
       "mediane": 6.52,
@@ -134,7 +134,7 @@
     "score": 11.18
    },
    {
-    "filtre": "VERT",
+    "filtre": "GREEN",
     "ecarts": {
      "scene": {
       "mediane": 1.64,
@@ -159,7 +159,7 @@
  },
  "FP4": {
   "v1": {
-   "filtre": "aucun",
+   "filtre": "none",
    "ecarts": {
     "scene": {
      "mediane": 2.14,
@@ -181,7 +181,7 @@
    "score": 3.732
   },
   "v2": {
-   "filtre": "aucun",
+   "filtre": "none",
    "ecarts": {
     "scene": {
      "mediane": 1.45,
@@ -204,7 +204,7 @@
   },
   "essais": [
    {
-    "filtre": "AUCUN",
+    "filtre": "NONE",
     "ecarts": {
      "scene": {
       "mediane": 1.45,
@@ -226,7 +226,7 @@
     "score": 3.556
    },
    {
-    "filtre": "JAUNE",
+    "filtre": "YELLOW",
     "ecarts": {
      "scene": {
       "mediane": 3.14,
@@ -270,7 +270,7 @@
     "score": 8.53
    },
    {
-    "filtre": "ROUGE",
+    "filtre": "RED",
     "ecarts": {
      "scene": {
       "mediane": 8.28,
@@ -292,7 +292,7 @@
     "score": 14.013
    },
    {
-    "filtre": "VERT",
+    "filtre": "GREEN",
     "ecarts": {
      "scene": {
       "mediane": 1.62,

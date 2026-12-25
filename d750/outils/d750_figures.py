@@ -19,8 +19,8 @@ import d750_modele as dm  # noqa: E402
 SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948']
 SURFACE, ENCRE, ENCRE2, GRILLE = '#fcfcfb', '#0b0b0b', '#52514e', '#e4e3df'
 COUL_BASE = dict(zip(['STANDARD', 'NEUTRE', 'SATURE', 'PORTRAIT', 'PAYSAGE', 'UNIFORME', 'MONOCHROME'], SERIES))
-LIB = {'STANDARD': 'Standard', 'NEUTRE': 'Neutre', 'SATURE': 'Saturé', 'PORTRAIT': 'Portrait', 'PAYSAGE': 'Paysage',
-       'UNIFORME': 'Uniforme', 'MONOCHROME': 'Monochrome'}
+LIB = {'STANDARD': 'Standard', 'NEUTRE': 'Neutral', 'SATURE': 'Vivid', 'PORTRAIT': 'Portrait', 'PAYSAGE': 'Landscape',
+       'UNIFORME': 'Flat', 'MONOCHROME': 'Monochrome'}
 JEU_LIB = {'scene': 'scènes (lots 1, 3, 4)', 'peau': 'peau (lot 2)', 'mire': 'mire (164 plages)'}
 
 

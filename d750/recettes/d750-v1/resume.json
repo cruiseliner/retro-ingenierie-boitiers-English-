@@ -227,7 +227,7 @@
   "fichier": "usb/tri-x-v1.json",
   "version": "v1",
   "base": "MONOCHROME",
-  "filtre": "AUCUN",
+  "filtre": "NONE",
   "kelvin": 10000,
   "ecarts_prevus": {
    "scene": {
@@ -253,7 +253,7 @@
   "fichier": "usb/hp5-v1.json",
   "version": "v1",
   "base": "MONOCHROME",
-  "filtre": "AUCUN",
+  "filtre": "NONE",
   "kelvin": 5600,
   "ecarts_prevus": {
    "scene": {
@@ -279,7 +279,7 @@
   "fichier": "usb/fp4-v1.json",
   "version": "v1",
   "base": "MONOCHROME",
-  "filtre": "AUCUN",
+  "filtre": "NONE",
   "kelvin": 5600,
   "ecarts_prevus": {
    "scene": {

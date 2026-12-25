@@ -30,7 +30,7 @@ Bloc USB du D750 (GetPictCtrlData 0x90CC, SetPictCtrlData 0x90CD), d'après le f
   picture_control.py np2 <recette.json> <sortie.NP2>   écrit un .NP2 (mêmes recettes que `bloc`, plus la clarté)
   picture_control.py ptp <fichier.bin>          décode un bloc lu par d750_ptp.swift (pictctrl_*.bin)
   picture_control.py bloc <recette.json> <sortie.bin>   fabrique le bloc à envoyer par d750_ecrire.swift
-      recette : {"nom": "TRI-X COURBE", "base": "Monochrome", "reglages": {"filtre": "aucun", "accentuation": 5, "clarte": 1},
+      recette : {"nom": "TRI-X COURBE", "base": "Monochrome", "reglages": {"filtre": "none", "accentuation": 5, "clarte": 1},
                  "courbe": {"points": [[0, 0], [64, 52], [192, 200], [255, 255]]}}
       courbe (facultative) : "points" (x, y de 0 à 255, interpolation monotone), "lut" (257 valeurs de 0 à 32767)
       ou "ncp" (chemin d'un .NCP, relatif à la recette : sa courbe est reprise à l'octet près)
@@ -38,12 +38,16 @@ Bloc USB du D750 (GetPictCtrlData 0x90CC, SetPictCtrlData 0x90CD), d'après le f
 """
 import json, os, struct, sys
 
-BASES = {0x0001: 'Standard', 0x03C2: 'Neutre', 0x00C3: 'Saturé', 0x0486: 'Portrait', 0x04C7: 'Paysage', 0x064D: 'Monochrome',
-         0x028E: 'Uniforme (pas en NCP)'}
+BASES = {0x0001: 'Standard', 0x03C2: 'Neutral', 0x00C3: 'Vivid', 0x0486: 'Portrait', 0x04C7: 'Landscape', 0x064D: 'Monochrome',
+         0x028E: 'Flat (not in NCP)'}
 CURSEURS = ['accentuation', 'contraste', 'luminosite', 'saturation', 'teinte', 'filtre', 'virage', 'force_virage']
-FILTRES = ['aucun', 'jaune', 'orange', 'rouge', 'vert']
+FILTRES = ['none', 'yellow', 'orange', 'red', 'green']
+# French names used by recipes written before the English translation: still accepted when reading a recipe.
+ANCIENS_NOMS = {'aucun': 'none', 'jaune': 'yellow', 'rouge': 'red', 'vert': 'green', 'N&B': 'B&W', 'sépia': 'sepia', 'bleu-vert': 'blue-green',
+                'bleu': 'blue', 'violet-bleu': 'purple-blue', 'rouge-violet': 'red-purple',
+                'Neutre': 'Neutral', 'Saturé': 'Vivid', 'Paysage': 'Landscape', 'Uniforme': 'Flat'}
 ENTETE_COURBE = bytes.fromhex('493000ff00ff0100')
-BANDES_NP3 = ['rouge', 'orange', 'jaune', 'vert', 'cyan', 'bleu', 'violet', 'magenta']   # Color Blender, d'après gerard662 (MIT)
+BANDES_NP3 = ['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'purple', 'magenta']   # Color Blender, d'après gerard662 (MIT)
 ZONES_NP3 = ['hautes_lumieres', 'tons_moyens', 'ombres']
 BASES_NP3 = {0x0020: 'Flexible Color'}
 CARTES_NP2 = {0x100: 'version', 0x200: 'nom', 0x300: 'base', 0x600: 'accentuation', 0x700: 'clarte', 0x800: 'contraste',
@@ -254,8 +258,8 @@ def lire_np3(data):
     return res
 
 
-BASES_PTP = {1: 'Standard', 2: 'Neutre', 3: 'Saturé', 4: 'Monochrome', 5: 'Portrait', 6: 'Paysage', 7: 'Uniforme'}
-VIRAGES = ['N&B', 'sépia', 'cyanotype', 'rouge', 'jaune', 'vert', 'bleu-vert', 'bleu', 'violet-bleu', 'rouge-violet']
+BASES_PTP = {1: 'Standard', 2: 'Neutral', 3: 'Vivid', 4: 'Monochrome', 5: 'Portrait', 6: 'Landscape', 7: 'Flat'}
+VIRAGES = ['B&W', 'sepia', 'cyanotype', 'red', 'yellow', 'green', 'blue-green', 'blue', 'purple-blue', 'red-purple']
 # bornes acceptées par SetPictCtrlData (validation à 0x9026A6BC du firmware C 1.15), en points ; True = « auto » accepté
 BORNES_PTP = {'accentuation': (0, 9, True), 'contraste': (-3, 3, True), 'luminosite': (-1.5, 1.5, False), 'clarte': (-5, 5, True),
               'saturation': (-3, 3, True), 'teinte': (-3, 3, False), 'force_virage': (1, 7, False)}
@@ -332,10 +336,10 @@ def lut_points(points):
 def bloc_recette(recette, dossier='.'):
     """Bloc PTP à partir d'une recette JSON (voir l'aide du module)."""
     base = recette['base']
-    if isinstance(base, str): base = {v: k for k, v in BASES_PTP.items()}[base]
+    if isinstance(base, str): base = {v: k for k, v in BASES_PTP.items()}[ANCIENS_NOMS.get(base, base)]
     reg = dict(recette.get('reglages', {}))
     for cle, noms in (('filtre', FILTRES), ('virage', VIRAGES)):
-        if isinstance(reg.get(cle), str): reg[cle] = noms.index(reg[cle])
+        if isinstance(reg.get(cle), str): reg[cle] = noms.index(ANCIENS_NOMS.get(reg[cle], reg[cle]))
     c = recette.get('courbe') or {}
     if 'ncp' in c:
         brute = courbe_ncp(open(os.path.join(dossier, c['ncp']), 'rb').read())
@@ -351,10 +355,10 @@ BASE_PTP_VERS_ID = {1: 0x0001, 2: 0x03C2, 3: 0x00C3, 4: 0x064D, 5: 0x0486, 6: 0x
 def np2_recette(recette, dossier='.'):
     """Fichier .NP2 à partir d'une recette JSON (même forme que pour `bloc_recette`, la clarté en plus)."""
     base = recette['base']
-    if isinstance(base, str): base = {v: k for k, v in BASES_PTP.items()}[base]
+    if isinstance(base, str): base = {v: k for k, v in BASES_PTP.items()}[ANCIENS_NOMS.get(base, base)]
     reg = dict(recette.get('reglages', {}))
     for cle, noms in (('filtre', FILTRES), ('virage', VIRAGES)):
-        if isinstance(reg.get(cle), str): reg[cle] = noms.index(reg[cle])
+        if isinstance(reg.get(cle), str): reg[cle] = noms.index(ANCIENS_NOMS.get(reg[cle], reg[cle]))
     c = recette.get('courbe') or {}
     if 'ncp' in c:
         brute = courbe_ncp(open(os.path.join(dossier, c['ncp']), 'rb').read())
@@ -370,7 +374,7 @@ def lire_bloc_ptp(data):
     if len(data) not in (32, 610): raise ValueError(f'{len(data)} octets : 32 ou 610 attendus')
     s = lambda x: 'auto' if x == 0x80 else (x - 256 if x > 127 else x) / 4
     res = {'base': BASES_PTP.get(data[0], data[0]), 'monochrome': data[1],
-           'genre': {0: 'usine', 1: 'perso', 2: 'vide'}.get(data[2], data[2]), 'nom': data[3:23].split(b'\0')[0].decode('ascii', 'replace')}
+           'genre': {0: 'factory', 1: 'custom', 2: 'empty'}.get(data[2], data[2]), 'nom': data[3:23].split(b'\0')[0].decode('ascii', 'replace')}
     if data[1]:
         res.update(filtre=FILTRES[data[23]] if data[23] < 5 else data[23], virage=VIRAGES[data[24]] if data[24] < 10 else data[24],
                    force_virage=s(data[25]) if data[24] else None)
@@ -401,6 +405,10 @@ def self_test():
     r = lire_bloc_ptp(bloc_recette({'nom': 'R', 'base': 'Monochrome', 'reglages': {'filtre': 'orange', 'accentuation': 5},
                                     'courbe': {'points': [[0, 0], [255, 255]]}}))
     ok &= r['filtre'] == 'orange' and r['courbe'] and abs(r['lut'][128] - 16384) < 100
+    for vieux, neuf in (('aucun', 'none'), ('jaune', 'yellow'), ('rouge', 'red'), ('vert', 'green')):   # old French recipes: same bytes
+        rec = lambda f, v: {'nom': 'R', 'base': 'Monochrome', 'reglages': {'filtre': f, 'virage': v, 'force_virage': 4}}
+        ok &= bloc_recette(rec(vieux, 'sépia')) == bloc_recette(rec(neuf, 'sepia')) and np2_recette(rec(vieux, 'sépia')) == np2_recette(rec(neuf, 'sepia'))
+    ok &= bloc_recette({'nom': 'R', 'base': 'Neutre'}) == bloc_recette({'nom': 'R', 'base': 'Neutral'})
     for mauvais in ({'luminosite': 'auto'}, {'contraste': 3.1}, {'clarte': 6}):
         try: bloc_ptp('X', 1, mauvais); ok = False
         except ValueError: pass
@@ -426,7 +434,7 @@ def self_test():
     ok &= courbe_ncp(nc) == courbe_ncp(ecrire_ncp('C', 0x064D, {}, lut)) and lire(nc)['courbe']['lut'] == lut
     rc = lire(nc)['cartes']
     ok &= (rc['contraste'], rc['luminosite'], rc['filtre'], rc['virage'], rc['force_virage'], rc['saturation']) == ('courbe', 'courbe', 2, 1, 4, None)
-    ok &= lire(ecrire_np2('U', 0x028E, {}))['cartes']['base'].startswith('Uniforme')
+    ok &= lire(ecrire_np2('U', 0x028E, {}))['cartes']['base'].startswith('Flat')
     for mauvais in ({'saturation': 4}, {'clarte': 5.1}, {'contraste': 0.1}, {'luminosite': 'auto'}, {'filtre': 1}, {'bidule': 1}):
         try: ecrire_np2('X', 0x0001, mauvais); ok = False
         except ValueError: pass
@@ -448,7 +456,7 @@ def self_test():
     f = os.path.join(ref, 'flexible_color_template.NP3')
     if os.path.exists(f):
         r = lire(open(f, 'rb').read())
-        ok &= r['color_blender']['rouge'] == {'teinte': -6, 'chroma': 9, 'luminosite': 17} and r['color_grading']['hautes_lumieres']['teinte_deg'] == 116
+        ok &= r['color_blender']['red'] == {'teinte': -6, 'chroma': 9, 'luminosite': 17} and r['color_grading']['hautes_lumieres']['teinte_deg'] == 116
         ok &= r['cartes']['nom'] == 'Flexible Template'
     print('self-test', 'OK' if ok else 'ÉCHEC')
     return ok

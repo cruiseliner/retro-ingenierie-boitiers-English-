@@ -51,8 +51,8 @@ BLOC = 24               # px du JPEG
 NOEUDS_X = np.array([0.06, 0.15, 0.25, 0.37, 0.50, 0.62, 0.75, 0.87, 0.95]) * 255   # 9 nœuds d'écart de la courbe
 BORNE_NOEUD = 40.0      # codes 0..255, écart maximal à la courbe v1
 PAS_FD = 4.0            # codes, pas de différence finie (la courbe est écrite en 20 points entiers sur 8 bits)
-BASES_COULEUR = {'Standard': 0x0001, 'Neutre': 0x03C2, 'Portrait': 0x0486}
-FILTRES = ['aucun', 'jaune', 'orange', 'rouge', 'vert']
+BASES_COULEUR = {'Standard': 0x0001, 'Neutral': 0x03C2, 'Portrait': 0x0486}
+FILTRES = ['none', 'yellow', 'orange', 'red', 'green']
 
 # nom court → (fichier v1, vue du test v1, profil de cible (d750_cibles), mono)
 RECETTES = {
@@ -138,7 +138,7 @@ def depuis_v1(nom_court):
     p = {'nom': r['nom'], 'mono': mono, 'base': r['base'], 'lut0': list(r['courbe']['lut']), 'delta': [0.0] * 9,
          'accentuation': reg.get('accentuation', 0), 'clarte': reg.get('clarte', 0), 'vue': vue, 'profil': profil}
     if mono:
-        p['filtre'] = reg.get('filtre', 'aucun')
+        p['filtre'] = reg.get('filtre', 'none')
     else:
         p.update(saturation=reg.get('saturation', 0), teinte=reg.get('teinte', 0))
     return p
@@ -528,7 +528,7 @@ def self_test():
     verif(len(b) == 610 and pc.lire_bloc_ptp(b)['base'] == 'Standard', 'bloc USB')
     pm = depuis_v1('hp5')
     verif(pc.lire(en_ncp(pm))['base'] == 'Monochrome', 'NCP mono')
-    verif(pc.lire_bloc_ptp(pc.bloc_recette(en_recette_usb(pm)))['filtre'] == 'aucun', 'bloc USB mono')
+    verif(pc.lire_bloc_ptp(pc.bloc_recette(en_recette_usb(pm)))['filtre'] == 'none', 'bloc USB mono')
     # 5. poids et gain
     verif(poids(np.array([0.0, 5.0]), np.array([10.0, 70.0]))[0] > poids(np.array([0.0, 5.0]), np.array([10.0, 70.0]))[1], 'pires blocs réduits')
     A = np.random.default_rng(0).uniform(0.2, 0.8, (500, 3))

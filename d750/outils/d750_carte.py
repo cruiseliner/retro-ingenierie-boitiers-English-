@@ -32,14 +32,14 @@ PROFILS = [
     (9, 'ecriture-2026-10.18/apres_209_0.bin', '10 000 K'),
 ]
 BASES_NP2 = {nom: ident for ident, nom in pc.BASES.items()}
-BASES_NP2['Uniforme'] = 0x028E
+BASES_NP2['Flat'] = 0x028E
 REGLAGES = ('accentuation', 'contraste', 'luminosite', 'clarte')
 
 
 def np2_du_bloc(bloc):
     """(nom, octets du .NP2) d'un bloc USB de 610 octets (Picture Control perso avec courbe)."""
     r = pc.lire_bloc_ptp(bloc)
-    if r['genre'] != 'perso' or not r['courbe']: raise ValueError(f"{r['nom']} : Picture Control perso avec courbe attendu")
+    if r['genre'] != 'custom' or not r['courbe']: raise ValueError(f"{r['nom']} : Picture Control perso avec courbe attendu")
     reglages = {k: r[k] for k in REGLAGES}
     if r['monochrome']:
         reglages.update(filtre=pc.FILTRES.index(r['filtre']), virage=pc.VIRAGES.index(r['virage']), force_virage=r['force_virage'])

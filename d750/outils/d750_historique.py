@@ -35,7 +35,7 @@ SOURCES = {
     '6c9a5a2457': 'Portra 400 v2 « esprit Portra », livraison d’octobre : `recettes/d750-v1/usb/portra-400-v2.json`',
     '84c713a2fa': 'Kodachrome v2 « vif », renommé sans version : `recettes/d750-v1/usb/kodachrome-v2.json`',
     '386743f90b': 'Portra 400 v2 « esprit Portra », renommé sans version : `recettes/d750-v1/usb/portra-400-v2.json`',
-    '9f742fd580': 'Tri-X v2 (filtre aucun, courbe pour les gains réels de la WB à 10 000 K), `recettes/d750-v2/usb/tri-x.bin`',
+    '9f742fd580': 'Tri-X v2 (no filter, courbe pour les gains réels de la WB à 10 000 K), `recettes/d750-v2/usb/tri-x.bin`',
 }
 LIVRAISON_V1 = 'première livraison d’octobre, recette v1 à courbe recalculée (`recettes/d750-v1/usb/`)'
 RENOMME = 'même recette, renommée sans version (`recettes/d750-v1/usb/`)'

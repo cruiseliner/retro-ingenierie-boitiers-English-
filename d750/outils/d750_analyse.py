@@ -270,9 +270,9 @@ def modele(dossier, sortie):
                 out['contraste'].append(row)
                 print('contraste', {k: v for k, v in row.items() if 'lut' not in k}, flush=True)
     # 5. Monochrome : mélange de chaque filtre (poids sur x, le capteur équilibré), courbe commune à la base
-    for f in ('AUCUN', 'JAUNE', 'ORANGE', 'ROUGE', 'VERT'):
-        nom = 'BASE MONOCHROME' if f == 'AUCUN' else f'MONOCHRO {f}'
-        D = [v for lot in (['lot4'] if f == 'AUCUN' else ['lot5']) if (v := vue(dossier, lot, nom))]
+    for f in ('NONE', 'YELLOW', 'ORANGE', 'RED', 'GREEN'):
+        nom = 'BASE MONOCHROME' if f == 'NONE' else f'MONOCHRO {f}'
+        D = [v for lot in (['lot4'] if f == 'NONE' else ['lot5']) if (v := vue(dossier, lot, nom))]
         if not D:
             continue
         cible = [dm.code_lab(d['j']) for d in D]
@@ -625,11 +625,11 @@ V0 = {'CHROME V0': ('chrome', 'CLASSIC CHROME'), 'CLASSIC NEG V0': ('classic-neg
 
 def rendu_complet(P, tab, r, v):
     """Rendu modélisé d'une recette lue (bloc décodé r) sur la vue v."""
-    b = r['base'].upper().replace('É', 'E')
+    b = {v: k for k, v in NOM_BASE.items()}.get(r['base'], r['base'].upper().replace('É', 'E'))
     mono = b == 'MONOCHROME'
     p = P[b]
     if mono:
-        f = ['AUCUN', 'JAUNE', 'ORANGE', 'ROUGE', 'VERT'][['aucun', 'jaune', 'orange', 'rouge', 'vert'].index(r['filtre'])]
+        f = ['NONE', 'YELLOW', 'ORANGE', 'RED', 'GREEN'][['none', 'yellow', 'orange', 'red', 'green'].index(r['filtre'])]
         p = {**p, 'w': P['_filtres'][f]}
     code = base_rendu(p, v['x'], v['r'], v['vig'], mono)
     g = 1.0 if mono else curseur(tab, b, 'SAT', r['saturation'])
@@ -742,8 +742,8 @@ EMPLACEMENTS = [
     ('C-9', 'FP4', 'FP4+', 'fp4-v1', {'accentuation': 4, 'clarte': 0}),
 ]
 VARIANTES = []   # première livraison (octobre 2026) : pas de variante ; ex. ('PORTRA SCANS', 'PORTRA SCANS V1', {...})
-NOM_BASE = {'STANDARD': 'Standard', 'NEUTRE': 'Neutre', 'SATURE': 'Saturé', 'MONOCHROME': 'Monochrome', 'PORTRAIT': 'Portrait',
-            'PAYSAGE': 'Paysage', 'UNIFORME': 'Uniforme'}
+NOM_BASE = {'STANDARD': 'Standard', 'NEUTRE': 'Neutral', 'SATURE': 'Vivid', 'MONOCHROME': 'Monochrome', 'PORTRAIT': 'Portrait',
+            'PAYSAGE': 'Landscape', 'UNIFORME': 'Flat'}
 
 
 def lut_entiers(lut):
@@ -755,7 +755,7 @@ def lut_entiers(lut):
 # spektrafilm +20 %, Standard à 6 250 K (rapport §3.5 bis)
 WB_CHOIX = {'KODACHROME VIF': ('STANDARD', 6250)}
 # Tri-X (U1) : « vert » et « aucun » à 10 000 K sont à 0,05 de score (1,26 et 1,31), sous la précision du modèle ; on garde « aucun »
-NB_CHOIX = {'TRI-X': ('AUCUN', 10000)}
+NB_CHOIX = {'TRI-X': ('NONE', 10000)}
 
 
 def recettes(chemin_bases, chemin_nb, chemin_validation, dossier_sortie, choix=None, chemin_balance=None):
