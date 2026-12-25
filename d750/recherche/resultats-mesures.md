@@ -1,235 +1,235 @@
-# Écarts réels des looks : ce que sortent vraiment le D750 et le D40
+# Real differences of the looks: what the D750 and the D40 really produce
 
-Mesures d’octobre 2026 (D40, test v1 du D750) et d’octobre 2026 (D750, lot de contrôle n° 2 et sa reprise, recettes réellement chargées), chantier B de `PLAN-PUBLICATION.md`. Outil : [`outils/mesures_reelles.py`](../outils/mesures_reelles.py) ; chiffres complets : [`donnees-films/mesures-reelles/`](donnees-films/mesures-reelles/).
+Measurements from October 2026 (D40, D750 v1 test) and October 2026 (D750, control batch no. 2 and its reshoot, recipes really loaded), work item B of `PLAN-PUBLICATION.md`. Tool: [`outils/mesures_reelles.py`](../outils/mesures_reelles.py); complete figures: [`donnees-films/mesures-reelles/`](donnees-films/mesures-reelles/).
 
-**Les chiffres du D750 sont ceux de la reprise du lot n° 2** : les neuf Picture Control tels qu'ils sont dans le boîtier ([`recettes/d750/HISTORIQUE.md`](../recettes/d750/HISTORIQUE.md)), Tri-X v2 compris, photographiés sur la bibliothèque sous une seule lumière (jour et LED à 5 600 K). Le lot n° 2 du matin, sous lumière mêlée (jour et lampe chaude), est détaillé plus bas. Le test v1 d’octobre (recettes d'avant la livraison) reste plus bas, pour l'historique.
+**The D750 figures are those of the reshoot of batch no. 2**: the nine Picture Controls as they are in the camera ([`recettes/d750/HISTORIQUE.md`](../recettes/d750/HISTORIQUE.md)), Tri-X v2 included, photographed on the library under a single light (daylight and LED at 5,600 K). The morning's batch no. 2, under mixed light (daylight and warm lamp), is detailed further down. The October v1 test (recipes from before the delivery) remains further down, for the record.
 
-Légende : **mesuré** = JPEG sorti du boîtier contre la cible du look, la scène étant lue dans le NEF de la même photo ; **prévu** = rendu calculé par le modèle du boîtier contre la cible.
+Legend: **measured** = JPEG out of the camera against the look's target, the scene being read in the NEF of the same photo; **predicted** = rendering computed by the camera model against the target.
 
-## Le tableau
+## The table
 
-ΔE2000 entre le JPEG et la cible, sur les zones uniformes de l'image (blocs de 24 × 24 px au D750, de 12 × 12 px au D40). Médiane, et 90e centile (p90 : 90 % des zones font mieux).
+ΔE2000 between the JPEG and the target, over the uniform zones of the image (blocks of 24 × 24 px on the D750, 12 × 12 px on the D40). Median, and 90th percentile (p90: 90% of the zones do better).
 
-| Look | Boîtier | Médiane | p90 | Source |
+| Look | Camera | Median | p90 | Source |
 |---|---|---|---|---|
-| Kodachrome | D750 | 3,4 | 6,2 | reprise, WB 6 250 K ; cible : spektrafilm Kodachrome 64, chroma × 1,2 |
-| Classic Chrome | D750 | 1,8 | 3,0 | reprise ; cible : LUT officielle Fujifilm |
-| Classic Chrome | D40 | 1,4 | 2,7 | DSC_6262, 1 vue ; cible : JPEG Classic Chrome du X-T4 (3,6 contre la LUT, voir plus bas) |
-| Classic Neg | D750 | 5,1 | 6,9 | reprise ; cible : LUT officielle Fujifilm |
-| Positive | D750 | 2,9 | 4,8 | reprise ; cible : JPEG Positive Film du GR III |
-| Positive | D40 | 1,6 | 2,8 | 3 vues (1,5 à 1,9) |
-| Portra 400 | D750 | 4,6 | 6,3 | reprise ; cible : « esprit Portra » (le preset Portra réglé) |
-| Hasselblad | D750 | 2,5 | 4,0 | reprise ; cible : JPEG du X2D |
-| Hasselblad | D40 | 2,7 | 3,8 | DSC_6261, 1 vue |
-| Tri-X | D750 | 1,2 | 1,7 | reprise, Tri-X v2, WB 10 000 K ; cible : le preset Tri-X |
-| Tri-X | D40 | 0,5 | 2,8 | 4 vues (0,4 à 0,5, et 2,5 sur une) |
-| HP5+ | D750 | 3,2 | 6,7 | reprise ; cible : fiche Ilford, tonalité des scans de Thomas |
-| HP5+ | D40 | 2,7 | 4,6 | 11 vues (1,1 à 3,7) ; cible : fiche Ilford, tirage grade 2 |
-| FP4+ | D750 | 2,6 | 7,4 | reprise ; cible : fiche Ilford |
+| Kodachrome | D750 | 3.4 | 6.2 | reshoot, WB 6,250 K; target: spektrafilm Kodachrome 64, chroma × 1.2 |
+| Classic Chrome | D750 | 1.8 | 3.0 | reshoot; target: official Fujifilm LUT |
+| Classic Chrome | D40 | 1.4 | 2.7 | DSC_6262, 1 shot; target: Classic Chrome JPEG from the X-T4 (3.6 against the LUT, see below) |
+| Classic Neg | D750 | 5.1 | 6.9 | reshoot; target: official Fujifilm LUT |
+| Positive | D750 | 2.9 | 4.8 | reshoot; target: Positive Film JPEG from the GR III |
+| Positive | D40 | 1.6 | 2.8 | 3 shots (1.5 to 1.9) |
+| Portra 400 | D750 | 4.6 | 6.3 | reshoot; target: "Portra spirit" (the adjusted Portra preset) |
+| Hasselblad | D750 | 2.5 | 4.0 | reshoot; target: JPEG from the X2D |
+| Hasselblad | D40 | 2.7 | 3.8 | DSC_6261, 1 shot |
+| Tri-X | D750 | 1.2 | 1.7 | reshoot, Tri-X v2, WB 10,000 K; target: the Tri-X preset |
+| Tri-X | D40 | 0.5 | 2.8 | 4 shots (0.4 to 0.5, and 2.5 on one) |
+| HP5+ | D750 | 3.2 | 6.7 | reshoot; target: Ilford datasheet, tonality of Thomas's scans |
+| HP5+ | D40 | 2.7 | 4.6 | 11 shots (1.1 to 3.7); target: Ilford datasheet, grade 2 print |
+| FP4+ | D750 | 2.6 | 7.4 | reshoot; target: Ilford datasheet |
 
-Le D40 n'a ni Kodachrome, ni Classic Neg, ni Portra, ni FP4. D750 : la bibliothèque sous une seule lumière (4 675 blocs du centre, les mêmes pour tous les looks) ; D40 : 1 à 11 photos par look.
+The D40 has neither Kodachrome, Classic Neg, Portra nor FP4. D750: the library under a single light (4,675 central blocks, the same for all the looks); D40: 1 to 11 photos per look.
 
-**14 looks mesurés** (9 au D750, 5 au D40) : **10 ont une médiane sous 3** (les 5 du D40 ; au D750, Tri-X, Classic Chrome, Hasselblad, FP4 et Positive), aucun ne dépasse 5,1. Au-dessus : Classic Neg (5,1), Portra (4,6), Kodachrome (3,4) et HP5 (3,2) au D750. Le boîtier fait ce que le modèle prévoit (modèle contre JPEG : 0,9 à 1,9, Portra 2,5) : les écarts viennent des recettes, pas d'un comportement imprévu du boîtier.
+**14 looks measured** (9 on the D750, 5 on the D40): **10 have a median under 3** (the D40's 5; on the D750, Tri-X, Classic Chrome, Hasselblad, FP4 and Positive), none exceeds 5.1. Above that: Classic Neg (5.1), Portra (4.6), Kodachrome (3.4) and HP5 (3.2) on the D750. The camera does what the model predicts (model against JPEG: 0.9 to 1.9, Portra 2.5): the differences come from the recipes, not from any unforeseen behavior of the camera.
 
-## Le ΔE, pour quelqu'un qui n'en a jamais entendu parler
+## ΔE, for someone who has never heard of it
 
-Le ΔE (delta E) mesure l'écart entre deux couleurs tel que l'œil le perçoit : 0, c'est la même couleur. La version 2000 (ΔE2000) corrige les défauts des anciennes formules, qui exagéraient les écarts dans les couleurs vives et les sous-estimaient dans les gris et les bleus. Repères :
-- **sous 1** : invisible, même pour un œil exercé ;
-- **1 à 2** : visible seulement par un œil entraîné, les deux images côte à côte ;
-- **2 à 3** : visible côte à côte, pas quand on regarde une image seule ;
-- **3 à 5** : visible côte à côte pour tout le monde, la « famille » de rendu reste la même ;
-- **au-delà de 5** : saute aux yeux, ce n'est plus tout à fait le même rendu.
+ΔE (delta E) measures the difference between two colors as the eye perceives it: 0 is the same color. The 2000 version (ΔE2000) corrects the flaws of the old formulas, which exaggerated differences in vivid colors and underestimated them in grays and blues. Reference points:
+- **under 1**: invisible, even to a trained eye;
+- **1 to 2**: visible only to a trained eye, the two images side by side;
+- **2 to 3**: visible side by side, not when looking at a single image;
+- **3 to 5**: visible side by side to everyone, the "family" of the look stays the same;
+- **above 5**: obvious, it is no longer quite the same look.
 
-On compare l'image entière, zone par zone. La **médiane**, c'est l'écart de la zone typique ; le **p90**, celui des zones les plus difficiles (souvent les couleurs les plus vives).
+The entire image is compared, zone by zone. The **median** is the difference of the typical zone; the **p90**, that of the most difficult zones (often the most vivid colors).
 
 
-## D750 : la reprise du lot n° 2 (octobre 2026, une seule lumière)
+## D750: the reshoot of batch no. 2 (October 2026, a single light)
 
-**Les photos.** `images/d750/2026-10-test-v2-bibliotheque/` : la bibliothèque, chaise retirée, cadrage complet, lampe de la pièce éteinte, lumière du jour et LED à 5 600 K. 28 mm, f/5,6, 1/20 s, ISO 200, mode M, D-Lighting coupé, NEF + JPEG fine. Série courte : BASE STANDARD et les neuf Picture Control chargés (Tri-X v2 en C-7), chacun à sa WB. Boîtier relu avant, conforme à l'historique ; rien écrit hors de C-9, remis à la fin. Même méthode que le lot n° 2 (4 675 blocs du centre).
+**The photos.** `images/d750/2026-10-test-v2-bibliotheque/`: the library, chair removed, full framing, room lamp off, daylight and LED at 5,600 K. 28 mm, f/5.6, 1/20 s, ISO 200, M mode, D-Lighting off, NEF + JPEG fine. Short series: BASE STANDARD and the nine loaded Picture Controls (Tri-X v2 in C-7), each at its own WB. Camera read beforehand, consistent with the history; nothing written outside C-9, restored at the end. Same method as batch no. 2 (4,675 central blocks).
 
-| Look (chargé) | Mesuré | Prévu à la livraison | Prévu sur cette scène | Modèle contre JPEG | Lot n° 2 (lumière mêlée) |
+| Look (loaded) | Measured | Predicted at delivery | Predicted on this scene | Model against JPEG | Batch no. 2 (mixed light) |
 |---|---|---|---|---|---|
-| Kodachrome (6 250 K) | 3,44 (6,15) | 2,8 | 2,84 | 0,97 | 3,52 |
-| Classic Chrome | 1,75 (3,02) | 1,4 | 1,37 | 1,14 | 2,36 |
-| Classic Neg | 5,08 (6,89) | 4,4 | 5,55 | 1,17 | 3,80 |
-| Positive | 2,89 (4,77) | 2,4 | 2,14 | 1,91 | 3,51 |
-| Portra 400 | 4,59 (6,29) | 2,8 | 4,20 | 2,46 | 4,07 |
-| Hasselblad | 2,45 (3,96) | 2,2 | 2,68 | 1,49 | 3,23 |
-| Tri-X v2 (10 000 K) | 1,17 (1,72) | 0,33 | 0,43 | 1,01 | 1,96 |
-| HP5+ | 3,21 (6,73) | 2,2 | 2,52 | 1,10 | 5,15 |
-| FP4+ | 2,55 (7,36) | 2,1 | 2,30 | 0,94 | 5,41 |
+| Kodachrome (6,250 K) | 3.44 (6.15) | 2.8 | 2.84 | 0.97 | 3.52 |
+| Classic Chrome | 1.75 (3.02) | 1.4 | 1.37 | 1.14 | 2.36 |
+| Classic Neg | 5.08 (6.89) | 4.4 | 5.55 | 1.17 | 3.80 |
+| Positive | 2.89 (4.77) | 2.4 | 2.14 | 1.91 | 3.51 |
+| Portra 400 | 4.59 (6.29) | 2.8 | 4.20 | 2.46 | 4.07 |
+| Hasselblad | 2.45 (3.96) | 2.2 | 2.68 | 1.49 | 3.23 |
+| Tri-X v2 (10,000 K) | 1.17 (1.72) | 0.33 | 0.43 | 1.01 | 1.96 |
+| HP5+ | 3.21 (6.73) | 2.2 | 2.52 | 1.10 | 5.15 |
+| FP4+ | 2.55 (7.36) | 2.1 | 2.30 | 0.94 | 5.41 |
 
-ΔE2000 médian (p90). Ce qu'on en tire :
-- **Une seule lumière, et l'essentiel rentre dans les prévisions** : six looks sur neuf sont à moins de 0,7 du prévu de la livraison. Tri-X v2 à 1,2 ; HP5 et FP4 reviennent de 5,2-5,4 à 3,2 et 2,6, ce qui confirme que la lumière mêlée du matin était en cause (le Monochrome voit les lumières chaudes et froides autrement que ces films).
-- **HP5+ et FP4+ : pas de v2** (décision de Thomas, octobre 2026). Une courbe refaite avec la reprise dans le calcul gagnerait sur les scènes (prévu HP5 2,2 → 1,5, FP4 2,1 → 1,5) mais perdrait sur la peau (0,9 → 1,4 et 0,6 → 1,0) : gain global faible, choix de goût.
-- **Classic Neg (5,1) et Portra (4,6) montent** : sur cette scène, la recette elle-même les prévoit à 5,6 et 4,2, et le boîtier suit le modèle (1,2 et 2,5). Ces deux looks dépendent beaucoup du contenu de la scène : ils changent teinte et saturation selon la couleur, ce qu'un Picture Control ne sait pas faire (voir « Ce qui ne descend pas »).
+Median ΔE2000 (p90). What to conclude:
+- **A single light, and most of it falls within the predictions**: six looks out of nine are within 0.7 of the delivery prediction. Tri-X v2 at 1.2; HP5 and FP4 come back from 5.2-5.4 to 3.2 and 2.6, which confirms that the morning's mixed light was the cause (Monochrome sees warm and cold lights differently from these films).
+- **HP5+ and FP4+: no v2** (Thomas's decision, October 2026). A curve redone with the reshoot in the calculation would gain on the scenes (predicted HP5 2.2 → 1.5, FP4 2.1 → 1.5) but would lose on skin (0.9 → 1.4 and 0.6 → 1.0): small overall gain, a matter of taste.
+- **Classic Neg (5.1) and Portra (4.6) go up**: on this scene, the recipe itself predicts them at 5.6 and 4.2, and the camera follows the model (1.2 and 2.5). These two looks depend heavily on the content of the scene: they change hue and saturation according to the color, which a Picture Control cannot do (see "What will not come down").
 
-## D750 : vues d'extérieur (octobre 2026, main levée)
+## D750: outdoor shots (October 2026, handheld)
 
-**Les photos.** `images/d750/2026-10-exterieur/` : neuf vues de Thomas, une par Picture Control chargé, à main levée, exposition automatique, WB Auto (≈ 5 800 K, pas la WB prévue du Tri-X ni du Kodachrome), 28 mm, ISO 200. Chaque JPEG face à son NEF ; données : [`exterieur.json`](donnees-films/mesures-reelles/exterieur.json).
+**The photos.** `images/d750/2026-10-exterieur/`: nine shots by Thomas, one per loaded Picture Control, handheld, automatic exposure, Auto WB (≈ 5,800 K, not the WB intended for Tri-X or Kodachrome), 28 mm, ISO 200. Each JPEG against its NEF; data: [`exterieur.json`](donnees-films/mesures-reelles/exterieur.json).
 
-| Vue | Mesuré (scène à 5 600 K) | Mesuré (WB du boîtier) | Modèle contre JPEG |
+| Shot | Measured (scene at 5,600 K) | Measured (camera WB) | Model against JPEG |
 |---|---|---|---|
-| FP4+ | 0,92 | 0,94 | 0,85 |
-| Tri-X v2 | 1,05 | 1,00 | 0,98 |
-| HP5+ | 1,44 | 1,65 | 0,88 |
-| Portra 400 | 3,07 | 2,23 | 2,45 |
-| Classic Chrome | 3,27 | 2,35 | 4,60 |
-| Positive | 4,64 | 3,22 | 2,43 |
-| Hasselblad | 4,38 | 4,14 | 2,95 |
-| Classic Neg | 6,89 | 4,85 | 3,77 |
-| Kodachrome | 10,14 | 9,15 | 2,71 |
+| FP4+ | 0.92 | 0.94 | 0.85 |
+| Tri-X v2 | 1.05 | 1.00 | 0.98 |
+| HP5+ | 1.44 | 1.65 | 0.88 |
+| Portra 400 | 3.07 | 2.23 | 2.45 |
+| Classic Chrome | 3.27 | 2.35 | 4.60 |
+| Positive | 4.64 | 3.22 | 2.43 |
+| Hasselblad | 4.38 | 4.14 | 2.95 |
+| Classic Neg | 6.89 | 4.85 | 3.77 |
+| Kodachrome | 10.14 | 9.15 | 2.71 |
 
-**À lire avec précaution : ce test mesure surtout le ciel.** Seules les zones uniformes comptent ; dehors, ce sont presque toutes du ciel (50 à 75 % des blocs, L\* 74 à 90 dans le JPEG), à des luminances de scène 2 à 3 fois plus hautes que tout ce qui a servi au calcul (Y médian 0,6 à 1,1, contre 0,2 aux lots de calibration). Ni le modèle (jusqu'à 4,6) ni les recettes n'ont été calés dans ces hautes lumières : c'est là que le ciel peut sortir « bizarre » (écarts surtout dans les cyans, 5 à 12). Le noir et blanc tient (0,9 à 1,4). Pour conclure sur le ciel, une série sur trépied a suivi (section suivante) : elle ne confirme pas ce décrochage.
+**To be read with caution: this test mostly measures the sky.** Only uniform zones count; outdoors, they are almost all sky (50 to 75% of the blocks, L\* 74 to 90 in the JPEG), at scene luminances 2 to 3 times higher than anything used in the calculation (median Y 0.6 to 1.1, against 0.2 in the calibration batches). Neither the model (up to 4.6) nor the recipes were anchored in these highlights: this is where the sky can come out "strange" (differences mostly in the cyans, 5 to 12). Black and white holds (0.9 to 1.4). To reach a conclusion on the sky, a tripod series followed (next section): it does not confirm this breakdown.
 
-## D750 : le ciel par la fenêtre (octobre 2026, trépied, mesuré)
+## D750: the sky through the window (October 2026, tripod, measured)
 
-**Les photos.** `images/d750/2026-10-fenetre/` : série courte de `d750_lot_v2.sh --bibliotheque` pilotée par USB, 50 mm sur trépied calé sur la fenêtre, f/5,6, 1/1 000 s, ISO 200, mode M, exposition calée sur l'extérieur (intérieur bouché). Dix vues : BASE STANDARD et les neuf Picture Controls chargés, chacun à sa WB (Kodachrome 6 250 K, Tri-X v2 10 000 K, les autres 5 600 K). Réglages de Thomas remis à la fin. Seuls comptent les blocs du battant ouvert, sans vitre (x 0,06 à 0,64, y 0,34 à 0,84 du JPEG, option `--zone`) : 6 235 blocs, dont 5 748 de ciel (Y de scène > 0,5). Données : [`fenetre.json`](donnees-films/mesures-reelles/fenetre.json).
+**The photos.** `images/d750/2026-10-fenetre/`: short series of `d750_lot_v2.sh --bibliotheque` driven over USB, 50 mm on a tripod aimed at the window, f/5.6, 1/1,000 s, ISO 200, M mode, exposure set on the outside (interior blocked up). Ten shots: BASE STANDARD and the nine loaded Picture Controls, each at its own WB (Kodachrome 6,250 K, Tri-X v2 10,000 K, the others 5,600 K). Thomas's settings restored at the end. Only the blocks of the open casement count, without glass (x 0.06 to 0.64, y 0.34 to 0.84 of the JPEG, `--zone` option): 6,235 blocks, 5,748 of them sky (scene Y > 0.5). Data: [`fenetre.json`](donnees-films/mesures-reelles/fenetre.json).
 
-| Look | Mesuré, médian (p90) | Modèle contre JPEG | Reprise (intérieur) |
+| Look | Measured, median (p90) | Model against JPEG | Reshoot (indoors) |
 |---|---|---|---|
-| HP5+ | 1,0 (2,2) | 1,0 | 3,2 |
-| Tri-X v2 | 1,1 (1,8) | 1,0 | 1,2 |
-| FP4+ | 1,2 (3,3) | 1,0 | 2,6 |
-| Positive | 2,1 (3,6) | 0,8 | 2,9 |
-| Portra 400 | 3,0 (4,5) | 1,2 | 4,6 |
-| Hasselblad | 3,1 (3,9) | 0,7 | 2,5 |
-| Classic Chrome | 3,4 (4,8) | 1,3 | 1,8 |
-| Kodachrome | 4,1 (4,7) | 0,5 | 3,4 |
-| Classic Neg | 6,3 (7,3) | 0,8 | 5,1 |
+| HP5+ | 1.0 (2.2) | 1.0 | 3.2 |
+| Tri-X v2 | 1.1 (1.8) | 1.0 | 1.2 |
+| FP4+ | 1.2 (3.3) | 1.0 | 2.6 |
+| Positive | 2.1 (3.6) | 0.8 | 2.9 |
+| Portra 400 | 3.0 (4.5) | 1.2 | 4.6 |
+| Hasselblad | 3.1 (3.9) | 0.7 | 2.5 |
+| Classic Chrome | 3.4 (4.8) | 1.3 | 1.8 |
+| Kodachrome | 4.1 (4.7) | 0.5 | 3.4 |
+| Classic Neg | 6.3 (7.3) | 0.8 | 5.1 |
 
-**Ce que ça dit.** Le ciel ne décroche pas : sur trépied, exposé pour lui et à la bonne WB, Kodachrome est à 4,1 (pas 10), et le ciel seul (Y > 0,5) donne les mêmes écarts que le reste de la zone. Surtout, le modèle reproduit le JPEG du boîtier à 0,4 à 1,4 jusque dans ces hautes lumières : courbes et matrices tiennent, **pas de recalibrage à faire**. Les écarts restants sont ceux des recettes elles-mêmes (le « prévu » du calcul, 0,4 à 5,7, suit le mesuré), les mêmes qu'en intérieur à ±1. Les gros écarts des vues à main levée venaient donc de leurs conditions (WB Auto, exposition automatique), pas du ciel. Le noir et blanc est meilleur ici qu'en intérieur : un ciel n'a presque qu'une couleur, le mélange des couleurs du mode Monochrome n'y pèse pas. Calcul : WB du Tri-X à 10 000 K, gains du NEF R 1,31 / B 0,80 contre 1,18 / 0,76 calculés (écart déjà connu, sans effet sur le N&B).
+**What this says.** The sky does not break down: on a tripod, exposed for it and at the right WB, Kodachrome is at 4.1 (not 10), and the sky alone (Y > 0.5) gives the same differences as the rest of the zone. Above all, the model reproduces the camera JPEG to within 0.4 to 1.4 even in these highlights: curves and matrices hold, **no recalibration needed**. The remaining differences are those of the recipes themselves (the calculation's "prediction", 0.4 to 5.7, follows the measurement), the same as indoors to ±1. The large differences of the handheld shots therefore came from their conditions (Auto WB, automatic exposure), not from the sky. Black and white is better here than indoors: a sky has almost only one color, so the color mixing of Monochrome mode carries no weight. Calculation: Tri-X WB at 10,000 K, NEF gains R 1.31 / B 0.80 against 1.18 / 0.76 calculated (difference already known, no effect on B&W).
 
-## D750 : le lot de contrôle n° 2 (octobre 2026, lumière mêlée, recettes chargées)
+## D750: control batch no. 2 (October 2026, mixed light, loaded recipes)
 
-**Les photos.** `images/d750/2026-10-test-v2/` : bibliothèque de jour (lampes de la pièce allumées), 28 mm, f/5,6, 1/15 s, ISO 200, mode M, D-Lighting coupé, NEF + JPEG fine. Avant la prise : boîtier relu, conforme à l'historique, puis Tri-X v2 écrit en C-7. Chaque vue : le bloc envoyé dans C-9 (octets des Picture Control chargés, ou cran à tester), WB réglée par USB. 19 vues en six passages. Une chaise occupe le quart gauche (cadrage différent de la séance 4).
+**The photos.** `images/d750/2026-10-test-v2/`: library in daylight (room lamps on), 28 mm, f/5.6, 1/15 s, ISO 200, M mode, D-Lighting off, NEF + JPEG fine. Before shooting: camera read back, consistent with the history, then Tri-X v2 written to C-7. Each shot: the block sent to C-9 (bytes of the loaded Picture Controls, or step to test), WB set over USB. 19 shots in six passes. A chair occupies the left quarter (framing different from session 4).
 
-**Méthode.** Celle du test v1, avec deux différences dues au 28 mm : blocs du centre seulement (rayon < 0,7 ; le boîtier corrige la distorsion du JPEG, le recalage n'est sûr qu'au centre), vignetage f/5,6 du modèle appliqué à la scène. Les mêmes 3 847 blocs pour tous les looks. Recette de chaque vue = le bloc réellement envoyé.
+**Method.** That of the v1 test, with two differences due to the 28 mm: central blocks only (radius < 0.7; the camera corrects the JPEG's distortion, registration is only reliable in the center), the model's f/5.6 vignetting applied to the scene. The same 3,847 blocks for all the looks. Recipe of each shot = the block really sent.
 
-| Look (chargé) | Mesuré | Prévu à la livraison (scènes des lots 1, 3, 4) | Prévu sur cette scène | Modèle contre JPEG |
+| Look (loaded) | Measured | Predicted at delivery (scenes of batches 1, 3, 4) | Predicted on this scene | Model against JPEG |
 |---|---|---|---|---|
-| Kodachrome (6 250 K) | 3,52 (5,32) | 2,8 | 2,95 | 0,97 |
-| Classic Chrome | 2,36 (4,04) | 1,4 | 1,67 | 0,81 |
-| Classic Neg | 3,80 (5,45) | 4,4 | 3,95 | 0,88 |
-| Positive | 3,51 (6,20) | 2,4 | 2,81 | 1,43 |
-| Portra 400 | 4,07 (6,03) | 2,8 | 3,30 | 2,07 |
-| Hasselblad | 3,23 (4,64) | 2,2 | 2,90 | 1,13 |
-| Tri-X v2 (10 000 K) | 1,96 (3,79) | 0,33 | 1,21 | 1,19 |
-| *ancien Tri-X (10 000 K)* | *2,70 (4,37)* | *0,4* | *1,70* | *1,19* |
-| HP5+ | 5,15 (9,46) | 2,2 | 4,87 | 1,10 |
-| FP4+ | 5,41 (11,79) | 2,1 | 5,35 | 1,06 |
+| Kodachrome (6,250 K) | 3.52 (5.32) | 2.8 | 2.95 | 0.97 |
+| Classic Chrome | 2.36 (4.04) | 1.4 | 1.67 | 0.81 |
+| Classic Neg | 3.80 (5.45) | 4.4 | 3.95 | 0.88 |
+| Positive | 3.51 (6.20) | 2.4 | 2.81 | 1.43 |
+| Portra 400 | 4.07 (6.03) | 2.8 | 3.30 | 2.07 |
+| Hasselblad | 3.23 (4.64) | 2.2 | 2.90 | 1.13 |
+| Tri-X v2 (10,000 K) | 1.96 (3.79) | 0.33 | 1.21 | 1.19 |
+| *old Tri-X (10,000 K)* | *2.70 (4.37)* | *0.4* | *1.70* | *1.19* |
+| HP5+ | 5.15 (9.46) | 2.2 | 4.87 | 1.10 |
+| FP4+ | 5.41 (11.79) | 2.1 | 5.35 | 1.06 |
 
-ΔE2000 médian (p90). Ce qu'on en tire :
-- **Le boîtier suit le modèle** (dernière colonne, 0,8 à 1,4 ; Portra 2,1). Le mesuré est le prévu sur cette scène plus l’erreur du modèle (−0,2 à +0,8).
-- **Cette scène est plus dure que celles du calcul** : le prévu y est plus haut que le prévu de la livraison pour presque tous les looks. Lumière mêlée (jour et lampes chaudes), beaucoup de blancs et de dos de livres.
-- **Tri-X v2 confirmé** : 1,96 contre 2,70 pour l'ancien, sur les mêmes blocs (−0,7, comme prévu : 1,21 contre 1,70). Il reste en C-7.
-- **HP5+ et FP4+ : le mélange des couleurs, pas la courbe.** L'écart est tout en clarté (en noir et blanc, il n'y a qu'elle), et la recette prévoit le même défaut (4,9 et 5,4). À gris égal dans la scène, les zones orangées (éclairées par les lampes) sortent plus claires que la cible (+3 à +4 L\*), les autres plus sombres (−7 L\*) : le Monochrome du D750 voit plus le rouge et moins le bleu que ces films, et une courbe unique ne peut pas corriger les deux sens à la fois. Vérifié : une courbe refaite avec ce lot dans le calcul (`mesures_reelles.py nb_v2`, cinq filtres essayés) ne gagne rien (score HP5 4,68 → 4,72, FP4 4,53 → 4,51 ; le filtre « aucun » reste le meilleur). Sur la vue Standard de la séance 4 (même pièce, éclairage du soir), la même recette HP5 est prévue à 2,8 : l'écart dépend surtout du mélange des lumières.
+Median ΔE2000 (p90). What to conclude:
+- **The camera follows the model** (last column, 0.8 to 1.4; Portra 2.1). The measurement is the prediction on this scene plus the model's error (−0.2 to +0.8).
+- **This scene is harder than those of the calculation**: the prediction is higher here than the delivery prediction for almost all the looks. Mixed light (daylight and warm lamps), many whites and book spines.
+- **Tri-X v2 confirmed**: 1.96 against 2.70 for the old one, on the same blocks (−0.7, as predicted: 1.21 against 1.70). It stays in C-7.
+- **HP5+ and FP4+: the color mixing, not the curve.** The difference is entirely in lightness (in black and white, there is nothing else), and the recipe predicts the same defect (4.9 and 5.4). At equal gray in the scene, the orange-tinted zones (lit by the lamps) come out lighter than the target (+3 to +4 L\*), the others darker (−7 L\*): the D750's Monochrome sees more red and less blue than these films, and a single curve cannot correct both directions at once. Verified: a curve redone with this batch in the calculation (`mesures_reelles.py nb_v2`, five filters tried) gains nothing (HP5 score 4.68 → 4.72, FP4 4.53 → 4.51; the "none" filter remains the best). On the Standard shot of session 4 (same room, evening lighting), the same HP5 recipe is predicted at 2.8: the difference depends above all on the mix of lights.
 
-**Gains réels de la WB** (rapportés à 5 600 K, lus dans les NEF ; R / B, V = 1) :
+**Real WB gains** (relative to 5,600 K, read in the NEFs; R / B, G = 1):
 
-| WB réglée | Mesuré | Calculé | Écart |
+| WB set | Measured | Calculated | Difference |
 |---|---|---|---|
-| 4 000 K | 0,785 / 1,233 | 0,834 / 1,305 | −6 % / −6 % |
-| 5 000 K | 0,944 / 1,089 | 0,949 / 1,084 | −0,5 % / +0,5 % |
-| 6 250 K | 1,052 / 0,939 | 1,045 / 0,933 | +0,7 % / +0,6 % |
-| 8 000 K | 1,184 / 0,868 | 1,128 / 0,823 | +5 % / +5 % |
-| 10 000 K | 1,308 / 0,804 | 1,184 / 0,757 | +10 % / +6 % |
+| 4,000 K | 0.785 / 1.233 | 0.834 / 1.305 | −6% / −6% |
+| 5,000 K | 0.944 / 1.089 | 0.949 / 1.084 | −0.5% / +0.5% |
+| 6,250 K | 1.052 / 0.939 | 1.045 / 0.933 | +0.7% / +0.6% |
+| 8,000 K | 1.184 / 0.868 | 1.128 / 0.823 | +5% / +5% |
+| 10,000 K | 1.308 / 0.804 | 1.184 / 0.757 | +10% / +6% |
 
-Le calcul tient entre 5 000 et 6 250 K ; au-delà, le boîtier va plus loin que la formule de la lumière du jour. Le Kodachrome (6 250 K) n'est pas concerné ; les recettes futures prendront ces gains mesurés.
+The calculation holds between 5,000 and 6,250 K; beyond that, the camera goes further than the daylight formula. Kodachrome (6,250 K) is not affected; future recipes will use these measured gains.
 
-**Crans de Standard** (gain CbCr pour la saturation, rotation pour la teinte ; jamais photographiés avant) :
+**Standard steps** (CbCr gain for saturation, rotation for hue; never photographed before):
 
-| Cran | Mesuré | Modèle (interpolé) |
+| Step | Measured | Model (interpolated) |
 |---|---|---|
-| saturation +2 | gain 1,282 | 1,258 |
-| saturation +2,5 | gain 1,353 | 1,322 |
-| teinte −2 | −4,7° | −4,2° |
-| teinte −2,5 | −5,7° | −5,1° |
-| teinte +2 | +3,4° | +3,8° |
+| saturation +2 | gain 1.282 | 1.258 |
+| saturation +2.5 | gain 1.353 | 1.322 |
+| hue −2 | −4.7° | −4.2° |
+| hue −2.5 | −5.7° | −5.1° |
+| hue +2 | +3.4° | +3.8° |
 
-Les demi-crans fonctionnent : le boîtier les applique, à mi-chemin entre les crans entiers. L'interpolation du modèle est juste à 2,5 % près pour le gain et 0,6° pour la rotation.
+The half steps work: the camera applies them, halfway between the whole steps. The model's interpolation is accurate to within 2.5% for the gain and 0.6° for the rotation.
 
-## D750 : le test de contrôle des recettes v1 (octobre 2026, historique : recettes d'avant la livraison)
+## D750: the control test of the v1 recipes (October 2026, for the record: recipes from before the delivery)
 
-**Les photos.** `images/d750/2026-10-test-v1/` : pédalier, même cadrage et réglages que le lot 3 (135 mm sans correction d'objectif, f/4, ISO 200, D-Lighting coupé), mais **le soir, en lumière artificielle**. Chaque recette écrite dans C-9 par USB, photographiée, puis effacée. WB 5 600 K, sauf Kodachrome (5 000 K) et Tri-X (10 000 K). Une vue de plus : le Kodachrome v1 pris par erreur à 5 600 K. Vérifié : les 11 blocs envoyés au boîtier sont identiques aux recettes (`bloc_envoye_identique`).
+**The photos.** `images/d750/2026-10-test-v1/`: crankset, same framing and settings as batch 3 (135 mm without lens correction, f/4, ISO 200, D-Lighting off), but **in the evening, in artificial light**. Each recipe written to C-9 over USB, photographed, then erased. WB 5,600 K, except Kodachrome (5,000 K) and Tri-X (10,000 K). One extra shot: Kodachrome v1 taken by mistake at 5,600 K. Verified: the 11 blocks sent to the camera are identical to the recipes (`bloc_envoye_identique`).
 
-**Méthode.** Celle de [`d750-analyse-seances.md`](d750-analyse-seances.md) : blocs uniformes, chaque JPEG face à son NEF (recalage 0,3 px), colorimétrie racine-polynôme du §7.2, cibles de `d750_cibles.py`. Les mêmes 5 212 blocs pour toutes les vues. La scène est ramenée à la balance 5 600 K lue dans le NEF, comme pour le calcul des recettes (la WB réglée change le JPEG, pas la scène).
+**Method.** That of [`d750-analyse-seances.md`](d750-analyse-seances.md): uniform blocks, each JPEG against its NEF (registration 0.3 px), root-polynomial colorimetry of §7.2, targets from `d750_cibles.py`. The same 5,212 blocks for all the shots. The scene is brought back to the 5,600 K balance read in the NEF, as for the calculation of the recipes (the WB that is set changes the JPEG, not the scene).
 
-| Look | Mesuré | Prévu au §5.1 (jour, scènes des lots 1, 3, 4) | Prévu sur la scène du test | Modèle contre JPEG |
+| Look | Measured | Predicted in §5.1 (daylight, scenes of batches 1, 3, 4) | Predicted on the test scene | Model against JPEG |
 |---|---|---|---|---|
-| Kodachrome (5 000 K) | 2,82 (4,83) | 2,57 (4,07) | 2,10 | 1,24 |
-| Classic Chrome | 1,56 (3,79) | 1,29 (2,56) | 1,27 | 1,08 |
-| Classic Neg | 3,67 (10,05) | 4,16 (6,04) | 3,96 | 1,18 |
-| Positive | 3,21 (5,53) | 2,62 (4,31) | 2,87 | 1,26 |
-| Portra 400 | 2,78 (12,35) | 3,16 (8,24) | 2,55 | 1,18 |
-| Hasselblad | 2,60 (4,75) | 2,30 (3,82) | 1,77 | 1,13 |
-| Tri-X (10 000 K) | 1,49 (3,90) | 0,46 (1,89) | 1,29 | 0,86 |
-| HP5+ | 2,75 (11,19) | 2,42 (8,26) | 2,94 | 0,74 |
-| FP4+ | 2,46 (15,61) | 2,18 (5,59) | 2,65 | 0,36 |
-| *Kodachrome, variante 5 600 K* | *4,72 (5,82)* | *4,4* | *3,95* | *1,24* |
-| *Kodachrome v1 pris à 5 600 K* | *5,70 (6,89)* | | *5,03* | *1,54* |
+| Kodachrome (5,000 K) | 2.82 (4.83) | 2.57 (4.07) | 2.10 | 1.24 |
+| Classic Chrome | 1.56 (3.79) | 1.29 (2.56) | 1.27 | 1.08 |
+| Classic Neg | 3.67 (10.05) | 4.16 (6.04) | 3.96 | 1.18 |
+| Positive | 3.21 (5.53) | 2.62 (4.31) | 2.87 | 1.26 |
+| Portra 400 | 2.78 (12.35) | 3.16 (8.24) | 2.55 | 1.18 |
+| Hasselblad | 2.60 (4.75) | 2.30 (3.82) | 1.77 | 1.13 |
+| Tri-X (10,000 K) | 1.49 (3.90) | 0.46 (1.89) | 1.29 | 0.86 |
+| HP5+ | 2.75 (11.19) | 2.42 (8.26) | 2.94 | 0.74 |
+| FP4+ | 2.46 (15.61) | 2.18 (5.59) | 2.65 | 0.36 |
+| *Kodachrome, 5,600 K variant* | *4.72 (5.82)* | *4.4* | *3.95* | *1.24* |
+| *Kodachrome v1 taken at 5,600 K* | *5.70 (6.89)* | | *5.03* | *1.54* |
 
-ΔE2000 médian (p90). Les prévisions du §5.1 sont refaites ici à l'identique pour la peau et la mire, à 0,35 près pour les scènes (blocs réextraits).
+Median ΔE2000 (p90). The predictions of §5.1 are reproduced here identically for skin and the chart, to within 0.35 for the scenes (blocks re-extracted).
 
-Ce que le test établit :
-- **Huit recettes sur neuf suivent leur prévision** à 0,6 près (critère du §6 : 0,5 ; Positive à +0,59). Les écarts mesurés valent donc aussi pour ces huit recettes, à la scène près.
-- **Le Tri-X ne la suit pas**, et la cause est trouvée : à 10 000 K, le boîtier applique des gains R / B de 1,308 / 0,804 (lus dans le NEF) au lieu des 1,184 / 0,757 calculés. Le mélange est plus chaud que prévu, la courbe ne lui va plus : 1,19 sur les scènes et 2,85 sur la peau au lieu de 0,44 et 0,45 (modèle d'avant la correction des coins du 28 mm). **v2 proposée** ([`recettes/d750-v2/`](../recettes/d750-v2/README.md)) : courbe refaite pour les gains réels, filtre aucun, calculée avec le modèle de la livraison (coins du 28 mm corrigés) : 0,33 (scènes), 0,64 (peau), 0,77 (mire). Avec ce modèle, le Tri-X chargé en C-7 fait 0,74 et 1,24 avec les gains réels (0,44 et 0,62 prévus). À 5 000 K, gains calculés et réels concordent (0,949 / 1,084 contre 0,944 / 1,089).
-- **Saturation et teinte combinées à une courbe** (hypothèse du §2.4) : le modèle redonne ces JPEG à 1,1-1,3 (1,5 pour le Kodachrome pris à 5 600 K ; 0,4-0,9 en noir et blanc), au niveau de son plancher sur les lots au 28 mm. Vérifié.
-- **Le cran −2 de saturation de Neutre** (Kodachrome), interpolé dans le modèle, est plus saturé que prévu : gain mesuré 0,80 à 0,81 (deux vues) au lieu de 0,72. Écart prévu du Kodachrome corrigé : 2,84 sur les scènes, 1,41 sur la peau (au lieu de 2,52 et 0,85). Piste, non écrite : le gain voulu (0,68) tombe entre −3 et −2 ; un demi-cran (−2,5, accepté par le bloc USB, effet non mesuré) le donnerait. Le cran −3 entier fait moins bien (peau 2,43).
-- **Sous cette lumière, le modèle tourne les teintes de 2 à 3° de trop** en couleur à 5 600 K (JPEG − modèle : −1,9 à −2,9°), pas à 5 000 K (+0,1°). C'est ce qui fait passer Hasselblad et Kodachrome de 1,8-2,1 prévus à 2,6-2,8 mesurés. Le modèle a été ajusté en lumière du jour : écart lié à la lumière (hypothèse), pas aux recettes, donc rien à corriger dans celles-ci sans un test de jour.
-- **La pédale vert vif en noir et blanc** : le boîtier la rend 10 à 15 L* plus claire que le modèle et que la cible (11 % des blocs). C'est tout le p90 de HP5 et FP4. Cause non trouvée ; hypothèse : le gris est calculé après un écrêtage des couleurs très saturées.
+What the test establishes:
+- **Eight recipes out of nine follow their prediction** to within 0.6 (criterion of §6: 0.5; Positive at +0.59). The measured differences therefore also hold for these eight recipes, scene aside.
+- **Tri-X does not follow it**, and the cause has been found: at 10,000 K, the camera applies R / B gains of 1.308 / 0.804 (read in the NEF) instead of the calculated 1.184 / 0.757. The mix is warmer than predicted, the curve no longer suits it: 1.19 on the scenes and 2.85 on skin instead of 0.44 and 0.45 (model from before the 28 mm corner correction). **v2 proposed** ([`recettes/d750-v2/`](../recettes/d750-v2/README.md)): curve redone for the real gains, no filter, computed with the delivery model (28 mm corners corrected): 0.33 (scenes), 0.64 (skin), 0.77 (chart). With this model, the Tri-X loaded in C-7 gives 0.74 and 1.24 with the real gains (0.44 and 0.62 predicted). At 5,000 K, calculated and real gains agree (0.949 / 1.084 against 0.944 / 1.089).
+- **Saturation and hue combined with a curve** (hypothesis of §2.4): the model reproduces these JPEGs to 1.1-1.3 (1.5 for the Kodachrome taken at 5,600 K; 0.4-0.9 in black and white), at the level of its floor on the 28 mm batches. Verified.
+- **The −2 saturation step of Neutral** (Kodachrome), interpolated in the model, is more saturated than predicted: measured gain 0.80 to 0.81 (two shots) instead of 0.72. Corrected predicted difference for Kodachrome: 2.84 on the scenes, 1.41 on skin (instead of 2.52 and 0.85). Lead, not written up: the desired gain (0.68) falls between −3 and −2; a half step (−2.5, accepted by the USB block, effect not measured) would give it. The full −3 step does less well (skin 2.43).
+- **Under this light, the model rotates hues 2 to 3° too much** in color at 5,600 K (JPEG − model: −1.9 to −2.9°), not at 5,000 K (+0.1°). This is what moves Hasselblad and Kodachrome from 1.8-2.1 predicted to 2.6-2.8 measured. The model was fitted in daylight: a difference linked to the light (hypothesis), not to the recipes, so nothing to correct in them without a daylight test.
+- **The bright green pedal in black and white**: the camera renders it 10 to 15 L* lighter than the model and the target (11% of the blocks). This accounts for all of the p90 of HP5 and FP4. Cause not found; hypothesis: the gray is computed after clipping of highly saturated colors.
 
-## D40 : les cinq looks de la V5
+## D40: the five looks of V5
 
-**Les photos.** `images/d40/2026-10-test-v1/`, prises avec la V3 (fiche EXIF dans `sondes/v1/test-10/exif.tsv`) ; on garde les 20 NEF pris en P, S, A ou M avec un préréglage (en mode Auto, rendu Nikon). Balance auto, lumière mêlée (lampes, fin de jour, flash sur 6 vues). La V5 a les mêmes tables de rendu, vérifié à l'octet (`patchs/preglages-v1.json` dans `build/V5/`) ; seuls 8 octets du code des préréglages y sont repris par l'étape 9 (Programme).
+**The photos.** `images/d40/2026-10-test-v1/`, taken with V3 (EXIF record in `sondes/v1/test-10/exif.tsv`); the 20 NEFs taken in P, S, A or M with a preset are kept (in Auto mode, Nikon rendering). Auto white balance, mixed light (lamps, late day, flash on 6 shots). V5 has the same rendering tables, verified to the byte (`patchs/preglages-v1.json` in `build/V5/`); only 8 bytes of the preset code are taken over by step 9 (Program).
 
-**Méthode.** La scène vient du NEF : RVB du D40 (balance du boîtier) → XYZ par la matrice des sensibilités camspec (`recettes/mesures/*.json`), échelle d'exposition calée sur le D40 (un gris rendu 118/255 par la courbe IIIa Normal vaut 18 %). Cibles : les mêmes qu'au D750 (Hasselblad et Positive : modèles mesurés sur paires RAW + JPEG du X2D et du GR III ; Tri-X : le preset Tri-X), sauf HP5 (fiche Ilford et tirage grade 2, la cible de la V1 du D40) et Classic Chrome (voir plus bas). « Prévu » = simulateur du D40 avec les tables de la V1.
+**Method.** The scene comes from the NEF: D40 RGB (camera balance) → XYZ through the matrix of the camspec sensitivities (`recettes/mesures/*.json`), exposure scale anchored on the D40 (a gray rendered 118/255 by the IIIa Normal curve is 18%). Targets: the same as for the D750 (Hasselblad and Positive: models measured on RAW + JPEG pairs from the X2D and the GR III; Tri-X: the Tri-X preset), except HP5 (Ilford datasheet and grade 2 print, the target of the D40's V1) and Classic Chrome (see below). "Predicted" = D40 simulator with the V1 tables.
 
-| Look (préréglage) | Vues | Mesuré | Simulateur contre JPEG | Prévu |
+| Look (preset) | Shots | Measured | Simulator against JPEG | Predicted |
 |---|---|---|---|---|
-| Hasselblad (Soft) | 1 | 2,71 (3,81) | 1,26 | 2,85 |
-| Classic Chrome (Vivid), cible JPEG X-T4 | 1 | 1,42 (2,74) | 1,44 | 1,13 |
-| Classic Chrome (Vivid), cible LUT Fujifilm | 1 | 3,59 (4,52) | 1,44 | 4,48 |
-| Positive (More Vivid) | 3 | 1,64 (2,83) | 1,07 à 1,61 | 0,86 |
-| Tri-X (Portrait) | 4 | 0,53 (2,84) | 0,38 à 2,49 | 0,01 |
-| HP5+ (Black And White) | 11 | 2,65 (4,59) | 1,20 à 3,59 | 0,16 |
+| Hasselblad (Soft) | 1 | 2.71 (3.81) | 1.26 | 2.85 |
+| Classic Chrome (Vivid), X-T4 JPEG target | 1 | 1.42 (2.74) | 1.44 | 1.13 |
+| Classic Chrome (Vivid), Fujifilm LUT target | 1 | 3.59 (4.52) | 1.44 | 4.48 |
+| Positive (More Vivid) | 3 | 1.64 (2.83) | 1.07 to 1.61 | 0.86 |
+| Tri-X (Portrait) | 4 | 0.53 (2.84) | 0.38 to 2.49 | 0.01 |
+| HP5+ (Black And White) | 11 | 2.65 (4.59) | 1.20 to 3.59 | 0.16 |
 
-Ce que le test établit :
-- **Le HP5 sort 0,11 IL trop clair, et c'est le mode N&B de Nikon.** En Black And White, le boîtier note ses gains de balance avec un vert à 1,082 au lieu de 1 ; LibRaw, et donc le simulateur, ramène le vert à 1, ce qui revient à retirer un gain de 1,082 sur toute l'image. Avec ce gain, le simulateur redonne le JPEG à 0,2-1,2 au lieu de 1,2-3,6 (JPEG plus clair de 2 à 4 L*). Presque tout l'écart du HP5 vient de là : une V6 pourrait compenser sa courbe (entrée divisée par 1,082). Le Tri-X, rangé dans un préréglage couleur (Portrait), n'a pas ce gain.
-- **Tri-X : 0,4 à 0,5 sur trois vues, 2,5 sur la quatrième** (DSC_6258, autre lumière : balance auto R 2,43 / B 1,18 contre 2,34 / 1,35 sur les trois autres) : JPEG plus sombre de 3 L* que le simulateur. Hypothèse : la balance auto y a choisi un autre emplacement de matrice (la matrice déclinée n° 16 redonne mieux le JPEG que la n° 13 du simulateur, 1,7 contre 2,5).
-- **Hasselblad : l'écart est le blanc.** La cible HNCS a un blanc teinté (a* −3, b* +4,5 sur les neutres) que la V1 ne transporte pas, par choix (« lignes = 512 », README du projet) : 3,1 sur les neutres, 1 à 3,4 sur les couleurs courantes.
-- **Classic Chrome : deux cibles qui ne s'accordent pas.** Le D40 a été calé sur les JPEG du X-T4, le D750 sur la LUT vidéo officielle de Fujifilm. Sur la même scène, ces deux « Classic Chrome » sont à 3,9 l'un de l'autre (4,2 sur le pédalier du D750). Chaque boîtier tient sa propre cible (1,4 et 1,6) ; le D40 est à 3,6 de la LUT, le D750 à 4,4 du JPEG du X-T4.
-- **Simulateur contre boîtier** : 1,1 à 1,6 en couleur, comme sa validation d’octobre (0,9 à 2,8 en IIIa). Le simulateur suppose l'emplacement de balance du jour ; la balance auto en choisit d'autres sous les lampes.
+What the test establishes:
+- **HP5 comes out 0.11 EV too light, and it is Nikon's B&W mode.** In Black And White, the camera records its balance gains with a green of 1.082 instead of 1; LibRaw, and therefore the simulator, brings green back to 1, which amounts to removing a gain of 1.082 over the entire image. With this gain, the simulator reproduces the JPEG to 0.2-1.2 instead of 1.2-3.6 (JPEG lighter by 2 to 4 L*). Almost all of the HP5 difference comes from there: a V6 could compensate its curve (input divided by 1.082). Tri-X, stored in a color preset (Portrait), does not have this gain.
+- **Tri-X: 0.4 to 0.5 on three shots, 2.5 on the fourth** (DSC_6258, different light: auto balance R 2.43 / B 1.18 against 2.34 / 1.35 on the three others): JPEG darker than the simulator by 3 L*. Hypothesis: auto balance chose another matrix slot there (derived matrix no. 16 reproduces the JPEG better than the simulator's no. 13, 1.7 against 2.5).
+- **Hasselblad: the difference is the white.** The HNCS target has a tinted white (a* −3, b* +4.5 on the neutrals) that V1 does not carry, by choice ("rows = 512", project README): 3.1 on the neutrals, 1 to 3.4 on common colors.
+- **Classic Chrome: two targets that disagree.** The D40 was anchored on the X-T4 JPEGs, the D750 on Fujifilm's official video LUT. On the same scene, these two "Classic Chromes" are 3.9 apart (4.2 on the D750's crankset). Each camera holds its own target (1.4 and 1.6); the D40 is 3.6 from the LUT, the D750 4.4 from the X-T4 JPEG.
+- **Simulator against camera**: 1.1 to 1.6 in color, like its October validation (0.9 to 2.8 in IIIa). The simulator assumes the daylight balance slot; auto balance chooses others under lamps.
 
-## Ce qui ne descend pas, et pourquoi
+## What will not come down, and why
 
-**Au D750, la limite est le Picture Control.** Il n'offre que des réglages globaux : une base (une matrice et une courbe de Nikon), un gain et une rotation de la couleur appliqués à toutes les teintes d'un coup, une courbe sur la seule luminosité. Ni matrice libre, ni correction par teinte, ni courbe par canal.
-- **Classic Neg (5,1 à la reprise, 3,8 sous lumière mêlée)** : le film change teinte et saturation différemment selon la couleur et la clarté (au test v1 : verts à 10,9 de ΔE, rouges à 5,1 ; au lot n° 2, jaunes à 7,7). Une rotation unique ne peut pas faire ça.
-- **Positive (2,9) et Hasselblad (2,5)** : même limite sur les verts et les cyans, et la rotation de teinte voulue pour Hasselblad est en butée (−3). Au lot n° 2 (lumière mêlée), le gros de l'écart du Hasselblad est sur les blancs et les gris (3,6) : la cible garde le blanc légèrement teinté du X2D, que le boîtier ne fait pas (a\* +2,4, b\* −1,8).
-- **Portra (4,6 à la reprise, p90 6,3)** : au lot n° 2, les tons orangés (5,1, teinte décalée de 9°) ; au test v1, le preset Portra rend les verts plus sombres et plus bleutés que tout ce que le boîtier sait faire (13,9 sur les verts), et vire les ombres au froid et les hautes lumières au chaud ; le Picture Control n'a qu'une teinte pour toute l'image.
-- **HP5 et FP4 (3,2 et 2,6 à la reprise ; 5,2 et 5,4 sous lumière mêlée)** : ces films voient beaucoup de bleu et peu de rouge ; les filtres du Monochrome Nikon n'ajoutent jamais de bleu (au mieux 36 %, la fiche HP5 en veut 67 %). Sous une lumière mêlée (jour et lampes chaudes), l'écart se voit en clarté, dans un sens ou dans l'autre selon la couleur de la lumière : aucune courbe ne le rattrape (vérifié).
-- **Le vert, partout** : le D750 rend les verts plus jaunes et plus saturés que toutes les cibles, et rien ne permet de les reprendre sans toucher la peau.
+**On the D750, the limit is the Picture Control.** It offers only global settings: a base (a Nikon matrix and curve), a color gain and rotation applied to all hues at once, a curve on lightness alone. No free matrix, no per-hue correction, no per-channel curve.
+- **Classic Neg (5.1 at the reshoot, 3.8 under mixed light)**: the film changes hue and saturation differently according to color and lightness (in the v1 test: greens at ΔE 10.9, reds at 5.1; in batch no. 2, yellows at 7.7). A single rotation cannot do that.
+- **Positive (2.9) and Hasselblad (2.5)**: same limit on greens and cyans, and the hue rotation wanted for Hasselblad is at its stop (−3). In batch no. 2 (mixed light), most of the Hasselblad difference is on whites and grays (3.6): the target keeps the X2D's slightly tinted white, which the camera does not make (a\* +2.4, b\* −1.8).
+- **Portra (4.6 at the reshoot, p90 6.3)**: in batch no. 2, the orange tones (5.1, hue shifted by 9°); in the v1 test, the Portra preset renders greens darker and bluer than anything the camera can do (13.9 on greens), and turns shadows cold and highlights warm; the Picture Control has only one hue for the whole image.
+- **HP5 and FP4 (3.2 and 2.6 at the reshoot; 5.2 and 5.4 under mixed light)**: these films see a lot of blue and little red; the Nikon Monochrome filters never add blue (36% at best, the HP5 datasheet wants 67%). Under mixed light (daylight and warm lamps), the difference shows in lightness, in one direction or the other depending on the color of the light: no curve makes up for it (verified).
+- **Green, everywhere**: the D750 renders greens yellower and more saturated than all the targets, and nothing allows them to be corrected without touching skin.
 
-**Au D40, la limite n'est pas le format** (matrice, courbe et correction par secteur de teinte sont dans les tables du firmware) : ce sont des détails de réglage, corrigeables dans une V6 (gain du mode N&B pour le HP5, blanc teinté du Hasselblad, emplacement de balance).
+**On the D40, the limit is not the format** (matrix, curve and per-hue-sector correction are in the firmware tables): these are tuning details, correctable in a V6 (B&W mode gain for HP5, tinted white of Hasselblad, balance slot).
 
-## Limites de ces mesures
+## Limits of these measurements
 
-- **Une scène au D750**, la bibliothèque, sous deux éclairages : une seule lumière à 5 600 K (reprise, chiffres retenus) et lumière mêlée (lot n° 2). Le contenu de la scène compte surtout pour Classic Neg et Portra ; l'éclairage, surtout pour HP5 et FP4.
-- **Une seule vue** pour Hasselblad et Classic Chrome au D40.
-- La « scène » est calculée depuis le NEF (matrice du capteur ajustée sur une mire : 1,2 de ΔE en validation croisée au D750, sensibilités camspec au D40). Une erreur de cette conversion change la cible, pas le JPEG.
-- Seules les zones uniformes comptent : les textures, la netteté et le grain ne sont pas mesurés.
+- **One scene on the D750**, the library, under two lightings: a single light at 5,600 K (reshoot, figures retained) and mixed light (batch no. 2). The content of the scene matters above all for Classic Neg and Portra; the lighting, above all for HP5 and FP4.
+- **A single shot** for Hasselblad and Classic Chrome on the D40.
+- The "scene" is computed from the NEF (sensor matrix fitted on a color chart: ΔE 1.2 in cross-validation on the D750, camspec sensitivities on the D40). An error in this conversion changes the target, not the JPEG.
+- Only uniform zones count: textures, sharpness and grain are not measured.
 
 
-## Refaire
+## Redoing it
 
 ```
-python3 outils/mesures_reelles.py d750 <travail/> <status_A/>      # blocs, mesures, prévisions refaites, Tri-X v2 (≈ 5 min)
-python3 outils/mesures_reelles.py d40 <travail/>
-python3 outils/mesures_reelles.py planches <travail/> <status_A/>
-python3 outils/mesures_reelles.py publier <travail/>               # → donnees-films/mesures-reelles/
-python3 outils/mesures_reelles.py lot2 <travail/> <status_A/> [images/d750/2026-10-test-v2-bibliotheque]   # lot n° 2 ou sa reprise (D750_SPEKTRAFILM)
+python3 outils/mesures_reelles.py d750 <work/> <status_A/>      # blocks, measurements, redone predictions, Tri-X v2 (≈ 5 min)
+python3 outils/mesures_reelles.py d40 <work/>
+python3 outils/mesures_reelles.py planches <work/> <status_A/>
+python3 outils/mesures_reelles.py publier <work/>               # → donnees-films/mesures-reelles/
+python3 outils/mesures_reelles.py lot2 <work/> <status_A/> [images/d750/2026-10-test-v2-bibliotheque]   # batch no. 2 or its reshoot (D750_SPEKTRAFILM)
 ```
 
-`prevision.json` garde le classement Tri-X v2 du modèle d'avant la correction des coins du 28 mm (filtre vert en tête) ; la v2 retenue dans `recettes/d750-v2/` a été recalculée avec le `modele.json` actuel (filtre aucun).
+`prevision.json` keeps the Tri-X v2 ranking from the model before the 28 mm corner correction (green filter in the lead); the v2 retained in `recettes/d750-v2/` was recomputed with the current `modele.json` (no filter).
 
-`<travail/>` hors du dépôt ; `status_A/` : réponses Status A d'agx-emulsion (en-tête de `kodachrome.py`) ; cible du preset Portra : variable `D750_LOOKS`. Sans scikit-image, les points communs se cherchent par OpenCV.
+`<work/>` outside the repository; `status_A/`: Status A responses from agx-emulsion (header of `kodachrome.py`); Portra preset target: variable `D750_LOOKS`. Without scikit-image, the common points are searched with OpenCV.

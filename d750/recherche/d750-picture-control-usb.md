@@ -1,261 +1,261 @@
-# Picture Control du D750 par USB : format exact, courbe perso, séquences de lecture et d'écriture
+# D750 Picture Control over USB: exact format, custom curve, read and write sequences
 
-Recherche d’octobre 2026. Analyse statique seulement : aucune commande n'a été envoyée à un boîtier, aucun firmware n'a été modifié ni flashé. Le firmware officiel a été ouvert dans le bac à sable du cloud, en lecture seule.
+Research from October 2026. Static analysis only: no command was sent to a camera, no firmware was modified or flashed. The official firmware was opened in the cloud sandbox, read-only.
 
-Légende : **vérifié** = lu dans le code désassemblé (adresse donnée), dans un document cité ou dans les octets lus sur le D750 de Thomas ; **hypothèse** = déduction, à confirmer avant d'agir.
+Legend: **verified** = read in the disassembled code (address given), in a cited document or in the bytes read from Thomas's D750; **hypothesis** = deduction, to be confirmed before acting.
 
-Les adresses sont celles du processeur pour la partie B du firmware **C 1.15** (celle du boîtier de Thomas), chargée à `0x90020000`. La 1.10 a la même logique, décalée (§7).
+The addresses are the processor's for part B of firmware **C 1.15** (the one in Thomas's camera), loaded at `0x90020000`. 1.10 has the same logic, shifted (§7).
 
 ---
 
-## 1. En bref
+## 1. In brief
 
-| Question | Réponse | Statut |
+| Question | Answer | Status |
 |---|---|---|
-| Où est la courbe perso ? | **Dans le bloc de 0x90CC / 0x90CD lui-même.** Sans courbe, le bloc fait 32 octets et l'octet 31 vaut 0 ; avec une courbe, l'octet 31 vaut 1 et 578 octets suivent : **610 octets**. Il n'y a pas d'autre commande, ce qui explique l'absence de CurveDownload / CurveUpload (0x90C5 / 0x90C6 n'existent pas dans la table PTP du D750) | vérifié (firmware, doc Nikon) |
-| Les 578 octets ? | 64 octets d'entête puis 257 valeurs sur 16 bits, **gros-boutistes**. C'est **octet pour octet** le contenu de l'enregistrement de type 2 d'un fichier `.NCP` | vérifié (firmware : même inversion d'octets dans le chargeur NCP et dans le PTP) |
-| Rôle du second paramètre ? | Lecture (0x90CC) : **DefaultFlag**, 0 = réglage courant, 1 = réglage par défaut (celui de l'enregistrement). Écriture (0x90CD) : **ModifiedFlag**, 0 = nouvel enregistrement (courant et défaut), 1 = retouche du courant seulement. Aucune autre valeur n'est acceptée, et il faut exactement deux paramètres | vérifié (firmware, doc Nikon) |
-| Pourquoi p2 ne changeait que Monochrome, Kodachrome et TRI-X ? | Ce sont les trois Picture Control retouchés après coup : leur réglage courant diffère de celui enregistré (par exemple TRI-X enregistré en filtre rouge, utilisé en orange) | vérifié (octets lus) ; histoire des retouches : déduite |
-| L'octet 23 « inconnu » des couleurs ? | **QuickAdjustFlag** (accentuation rapide active) ; l'octet 24 est sa valeur. Le boîtier refuse l'accentuation rapide sur un Picture Control perso | vérifié |
-| Peut-on écrire C-7 avec une courbe ? | Oui, en une commande : 0x90CD (207, 0) avec un bloc de 610 octets. Outil du §6 (`d750_ecrire.swift`), vérifié sur le boîtier au §9 | vérifié (chemin du code) ; effet réel sur le boîtier : à confirmer |
-| Avant toute écriture USB | Une vérification sans écriture USB est possible : charger un `.NCP` avec courbe par la carte (menu du boîtier), puis le relire par 0x90CC (§5) | proposition |
+| Where is the custom curve? | **In the 0x90CC / 0x90CD block itself.** Without a curve, the block is 32 bytes and byte 31 is 0; with a curve, byte 31 is 1 and 578 bytes follow: **610 bytes**. There is no other command, which explains the absence of CurveDownload / CurveUpload (0x90C5 / 0x90C6 do not exist in the D750's PTP table) | verified (firmware, Nikon doc) |
+| The 578 bytes? | 64 header bytes then 257 16-bit values, **big-endian**. It is **byte for byte** the content of the type 2 record of an `.NCP` file | verified (firmware: same byte swap in the NCP loader and in PTP) |
+| Role of the second parameter? | Reading (0x90CC): **DefaultFlag**, 0 = current setting, 1 = default setting (that of the registration). Writing (0x90CD): **ModifiedFlag**, 0 = new registration (current and default), 1 = retouch of the current one only. No other value is accepted, and exactly two parameters are required | verified (firmware, Nikon doc) |
+| Why did p2 change only Monochrome, Kodachrome and TRI-X? | These are the three Picture Controls retouched afterwards: their current setting differs from the registered one (for example TRI-X registered with a red filter, used with orange) | verified (bytes read); history of the retouches: deduced |
+| The "unknown" byte 23 of the color ones? | **QuickAdjustFlag** (quick adjust active); byte 24 is its value. The camera refuses quick adjust on a custom Picture Control | verified |
+| Can C-7 be written with a curve? | Yes, in one command: 0x90CD (207, 0) with a 610-byte block. Tool in §6 (`d750_ecrire.swift`), verified on the camera in §9 | verified (code path); real effect on the camera: to be confirmed |
+| Before any USB write | A check without a USB write is possible: load an `.NCP` with a curve from the card (camera menu), then read it back with 0x90CC (§5) | proposal |
 
-Correction d'une erreur antérieure : `conf/b750103a.dfr.txt` de nikon-firmware-tools, cité comme « firmware B 1.03 du D750 », décrit en réalité le **D7000** (première ligne du fichier : « describes the D7000 "B" firmware, ver 1.03 »). Ses adresses 0x00132648 et 0x0013294A ne valent pas pour le D750. Vérifié.
+Correction of an earlier error: `conf/b750103a.dfr.txt` from nikon-firmware-tools, cited as "D750 B firmware 1.03", actually describes the **D7000** (first line of the file: "describes the D7000 "B" firmware, ver 1.03"). Its addresses 0x00132648 and 0x0013294A do not apply to the D750. Verified.
 
 ---
 
-## 2. Sources et méthode
+## 2. Sources and method
 
-| Source | Ce qu'elle apporte | Où |
+| Source | What it provides | Where |
 |---|---|---|
-| Doc USB du SDK Nikon du **D5000** (`D5000UsbMtpE_01.doc`, §5.2.30 à 5.2.33, §6.4, §9.1) | Format du bloc de la génération Picture Control 1 (31 octets + 578 de courbe), MonochromeFlag, CustomFlag, CustomCurveFlag, format de la courbe, DefaultFlag et ModifiedFlag, codes de réponse | dépôt public [RITMechArch/MechArch](https://github.com/RITMechArch/MechArch), `lib/D5000 SDK/Command/English/` |
-| Doc USB du SDK Nikon du **Z 50** (`Z 50UsbMtpE_04.pdf`, §6.2.2.39 à 6.2.2.42, §9.8, §9.9) | Même famille de commandes, version récente : courbe à 578 octets, paramètre facultatif « menu photo / menu vidéo » | dépôt public [cuzelac/nikon-z50-prusa](https://github.com/cuzelac/nikon-z50-prusa), `docs/sdk/Command/English/` |
-| Exemple du SDK (`Function.c`, D5000) | Numérotation 1 à 6, 101 à 104, 201 à 209 ; taille maximale du bloc : 609 octets | même dépôt MechArch, `Type0003CtrlSample(Win)/Function.c`, `MAX_PIC_CTRL_DATA_SIZE` |
-| Doc MAID du SDK Z 50 (`MAID3Type0025(E).pdf`, §3.39) | `NkMAIDPicCtrlData` : `ulPicCtrlItem`, `ulSize` (614 au plus sur Z 50), `bModifiedFlag` (false = enregistrement, true = retouche), `pData` = le même bloc | dépôt nikon-z50-prusa, `docs/sdk/Module/Documents/English/` |
-| Firmware **C 1.15** | Vérité terrain pour le D750 | `F-D750-V115M.dmg` fourni par Thomas ; `D750_0115.bin` sha256 `6c1dfadc…44859` (identique à celui de la session précédente) ; partie B `b1010_115a.bin` sha256 `791b371a…1c98e` |
-| Firmware **C 1.10** | Contrôle : scripts IDA publics écrits pour cette version | `F-D750-V110W.exe`, dépôt [ternera/nikon-firmware-and-software](https://github.com/ternera/nikon-firmware-and-software) |
-| nikon-firmware-tools | Tables XOR (`firmware decode/Firmware.cs`), carte mémoire et tables PTP du D750 1.10 (`IDA_files/D750/D750_Setup_RAM_1.10.idc`, `D750_PTP_1.10.idc`) | [simeonpilgrim/nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools) |
-| libgphoto2 | Noms des codes, « 2 params, data in / out » (`camlibs/ptp2/ptp.h`, l. 586 à 596) ; aucune implémentation de 0x90CC / 0x90CD | [gphoto/libgphoto2](https://github.com/gphoto/libgphoto2) |
-| Sonde d’octobre 2026 | 32 blocs de 32 octets lus sur le D750 de Thomas | `sondes/d750/usb/2026-10.5/` |
+| USB doc of the Nikon SDK for the **D5000** (`D5000UsbMtpE_01.doc`, §5.2.30 to 5.2.33, §6.4, §9.1) | Block format of the Picture Control 1 generation (31 bytes + 578 for the curve), MonochromeFlag, CustomFlag, CustomCurveFlag, curve format, DefaultFlag and ModifiedFlag, response codes | public repository [RITMechArch/MechArch](https://github.com/RITMechArch/MechArch), `lib/D5000 SDK/Command/English/` |
+| USB doc of the Nikon SDK for the **Z 50** (`Z 50UsbMtpE_04.pdf`, §6.2.2.39 to 6.2.2.42, §9.8, §9.9) | Same command family, recent version: 578-byte curve, optional "photo menu / video menu" parameter | public repository [cuzelac/nikon-z50-prusa](https://github.com/cuzelac/nikon-z50-prusa), `docs/sdk/Command/English/` |
+| SDK example (`Function.c`, D5000) | Numbering 1 to 6, 101 to 104, 201 to 209; maximum block size: 609 bytes | same MechArch repository, `Type0003CtrlSample(Win)/Function.c`, `MAX_PIC_CTRL_DATA_SIZE` |
+| MAID doc of the Z 50 SDK (`MAID3Type0025(E).pdf`, §3.39) | `NkMAIDPicCtrlData`: `ulPicCtrlItem`, `ulSize` (614 at most on Z 50), `bModifiedFlag` (false = registration, true = retouch), `pData` = the same block | nikon-z50-prusa repository, `docs/sdk/Module/Documents/English/` |
+| Firmware **C 1.15** | Ground truth for the D750 | `F-D750-V115M.dmg` provided by Thomas; `D750_0115.bin` sha256 `6c1dfadc…44859` (identical to that of the previous session); part B `b1010_115a.bin` sha256 `791b371a…1c98e` |
+| Firmware **C 1.10** | Check: public IDA scripts written for this version | `F-D750-V110W.exe`, repository [ternera/nikon-firmware-and-software](https://github.com/ternera/nikon-firmware-and-software) |
+| nikon-firmware-tools | XOR tables (`firmware decode/Firmware.cs`), memory map and PTP tables of the D750 1.10 (`IDA_files/D750/D750_Setup_RAM_1.10.idc`, `D750_PTP_1.10.idc`) | [simeonpilgrim/nikon-firmware-tools](https://github.com/simeonpilgrim/nikon-firmware-tools) |
+| libgphoto2 | Names of the codes, "2 params, data in / out" (`camlibs/ptp2/ptp.h`, l. 586 to 596); no implementation of 0x90CC / 0x90CD | [gphoto/libgphoto2](https://github.com/gphoto/libgphoto2) |
+| October 2026 probe | 32 blocks of 32 bytes read from Thomas's D750 | `sondes/d750/usb/2026-10.5/` |
 
-Les documents Nikon portent la mention « Confidential » et « Do Not Copy » : ils sont cités par section, leurs tableaux ne sont pas recopiés ici. Aucune source publique trouvée n'utilise 0x90CC ou 0x90CD (recherche de code GitHub : libgphoto2, DslrDashboard, airnef, remoteyourcam ne font que nommer les codes). Pas de doc USB du D750 lui-même trouvée en ligne.
+The Nikon documents are marked "Confidential" and "Do Not Copy": they are cited by section, their tables are not copied here. No public source found uses 0x90CC or 0x90CD (GitHub code search: libgphoto2, DslrDashboard, airnef, remoteyourcam only name the codes). No USB doc for the D750 itself was found online.
 
-**Méthode** (reproductible avec [`outils/d750_firmware.py`](../outils/d750_firmware.py)) : extraction du `.bin` depuis le `.dmg` (UDIF zlib, HFS+), déchiffrement XOR à trois tables (entête de 0x20 octets en clair, index compté depuis le début du fichier), découpage en trois modules (`a1010_011100.bin`, `_wma_ver01.00.00`, `b1010_115a.bin`), **CRC16 des trois modules correct**, ce qui valide le déchiffrement ; désassemblage Thumb-2 avec Capstone 5.0.7 ; recherche des appels par décodage des BL / BLX. Le site de Nikon et la Wayback Machine sont bloqués par le réseau de cette session : la 1.15 vient du `.dmg` de Thomas.
+**Method** (reproducible with [`outils/d750_firmware.py`](../outils/d750_firmware.py)): extraction of the `.bin` from the `.dmg` (UDIF zlib, HFS+), three-table XOR decryption (0x20-byte header in clear, index counted from the start of the file), split into three modules (`a1010_011100.bin`, `_wma_ver01.00.00`, `b1010_115a.bin`), **correct CRC16 for the three modules**, which validates the decryption; Thumb-2 disassembly with Capstone 5.0.7; search for calls by decoding the BL / BLX instructions. Nikon's site and the Wayback Machine are blocked by this session's network: 1.15 comes from Thomas's `.dmg`.
 
 ---
 
-## 3. Les commandes Picture Control du D750
+## 3. The D750's Picture Control commands
 
-Table PTP de la partie B (entrées de 0x1C octets : code, sens des données, puis pointeurs vers réception, contrôle, exécution, fin ; même structure que `ptp_entry_A` de `D750_PTP_1.10.idc`). Vérifié.
+PTP table of part B (0x1C-byte entries: code, data direction, then pointers to reception, check, execution, end; same structure as `ptp_entry_A` in `D750_PTP_1.10.idc`). Verified.
 
-| Code | Entrée | Paramètres (exactement) | Données | Contrôle / exécution |
+| Code | Entry | Parameters (exactly) | Data | Check / execution |
 |---|---|---|---|---|
-| 0x90CC GetPicCtrlData | `0x9120AFE8` | 2 : n°, DefaultFlag (0 ou 1) | boîtier → hôte, 32 ou 610 octets | `0x9026A516` / `0x9026AC38` → `0x9026AA10` |
-| 0x90CD SetPicCtrlData | `0x9120B004` | 2 : n°, ModifiedFlag (0 ou 1) | hôte → boîtier | réception `0x900E2D32`, contrôle `0x9026A8AC` (dont validation du bloc `0x9026A6BC`), exécution `0x9026AFF2` → `0x9026AD9E` |
-| 0x90CE DelCstPicCtrl | `0x9120B020` | 1 : n° (perso seulement) | aucune | `0x9026A516` / `0x9026B002` |
-| 0x90CF GetPicCtrlCapability | `0x9120B03C` | 1 : n° | boîtier → hôte, 39 octets | `0x9026A516` / `0x9026B03C` |
-| 0x940D | `0x9120B26C` | 3 : n°, DefaultFlag, mode (0 ou 1) | boîtier → hôte | mêmes fonctions que 0x90CC |
-| 0x940E | `0x9120B288` | 4 : n°, ModifiedFlag, format (0 ou 1), mode (0 ou 1) | hôte → boîtier | mêmes fonctions que 0x90CD |
-| 0x940F | `0x9120B2A4` | 1 : n°, mode forcé à 1 | aucune | `0x9026A5F6` puis comme 0x90CE |
-| 0x9410 | `0x9120B2C0` | 1 : n°, mode forcé à 1 | 39 octets | `0x9026A5F6` puis comme 0x90CF |
+| 0x90CC GetPicCtrlData | `0x9120AFE8` | 2: no., DefaultFlag (0 or 1) | camera → host, 32 or 610 bytes | `0x9026A516` / `0x9026AC38` → `0x9026AA10` |
+| 0x90CD SetPicCtrlData | `0x9120B004` | 2: no., ModifiedFlag (0 or 1) | host → camera | reception `0x900E2D32`, check `0x9026A8AC` (including block validation `0x9026A6BC`), execution `0x9026AFF2` → `0x9026AD9E` |
+| 0x90CE DelCstPicCtrl | `0x9120B020` | 1: no. (custom only) | none | `0x9026A516` / `0x9026B002` |
+| 0x90CF GetPicCtrlCapability | `0x9120B03C` | 1: no. | camera → host, 39 bytes | `0x9026A516` / `0x9026B03C` |
+| 0x940D | `0x9120B26C` | 3: no., DefaultFlag, mode (0 or 1) | camera → host | same functions as 0x90CC |
+| 0x940E | `0x9120B288` | 4: no., ModifiedFlag, format (0 or 1), mode (0 or 1) | host → camera | same functions as 0x90CD |
+| 0x940F | `0x9120B2A4` | 1: no., mode forced to 1 | none | `0x9026A5F6` then like 0x90CE |
+| 0x9410 | `0x9120B2C0` | 1: no., mode forced to 1 | 39 bytes | `0x9026A5F6` then like 0x90CF |
 
-- **0x940D à 0x9410** sont annoncés par le D750 (DeviceInfo de la sonde) mais nommés nulle part (absents de libgphoto2 et des docs Nikon trouvées). Ils réutilisent les gestionnaires de 0x90CC à 0x90CF avec un « mode » en plus. Mode 1 = second jeu d'index (50 à 69 au lieu de 0 à 19, table `0x9123E0E0 + 0x50`). **Hypothèse** : mode 1 = Picture Control du menu vidéo, comme le paramètre facultatif « ShootingMode » du Z 50 (§6.2.2.39) et les capacités `MoviePictureControlData` du module SDK du D750 ([liste publiée](https://github.com/number1nippon/SKD750Control/blob/main/docs/D750Capabilities.txt)). Le paramètre « format » de 0x940E choisit la conversion des valeurs (§4.3).
-- **Numéros acceptés** (table `0x9123E0E0`, vérifié) : 1 à 7 (usine : Standard, Neutre, Saturé, Monochrome, Portrait, Paysage, Uniforme), 101 à 104 (Picture Control « optionnels », emplacements réservés), 201 à 209 (C-1 à C-9). Types (même table + 0x3C) : 0 usine couleur, 1 Monochrome, 2 optionnel, 3 perso.
-- **Codes de réponse** lus dans les contrôles (vérifié) : 0x2001 OK ; 0x2006 nombre de paramètres faux ; 0x201D paramètre invalide (n° inconnu, p2 > 1, règles du ModifiedFlag, bloc refusé) ; 0x2019 boîtier occupé (`0x90131EA4`, hypothèse : prise de vue en cours) ; 0x200F accès refusé (`0x90131EEC`, hypothèse : réglage verrouillé, par exemple Picture Control utilisé par U1 ou U2, comme le dit la doc Z 50 pour l'effacement) ; 0x2002 erreur de lecture de la courbe stockée (`0x9026AC0E`) ; 0x2007 transfert incomplet.
+- **0x940D to 0x9410** are announced by the D750 (DeviceInfo from the probe) but named nowhere (absent from libgphoto2 and the Nikon docs found). They reuse the handlers of 0x90CC to 0x90CF with an extra "mode". Mode 1 = second set of indices (50 to 69 instead of 0 to 19, table `0x9123E0E0 + 0x50`). **Hypothesis**: mode 1 = Picture Control of the video menu, like the optional "ShootingMode" parameter of the Z 50 (§6.2.2.39) and the `MoviePictureControlData` capabilities of the D750 SDK module ([published list](https://github.com/number1nippon/SKD750Control/blob/main/docs/D750Capabilities.txt)). The "format" parameter of 0x940E chooses the value conversion (§4.3).
+- **Accepted numbers** (table `0x9123E0E0`, verified): 1 to 7 (factory: Standard, Neutral, Vivid, Monochrome, Portrait, Landscape, Flat), 101 to 104 ("optional" Picture Controls, reserved slots), 201 to 209 (C-1 to C-9). Types (same table + 0x3C): 0 factory color, 1 Monochrome, 2 optional, 3 custom.
+- **Response codes** read in the checks (verified): 0x2001 OK; 0x2006 wrong number of parameters; 0x201D invalid parameter (unknown no., p2 > 1, ModifiedFlag rules, block refused); 0x2019 camera busy (`0x90131EA4`, hypothesis: shooting in progress); 0x200F access denied (`0x90131EEC`, hypothesis: setting locked, for example Picture Control used by U1 or U2, as the Z 50 doc says for erasing); 0x2002 error reading the stored curve (`0x9026AC0E`); 0x2007 incomplete transfer.
 
 ---
 
-## 4. Le bloc de données
+## 4. The data block
 
-### 4.1 Disposition (identique en lecture et en écriture)
+### 4.1 Layout (identical for reading and writing)
 
-Petit-boutiste pour les champs (aucun ne dépasse un octet sauf le nom et la courbe). Valeurs « en points » codées en **quarts de point signés**, −128 (0x80) = Auto. Vérifié par le constructeur de 0x90CC (`0x9026AA10` à `0x9026ABFC`), le lecteur de 0x90CD (`0x9026AD9E`, `0x9026ACD2` couleur, `0x9026AD64` monochrome, `0x9026AC42` fin commune), et recoupé avec les 32 blocs lus et les métadonnées des NEF de Thomas.
+Little-endian for the fields (none exceeds one byte except the name and the curve). Values "in points" coded as **signed quarter points**, −128 (0x80) = Auto. Verified by the 0x90CC builder (`0x9026AA10` to `0x9026ABFC`), the 0x90CD reader (`0x9026AD9E`, `0x9026ACD2` color, `0x9026AD64` monochrome, `0x9026AC42` common end), and cross-checked with the 32 blocks read and the metadata of Thomas's NEFs.
 
-| Octet | Couleur | Monochrome | Plage acceptée en écriture (C 1.15, `0x9026A6BC`) |
+| Byte | Color | Monochrome | Range accepted when writing (C 1.15, `0x9026A6BC`) |
 |---|---|---|---|
-| 0 | base : 1 Standard, 2 Neutre, 3 Saturé, 4 Monochrome, 5 Portrait, 6 Paysage, 7 Uniforme (101-104 optionnels) ; 0 = emplacement vide | idem | doit exister ; 0 a un sens particulier en retouche (§4.4) |
-| 1 | MonochromeFlag = 0 | = 1 | doit correspondre à la base (`0x9026A72A`) |
-| 2 | CustomFlag : 0 usine, 1 perso, 2 vide (lecture) | idem | 0 ou 1 ; **1 obligatoire** pour C-1 à C-9 (`0x9026A752`) |
-| 3 à 22 | nom, 20 octets ASCII, terminé par un zéro (19 caractères utiles) | idem | caractères 0x20 à 0x7E (`0x9026A768`) |
-| 23 | QuickAdjustFlag (0 / 1) | filtre : 0 aucun, 1 jaune, 2 orange, 3 rouge, 4 vert | couleur : 0 ou 1, **0 obligatoire en perso** (`0x9026A7DA`) ; filtre 0 à 4 |
-| 24 | accentuation rapide, −2 à +2 (entier) | virage : 0 N&B, 1 sépia, 2 cyanotype, 3 rouge, 4 jaune, 5 vert, 6 bleu-vert, 7 bleu, 8 violet-bleu, 9 rouge-violet | −2 à +2 si le drapeau est mis ; virage 0 à 9 |
-| 25 | saturation | force du virage | saturation −3 à +3 ou Auto ; force 1 à 7, lue seulement si virage ≠ 0 |
-| 26 | teinte | réservé (0) | teinte −3 à +3, pas d'Auto |
-| 27 | accentuation (netteté) | idem | 0 à 9 ou Auto |
-| 28 | contraste | idem | −3 à +3 ou Auto |
-| 29 | luminosité | idem | −1,5 à +1,5, pas d'Auto |
-| 30 | clarté | idem | −5 à +5 ou Auto (lue seulement au format 1, §4.3) |
-| 31 | **CustomCurveFlag** : 0 / 1 | idem | voir §4.2 |
-| 32 à 609 | **CustomCurveData**, présent seulement si l'octet 31 vaut 1 | idem | voir §4.2 |
+| 0 | base: 1 Standard, 2 Neutral, 3 Vivid, 4 Monochrome, 5 Portrait, 6 Landscape, 7 Flat (101-104 optional); 0 = empty slot | same | must exist; 0 has a particular meaning in a retouch (§4.4) |
+| 1 | MonochromeFlag = 0 | = 1 | must match the base (`0x9026A72A`) |
+| 2 | CustomFlag: 0 factory, 1 custom, 2 empty (reading) | same | 0 or 1; **1 mandatory** for C-1 to C-9 (`0x9026A752`) |
+| 3 to 22 | name, 20 ASCII bytes, zero-terminated (19 usable characters) | same | characters 0x20 to 0x7E (`0x9026A768`) |
+| 23 | QuickAdjustFlag (0 / 1) | filter: 0 none, 1 yellow, 2 orange, 3 red, 4 green | color: 0 or 1, **0 mandatory for custom** (`0x9026A7DA`); filter 0 to 4 |
+| 24 | quick adjust, −2 to +2 (integer) | toning: 0 B&W, 1 sepia, 2 cyanotype, 3 red, 4 yellow, 5 green, 6 blue-green, 7 blue, 8 purple-blue, 9 red-purple | −2 to +2 if the flag is set; toning 0 to 9 |
+| 25 | saturation | toning strength | saturation −3 to +3 or Auto; strength 1 to 7, read only if toning ≠ 0 |
+| 26 | hue | reserved (0) | hue −3 to +3, no Auto |
+| 27 | sharpening | same | 0 to 9 or Auto |
+| 28 | contrast | same | −3 to +3 or Auto |
+| 29 | brightness | same | −1.5 to +1.5, no Auto |
+| 30 | clarity | same | −5 to +5 or Auto (read only in format 1, §4.3) |
+| 31 | **CustomCurveFlag**: 0 / 1 | same | see §4.2 |
+| 32 to 609 | **CustomCurveData**, present only if byte 31 is 1 | same | see §4.2 |
 
-Toutes les plages sont exprimées en points ; dans le bloc, multiplier par 4 (accentuation 5 → 0x14, contraste +3 → 0x0C, luminosité +1,5 → 0x06). Quand l'accentuation rapide est active, le boîtier ignore les octets 25 à 30 et prend les valeurs de son préréglage (`0x9026AC42`, branche `r6 ≠ 0`), comme le décrit la doc D5000 (§5.2.31).
+All the ranges are expressed in points; in the block, multiply by 4 (sharpening 5 → 0x14, contrast +3 → 0x0C, brightness +1.5 → 0x06). When quick adjust is active, the camera ignores bytes 25 to 30 and takes the values of its preset (`0x9026AC42`, branch `r6 ≠ 0`), as described by the D5000 doc (§5.2.31).
 
-Différences avec le D5000 (doc §6.4) : le D750 ajoute la **clarté** en octet 30 (d'où 32 octets au lieu de 31, et 610 au lieu de 609) et passe en quarts de point. Les octets 0 à 29 ont la même place.
+Differences from the D5000 (doc §6.4): the D750 adds **clarity** in byte 30 (hence 32 bytes instead of 31, and 610 instead of 609) and moves to quarter points. Bytes 0 to 29 have the same position.
 
-Recoupement avec les NEF (relevé de perspectives-d200-xt4-d750.md §3.2) : « TRI-X » (C-2) = filtre orange, accentuation 5, contraste +3, luminosité 0, clarté +1 ; « HP5+ » (C-6) = jaune, 4, +1, 0, −1 ; « Kodachrome » (C-1) = accentuation 4, contraste +1, clarté +1 (plus saturation +2 et teinte +1). Les trois concordent avec les NEF. Vérifié (`python3 outils/picture_control.py ptp sondes/d750/usb/2026-10.5/pictctrl_202_0.bin`).
+Cross-check with the NEFs (reading in perspectives-d200-xt4-d750.md §3.2): "TRI-X" (C-2) = orange filter, sharpening 5, contrast +3, brightness 0, clarity +1; "HP5+" (C-6) = yellow, 4, +1, 0, −1; "Kodachrome" (C-1) = sharpening 4, contrast +1, clarity +1 (plus saturation +2 and hue +1). All three agree with the NEFs. Verified (`python3 outils/picture_control.py ptp sondes/d750/usb/2026-10.5/pictctrl_202_0.bin`).
 
-### 4.2 La courbe perso
+### 4.2 The custom curve
 
-Lecture (`0x9026AB8E` à `0x9026AC08`, vérifié) : le boîtier ne met l'octet 31 à 1 que pour un Picture Control **perso** dont le contraste interne vaut « géré par la courbe » (valeur interne 0x01, la même convention que dans un NCP) ; il lit alors la courbe stockée (`0x90129EE8`), inverse l'ordre des octets des 257 valeurs (boucle `rev16` à `0x9026ABE8`) et ajoute les 578 octets. Les 32 blocs lus sur le D750 de Thomas ont tous l'octet 31 à 0 : aucun de ses Picture Control n'a de courbe, ce que disaient déjà les NEF (champ `ContrastCurve` vide).
+Reading (`0x9026AB8E` to `0x9026AC08`, verified): the camera sets byte 31 to 1 only for a **custom** Picture Control whose internal contrast is "handled by the curve" (internal value 0x01, the same convention as in an NCP); it then reads the stored curve (`0x90129EE8`), swaps the byte order of the 257 values (`rev16` loop at `0x9026ABE8`) and appends the 578 bytes. The 32 blocks read from Thomas's D750 all have byte 31 at 0: none of the Picture Controls in it has a curve, which the NEFs already said (empty `ContrastCurve` field).
 
-Écriture (`0x9026AEBA` à `0x9026AEE8` pour un nouvel enregistrement, `0x9026AF74` à `0x9026AFB4` pour une retouche, vérifié) :
-- octet 31 = 1 : le contraste et la luminosité internes passent à « géré par la courbe » (`0x9026AEC0`, `0x9026AEC4`), quels que soient les octets 28 et 29 ; les 578 octets sont copiés, les 257 valeurs remises dans l'ordre interne (`rev16`), puis enregistrés par `0x90129D96` (mémoire de réglages : identifiant 0xF314 et numéro d'emplacement pour C-1 à C-9 du menu photo) ;
-- octet 31 = 0 lors d'un nouvel enregistrement : la courbe stockée est effacée (578 zéros, `0x9026AE9C`) ;
-- octet 31 = 0 lors d'une retouche : la courbe en place n'est pas touchée ;
-- sur un Picture Control d'usine, la courbe n'est jamais lue ni stockée (seul le chemin des types 3 la traite), ce que dit aussi la doc D5000.
+Writing (`0x9026AEBA` to `0x9026AEE8` for a new registration, `0x9026AF74` to `0x9026AFB4` for a retouch, verified):
+- byte 31 = 1: the internal contrast and brightness switch to "handled by the curve" (`0x9026AEC0`, `0x9026AEC4`), whatever bytes 28 and 29 are; the 578 bytes are copied, the 257 values put back in internal order (`rev16`), then stored by `0x90129D96` (settings memory: identifier 0xF314 and slot number for C-1 to C-9 of the photo menu);
+- byte 31 = 0 on a new registration: the stored curve is erased (578 zeros, `0x9026AE9C`);
+- byte 31 = 0 on a retouch: the curve in place is not touched;
+- on a factory Picture Control, the curve is never read or stored (only the type 3 path handles it), as the D5000 doc also says.
 
-Format des 578 octets (doc D5000 §9.1, Z 50 §9.8.17.1 ; vérifié pour la taille et l'ordre des octets) :
+Format of the 578 bytes (D5000 doc §9.1, Z 50 §9.8.17.1; verified for the size and byte order):
 
-| Octets | Contenu |
+| Bytes | Content |
 |---|---|
-| 0 à 63 | entête réservé à l'hôte. Celui des logiciels Nikon : `0x49 0x30` (« I0 »), point noir d'entrée, maximum d'entrée, minimum et maximum de sortie, gamma (partie entière, centièmes), nombre de points (2 à 20), puis jusqu'à 20 couples (x, y) sur 8 bits, le reste à zéro. Nikon précise que le boîtier n'interprète pas ces octets mais que deux d'entre eux lui servent à savoir si l'entête est présent |
-| 64 à 577 | 257 valeurs sur 16 bits, **gros-boutistes**, 15 bits utiles (0 à 32767) |
+| 0 to 63 | header reserved for the host. That of the Nikon software: `0x49 0x30` ("I0"), input black point, input maximum, output minimum and maximum, gamma (integer part, hundredths), number of points (2 to 20), then up to 20 (x, y) pairs on 8 bits, the rest at zero. Nikon specifies that the camera does not interpret these bytes but that two of them tell it whether the header is present |
+| 64 to 577 | 257 16-bit values, **big-endian**, 15 useful bits (0 to 32767) |
 
-**Preuve de l'ordre des octets** : le chargeur de `.NCP` depuis la carte (`0x90129FE0` : contrôle de la signature « NCP » à `0x9012C870`, lecture des enregistrements type et longueur en gros-boutiste avec `rev`, exigence d'une longueur 0x242 pour le type 2 à `0x9012A0AA`) lit les 578 octets, applique **la même** inversion des 257 valeurs (`0x9012C836`) puis les enregistre avec la même fonction `0x90129D96` (appel à `0x9012A090`). Le PTP applique cette inversion dans les deux sens. Donc le bloc PTP porte la courbe dans l'ordre du fichier NCP, gros-boutiste, alors que la doc Nikon annonce par défaut des champs petit-boutistes. Conséquence pratique : les 578 octets d'un NCP fait par Picture Control Utility (ou par `picture_control.ecrire_ncp`) se recopient tels quels dans le bloc. Vérifié (code) ; contrôle sur le boîtier : §5.
+**Proof of the byte order**: the `.NCP` loader from the card (`0x90129FE0`: check of the "NCP" signature at `0x9012C870`, reading of the records' type and length in big-endian with `rev`, requirement of a length of 0x242 for type 2 at `0x9012A0AA`) reads the 578 bytes, applies **the same** swap of the 257 values (`0x9012C836`) then stores them with the same function `0x90129D96` (call at `0x9012A090`). PTP applies this swap in both directions. So the PTP block carries the curve in the order of the NCP file, big-endian, whereas the Nikon doc announces little-endian fields by default. Practical consequence: the 578 bytes of an NCP made by Picture Control Utility (or by `picture_control.ecrire_ncp`) can be copied as they are into the block. Verified (code); check on the camera: §5.
 
-Ce qui n'a pas été trouvé : le contrôle des « deux octets » de l'entête annoncé par Nikon n'apparaît dans aucun des chemins lus (PTP, chargeur NCP, enregistrement). Il est sans doute ailleurs (traitement d'image, ou affichage de la courbe dans le menu). Garder l'entête Nikon, comme le fait `picture_control.py`, évite la question. Hypothèse.
+What was not found: the check of the header's "two bytes" announced by Nikon does not appear in any of the paths read (PTP, NCP loader, storage). It is probably elsewhere (image processing, or display of the curve in the menu). Keeping the Nikon header, as `picture_control.py` does, avoids the question. Hypothesis.
 
-### 4.3 Conversion des valeurs (vérifié)
+### 4.3 Value conversion (verified)
 
-- Interne = valeur + 0x80, comme dans un NCP ; 0x00 = Auto ; 0x01 = géré par la courbe ; 0xFF = sans objet.
-- Lecture (`0x9026B1F6`) : 0x00 → −128 (Auto), 0x01 et 0xFF → 0, sinon valeur − 0x80. Un contraste « courbe » se lit donc 0.
-- Écriture par 0x90CD (`0x9026A69C`) : −128 → Auto, sinon valeur + 0x80 (quarts de point).
-- Écriture par 0x940E au format 0 (`0x9026A6AA`) : valeur × 4 + 0x80, c'est-à-dire des points entiers, et l'octet 30 (clarté) n'est pas lu (`0x9026A88C`). **Hypothèse** : compatibilité avec l'ancien bloc de 31 octets du D5000.
+- Internal = value + 0x80, as in an NCP; 0x00 = Auto; 0x01 = handled by the curve; 0xFF = not applicable.
+- Reading (`0x9026B1F6`): 0x00 → −128 (Auto), 0x01 and 0xFF → 0, otherwise value − 0x80. A "curve" contrast therefore reads as 0.
+- Writing through 0x90CD (`0x9026A69C`): −128 → Auto, otherwise value + 0x80 (quarter points).
+- Writing through 0x940E in format 0 (`0x9026A6AA`): value × 4 + 0x80, that is, whole points, and byte 30 (clarity) is not read (`0x9026A88C`). **Hypothesis**: compatibility with the old 31-byte block of the D5000.
 
-### 4.4 Règles d'écriture de 0x90CD (vérifié, `0x9026A938` à `0x9026A99C` et `0x9026AD9E`)
+### 4.4 Writing rules of 0x90CD (verified, `0x9026A938` to `0x9026A99C` and `0x9026AD9E`)
 
-- **Usine (1 à 7)** : ModifiedFlag doit valoir 1 (sinon 0x201D). Seul le réglage courant change ; le boîtier compare ensuite courant et défaut (10 octets, `0x9026AF5E`) et pose un drapeau « modifié » (hypothèse : l'astérisque du menu).
-- **Perso (201 à 209), ModifiedFlag 0** : accepté que l'emplacement soit vide **ou déjà occupé** (aucun contrôle d'existence) : un enregistrement neuf **remplace** l'ancien. Le boîtier écrit base, drapeaux, nom, réglages, courbe, puis recopie le courant dans le défaut (`0x9026AEB4`). Conforme à la doc MAID (« initial registration » met à jour courant et défaut).
-- **Perso, ModifiedFlag 1** : l'emplacement doit exister (sinon 0x201D). La base envoyée doit être celle de l'enregistrement (doc Z 50 : sinon accès refusé).
-- **Base 0 avec ModifiedFlag 1** : appel direct de `0x90129D40` sur le nom (`0x9026AE26`). **Hypothèse** : simple renommage.
-- La taille de la phase de données n'est contrôlée nulle part dans ces fonctions : le boîtier lit 32 octets, puis 578 de plus si l'octet 31 vaut 1. Il faut donc envoyer exactement 32 ou 610 octets cohérents avec l'octet 31.
+- **Factory (1 to 7)**: ModifiedFlag must be 1 (otherwise 0x201D). Only the current setting changes; the camera then compares current and default (10 bytes, `0x9026AF5E`) and sets a "modified" flag (hypothesis: the asterisk in the menu).
+- **Custom (201 to 209), ModifiedFlag 0**: accepted whether the slot is empty **or already occupied** (no existence check): a new registration **replaces** the old one. The camera writes base, flags, name, settings, curve, then copies the current into the default (`0x9026AEB4`). Consistent with the MAID doc ("initial registration" updates current and default).
+- **Custom, ModifiedFlag 1**: the slot must exist (otherwise 0x201D). The base sent must be that of the registration (Z 50 doc: otherwise access denied).
+- **Base 0 with ModifiedFlag 1**: direct call of `0x90129D40` on the name (`0x9026AE26`). **Hypothesis**: simple renaming.
+- The size of the data phase is not checked anywhere in these functions: the camera reads 32 bytes, then 578 more if byte 31 is 1. Exactly 32 or 610 bytes, consistent with byte 31, must therefore be sent.
 
 ### 4.5 GetPicCtrlCapability (0x90CF)
 
-39 octets (`0x9026B03C`, vérifié pour la taille et l'ordre de remplissage) : un drapeau de validité (0 et tout à zéro si la base est Monochrome, `0x9026B060`), 7 octets de capacités (sélectionnable 0x80, Auto 0x01), la position par défaut de l'accentuation rapide, puis 5 groupes de 6 valeurs (une par cran de l'accentuation rapide, −2 à +2). Nom exact de chaque octet : hypothèse, par analogie avec la doc D5000 (§5.2.33) et Z 50 (§9.9). Inutile pour la courbe, utile pour connaître les plages par base.
+39 bytes (`0x9026B03C`, verified for the size and filling order): a validity flag (0 and everything at zero if the base is Monochrome, `0x9026B060`), 7 capability bytes (selectable 0x80, Auto 0x01), the default position of quick adjust, then 5 groups of 6 values (one per quick adjust step, −2 to +2). Exact name of each byte: hypothesis, by analogy with the D5000 (§5.2.33) and Z 50 (§9.9) docs. Not needed for the curve, useful to know the ranges per base.
 
 ---
 
-## 5. Lecture seule de plus, à lancer par Thomas
+## 5. More read-only steps, to be run by Thomas
 
-### 5.1 Le script mis à jour
+### 5.1 The updated script
 
-`swift outils/d750_ptp.swift` (même usage qu'avant ; non compilé dans cette session, faute de Swift sous Linux). Il n'envoie que des lectures :
+`swift outils/d750_ptp.swift` (same usage as before; not compiled in this session, for lack of Swift on Linux). It sends only reads:
 
-| Commande | Pourquoi | Fichiers |
+| Command | Why | Files |
 |---|---|---|
-| 0x1001 GetDeviceInfo | comme avant | `deviceinfo.bin` |
-| 0x90CA GetVendorPropCodes | les réglages Nikon (0xD200 Picture Control actif, 0xD201, D-Lighting actif, etc.) ne figurent pas dans DeviceInfo, d'où leur absence dans la sonde d’octobre | `vendorprops.bin` |
-| 0x1014 GetDevicePropDesc | les réglages de la liste, standard et Nikon | `prop_xxxx.bin` |
-| 0x90CC (n, 0 et 1) | comme avant, avec le décodage (longueur, perso ou vide, nom, courbe) | `pictctrl_n_p.bin` |
-| 0x90CF (n) | capacités par base | `picctrlcap_n.bin` |
-| 0x940D (n, 0, mode 0 et 1) | vérifier que mode 0 redonne 0x90CC et voir ce que donne mode 1 (vidéo ?) | `pictctrl940d_n_mode.bin` |
+| 0x1001 GetDeviceInfo | as before | `deviceinfo.bin` |
+| 0x90CA GetVendorPropCodes | the Nikon settings (0xD200 active Picture Control, 0xD201, Active D-Lighting, etc.) do not appear in DeviceInfo, hence their absence from the October probe | `vendorprops.bin` |
+| 0x1014 GetDevicePropDesc | the settings in the list, standard and Nikon | `prop_xxxx.bin` |
+| 0x90CC (n, 0 and 1) | as before, with decoding (length, custom or empty, name, curve) | `pictctrl_n_p.bin` |
+| 0x90CF (n) | capabilities per base | `picctrlcap_n.bin` |
+| 0x940D (n, 0, mode 0 and 1) | check that mode 0 gives the same as 0x90CC and see what mode 1 gives (video?) | `pictctrl940d_n_mode.bin` |
 
-Décodage d'un fichier : `python3 outils/picture_control.py ptp <fichier.bin>`.
+Decoding a file: `python3 outils/picture_control.py ptp <file.bin>`.
 
-Attendu (prédiction tirée du firmware, à confirmer) : blocs de 32 octets identiques à la sonde d’octobre ; 39 octets pour 0x90CF, à zéro pour les bases Monochrome ; 0x940D en mode 0 identique à 0x90CC.
+Expected (prediction drawn from the firmware, to be confirmed): 32-byte blocks identical to the October probe; 39 bytes for 0x90CF, zero for the Monochrome bases; 0x940D in mode 0 identical to 0x90CC.
 
-### 5.2 Le test décisif, sans aucune écriture USB (au choix de Thomas)
+### 5.2 The decisive test, without any USB write (at Thomas's discretion)
 
-But : vérifier sur le boîtier le format de la courbe avant d'écrire quoi que ce soit par câble.
+Goal: verify the curve format on the camera before writing anything over the cable.
 
-1. Fabriquer un `.NCP` Monochrome avec une courbe nette (par exemple avec `picture_control.ecrire_ncp`, ou Picture Control Utility 2), le copier dans `NIKON/CUSTOMPC/` de la carte du logement 1.
-2. Sur le boîtier : Gérer le Picture Control, Charger/enregistrer, Copier vers l'appareil, emplacement **C-7** (vide). C'est la fonction normale du menu, la même que pour un profil acheté ; elle passe par le chargeur NCP et la fonction d'enregistrement décrits au §4.2.
-3. Relancer `swift outils/d750_ptp.swift`.
-4. Résultat attendu : `pictctrl_207_0.bin` fait **610 octets**, son octet 31 vaut 1, et ses octets 32 à 609 sont égaux aux 578 octets de l'enregistrement de type 2 du NCP :
+1. Build a Monochrome `.NCP` with a pronounced curve (for example with `picture_control.ecrire_ncp`, or Picture Control Utility 2), copy it into `NIKON/CUSTOMPC/` on the card in slot 1.
+2. On the camera: Manage Picture Control, Load/save, Copy to camera, slot **C-7** (empty). This is the normal menu function, the same as for a purchased profile; it goes through the NCP loader and the storage function described in §4.2.
+3. Run `swift outils/d750_ptp.swift` again.
+4. Expected result: `pictctrl_207_0.bin` is **610 bytes**, its byte 31 is 1, and its bytes 32 to 609 equal the 578 bytes of the NCP's type 2 record:
 
 ```
 python3 -c "
 import sys; sys.path.insert(0, 'outils'); import picture_control as pc
 b = open(sys.argv[1], 'rb').read(); n = pc.lire_ncp(open(sys.argv[2], 'rb').read())
-print(len(b), b[31], pc.lire_bloc_ptp(b)['lut'] == n['courbe']['lut'])" pictctrl_207_0.bin MONFICHIER.NCP
+print(len(b), b[31], pc.lire_bloc_ptp(b)['lut'] == n['courbe']['lut'])" pictctrl_207_0.bin MYFILE.NCP
 ```
 
-Si c'est le cas, le format est confirmé sur le boîtier lui-même (et le NCP écrit par `picture_control.py` est validé au passage). Le Picture Control C-7 s'efface ensuite depuis le même menu.
+If so, the format is confirmed on the camera itself (and the NCP written by `picture_control.py` is validated along the way). Picture Control C-7 can then be erased from the same menu.
 
 ---
 
-## 6. Écrire un Picture Control : l'outil `d750_ecrire.swift`
+## 6. Writing a Picture Control: the `d750_ecrire.swift` tool
 
-Outil écrit en octobre 2026, avant tout essai sur le boîtier ; il y a été lancé depuis (§9). Vérifié sous Linux contre un faux D750 en mémoire (mêmes commandes, mêmes codes de réponse) : simulation sans écriture, refus d'un emplacement occupé, écriture puis relecture identique, effacement, activation.
+Tool written in October 2026, before any trial on the camera; it has been run there since (§9). Verified on Linux against a fake in-memory D750 (same commands, same response codes): simulation without writing, refusal of an occupied slot, write then identical read-back, erase, activation.
 
-**Ce que cela touche** : un emplacement de Picture Control perso, dans la mémoire de réglages, par la commande prévue par Nikon (celle de Camera Control Pro). Le firmware ne change pas d'un octet : c'est un réglage au sens du projet. Pire cas réaliste : un Picture Control raté dans un emplacement, à effacer depuis le menu ou par l'outil.
+**What this touches**: a custom Picture Control slot, in the settings memory, through the command provided by Nikon (that of Camera Control Pro). The firmware does not change by one byte: it is a setting in the project's sense. Realistic worst case: a botched Picture Control in a slot, to be erased from the menu or with the tool.
 
-**Mode d'emploi** (à faire après le §5.2) :
+**Instructions** (to do after §5.2):
 
-1. **Préconditions** : boîtier en P, S, A ou M, pas en prise de vue, pas en U1 / U2 (évite 0x2019 et 0x200F), câble USB branché, Photos et Transfert d'images fermés.
-2. **Recette** : un petit fichier JSON, par exemple [`recettes/d750/exemple-tri-x-courbe.json`](../recettes/d750/exemple-tri-x-courbe.json) (format seulement, pas une recette réglée) :
+1. **Preconditions**: camera in P, S, A or M, not shooting, not in U1 / U2 (avoids 0x2019 and 0x200F), USB cable connected, Photos and Image Capture closed.
+2. **Recipe**: a small JSON file, for example [`recettes/d750/exemple-tri-x-courbe.json`](../recettes/d750/exemple-tri-x-courbe.json) (format only, not a tuned recipe):
    ```
    {"nom": "TRI-X COURBE", "base": "Monochrome",
-    "reglages": {"filtre": "aucun", "accentuation": 5, "clarte": 1},
+    "reglages": {"filtre": "none", "accentuation": 5, "clarte": 1},
     "courbe": {"points": [[0, 0], [64, 52], [192, 200], [255, 255]]}}
    ```
-   Réglages en points (pas de 0,25) ; courbe au choix par `points` (x, y de 0 à 255, interpolation monotone), `lut` (257 valeurs de 0 à 32767) ou `ncp` (un `.NCP` fait par Picture Control Utility, dont la courbe est reprise à l'octet près). Sans `courbe`, pas de courbe perso.
-3. **Bloc** : `python3 outils/picture_control.py bloc recettes/d750/exemple-tri-x-courbe.json /tmp/c7.bin` (affiche le contenu décodé ; refuse toute valeur hors des plages du §4.1).
-4. **Simulation** (par défaut, n'écrit rien) : `swift outils/d750_ecrire.swift ecrire /tmp/c7.bin C-7`. L'outil vérifie que c'est un D750, lit C-7 (courant et défaut, sauvés), contrôle la forme du bloc et dit ce qu'il enverrait.
-5. **Écriture** : la même commande avec `--ecrire`. 0x90CD (207, 0) avec le bloc, puis relecture de C-7 (courant et défaut) comparée à l'envoi, octet par octet, en ignorant les octets 28 et 29 si la courbe est présente (contraste et luminosité relus à 0). `--activer` choisit ensuite ce Picture Control (SetDevicePropValue 0xD200 = 207).
-6. **Contrôle visuel** : une photo, et comparer le JPEG au NEF.
-7. **Retour en arrière** : `swift outils/d750_ecrire.swift effacer C-7 --ecrire` (0x90CE), ou le menu du boîtier ; un emplacement remplacé se restaure avec son `avant_20n_0.bin` : `swift outils/d750_ecrire.swift ecrire <dossier>/avant_207_0.bin C-7 --ecrire --remplacer`.
+   Settings in points (0.25 steps); the curve can be given by `points` (x, y from 0 to 255, monotone interpolation), `lut` (257 values from 0 to 32767) or `ncp` (an `.NCP` made by Picture Control Utility, whose curve is taken over byte for byte). Without `courbe`, no custom curve. (The keys stay in French: `nom` = name, `reglages` = settings, `filtre` = filter, `accentuation` = sharpening, `clarte` = clarity, `courbe` = curve.)
+3. **Block**: `python3 outils/picture_control.py bloc recettes/d750/exemple-tri-x-courbe.json /tmp/c7.bin` (prints the decoded content; refuses any value outside the ranges of §4.1).
+4. **Simulation** (default, writes nothing): `swift outils/d750_ecrire.swift ecrire /tmp/c7.bin C-7`. The tool verifies that it is a D750, reads C-7 (current and default, saved), checks the form of the block and says what it would send.
+5. **Write**: the same command with `--ecrire`. 0x90CD (207, 0) with the block, then read-back of C-7 (current and default) compared with what was sent, byte by byte, ignoring bytes 28 and 29 if the curve is present (contrast and brightness read back as 0). `--activer` then selects this Picture Control (SetDevicePropValue 0xD200 = 207).
+6. **Visual check**: a photo, and compare the JPEG with the NEF.
+7. **Going back**: `swift outils/d750_ecrire.swift effacer C-7 --ecrire` (0x90CE), or the camera menu; a replaced slot is restored with its `avant_20n_0.bin`: `swift outils/d750_ecrire.swift ecrire <folder>/avant_207_0.bin C-7 --ecrire --remplacer`.
 
-**Garde-fous de l'outil** : C-1 à C-9 seulement (jamais un Picture Control d'usine) ; emplacement occupé refusé sans `--remplacer` (ModifiedFlag 0 l'écraserait sans prévenir, §4.4) ; refus si le boîtier n'est pas un D750 ou n'annonce pas les commandes ; bloc refusé avant tout envoi si sa forme est fausse (longueur, base, drapeaux, nom, accentuation rapide, cohérence de l'octet 31, entête « I0 » de la courbe). Chaque lancement laisse un dossier `sondes/d750/usb/ecriture-<date>/` : `journal.txt`, contenu avant, bloc, contenu après.
+**The tool's safeguards**: C-1 to C-9 only (never a factory Picture Control); occupied slot refused without `--remplacer` (ModifiedFlag 0 would overwrite it without warning, §4.4); refusal if the camera is not a D750 or does not announce the commands; block refused before anything is sent if its form is wrong (length, base, flags, name, quick adjust, consistency of byte 31, "I0" header of the curve). Each run leaves a folder `sondes/d750/usb/ecriture-<date>/`: `journal.txt`, contents before, block, contents after.
 
-**Point non vérifié** : la phase de données sortante est passée à ImageCaptureCore sans entête PTP (usage des projets publics, par exemple [Obscura](https://github.com/jordanlucero/Obscura)). Si macOS la cadrait autrement, l'octet 0 reçu ne serait pas une base valide et le boîtier refuserait le bloc (0x201D, §4.1) sans rien écrire ; la relecture le montrerait.
+**Unverified point**: the outgoing data phase is passed to ImageCaptureCore without a PTP header (as public projects do, for example [Obscura](https://github.com/jordanlucero/Obscura)). If macOS framed it differently, the byte 0 received would not be a valid base and the camera would refuse the block (0x201D, §4.1) without writing anything; the read-back would show it.
 
-Pour la calibration automatique envisagée dans le rapport précédent : chaque essai est une réécriture de C-7 par 0x90CD (207, 0), suivie d'une relecture, sans toucher C-1 à C-6.
+For the automatic calibration considered in the previous report: each trial is a rewrite of C-7 through 0x90CD (207, 0), followed by a read-back, without touching C-1 to C-6.
 
 ---
 
-## 7. Ce qui reste incertain
+## 7. What remains uncertain
 
-| Point | Statut | Comment trancher |
+| Point | Status | How to settle it |
 |---|---|---|
-| Format confirmé sur le boîtier (610 octets, courbe gros-boutiste) | code lu, pas observé | §5.2 |
-| Contrôle des deux octets d'entête de la courbe | non trouvé dans les chemins lus | garder l'entête Nikon (`picture_control.py` le fait) |
-| Mode 1 de 0x940D à 0x9410 = vidéo | hypothèse | §5.1 (comparer avec le menu vidéo du boîtier) |
-| Sens exact des conditions 0x2019 et 0x200F | hypothèse | sans importance si les préconditions du §6 sont respectées |
-| Taille maximale acceptée par la réception USB | non vue (tampon commun `0x901AA072`) | 610 octets sont sous les 614 du Z 50 ; sans risque attendu |
-| 1.10 contre 1.15 | même table, mêmes contrôles : gestionnaires décalés de −0x48C en 1.10 (`0x9026A08A` pour le contrôle, `0x9026A7AC` pour 0x90CC), 3 216 octets identiques sur 3 360 dans la zone, écarts sur les appels et les littéraux, non examinés un à un | sans objet pour Thomas (1.15) |
+| Format confirmed on the camera (610 bytes, big-endian curve) | code read, not observed | §5.2 |
+| Check of the two header bytes of the curve | not found in the paths read | keep the Nikon header (`picture_control.py` does) |
+| Mode 1 of 0x940D to 0x9410 = video | hypothesis | §5.1 (compare with the camera's video menu) |
+| Exact meaning of the 0x2019 and 0x200F conditions | hypothesis | unimportant if the preconditions of §6 are respected |
+| Maximum size accepted by the USB reception | not seen (common buffer `0x901AA072`) | 610 bytes is below the Z 50's 614; no expected risk |
+| 1.10 versus 1.15 | same table, same checks: handlers shifted by −0x48C in 1.10 (`0x9026A08A` for the check, `0x9026A7AC` for 0x90CC), 3,216 identical bytes out of 3,360 in the area, differences in calls and literals, not examined one by one | not relevant for Thomas (1.15) |
 
 ---
 
-## 8. Outils et références
+## 8. Tools and references
 
-Installation sur le Mac ou dans une session cloud, une fois (et pour mettre à jour) : `bash outils/references.sh`. Il range les docs Nikon du SDK et leur version texte dans `references/` (hors git, index dans `references/README.md`), clone les dépôts tiers et installe Capstone dans `~/Library/Caches/retro-ingenierie-boitiers/`, et extrait le firmware D750 posé dans `~/Library/Caches/retro-ingenierie-boitiers/firmware/`.
+Installation on the Mac or in a cloud session, once (and to update): `bash outils/references.sh`. It stores the Nikon SDK docs and their text versions in `references/` (outside git, index in `references/README.md`), clones the third-party repositories and installs Capstone in `~/Library/Caches/retro-ingenierie-boitiers/`, and extracts the D750 firmware placed in `~/Library/Caches/retro-ingenierie-boitiers/firmware/`.
 
-- [`outils/d750_ptp.swift`](../outils/d750_ptp.swift) : la sonde, en lecture seule (§5.1).
-- [`outils/d750_ecrire.swift`](../outils/d750_ecrire.swift) : écrire ou effacer un Picture Control perso (§6), simulation par défaut.
-- [`outils/picture_control.py`](../outils/picture_control.py) : `ptp` (décoder un bloc lu), `bloc` (fabriquer un bloc depuis une recette), NCP ; auto-test qui reconstruit à l'octet près le bloc « TRI-X » lu sur le D750 et vérifie que la courbe du bloc est celle du NCP. Ne parle à aucun boîtier.
-- [`outils/d750_firmware.py`](../outils/d750_firmware.py) : extraction du `.dmg`, déchiffrement avec contrôle des CRC, table PTP, désassemblage, recherche d'appels. Exemple : `~/Library/Caches/retro-ingenierie-boitiers/venv/bin/python3 outils/d750_firmware.py dis ~/Library/Caches/retro-ingenierie-boitiers/firmware/d750-115/b1010_115a.bin 9026aa10 150`.
+- [`outils/d750_ptp.swift`](../outils/d750_ptp.swift): the probe, read-only (§5.1).
+- [`outils/d750_ecrire.swift`](../outils/d750_ecrire.swift): write or erase a custom Picture Control (§6), simulation by default.
+- [`outils/picture_control.py`](../outils/picture_control.py): `ptp` (decode a block that was read), `bloc` (build a block from a recipe), NCP; self-test that rebuilds byte for byte the "TRI-X" block read from the D750 and verifies that the block's curve is that of the NCP. Talks to no camera.
+- [`outils/d750_firmware.py`](../outils/d750_firmware.py): extraction of the `.dmg`, decryption with CRC check, PTP table, disassembly, call search. Example: `~/Library/Caches/retro-ingenierie-boitiers/venv/bin/python3 outils/d750_firmware.py dis ~/Library/Caches/retro-ingenierie-boitiers/firmware/d750-115/b1010_115a.bin 9026aa10 150`.
 
 ---
 
-## 9. Vérifié sur le boîtier : séance d’octobre 2026
+## 9. Verified on the camera: October 2026 session
 
-Première écriture réelle, sur le D750 de Thomas (C 1.15), par [`outils/d750_seance.swift`](../outils/d750_seance.swift) et le plan de [`outils/d750_seance.py`](../outils/d750_seance.py) : 47 Picture Control écrits l'un après l'autre dans C-9 (SetPicCtrlData 0x90CD (209, 0)), chacun activé (0xD200 = 209), photographié (InitiateCaptureRecInMedia 0x9207 (0xFFFFFFFF, 0), sur la carte) et rapatrié (NEF + JPEG, GetObject 0x1009).
+First real write, on Thomas's D750 (C 1.15), by [`outils/d750_seance.swift`](../outils/d750_seance.swift) and the plan of [`outils/d750_seance.py`](../outils/d750_seance.py): 47 Picture Controls written one after the other to C-9 (SetPicCtrlData 0x90CD (209, 0)), each activated (0xD200 = 209), photographed (InitiateCaptureRecInMedia 0x9207 (0xFFFFFFFF, 0), to the card) and fetched (NEF + JPEG, GetObject 0x1009).
 
-| Point du §7 | Résultat |
+| Point from §7 | Result |
 |---|---|
-| Format confirmé sur le boîtier | **Vérifié** : 35 blocs de 32 octets et 12 de 610 octets (courbe) acceptés (0x2001), chacun relu identique à l'envoi (octets 28 et 29 exceptés quand la courbe est présente, comme prévu) |
-| Phase de données sortante sans entête PTP (ImageCaptureCore) | **Vérifié** : c'est le bon cadrage |
-| ModifiedFlag 0 sur un emplacement occupé | **Vérifié** : remplace l'ancien Picture Control sans erreur |
-| Effet de la courbe | **Vérifié** sur les NEF ([d750-analyse-seances.md](d750-analyse-seances.md) §2.4) : une courbe identité redonne exactement la base ; la courbe perso s'applique après la base, sur la luma Y' du JPEG, Cb et Cr inchangés. Le constat du jour (« plus chaude et plus contrastée ») venait d'un changement de lumière entre les deux vues du lot 1 |
-| Remise en état | **Vérifié** : C-9 effacé (0x90CE), Picture Control actif remis à 203 (Portra), C-1 à C-6 jamais touchés |
+| Format confirmed on the camera | **Verified**: 35 blocks of 32 bytes and 12 of 610 bytes (curve) accepted (0x2001), each read back identical to what was sent (except bytes 28 and 29 when the curve is present, as expected) |
+| Outgoing data phase without a PTP header (ImageCaptureCore) | **Verified**: this is the right framing |
+| ModifiedFlag 0 on an occupied slot | **Verified**: replaces the old Picture Control without error |
+| Effect of the curve | **Verified** on the NEFs ([d750-analyse-seances.md](d750-analyse-seances.md) §2.4): an identity curve gives back exactly the base; the custom curve applies after the base, on the JPEG's Y' luma, Cb and Cr unchanged. That day's observation ("warmer and more contrasty") came from a change of light between the two shots of batch 1 |
+| Restoring the state | **Verified**: C-9 erased (0x90CE), active Picture Control put back to 203 (Portra), C-1 to C-6 never touched |
 
-À savoir pour la prochaine séance : le JPEG et le NEF d'une vue n'arrivent pas en même temps (le NEF suit de quelques secondes) ; la première version de l'outil a donc classé chaque vue avec un temps de retard. Corrigé dans l'outil (attente des deux fichiers, aucun fichier repris deux fois) ; pour cette séance, `d750_seance.py ranger` a reclassé les fichiers d'après le nom du Picture Control noté dans chacun (47 vues complètes sur 47). L'ISO auto était resté actif (1 250 à 2 000) : chaque JPEG se compare à son propre NEF.
+Worth knowing for the next session: the JPEG and the NEF of a shot do not arrive at the same time (the NEF follows by a few seconds); the first version of the tool therefore filed each shot one step late. Corrected in the tool (wait for both files, no file taken twice); for this session, `d750_seance.py ranger` re-sorted the files by the Picture Control name recorded in each one (47 complete shots out of 47). Auto ISO had stayed active (1,250 to 2,000): each JPEG is compared with its own NEF.
 
-Lot 2, même jour : 24 vues sur le un visage (`d750_seance.py plan <dossier> --lot portrait` : bases, saturation et teinte sur Standard, Neutre, Portrait, courbe identité sur Portrait, trois v0 couleur, et son « Portra 400 » de C-3 recopié tel quel sous le nom PORTRA ACTUEL), ISO 200 fixe, 5 600 K. 24 vues complètes sur 24 avec l'outil corrigé, même release GitHub.
+Batch 2, same day: 24 shots of a face (`d750_seance.py plan <folder> --lot portrait`: bases, saturation and hue on Standard, Neutral, Portrait, identity curve on Portrait, three color v0s, and the "Portra 400" of C-3 copied as is under the name PORTRA ACTUEL), fixed ISO 200, 5,600 K. 24 complete shots out of 24 with the corrected tool, same GitHub release.
 
-Lots 3 et 4, même jour, plan complet (47 vues chacun) sur des scènes colorées (pédalier de guitare, dos de livres), 1/10 s, ISO 200, 5 600 K, puis un complément de 14 vues (`--lot complement` : filtres Monochrome, crans ±1, courbes sur Portrait). 155 vues en tout, toutes complètes. Le retard d'une vue réapparaît parfois en fin de séance : la dernière vue reste alors sur la carte, `--rapatrier 4` la récupère (journal à part, `journal-rapatriement.txt`), et `ranger` remet tout en ordre.
+Batches 3 and 4, same day, full plan (47 shots each) on colorful scenes (guitar pedalboard, book spines), 1/10 s, ISO 200, 5,600 K, then a complement of 14 shots (`--lot complement`: Monochrome filters, ±1 steps, curves on Portrait). 155 shots in all, all complete. The one-shot delay sometimes reappears at the end of a session: the last shot then stays on the card, `--rapatrier 4` retrieves it (separate log, `journal-rapatriement.txt`), and `ranger` puts everything back in order.
 
-## 10. Préréglages manuels de balance des blancs d-1 à d-6 (sonde d’octobre 2026)
+## 10. Manual white balance presets d-1 to d-6 (October 2026 probe)
 
-Lecture seule de 0xD010 à 0xD03F (`sondes/d750/usb/2026-10-sonde-balance/`) :
+Read-only access from 0xD010 to 0xD03F (`sondes/d750/usb/2026-10-sonde-balance/`):
 
-- 0xD01F : préréglage choisi (UINT8, 1 à 6), modifiable ;
-- 0xD021 à 0xD024, puis 0xD038 et 0xD039 : commentaires de d-1 à d-6 (chaîne de 36 caractères, remplie d'espaces), **modifiables** ;
-- 0xD026 à 0xD029, puis 0xD03E et 0xD03F : valeurs des préréglages (UINT32, deux gains 16 bits), **lecture seule** ; les six valaient 0x01F30157 (jamais mesurés) ;
-- 0x90C9 SetPreWBData est annoncée, mais son format n'est pas documenté : pas essayée.
+- 0xD01F: chosen preset (UINT8, 1 to 6), modifiable;
+- 0xD021 to 0xD024, then 0xD038 and 0xD039: comments of d-1 to d-6 (36-character string, padded with spaces), **modifiable**;
+- 0xD026 to 0xD029, then 0xD03E and 0xD03F: values of the presets (UINT32, two 16-bit gains), **read-only**; all six were 0x01F30157 (never measured);
+- 0x90C9 SetPreWBData is announced, but its format is not documented: not tried.
 
-Écrit par USB (0x1016) et relu : d-1 « KODACHROME 6250K », d-2 « TRI-X 10000K », d-3 « PORTRA 400 5600K » (`ecriture-2026-10.20/`, avec le script). La valeur se charge par le menu : photo prise à la bonne température, puis Pré-réglage manuel › Choisir une photo.
+Written over USB (0x1016) and read back: d-1 "KODACHROME 6250K", d-2 "TRI-X 10000K", d-3 "PORTRA 400 5600K" (`ecriture-2026-10.20/`, with the script). The value is loaded through the menu: photo taken at the right temperature, then Preset manual › Select picture.
 
-**novembre 2026** : Thomas n'a pas trouvé ces légendes sur le boîtier (l'écriture d’octobre n'avait sans doute pas pris malgré la relecture) ; il les a saisies à la main (d-1 Kodachrome 6 250 K, d-2 Tri-X 10 000 K, d-3 Portra 400 5 600 K). Au prochain branchement : relire 0xD021 à 0xD023 pour savoir ce que le boîtier contient vraiment, et comprendre l'échec avant de réécrire quoi que ce soit.
+**November 2026**: Thomas did not find these captions on the camera (the October write had probably not taken despite the read-back) and entered them by hand (d-1 Kodachrome 6,250 K, d-2 Tri-X 10,000 K, d-3 Portra 400 5,600 K). At the next connection: read 0xD021 to 0xD023 again to know what the camera really contains, and understand the failure before rewriting anything.

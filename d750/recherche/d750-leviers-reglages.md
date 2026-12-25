@@ -1,145 +1,145 @@
-# D750 sans firmware : les leviers qu'on n'exploite pas encore
+# D750 without firmware: the levers not yet used
 
-Recherche d’octobre 2026, à la demande de Thomas (« avec les réglages qu'on a, on doit pouvoir aller plus loin »). Le D750 reste un boîtier de production : rien ici ne touche au firmware. **Cadre fixé par Thomas** : la plus grande fidélité à la cible dès le JPEG du boîtier, pour se passer de Lightroom ; tout ce qui se fait après la prise de vue (menu Retouche) est écarté ; révélateur de référence pour le noir et blanc : DD-X.
+Research from October 2026, at Thomas's request ("with the settings we have, we should be able to go further"). The D750 remains a production camera: nothing here touches the firmware. **Framework set by Thomas**: the greatest fidelity to the target straight from the camera JPEG, in order to do without Lightroom; everything done after the shot (Retouch menu) is ruled out; reference developer for black and white: DD-X.
 
-Critère de réussite retenu : ΔE2000 **médian sous 2 et 90e centile sous 4** contre la cible. Un écart de 1 se voit côte à côte, 2 à 3 passe inaperçu sur une image regardée seule, au-delà de 5 il saute aux yeux (ordres de grandeur usuels, à prendre comme repères). Prolonge [kodachrome-fp4-donnees.md](kodachrome-fp4-donnees.md) et perspectives-d200-xt4-d750.md §3.
+Success criterion adopted: ΔE2000 **median under 2 and 90th percentile under 4** against the target. A difference of 1 can be seen side by side, 2 to 3 goes unnoticed on an image viewed alone, beyond 5 it is obvious (usual orders of magnitude, to be taken as reference points). Follows on from [kodachrome-fp4-donnees.md](kodachrome-fp4-donnees.md) and perspectives-d200-xt4-d750.md §3.
 
-Conventions de statut : **vérifié** (lu dans une source citée), **hypothèse**, **calcul** (chiffre produit ici à partir de sources vérifiées et d'hypothèses nommées).
+Status conventions: **verified** (read in a cited source), **hypothesis**, **calculation** (figure produced here from verified sources and named hypotheses).
 
-Source principale des fonctions : *Nikon D750 User's Manual* (anglais, 537 p., copie lue : https://manuals.coolblue.de/04/nikon-d750.pdf, SHA-256 661d20c6…5019). Les numéros de page cités sont ceux du manuel imprimé.
+Main source for the functions: *Nikon D750 User's Manual* (English, 537 pp., copy read: https://manuals.coolblue.de/04/nikon-d750.pdf, SHA-256 661d20c6…5019). The page numbers cited are those of the printed manual.
 
-## En bref
+## In brief
 
-| Levier | Ce qu'il apporte | Statut | Reste à faire |
+| Lever | What it brings | Status | Still to do |
 |---|---|---|---|
-| **Courbe perso calculée sur la vraie base Standard** (§6) | Classic Chrome : de 6,0 (Standard brut) à **2,2** ΔE médian avec la seule courbe ; Kodachrome 64 : de 15,7 à 6,0 | calcul sur un vrai D750 (mire Imaging Resource) | Picture Control d'essai prêts : [`recettes/d750-v0/`](../recettes/d750-v0/) |
-| **Balance des blancs décalée comme matrice couleur** | Kodachrome 64 : 3 à 5 crans vers B (≈ +15 à +25 mired) font passer l'écart de 5,3 à **3,1** sur la vraie base Standard (de 4,9 à 3,8 sur capteurs de substitution). Classic Chrome et Classic Neg : gain faible ou nul sur la vraie base | calcul | voir à l'œil, puis mesurer |
-| **Mode d'application de la courbe** (luminance seule ou chaque canal R, V, B) | décisif selon la cible (Classic Chrome : 2,3 contre 4,0 sur capteurs de substitution) ; sur la vraie base Standard, le modèle « par canal » colle mieux au JPEG (2,6 contre 2,7 en médiane, 4,8 contre 5,4 au 90e centile) | indice (§6), pas une preuve | confirmé par les essais v0 |
-| **Réglages au quart de cran** | saturation, teinte, contraste, etc. réglables par 0,25 avec la molette secondaire : 4 fois plus fin que les crans entiers | vérifié (manuel p. 167, 170) | vérifier que les NP2 écrits par `picture_control.py` gardent les quarts |
-| Menu Retouche (intensificateurs R, V, B, traitement NEF, superposition de NEF, filtres) | existe (vérifié, p. 400 à 417) | **écarté par Thomas** : après la prise de vue, autant passer par Lightroom | rien |
-| **HDR JPEG (deux vues)** | latitude des hautes lumières façon négatif | fonction : vérifié (p. 177) ; pas de NEF, sujet immobile | essai |
-| **Mesure pondérée hautes lumières** + courbe calée en conséquence | exposer « pour les hautes lumières » comme un négatif, puis relever par la courbe | vérifié (p. 139, objectifs G, E et D) ; calage : calcul à faire | une série d'exposition |
-| **Espace Adobe RGB** | récupère une partie des 12 % de couleurs Kodachrome hors sRGB | fonction : vérifié (p. 314) ; gain : hypothèse | gestion des couleurs à suivre à l'export |
-| Picture Control optionnels « D2X Mode » | aucun | **fermé** : réservés aux D3, D3X, D300 et D700 (aide Picture Control Utility 2) | rien |
-| Courbes R, V, B séparées | aucun | **fermé** : une seule courbe (aide PCU2, format NCP) | rien |
-| Creative Picture Control (20 rendus) | aucun | **fermé** : D780, D6 et boîtiers Z seulement (aide PCU2) | rien |
+| **Custom curve computed on the real Standard base** (§6) | Classic Chrome: from 6.0 (raw Standard) to **2.2** median ΔE with the curve alone; Kodachrome 64: from 15.7 to 6.0 | calculation on a real D750 (Imaging Resource chart) | test Picture Controls ready: [`recettes/d750-v0/`](../recettes/d750-v0/) |
+| **White balance shifted, used as a color matrix** | Kodachrome 64: 3 to 5 steps towards B (≈ +15 to +25 mired) bring the difference down from 5.3 to **3.1** on the real Standard base (from 4.9 to 3.8 on substitute sensors). Classic Chrome and Classic Neg: small or no gain on the real base | calculation | look at it by eye, then measure |
+| **How the curve is applied** (luminance only, or each R, G, B channel) | decisive depending on the target (Classic Chrome: 2.3 against 4.0 on substitute sensors); on the real Standard base, the "per channel" model fits the JPEG better (2.6 against 2.7 in median, 4.8 against 5.4 at the 90th percentile) | evidence (§6), not a proof | confirmed by the v0 trials |
+| **Quarter-step settings** | saturation, hue, contrast, etc. adjustable by 0.25 with the sub-command dial: 4 times finer than whole steps | verified (manual p. 167, 170) | check that the NP2 files written by `picture_control.py` keep the quarters |
+| Retouch menu (R, G, B intensifiers, NEF processing, NEF overlay, filters) | exists (verified, p. 400 to 417) | **ruled out by Thomas**: after the shot, one might as well use Lightroom | nothing |
+| **HDR JPEG (two shots)** | highlight latitude in the manner of a negative | function: verified (p. 177); no NEF, still subject | trial |
+| **Highlight-weighted metering** + curve set accordingly | expose "for the highlights" like a negative, then lift with the curve | verified (p. 139, G, E and D lenses); setting: calculation to be done | an exposure series |
+| **Adobe RGB space** | recovers part of the 12% of Kodachrome colors outside sRGB | function: verified (p. 314); gain: hypothesis | color management to follow on export |
+| Optional "D2X Mode" Picture Controls | none | **closed**: reserved for the D3, D3X, D300 and D700 (Picture Control Utility 2 help) | nothing |
+| Separate R, G, B curves | none | **closed**: a single curve (PCU2 help, NCP format) | nothing |
+| Creative Picture Control (20 looks) | none | **closed**: D780, D6 and Z cameras only (PCU2 help) | nothing |
 
-Avis : la voie la plus rentable est maintenant **les Picture Control d'essai v0** ([`recettes/d750-v0/`](../recettes/d750-v0/)) : ils sont calculés sur la base Standard d'un vrai D750, et les paires NEF + JPEG que Thomas en tirera trancheront à la fois l'acceptation des fichiers NCP, le mode de courbe et la WB du Kodachrome. Pour Classic Chrome, la cible est presque atteinte en médiane ; il reste le 90e centile (6,3), dû aux bleus et aux cyans que Standard pousse vers le violet.
+Opinion: the most worthwhile route is now **the v0 test Picture Controls** ([`recettes/d750-v0/`](../recettes/d750-v0/)): they are computed on the Standard base of a real D750, and the NEF + JPEG pairs Thomas will get from them will settle at once the acceptance of NCP files, the curve mode and the Kodachrome WB. For Classic Chrome, the target is almost reached in median; what remains is the 90th percentile (6.3), due to the blues and cyans that Standard pushes towards violet.
 
-## 1. La balance des blancs comme matrice couleur
+## 1. White balance as a color matrix
 
-**Principe** (hypothèse cohérente avec la chaîne de traitement d'un boîtier) : la WB est un gain par canal appliqué au signal du capteur, *avant* la matrice capteur → sRGB. Si l'on décale ces gains volontairement, on ne fait pas qu'ajouter une dominante : la matrice transforme ce décalage en déformation de teinte différente selon les couleurs. C'est la seule « matrice » qu'on puisse toucher sans firmware.
+**Principle** (hypothesis consistent with a camera's processing chain): WB is a per-channel gain applied to the sensor signal, *before* the sensor → sRGB matrix. Deliberately shifting these gains does more than add a cast: the matrix turns this shift into a hue distortion that differs according to the colors. It is the only "matrix" that can be touched without firmware.
 
-**Calcul** ([`outils/d750_leviers.py`](../outils/d750_leviers.py), résultats dans [`donnees-films/d750-leviers-wb.json`](donnees-films/d750-leviers-wb.json)) : 600 spectres naturels + ColorChecker, lumière du jour ; capteurs de substitution Nikon D3X, D700 et D5100 (base camspec ; aucune donnée publiée pour le D750) ; matrice du boîtier approchée par ajustement ; cible = Kodachrome (modèle spectral, §2 de *kodachrome-fp4*) ou LUT Fujifilm officielles. Pour chaque cible : la courbe neutre de la cible, puis saturation et teinte globales, puis le décalage de WB. Écart ΔE2000 médian (90e centile).
+**Calculation** ([`outils/d750_leviers.py`](../outils/d750_leviers.py), results in [`donnees-films/d750-leviers-wb.json`](donnees-films/d750-leviers-wb.json)): 600 natural spectra + ColorChecker, daylight; substitute sensors Nikon D3X, D700 and D5100 (camspec database; no published data for the D750); camera matrix approximated by fitting; target = Kodachrome (spectral model, §2 of *kodachrome-fp4*) or official Fujifilm LUTs. For each target: the target's neutral curve, then global saturation and hue, then the WB shift. Median ΔE2000 difference (90th percentile).
 
-| Cible | Courbe seule | + saturation, teinte | + WB décalée | WB optimale (crans du D750) | Saturation | Statut |
+| Target | Curve alone | + saturation, hue | + shifted WB | Optimal WB (D750 steps) | Saturation | Status |
 |---|---|---|---|---|---|---|
-| Kodachrome 64, courbe en luminance | 5,3 à 5,5 | 4,9 à 5,0 | **3,8 (7,5 à 7,8)** | **B 4 à 5**, G-M ≈ 0 | ≈ 0,8 | calcul |
-| Kodachrome 64, courbe par canal | 6,2 à 6,4 | 4,4 à 4,5 | **3,1 à 3,3 (7,2 à 7,6)** | **B 5 à 6**, G-M ≈ 0 | ≈ 0,7 | calcul |
-| Kodachrome 25 | 5,2 à 6,5 | 3,8 à 4,5 | 2,9 à 3,8 | B 2,5 à 3, G ½ | 0,6 à 0,8 | calcul |
-| Kodachrome 200 | 5,6 à 6,8 | 4,3 à 4,9 | 3,2 à 3,6 | B 4,5 à 5,5, G ½ | 0,6 à 0,8 | calcul |
-| Classic Chrome, courbe en luminance | 5,3 | 3,9 à 4,0 | 3,8 à 3,9 | A 1 à 1,5 (inutile) | ≈ 0,7 | calcul |
-| Classic Chrome, courbe par canal | 2,9 à 3,0 | **2,3** | 2,1 à 2,2 | ≈ 0 | ≈ 0,9 | calcul |
-| Classic Neg, courbe en luminance | 7,0 à 7,3 | 6,1 à 6,3 | 5,4 à 5,5 | A 3 à 4, G-M ≈ +½ | ≈ 0,7 | calcul |
-| Classic Neg, courbe par canal | 6,4 à 6,6 | 5,1 | 4,7 à 4,9 | A 3, G-M ≈ +½ | ≈ 0,8 | calcul |
+| Kodachrome 64, curve on luminance | 5.3 to 5.5 | 4.9 to 5.0 | **3.8 (7.5 to 7.8)** | **B 4 to 5**, G-M ≈ 0 | ≈ 0.8 | calculation |
+| Kodachrome 64, curve per channel | 6.2 to 6.4 | 4.4 to 4.5 | **3.1 to 3.3 (7.2 to 7.6)** | **B 5 to 6**, G-M ≈ 0 | ≈ 0.7 | calculation |
+| Kodachrome 25 | 5.2 to 6.5 | 3.8 to 4.5 | 2.9 to 3.8 | B 2.5 to 3, G ½ | 0.6 to 0.8 | calculation |
+| Kodachrome 200 | 5.6 to 6.8 | 4.3 to 4.9 | 3.2 to 3.6 | B 4.5 to 5.5, G ½ | 0.6 to 0.8 | calculation |
+| Classic Chrome, curve on luminance | 5.3 | 3.9 to 4.0 | 3.8 to 3.9 | A 1 to 1.5 (pointless) | ≈ 0.7 | calculation |
+| Classic Chrome, curve per channel | 2.9 to 3.0 | **2.3** | 2.1 to 2.2 | ≈ 0 | ≈ 0.9 | calculation |
+| Classic Neg, curve on luminance | 7.0 to 7.3 | 6.1 to 6.3 | 5.4 to 5.5 | A 3 to 4, G-M ≈ +½ | ≈ 0.7 | calculation |
+| Classic Neg, curve per channel | 6.4 to 6.6 | 5.1 | 4.7 to 4.9 | A 3, G-M ≈ +½ | ≈ 0.8 | calculation |
 
-Fourchettes : les trois capteurs. Le résultat Kodachrome est stable d'un capteur à l'autre (B 4 à 6) : c'est un effet de la cible, pas du capteur.
+Ranges: the three sensors. The Kodachrome result is stable from one sensor to another (B 4 to 6): it is an effect of the target, not of the sensor.
 
-Lecture :
-- **Kodachrome : la WB froide est le levier le plus fort trouvé.** Elle reproduit à la fois la dominante froide des tons moyens prévue par la fiche et une partie des dérives de teinte (jaunes et verts vers le cyan). Sur le boîtier : WB lumière du jour avec réglage fin **B5**, ou WB en Kelvin réglée vers 4 800 K en plein soleil. Elle ne voyage qu'avec U1 ou U2 ; sinon, elle se règle à la main. Réserve : la cible est un modèle, et la mire Kodak Q-60K3 montre des clairs plutôt verts, pas bleus (*kodachrome-fp4* §2.4). **À valider à l'œil avant de l'adopter.**
-- **La saturation optimale est inférieure à 1 partout.** Pour le Kodachrome, ça vient du modèle (sans effets inter-couches, il sous-estime la saturation : chiffre non fiable). Pour les Fuji, c'est la LUT elle-même : Classic Chrome et Classic Neg sont réellement désaturés.
-- **Classic Neg veut une WB chaude** (A 3) avec une teinte tournée de +6 à +12° (sens Nikon « positif » : rouges vers orange, verts vers bleu, bleus vers pourpre ; manuel D800, hypothèse pour le D750). **Non confirmé sur la vraie base Standard** (§6) : le gain y est faible et instable.
-- **Classic Chrome n'a pas besoin de la WB**, mais dépend fortement du mode de courbe (§2).
-- Teinte optimale avec WB : entre −3 et +3° pour le Kodachrome, donc curseur Teinte à 0.
+Reading:
+- **Kodachrome: the cold WB is the strongest lever found.** It reproduces both the cold cast of the midtones predicted by the datasheet and part of the hue drifts (yellows and greens towards cyan). On the camera: daylight WB with fine-tuning **B5**, or WB in kelvin set to around 4,800 K in full sun. It only travels with U1 or U2; otherwise, it is set by hand. Reservation: the target is a model, and the Kodak Q-60K3 chart shows highlights that are greenish rather than blue (*kodachrome-fp4* §2.4). **To be validated by eye before adopting it.**
+- **The optimal saturation is below 1 everywhere.** For Kodachrome, this comes from the model (without interlayer effects, it underestimates saturation: unreliable figure). For the Fuji ones, it is the LUT itself: Classic Chrome and Classic Neg really are desaturated.
+- **Classic Neg wants a warm WB** (A 3) with a hue rotated by +6 to +12° (Nikon "positive" direction: reds towards orange, greens towards blue, blues towards purple; D800 manual, hypothesis for the D750). **Not confirmed on the real Standard base** (§6): the gain there is small and unstable.
+- **Classic Chrome does not need WB**, but depends strongly on the curve mode (§2).
+- Optimal hue with WB: between −3 and +3° for Kodachrome, so Hue slider at 0.
 
-## 2. Le mode d'application de la courbe perso
+## 2. How the custom curve is applied
 
-L'aide de Picture Control Utility 2 dit que la courbe perso est une seule courbe d'entrée-sortie, « calculée en 16 bits » (255 traité comme 65 535). Vérifié (pages « About Custom Curve » et « About Level Adjustment », nikonimglib.com/npcu/onlinehelp/en/pc010000.html et pc009000.html). Conséquence utile : relever les ombres par la courbe ne crée pas de marches dans les dégradés à cause de la courbe elle-même (hypothèse raisonnable ; le bruit du capteur reste).
+The Picture Control Utility 2 help says that the custom curve is a single input-output curve, "calculated in 16 bits" (255 treated as 65,535). Verified ("About Custom Curve" and "About Level Adjustment" pages, nikonimglib.com/npcu/onlinehelp/en/pc010000.html and pc009000.html). Useful consequence: lifting the shadows with the curve does not create steps in gradients because of the curve itself (reasonable hypothesis; sensor noise remains).
 
-Ce que l'aide ne dit pas : **la courbe agit-elle sur la luminance seule, ou sur chaque canal R, V, B ?** Une courbe en S appliquée canal par canal augmente aussi la saturation et décale certaines teintes ; appliquée sur la luminance, elle laisse les couleurs presque intactes. Le calcul du §1 montre que ça change tout pour Classic Chrome (2,3 contre 4,0 ΔE). C'est le premier test à faire (§5, test 1).
+What the help does not say: **does the curve act on luminance alone, or on each R, G, B channel?** An S-curve applied channel by channel also increases saturation and shifts some hues; applied to luminance, it leaves the colors almost intact. The calculation in §1 shows that this changes everything for Classic Chrome (ΔE 2.3 against 4.0). It is the first test to do (§5, test 1).
 
-## 3. Ce que le boîtier propose et qu'on n'utilise pas
+## 3. What the camera offers and is not being used
 
-Tout est vérifié dans le manuel du D750 ; les effets sont à mesurer.
+Everything is verified in the D750 manual; the effects are to be measured.
 
-- **Quart de cran** (p. 167, 170) : chaque réglage du Picture Control (y compris la saturation du virage en monochrome) peut se régler par 0,25 avec la molette secondaire. Le format NP2 stocke des valeurs fractionnaires (`picture_control.py` : valeur = (v − 0x80) × pas / 16).
-- **Virage du monochrome** (p. 169 et 170) : teinte du N&B avec saturation réglable au quart. Piste pour imiter un papier baryté chaud sous la HP5 ou la Tri-X, au plus bas niveau. Effet en b\* : à mesurer.
-- **Menu Retouche** (p. 400 à 417) : copies créées dans le boîtier à partir d'une photo déjà prise. **Écarté par Thomas** (après la prise de vue, autant passer par Lightroom) ; gardé ici pour mémoire.
-  - Effets de filtre : skylight, filtre chaud, **intensificateur de rouge, de vert ou de bleu**, étoiles, **flou doux**. Les intensificateurs sont la seule saturation par teinte du boîtier ; le flou doux, une piste pour le halo des hautes lumières.
-  - Équilibre colorimétrique (vert, bleu, ambre, magenta), avec histogrammes R, V, B.
-  - **Superposition** de deux NEF avec un gain de 0,1 à 2,0 chacun : une vue nette + une vue défocalisée à faible gain = halo de type film (hypothèse, essai sur trépied).
-  - **Traitement NEF** : refaire le JPEG d'un NEF dans le boîtier avec un autre Picture Control, une autre WB, une autre exposition. On choisit donc le film après coup, sans ordinateur.
-  - Monochrome : copies N&B, sépia ou cyanotype.
-- **Exposition multiple** (p. 216 à 220) : 2 à 10 vues, gain automatique (1/n) ou non. Le D750 n'a pas les modes « éclaircir » ou « assombrir » des boîtiers récents. Vérifié.
-- **HDR** (p. 177) : deux vues combinées en JPEG, force réglable, pas de NEF, pas de flash. Piste pour la latitude du négatif dans les hautes lumières (portrait Portra, Classic Neg) ; à juger sur des sujets immobiles.
-- **Mesure pondérée hautes lumières** (p. 139, objectifs G, E et D) : l'exposition protège les hautes lumières ; la courbe perso relève ensuite les tons moyens. C'est exactement la logique d'un négatif. La courbe devra être calée sur le décalage d'exposition que produit ce mode : à mesurer (test 3).
-- **Adobe RGB** (p. 314) : gamme plus large que sRGB pour les couleurs saturées du Kodachrome, à condition que la chaîne d'affichage gère le profil.
+- **Quarter steps** (p. 167, 170): each Picture Control setting (including the saturation of the toning in monochrome) can be adjusted by 0.25 with the sub-command dial. The NP2 format stores fractional values (`picture_control.py`: value = (v − 0x80) × step / 16).
+- **Monochrome toning** (p. 169 and 170): tint of the B&W with a saturation adjustable by quarters. A lead for imitating a warm baryta paper under HP5 or Tri-X, at the lowest level. Effect in b\*: to be measured.
+- **Retouch menu** (p. 400 to 417): copies created in the camera from a photo already taken. **Ruled out by Thomas** (after the shot, one might as well use Lightroom); kept here for the record.
+  - Filter effects: skylight, warm filter, **red, green or blue intensifier**, stars, **soft**. The intensifiers are the camera's only per-hue saturation; soft, a lead for highlight halation.
+  - Color balance (green, blue, amber, magenta), with R, G, B histograms.
+  - **Image overlay** of two NEFs with a gain of 0.1 to 2.0 each: one sharp shot + one defocused shot at low gain = film-type halo (hypothesis, trial on a tripod).
+  - **NEF processing**: redo the JPEG of a NEF in the camera with another Picture Control, another WB, another exposure. The film is thus chosen afterwards, without a computer.
+  - Monochrome: B&W, sepia or cyanotype copies.
+- **Multiple exposure** (p. 216 to 220): 2 to 10 shots, automatic gain (1/n) or not. The D750 does not have the "lighten" or "darken" modes of recent cameras. Verified.
+- **HDR** (p. 177): two shots combined as a JPEG, adjustable strength, no NEF, no flash. A lead for the latitude of negative film in the highlights (Portra portrait, Classic Neg); to be judged on still subjects.
+- **Highlight-weighted metering** (p. 139, G, E and D lenses): the exposure protects the highlights; the custom curve then lifts the midtones. This is exactly the logic of a negative. The curve will have to be set for the exposure shift this mode produces: to be measured (test 3).
+- **Adobe RGB** (p. 314): wider gamut than sRGB for Kodachrome's saturated colors, provided that the display chain manages the profile.
 
-Ce qui est fermé (vérifié) :
-- **D2X Mode** (trois rendus couleur optionnels de Nikon) : utilisables seulement sur D3, D3X, D300 et D700 (aide PCU2, « Importing Custom Picture Control »).
-- **Creative Picture Control** : D780, D6 et boîtiers Z (aide PCU2, « What You Can Do »).
-- **Courbes R, V, B séparées** : n'existent pas dans PCU2 ni dans le format NCP.
+What is closed (verified):
+- **D2X Mode** (three optional Nikon color looks): usable only on the D3, D3X, D300 and D700 (PCU2 help, "Importing Custom Picture Control").
+- **Creative Picture Control**: D780, D6 and Z cameras (PCU2 help, "What You Can Do").
+- **Separate R, G, B curves**: do not exist in PCU2 or in the NCP format.
 
-## 4. Tri-X en DD-X (ou en Rodinal)
+## 4. Tri-X in DD-X (or Rodinal)
 
-Révélateurs utilisés par l'auteur pour la Tri-X : Ilfotec DD-X, et le Rodinal par le passé.
+Developers used by the author for Tri-X: Ilfotec DD-X, and Rodinal in the past.
 
-Données : Kodak ne publie pas de courbe Tri-X en DD-X ni en Rodinal ; Ilford ne publie pas la Tri-X dans sa fiche DD-X. Vérifié. La fiche Ilford des révélateurs liquides (juin 2010, copie MACO, https://www.macodirect.de/media/pdf/bc/c9/ce/ILC20_datenblatt_e.pdf) précise que ses temps visent un contraste « normal, typiquement autour d'un G-barre de 0,62 ». En DD-X 1+4 à 20 °C : HP5 à EI 400 9 min, FP4+ à EI 125 10 min. Vérifié.
+Data: Kodak publishes no Tri-X curve in DD-X or in Rodinal; Ilford does not publish Tri-X in its DD-X sheet. Verified. Ilford's liquid developers sheet (June 2010, MACO copy, https://www.macodirect.de/media/pdf/bc/c9/ce/ILC20_datenblatt_e.pdf) states that its times aim for a "normal" contrast, typically around a G-bar of 0.62. In DD-X 1+4 at 20 °C: HP5 at EI 400 9 min, FP4+ at EI 125 10 min. Verified.
 
-**Choix de Thomas : DD-X.** Cible proposée pour la Tri-X en DD-X (et en Rodinal) à leurs temps conseillés : la courbe Kodak interpolée à la **pente moyenne 0,62** (entre D-76 8 et 10 min, ou entre T-MAX 7 et 9 min : les deux donnent le même résultat à 0,5/255 près). Hypothèse : à temps conseillé, ces révélateurs visent le même contraste. Le Rodinal donne en plus un grain plus marqué et plus d'effet de bord, ce que la courbe ne porte pas. Sortie 8 bits par IL autour du gris (calcul ; [`donnees-films/hp5-trix-cibles.json`](donnees-films/hp5-trix-cibles.json), `trix_g062_d76`) :
+**Thomas's choice: DD-X.** Proposed target for Tri-X in DD-X (and in Rodinal) at their recommended times: the Kodak curve interpolated at an **average slope of 0.62** (between D-76 8 and 10 min, or between T-MAX 7 and 9 min: both give the same result to within 0.5/255). Hypothesis: at the recommended time, these developers aim for the same contrast. Rodinal also gives more pronounced grain and more edge effect, which the curve does not carry. 8-bit output per EV around gray (calculation; [`donnees-films/hp5-trix-cibles.json`](donnees-films/hp5-trix-cibles.json), `trix_g062_d76`):
 
-| | −3 IL | −2 IL | −1 IL | 0 | +1 IL | +2 IL |
+| | −3 EV | −2 EV | −1 EV | 0 | +1 EV | +2 EV |
 |---|---|---|---|---|---|---|
-| **Tri-X, DD-X ou Rodinal (pente 0,62)** | 13 | 28 | 59 | 117 | 185 | 228 |
-| Tri-X T-MAX 6 min (cible actuelle du projet) | 20 | 36 | 67 | 118 | 178 | 221 |
-| HP5, fiche (Ilfotec HC ; DD-X visé au même contraste) | 14 | 27 | 57 | 117 | 183 | 226 |
+| **Tri-X, DD-X or Rodinal (slope 0.62)** | 13 | 28 | 59 | 117 | 185 | 228 |
+| Tri-X T-MAX 6 min (current target of the project) | 20 | 36 | 67 | 118 | 178 | 221 |
+| HP5, datasheet (Ilfotec HC; DD-X aimed at the same contrast) | 14 | 27 | 57 | 117 | 183 | 226 |
 
-Lecture : à développement « normal Ilford », la Tri-X est un peu plus contrastée que la cible actuelle du projet (T-MAX 6 min, pente 0,54) et presque identique à la HP5. Pour la HP5 en DD-X, la courbe de la fiche reste la bonne cible (même contraste visé).
+Reading: with Ilford's "normal" development, Tri-X is a little more contrasty than the project's current target (T-MAX 6 min, slope 0.54) and almost identical to HP5. For HP5 in DD-X, the datasheet curve remains the right target (same intended contrast).
 
-## 5. Protocole : quatre tests qui débloquent tout
+## 5. Protocol: four tests that unlock everything
 
-Tout en NEF + JPEG fine, trépied, même scène colorée (ColorChecker si disponible, sinon une scène avec rouge, jaune, vert, ciel, peau, neutres), D-Lighting actif désactivé.
+Everything in NEF + JPEG fine, tripod, same colorful scene (ColorChecker if available, otherwise a scene with red, yellow, green, sky, skin, neutrals), Active D-Lighting off.
 
-1. **Mode de la courbe** (le plus important) : Picture Control Neutre, courbe perso linéaire, puis la même avec une courbe en S forte (par exemple 64 → 40, 192 → 216). Si les couleurs saturées gagnent en chroma avec la courbe en S, la courbe agit canal par canal ; si elles gardent leur chroma à luminance égale, elle agit sur la luminance. Mesure sur les JPEG (ΔC\* par plage). Ce test fixe la méthode de calcul pour les neuf profils.
-2. **Curseur Teinte et curseur Saturation** : Neutre, teinte −3, 0, +3 (puis ±1), saturation −3, 0, +3. Mesure : rotation en degrés CIELAB par cran, uniforme ou non selon les teintes.
-3. **WB Kodachrome** : même scène en lumière du jour, WB lumière du jour avec réglage fin A-B à 0, B3 et B5, avec le Picture Control Kodachrome. Jugement à l'œil d'abord, puis mesure des neutres. En parallèle, mesure pondérée hautes lumières contre matricielle, pour connaître le décalage d'exposition à intégrer à la courbe.
-4. **Virage du monochrome** (pour un papier chaud sous HP5 ou Tri-X) : virage sépia au niveau le plus bas, au quart de cran. Mesure du b\* obtenu.
+1. **Curve mode** (the most important): Neutral Picture Control, linear custom curve, then the same with a strong S-curve (for example 64 → 40, 192 → 216). If the saturated colors gain chroma with the S-curve, the curve acts channel by channel; if they keep their chroma at equal luminance, it acts on luminance. Measured on the JPEGs (ΔC\* per patch). This test fixes the calculation method for the nine profiles.
+2. **Hue slider and Saturation slider**: Neutral, hue −3, 0, +3 (then ±1), saturation −3, 0, +3. Measurement: rotation in CIELAB degrees per step, uniform or not across hues.
+3. **Kodachrome WB**: same scene in daylight, daylight WB with A-B fine-tuning at 0, B3 and B5, with the Kodachrome Picture Control. Judged by eye first, then measurement of the neutrals. In parallel, highlight-weighted against matrix metering, to know the exposure shift to build into the curve.
+4. **Monochrome toning** (for a warm paper under HP5 or Tri-X): sepia toning at the lowest level, by quarter steps. Measurement of the b\* obtained.
 
-Les essais v0 ([`recettes/d750-v0/README.md`](../recettes/d750-v0/README.md)) couvrent les tests 1 et 3 avec de vrais profils.
+The v0 trials ([`recettes/d750-v0/README.md`](../recettes/d750-v0/README.md)) cover tests 1 and 3 with real profiles.
 
-## 6. La base Standard mesurée sur un vrai D750
+## 6. The Standard base measured on a real D750
 
-Données : mire d'Imaging Resource photographiée avec un D750 le 24/09/2014 (ColorChecker 24 + ColorChecker SG 140 plages + échelle de gris), en NEF et en JPEG, Picture Control Standard d'origine, D-Lighting actif désactivé, WB mesurée, ISO 100 (EXIF lu sur la page d'Imaging Resource). Vérifié. Fichiers : https://old.imaging-resource.com/PRODS/nikon-d750/FULLRES/D750hVFAI00100.JPG et `.NEF` (non recopiés). Mesures : [`donnees-films/d750-standard-ir.json`](donnees-films/d750-standard-ir.json) ; outil : [`outils/d750_standard.py`](../outils/d750_standard.py).
+Data: Imaging Resource chart photographed with a D750 on 2014-09-24 (ColorChecker 24 + ColorChecker SG 140 patches + gray scale), in NEF and JPEG, factory Standard Picture Control, Active D-Lighting off, measured WB, ISO 100 (EXIF read on the Imaging Resource page). Verified. Files: https://old.imaging-resource.com/PRODS/nikon-d750/FULLRES/D750hVFAI00100.JPG and `.NEF` (not copied here). Measurements: [`donnees-films/d750-standard-ir.json`](donnees-films/d750-standard-ir.json); tool: [`outils/d750_standard.py`](../outils/d750_standard.py).
 
-**Courbe de Standard** (gris de la mire) : gris à 18 % → 121/255, blanc de la mire (Y 0,91) → 242, Y 0,065 → 56, Y 0,02 → 28. Vérifié (mesure).
+**Standard's curve** (grays of the chart): 18% gray → 121/255, chart white (Y 0.91) → 242, Y 0.065 → 56, Y 0.02 → 28. Verified (measurement).
 
-**Rendu de Standard contre la mire** (même luminance de blanc, teinte en degrés CIELAB, calcul) :
+**Standard's rendering against the chart** (same white luminance, hue in CIELAB degrees, calculation):
 
-| Secteur | rouge | orange, peau | jaune | vert-jaune | vert | cyan-vert | cyan | bleu | violet | magenta |
+| Sector | red | orange, skin | yellow | green-yellow | green | cyan-green | cyan | blue | violet | magenta |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Teinte | +5,6° | +0,3° | +3,3° | −0,5° | −4,8° | +14,6° | +24,7° | +12,9° | −1,3° | +2,1° |
-| Chroma | ×1,00 | ×1,01 | ×0,90 | ×0,96 | ×0,89 | ×0,69 | ×0,89 | ×1,31 | ×1,22 | ×1,01 |
+| Hue | +5.6° | +0.3° | +3.3° | −0.5° | −4.8° | +14.6° | +24.7° | +12.9° | −1.3° | +2.1° |
+| Chroma | ×1.00 | ×1.01 | ×0.90 | ×0.96 | ×0.89 | ×0.69 | ×0.89 | ×1.31 | ×1.22 | ×1.01 |
 
-Standard pousse les rouges vers l'orange, les cyans vers le bleu et sature les bleus. Ça recoupe la description d'Imaging Resource (« reds shifted slightly toward orange, cyan toward blue »). Écart médian de Standard à la mire : 4,8 ΔE.
+Standard pushes reds towards orange, cyans towards blue and saturates blues. This matches Imaging Resource's description ("reds shifted slightly toward orange, cyan toward blue"). Median difference between Standard and the chart: ΔE 4.8.
 
-**Mode de courbe de la base** : une matrice libre suivie de la même courbe sur R, V, B reproduit le JPEG à 2,56 ΔE médian (4,83 au 90e centile, 8,0 au max) ; suivie d'une courbe sur la luminance seule, à 2,68 (5,41 ; 9,1). Indice en faveur du « par canal », pas une preuve. Calcul.
+**Curve mode of the base**: a free matrix followed by the same curve on R, G, B reproduces the JPEG at a median ΔE of 2.56 (4.83 at the 90th percentile, 8.0 max); followed by a curve on luminance alone, at 2.68 (5.41; 9.1). Evidence in favor of "per channel", not a proof. Calculation.
 
-**Meilleur Picture Control sur base Standard** (courbe perso calculée = cible ∘ Standard⁻¹, appliquée par canal ; saturation et teinte modélisées en CIELAB ; WB simulée par le modèle de la base) :
+**Best Picture Control on the Standard base** (computed custom curve = target ∘ Standard⁻¹, applied per channel; saturation and hue modeled in CIELAB; WB simulated by the model of the base):
 
-| Cible | Plages | Standard brut | Courbe seule | + saturation, teinte | + WB | WB |
+| Target | Patches | Raw Standard | Curve alone | + saturation, hue | + WB | WB |
 |---|---|---|---|---|---|---|
-| Classic Chrome | 164 | 6,0 (8,0) | **2,2 (6,3)** | 1,9 (6,5) | 1,6 (6,1) | ≈ 0 |
-| Classic Neg | 164 | 5,4 (10,9) | 4,6 (10,9) | 4,2 (10,1) | 4,2 à 4,6 | A 0 à 3, instable |
-| Kodachrome 64 | 24 | 15,7 (21,5) | 6,0 (11,0) | 5,3 (11,4) | **3,1 (6,3)** | B 3 environ |
+| Classic Chrome | 164 | 6.0 (8.0) | **2.2 (6.3)** | 1.9 (6.5) | 1.6 (6.1) | ≈ 0 |
+| Classic Neg | 164 | 5.4 (10.9) | 4.6 (10.9) | 4.2 (10.1) | 4.2 to 4.6 | A 0 to 3, unstable |
+| Kodachrome 64 | 24 | 15.7 (21.5) | 6.0 (11.0) | 5.3 (11.4) | **3.1 (6.3)** | about B 3 |
 
-Médiane (90e centile), ΔE2000 ; calcul. Les cibles noir et blanc (Tri-X DD-X, HP5, FP4) n'ont que leur courbe : la base Monochrome est supposée avoir la courbe de Standard (non mesurée).
+Median (90th percentile), ΔE2000; calculation. The black and white targets (Tri-X DD-X, HP5, FP4) have only their curve: the Monochrome base is assumed to have Standard's curve (not measured).
 
-Lecture : avec la seule courbe, Classic Chrome atteint le critère en médiane mais pas au 90e centile (les bleus et cyans de Standard restent trop violets et trop saturés : un curseur Teinte négatif ou la base Neutre pourrait aider, à mesurer). Le Kodachrome a besoin de la WB décalée pour passer sous 3,5. Classic Neg reste loin (4,2) : sa palette demande des corrections par teinte que la base Standard ne donne pas ; une autre base est à essayer.
+Reading: with the curve alone, Classic Chrome meets the criterion in median but not at the 90th percentile (Standard's blues and cyans remain too violet and too saturated: a negative Hue slider or the Neutral base could help, to be measured). Kodachrome needs the shifted WB to get below 3.5. Classic Neg remains far off (4.2): its palette requires per-hue corrections that the Standard base does not give; another base is to be tried.
 
-## Ce qui reste incertain
+## What remains uncertain
 
-- La chaîne couleur réelle du D750 (sensibilités, matrice, traitement par base) : capteurs de substitution ici. L'ordre de grandeur et le sens des résultats tiennent sur trois capteurs ; les valeurs exactes non.
-- La cible Kodachrome est un modèle sans effets inter-couches : la WB B5 et la saturation optimale sont à valider à l'œil.
-- Le curseur Teinte est modélisé comme une rotation CIELAB uniforme : à vérifier (test 2).
-- L'effet réel du virage, non documenté par Nikon : à mesurer (test 4).
-- Les autres bases (Neutre, Uniforme, Portrait, Paysage, Saturé, Monochrome) ne sont pas mesurées : la v0 ne repose que sur Standard. Raccourci possible sans prise de vue : ouvrir le NEF d'Imaging Resource dans NX Studio, l'exporter avec chaque base et chaque cran, et vérifier d'abord que NX Studio redonne le JPEG du boîtier en Standard (hypothèse : même traitement).
+- The D750's real color chain (sensitivities, matrix, processing per base): substitute sensors here. The order of magnitude and the direction of the results hold on three sensors; the exact values do not.
+- The Kodachrome target is a model without interlayer effects: the B5 WB and the optimal saturation are to be validated by eye.
+- The Hue slider is modeled as a uniform CIELAB rotation: to be checked (test 2).
+- The real effect of the toning, not documented by Nikon: to be measured (test 4).
+- The other bases (Neutral, Flat, Portrait, Landscape, Vivid, Monochrome) are not measured: v0 rests on Standard only. Possible shortcut without shooting: open the Imaging Resource NEF in NX Studio, export it with each base and each step, and first check that NX Studio gives back the camera JPEG in Standard (hypothesis: same processing).

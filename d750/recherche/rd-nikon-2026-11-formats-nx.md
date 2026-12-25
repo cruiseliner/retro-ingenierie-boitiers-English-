@@ -1,86 +1,86 @@
-# R&D Nikon de novembre 2026 : NP2, NP3, vignetage et généralité de NX Studio
+# Nikon R&D, November 2026: NP2, NP3, vignetting and how general NX Studio is
 
-Suite de `veille-picture-control-2026-11.md` §4. Code : `outils/picture_control.py` (NP2 écrit, NP3 lu), `outils/nx_rendu.py` (vignetage, annexe, lots). Rien n'a été chargé dans un boîtier. Environ 390 rendus SaveProcess en tout. Statuts : **mesuré** = chiffre issu d'un rendu ; **hypothèse** = non établi.
+Follows `veille-picture-control-2026-11.md` §4. Code: `outils/picture_control.py` (NP2 written, NP3 read), `outils/nx_rendu.py` (vignetting, sidecar, batches). Nothing was loaded into a camera. About 390 SaveProcess renders in all. Statuses: **measured** = figure from a render; **hypothesis** = not established.
 
-## 1. NP2 contre NCP dans NX Studio
+## 1. NP2 against NCP in NX Studio
 
-**Aucun fichier .NP2 réel** n'existe sur ce Mac (cherché dans le dépôt, `references/nikonpc/brut/` qui ne contient que des décodages texte de NCP, et `/Library/Application Support/Nikon/` qui ne contient que deux `.NOP` de 2008). Le format NP2 écrit ici est donc reconstruit : cartes de la lecture existante + disposition des cartes du NP3 de gerard662 + essais dans NX. **Il n'a jamais été vérifié par Picture Control Utility 2 ni par le boîtier** (hypothèse). Ce qui est mesuré : NX Studio l'accepte et l'interprète comme le NEF.
+**No real .NP2 file** exists on this Mac (searched in the repository, in `references/nikonpc/brut/`, which contains only text decodings of NCPs, and in `/Library/Application Support/Nikon/`, which contains only two `.NOP` files from 2008). The NP2 format written here is therefore reconstructed: records from the existing reader + layout of the records of gerard662's NP3 + trials in NX. **It has never been verified by Picture Control Utility 2 or by the camera** (hypothesis). What is measured: NX Studio accepts it and interprets it like the NEF.
 
-### Format écrit (`ecrire_np2`)
-Cartes type(4) longueur(4) données, fin = type 0 : 0x100 version `0200`, 0x200 nom ASCII 20 octets (l'ancien code lisait de l'UTF-16 : corrigé, le NP3 de gerard662 est en ASCII), 0x300 base (2 octets, mêmes identifiants que le NCP, Uniforme compris), 0x400 `0000`, 0x500 `FF01`, 0x600 accentuation, 0x700 clarté, 0x800 contraste, 0x900 luminosité, 0xA00 saturation, 0xB00 teinte, 0xC00 filtre, 0xD00 virage, 0xE00 force, puis 0x2 courbe (578 octets identiques au NCP). Carte réglage = (valeur, pas 4) avec valeur = 0x80 + 4 × points. Filtre et virage : (0x80 + indice, 0).
+### Format written (`ecrire_np2`)
+Records type(4) length(4) data, end = type 0: 0x100 version `0200`, 0x200 name in ASCII 20 bytes (the old code read UTF-16: corrected, gerard662's NP3 is in ASCII), 0x300 base (2 bytes, same identifiers as the NCP, Flat included), 0x400 `0000`, 0x500 `FF01`, 0x600 sharpening, 0x700 clarity, 0x800 contrast, 0x900 brightness, 0xA00 saturation, 0xB00 hue, 0xC00 filter, 0xD00 toning, 0xE00 strength, then 0x2 curve (578 bytes identical to the NCP). Setting record = (value, step 4) with value = 0x80 + 4 × points. Filter and toning: (0x80 + index, 0).
 
-### Essais dans NX (mesuré)
-- Version `0100` avec cartes NP2 : ignoré (rendu = NEF tel quel). Version `0200` ou `0210` : lu. Variante avec les cartes 0xF00 à 0x1D00 du NP3 en plus : rejetée en silence (retombe sur un Standard à zéro). Piège : un NP2 mal formé ressemble à un rendu normal.
-- **Le réglage de l'annexe qui compte est `SavedPicConProcess`** (version du traitement Picture Control). Avec 0 (valeur de gerard662), NCP et NP2 donnent exactement le même rendu et s'écartent du « tel quel » de 1,0 à 1,8 code (ΔE médian 0,8 à 1,05). Avec 1 (2 donne pareil), **le NP2 rend bit à bit le NEF** : écart 0,000 en ΔE et en codes. `SelectedPictureControlVersion2`, `SelectedPictureControl` et `PictureControl` (0, 1, 2, 4, 8, 17, 32) : sans effet. Le NEF porte d'ailleurs `PictureControlVersion 0200`.
-- Témoins négatifs (NP2, process 1, vue 01) : base Neutre +2,6 ΔE, saturation −3 +4,1, contraste +3 +3,3, luminosité +1,5 +6,2, clarté +5 +2,0 : les cartes sont bien lues, ce n'est pas un repli sur le NEF. Accentuation 9 : effet minime (0,4 code), sa carte est lue (le bruit haute fréquence monte) sans changer la couleur.
-- NP2 process 1 contre NEF tel quel, **0,000 sur 12 vues** : 01, 02, 04, 05, 07 (Uniforme), 08 (sat −3), 11 (teinte +3), 33 (contraste +3), 35 (mono contraste +3), 36 (courbe identité), 42 (CHROME_V0, courbe + accentuation 3, bloc `blocs/42.bin`), 47 (TRI-X, courbe mono).
-- NCP process 1 contre NEF : exact sur Neutre (02) et Portrait (05), **0,34 à 0,45 ΔE d'écart sur Standard et Monochrome** (01, 36, 42, 04, 35, 47). Cohérent avec l'hypothèse « le NCP porte les bases Picture Control version 1 » : les bases Standard et Monochrome diffèrent en version 2 (hypothèse ; le mécanisme n'est pas vu).
+### Trials in NX (measured)
+- Version `0100` with NP2 records: ignored (render = NEF as is). Version `0200` or `0210`: read. Variant with the NP3's records 0xF00 to 0x1D00 added: silently rejected (falls back to a Standard at zero). Trap: a malformed NP2 looks like a normal render.
+- **The sidecar setting that counts is `SavedPicConProcess`** (version of the Picture Control processing). With 0 (gerard662's value), NCP and NP2 give exactly the same render and differ from "as is" by 1.0 to 1.8 codes (median ΔE 0.8 to 1.05). With 1 (2 gives the same), **the NP2 renders the NEF bit for bit**: difference 0.000 in ΔE and in codes. `SelectedPictureControlVersion2`, `SelectedPictureControl` and `PictureControl` (0, 1, 2, 4, 8, 17, 32): no effect. The NEF does in fact carry `PictureControlVersion 0200`.
+- Negative controls (NP2, process 1, shot 01): Neutral base +2.6 ΔE, saturation −3 +4.1, contrast +3 +3.3, brightness +1.5 +6.2, clarity +5 +2.0: the records are indeed read, this is not a fallback to the NEF. Sharpening 9: minimal effect (0.4 code), its record is read (high-frequency noise goes up) without changing the color.
+- NP2 process 1 against NEF as is, **0.000 on 12 shots**: 01, 02, 04, 05, 07 (Flat), 08 (sat −3), 11 (hue +3), 33 (contrast +3), 35 (mono contrast +3), 36 (identity curve), 42 (CHROME_V0, curve + sharpening 3, block `blocs/42.bin`), 47 (TRI-X, mono curve).
+- NCP process 1 against NEF: exact on Neutral (02) and Portrait (05), **0.34 to 0.45 ΔE of difference on Standard and Monochrome** (01, 36, 42, 04, 35, 47). Consistent with the hypothesis "the NCP carries the version 1 Picture Control bases": the Standard and Monochrome bases differ in version 2 (hypothesis; the mechanism has not been seen).
 
-Médiane ΔE2000 contre le JPEG du boîtier (`comparer`, vignetage 300, gain radial retiré) :
+Median ΔE2000 against the camera JPEG (`comparer`, vignetting 300, radial gain removed):
 
-| vue | NEF tel quel = NP2 (process 1) | NCP process 0 | NCP process 1 |
+| shot | NEF as is = NP2 (process 1) | NCP process 0 | NCP process 1 |
 |---|---|---|---|
-| 01 Standard | 0,76 | 0,84 | 0,96 |
-| 02 Neutre | 0,60 | 1,04 | 0,60 |
-| 05 Portrait | 0,45 | 0,94 | 0,45 |
-| 36 Standard courbe identité | 0,86 | 0,95 | 1,11 |
-| 42 CHROME_V0 | 0,71 | 1,15 | 0,92 |
-| 04, 35, 47 (mono) | 0,92 / 0,95 / 0,96 | non mesuré | 1,12 / 1,12 / 1,14 |
+| 01 Standard | 0.76 | 0.84 | 0.96 |
+| 02 Neutral | 0.60 | 1.04 | 0.60 |
+| 05 Portrait | 0.45 | 0.94 | 0.45 |
+| 36 Standard identity curve | 0.86 | 0.95 | 1.11 |
+| 42 CHROME_V0 | 0.71 | 1.15 | 0.92 |
+| 04, 35, 47 (mono) | 0.92 / 0.95 / 0.96 | not measured | 1.12 / 1.12 / 1.14 |
 
-**Conclusion** : pour reproduire le boîtier dans NX, imposer un **NP2 avec `SavedPicConProcess=1`**. `nx_rendu.rendre` le fait seul quand le Picture Control passé est un NP2 ; NCP et NP3 gardent l'ancien comportement (`pc_options={'SavedPicConProcess': 1}` pour essayer). Les 1 à 1,7 code observés au début ne venaient pas du format mais de ce réglage de l'annexe.
+**Conclusion**: to reproduce the camera in NX, impose an **NP2 with `SavedPicConProcess=1`**. `nx_rendu.rendre` does it on its own when the Picture Control passed is an NP2; NCP and NP3 keep the old behavior (`pc_options={'SavedPicConProcess': 1}` to try). The 1 to 1.7 codes observed at the start did not come from the format but from this sidecar setting.
 
-Hypothèses restantes : « auto » (0x00) rend comme dans un NCP et donne des écarts énormes dans SaveProcess (ΔE 12 à 19 : pas d'analyse de scène) ; le marqueur « courbe » d'une carte (0x01 ou 0xFF ou 0 explicite) est indifférent quand la courbe est présente (mesuré, 0,000) ; le virage mono est écrit comme le NCP et rend la même teinte à 0,5 code près (mesuré sépia force 4) mais les cartes 0xC00 à 0xE00 d'un vrai NP2 peuvent différer.
+Remaining hypotheses: "auto" (0x00) renders as in an NCP and gives huge differences in SaveProcess (ΔE 12 to 19: no scene analysis); the "curve" marker of a record (0x01 or 0xFF or explicit 0) makes no difference when the curve is present (measured, 0.000); the mono toning is written like the NCP and renders the same tint to within 0.5 code (measured, sepia strength 4), but records 0xC00 to 0xE00 of a real NP2 may differ.
 
-## 2. Lecture NP3
+## 2. NP3 reading
 
-`picture_control.py lire fichier.NP3` : saturation (0x1E00), Color Blender (0x1F00 : 8 teintes × teinte, chroma, luminosité + 4 octets de fin), Color Grading (0x2000 : 3 zones × teinte en degrés, chroma, luminosité ; fondu, équilibre), courbe (0x2, mêmes 257 valeurs que le NCP), cartes communes. Disposition d'après `np3lib.py` de gerard662 (MIT, attribution dans le code). Testé sur ses deux modèles, copiés dans `references/gerard662/` (avec LISEZMOI et sa licence) : le premier se lit avec saturation −3, rouge (−6, +9, +17), fondu 78, teinte des hautes lumières 116° ; le second tombe sur des zéros et fondu 50, comme prévu. Les valeurs sont celles du fichier (v − 0x80), pas l'affichage du boîtier (hypothèse : unités ≠ affichage). Octets non compris : cartes 0x400, 0x500, 0xF00 à 0x1D00, 4 octets après le Color Blender, 6 octets du Color Grading (gardés en hexadécimal).
+`picture_control.py lire file.NP3`: saturation (0x1E00), Color Blender (0x1F00: 8 hues × hue, chroma, brightness + 4 trailing bytes), Color Grading (0x2000: 3 zones × hue in degrees, chroma, brightness; blending, balance), curve (0x2, same 257 values as the NCP), common records. Layout after gerard662's `np3lib.py` (MIT, attribution in the code). Tested on its two models, copied into `references/gerard662/` (with a README and its license): the first reads as saturation −3, red (−6, +9, +17), blending 78, highlight hue 116°; the second falls on zeros and blending 50, as expected. The values are those of the file (v − 0x80), not the camera's display (hypothesis: units ≠ display). Bytes not understood: records 0x400, 0x500, 0xF00 to 0x1D00, 4 bytes after the Color Blender, 6 bytes of the Color Grading (kept in hexadecimal).
 
-## 3. Vignetage dans NX
+## 3. Vignetting in NX
 
-- Le filtre s'appelle `nikon::Vignette`. Son paramètre est **explicite** : `<integer name="intensity">N</integer>` dans `<parameters>`. La forme implicite `<intensity>N</intensity>` (celle que suggère l'ordre des chaînes de `libRome2`) est lue sans aucun effet, de même que `<double name=…>` (10 essais, tous à écart nul : au début mon harnais relisait en plus un fichier de sortie périmé, corrigé). Sans filtre, le moteur applique 50 (mesuré : rendu identique à `intensity=50`).
-- Effet monotone : coin/centre contre le JPEG à f/5,6 : −100 → 0,48 ; 0 → 0,60 ; 50 → 0,66 ; 100 → 0,73 ; 1000 → 2,10. Le contrôle ne passe pas par `.hyd` (aucune clé dans SaveProcess).
-- **Le bon réglage dépend de l'ouverture** (AF-S 28 mm f/1,8G, contrôle « Normal », ISO 200) :
+- The filter is called `nikon::Vignette`. Its parameter is **explicit**: `<integer name="intensity">N</integer>` in `<parameters>`. The implicit form `<intensity>N</intensity>` (the one suggested by the order of the strings in `libRome2`) is read without any effect, as is `<double name=…>` (10 trials, all with zero difference: at first my test harness was also reading back a stale output file, corrected). Without a filter, the engine applies 50 (measured: render identical to `intensity=50`).
+- Monotone effect: corner/center against the JPEG at f/5.6: −100 → 0.48; 0 → 0.60; 50 → 0.66; 100 → 0.73; 1000 → 2.10. The control does not go through `.hyd` (no key in SaveProcess).
+- **The right setting depends on the aperture** (AF-S 28 mm f/1.8G, "Normal" control, ISO 200):
 
-| condition | défaut (50) : coin NX / JPEG | meilleur réglage | profil radial NX / JPEG après réglage |
+| condition | default (50): NX / JPEG corner | best setting | NX / JPEG radial profile after setting |
 |---|---|---|---|
-| f/1,8 (séance portrait, 01) | 1,41 (NX sur-corrige) | **10** (rms 0,010) | plat à ±1 % : 1,00 à 0,99 |
-| f/5,6 (bibliothèque, 01) | 0,67 | **≈ 300** (rms 0,028) | creux de 4 % à mi-rayon, coin 1,02 |
-| f/9 (extérieur, 03) | 0,86 | **300** (rms 0,026) | creux de 4 %, coin 1,01 |
-| objectif manuel sans CPU 135 mm f/4, contrôle « Off » | 1,00 | **ne rien passer** | plat (1,000 à 1,005) |
+| f/1.8 (portrait session, 01) | 1.41 (NX over-corrects) | **10** (rms 0.010) | flat to ±1%: 1.00 to 0.99 |
+| f/5.6 (library, 01) | 0.67 | **≈ 300** (rms 0.028) | 4% dip at mid-radius, corner 1.02 |
+| f/9 (outdoors, 03) | 0.86 | **300** (rms 0.026) | 4% dip, corner 1.01 |
+| manual lens without CPU 135 mm f/4, control "Off" | 1.00 | **pass nothing** | flat (1.000 to 1.005) |
 
-  Avec le réglage adapté, l'écart coins / centre disparaît (à ±2 % près en coin ; à f/5,6 et f/9 il reste un creux de 4 % à mi-rayon : la forme du correctif de NX n'est pas celle du boîtier, hypothèse). Le gain radial de `comparer` s'ajuste encore (0,15 à 0,25 en r²) à f/5,6 : « sans gain radial » n'est donc atteint qu'à f/1,8 et sur l'objectif manuel ; à f/5,6 le ΔE sans gain passe de 1,45 (réglage 200) à 0,91 (300).
-- Option ajoutée : `nx_rendu.rendre(..., vignetage=N)` (défaut `None` = comportement d'avant), `--vignetage N` en ligne de commande. Le réglage « juste » par ouverture/objectif n'est pas calculé : à choisir (table ci-dessus). Pas de loi d'ouverture trouvée avec trois points ; ISO élevé non résolu (voir §4).
+  With the appropriate setting, the corner / center difference disappears (to within ±2% in the corner; at f/5.6 and f/9 a 4% dip remains at mid-radius: the shape of NX's correction is not the camera's, hypothesis). The radial gain of `comparer` still gets fitted (0.15 to 0.25 in r²) at f/5.6: "without radial gain" is therefore only reached at f/1.8 and on the manual lens; at f/5.6 the ΔE without gain goes from 1.45 (setting 200) to 0.91 (300).
+- Option added: `nx_rendu.rendre(..., vignetage=N)` (default `None` = previous behavior), `--vignetage N` on the command line. The "right" setting per aperture/lens is not computed: to be chosen (table above). No aperture law found with three points; high ISO unresolved (see §4).
 
-## 4. Généralité sur les lots D750
+## 4. How general it is, on the D750 batches
 
-NX tel quel (réglages du NEF) contre JPEG du boîtier, ΔE2000 médian par blocs de 32 px, gain radial retiré. Une médiane par vue, puis médiane et pire vue du lot. Données par vue (avec EXIF, profil radial, gain) : `recherche/rd-nikon-2026-11-lots-nx/`.
+NX as is (settings of the NEF) against the camera JPEG, median ΔE2000 over blocks of 32 px, radial gain removed. One median per shot, then the median and the worst shot of the batch. Data per shot (with EXIF, radial profile, gain): `recherche/rd-nikon-2026-11-lots-nx/`.
 
-| lot | vues | objectif, ouverture, ISO | vignetage passé | médiane des vues | pire vue |
+| batch | shots | lens, aperture, ISO | vignetting passed | median of the shots | worst shot |
 |---|---|---|---|---|---|
-| séance bibliothèque | 47 (toutes) | 28 mm f/1,8G, f/5,6, 200 | 300 | **0,72** | 1,01 (09 STANDARD SAT+3) |
-| séance complément | 14 (toutes) | idem | 300 | **0,86** | 0,93 |
-| extérieur octobre | 9 (toutes) | 28 mm, f/8 à f/10, 200 | 300 | **0,82** | 1,16 (PORTRA 400) |
-| séance portrait | 12 sur 24 | 28 mm, f/1,8, 200 | 10 | **0,96** | 1,38 (KODACHROME V0) |
-| séance scène intérieur | 12 sur 47 | 28 mm, f/1,8, ISO 1250 à 2000 | 10 | **1,07** | 1,63 (09 STANDARD SAT+3) |
-| séance pédalier | 12 sur 47 | 135 mm sans CPU, f/4, 200, contrôle Off | défaut | **0,35** | 0,71 (SATURE SAT+3) |
-| test v1 (recettes v1) | 5 sur 10 | idem pédalier | défaut | **0,42** | 0,75 (POSITIVE V1) |
+| library session | 47 (all) | 28 mm f/1.8G, f/5.6, 200 | 300 | **0.72** | 1.01 (09 STANDARD SAT+3) |
+| complement session | 14 (all) | same | 300 | **0.86** | 0.93 |
+| October outdoors | 9 (all) | 28 mm, f/8 to f/10, 200 | 300 | **0.82** | 1.16 (PORTRA 400) |
+| portrait session | 12 of 24 | 28 mm, f/1.8, 200 | 10 | **0.96** | 1.38 (KODACHROME V0) |
+| indoor scene session | 12 of 47 | 28 mm, f/1.8, ISO 1250 to 2000 | 10 | **1.07** | 1.63 (09 STANDARD SAT+3) |
+| crankset session | 12 of 47 | 135 mm without CPU, f/4, 200, control Off | default | **0.35** | 0.71 (SATURE SAT+3) |
+| v1 test (v1 recipes) | 5 of 10 | same as crankset | default | **0.42** | 0.75 (POSITIVE V1) |
 
-(Échantillons : une vue sur 2 ou 4 pour tenir le budget de rendus. Les passes complètes à 300 sur portrait, scène intérieur, pédalier et test v1 sont aussi dans `vignetage300-complet/` mais à 300 le vignetage est faux pour f/1,8 et l'objectif manuel : leurs ΔE bruts, 2,2 à 10 « sans gain », n'ont pas de sens ; leurs ΔE avec gain radial valent 0,95 / 2,22 / 1,24 / 1,55.)
+(Samples: one shot in 2 or 4 to stay within the render budget. The complete passes at 300 on portrait, indoor scene, crankset and v1 test are also in `vignetage300-complet/`, but at 300 the vignetting is wrong for f/1.8 and the manual lens: their raw ΔE, 2.2 to 10 "without gain", are meaningless; their ΔE with radial gain are 0.95 / 2.22 / 1.24 / 1.55.)
 
-Lecture :
-- **Le rendu de NX colle au JPEG à ≈ 0,4 à 1,1 ΔE sur tous les lots**, mêmes ordres de grandeur que la bibliothèque (0,5 à 1,6 notée au départ). Pas de dépendance nette à la scène ou à l'objectif en dehors du vignetage.
-- Écart qui monte : ISO 1250 à 2000 (scène intérieur, médiane 1,07, pire 1,63) contre 0,96 à f/1,8 ISO 200. Le profil radial à ISO élevé n'est plus plat avec le réglage 10 (coin 0,83 contre 0,99 à ISO 200), donc soit le correctif du boîtier dépend de l'ISO ou de l'exposition, soit le bruit élevé biaise la mesure (hypothèse non tranchée).
-- Meilleurs lots : pédalier et test v1 (objectif sans CPU, pas de vignetage appliqué, 0,35 et 0,42). Cela suggère que le gros de l'écart restant aux autres lots vient de la correction du vignetage et de ses résidus, pas du Picture Control (hypothèse).
-- Limites : un seul boîtier, deux objectifs, ISO 200 dans la plupart des lots, scènes de studio.
+Reading:
+- **The NX render fits the JPEG to ≈ 0.4 to 1.1 ΔE on all the batches**, the same orders of magnitude as the library (0.5 to 1.6 noted at the start). No clear dependence on the scene or the lens apart from vignetting.
+- Rising difference: ISO 1250 to 2000 (indoor scene, median 1.07, worst 1.63) against 0.96 at f/1.8 ISO 200. The radial profile at high ISO is no longer flat with setting 10 (corner 0.83 against 0.99 at ISO 200), so either the camera's correction depends on ISO or on exposure, or the high noise biases the measurement (hypothesis not settled).
+- Best batches: crankset and v1 test (lens without CPU, no vignetting correction applied, 0.35 and 0.42). This suggests that most of the difference remaining on the other batches comes from the vignetting correction and its residuals, not from the Picture Control (hypothesis).
+- Limits: a single camera, two lenses, ISO 200 in most of the batches, studio scenes.
 
 ## 5. Self-tests
-- `python3 outils/picture_control.py --self-test` : OK (ajout : NP2 aller-retour, mono, courbe identique octet à octet à celle du NCP, bornes, NP3 de gerard662 si présents).
-- `python3 outils/nx_rendu.py --self-test` : OK (annexe `.nksc` et `.hyd` sans NX, choix du process pour NP2, rendu de contrôle : le vignetage 300 éclaircit le coin de 0,31 à 0,49 du centre à 1 500 px).
+- `python3 outils/picture_control.py --self-test`: OK (added: NP2 round trip, mono, curve identical byte for byte to the NCP's, limits, gerard662's NP3s if present).
+- `python3 outils/nx_rendu.py --self-test`: OK (`.nksc` sidecar and `.hyd` without NX, choice of process for NP2, control render: vignetting 300 brightens the corner from 0.31 to 0.49 of the center at 1,500 px).
 
-## 6. API (inchangée pour l'autre agent)
-`nx_rendu.rendre(nef, sortie=None, pc=None, largeur=6016, vignetage=None, pc_options=None)` ; `comparer(nx, jpeg, s=32)` et `lire_jpeg(p)` inchangés ; `nksc(pc)` reste valable (octet pour octet identique au précédent). Nouveautés : `ecrire_np2`, `np2_recette`, `lire_np3`, `profil_radial`, `exif`, `lot(..., sortie_json, pas)`, CLI `picture_control.py np2 recette.json sortie.NP2`. `ecrire_ncp`, `bloc_recette`, `lut_points`, `BASES`, `BORNES_PTP` intacts.
+## 6. API (unchanged for the other agent)
+`nx_rendu.rendre(nef, sortie=None, pc=None, largeur=6016, vignetage=None, pc_options=None)`; `comparer(nx, jpeg, s=32)` and `lire_jpeg(p)` unchanged; `nksc(pc)` remains valid (byte for byte identical to the previous one). New: `ecrire_np2`, `np2_recette`, `lire_np3`, `profil_radial`, `exif`, `lot(..., sortie_json, pas)`, CLI `picture_control.py np2 recipe.json output.NP2`. `ecrire_ncp`, `bloc_recette`, `lut_points`, `BASES`, `BORNES_PTP` intact.
 
-## 7. À faire / incertain
-- Un NP2 réel (Picture Control Utility 2 sur un PC, ou export d'un boîtier) pour valider l'écriture hors NX.
-- Loi du réglage de vignetage selon ouverture et ISO (trois ouvertures mesurées, une seule vue chacune).
-- Ouvrir NX Studio à la main sur un NEF avec la case du vignetage cochée et lire le `.nksc` écrit donnerait la vérité terrain de la plage du curseur (non fait, aucune interface lancée).
+## 7. To do / uncertain
+- A real NP2 (Picture Control Utility 2 on a PC, or export from a camera) to validate the writing outside NX.
+- Law of the vignetting setting as a function of aperture and ISO (three apertures measured, a single shot each).
+- Opening NX Studio by hand on a NEF with the vignetting box ticked and reading the `.nksc` it writes would give the ground truth of the slider's range (not done, no interface launched).
